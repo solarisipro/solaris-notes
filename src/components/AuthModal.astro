@@ -1,0 +1,524 @@
+---
+import type { Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+
+const copy = isZh
+  ? {
+      title: '登录 Solaris Notes',
+      subtitle: '登录后可跨设备同步收藏笔记、保存自检排查记录，评论展示个人头像。',
+      close: '关闭',
+      googleBtn: '使用 Google 账号一键登录',
+      googleUnavail: 'Google 一键登录正在等待管理员配置密钥',
+      orDivider: '或使用邮箱验证码免密登录（支持 QQ / 163 / Gmail）',
+      emailLabel: '邮箱地址',
+      emailPh: 'name@qq.com 或 name@gmail.com',
+      sendCode: '发送 6 位验证码',
+      resendPrefix: '秒后重发',
+      codeLabel: '6 位验证码',
+      codePh: '输入邮件中的 6 位数字',
+      verifyBtn: '验证并登录',
+      changeEmail: '更换邮箱',
+      emailUnavail: '邮箱验证码通道正在等待管理员完成发信配置，你当前可先使用游客评论或 Google 登录。',
+      sentOk: '验证码已发送，10 分钟内有效，请查收邮箱（含垃圾箱）。',
+      signInLabel: '登录',
+      bookmarkSave: '收藏笔记',
+      bookmarkSaved: '已收藏',
+      meHref: '/me/',
+      authErrPrefix: '登录未完成：',
+    }
+  : {
+      title: 'Sign in to Solaris Notes',
+      subtitle: 'Sync bookmarked notes and saved checker runs across devices.',
+      close: 'Close',
+      googleBtn: 'Continue with Google',
+      googleUnavail: 'Google sign-in is pending OAuth configuration',
+      orDivider: 'or sign in with a 6-digit email code',
+      emailLabel: 'Email address',
+      emailPh: 'you@example.com',
+      sendCode: 'Send 6-digit code',
+      resendPrefix: 's to resend',
+      codeLabel: '6-digit code',
+      codePh: 'Enter 6-digit code',
+      verifyBtn: 'Verify & Sign in',
+      changeEmail: 'Use another email',
+      emailUnavail: 'Email OTP sign-in is pending mail server configuration. Guest comments remain open.',
+      sentOk: 'Verification code sent. Valid for 10 minutes — check inbox or spam.',
+      signInLabel: 'Sign in',
+      bookmarkSave: 'Bookmark',
+      bookmarkSaved: 'Bookmarked',
+      meHref: '/en/me/',
+      authErrPrefix: 'Sign-in notice: ',
+    };
+---
+<div
+  class="auth-modal-backdrop"
+  id="auth-modal-backdrop"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="auth-modal-title"
+  hidden
+>
+  <div class="auth-modal">
+    <button type="button" class="auth-close-btn" id="auth-close-btn" aria-label={copy.close} title={copy.close}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+
+    <div class="auth-modal-head">
+      <h2 id="auth-modal-title">{copy.title}</h2>
+      <p id="auth-modal-subtitle">{copy.subtitle}</p>
+    </div>
+
+    <div class="auth-notice" id="auth-modal-error" hidden></div>
+    <div class="auth-notice is-success" id="auth-modal-info" hidden></div>
+
+    <a class="auth-google-btn" id="auth-google-btn" href="/api/auth/google/start">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9" />
+        <path d="M12 12h8" />
+      </svg>
+      <span>{copy.googleBtn}</span>
+    </a>
+    <p class="auth-provider-hint" id="auth-google-hint" hidden>{copy.googleUnavail}</p>
+
+    <div class="auth-divider"><span>{copy.orDivider}</span></div>
+
+    <form id="auth-email-form" class="auth-email-form" novalidate>
+      <div class="auth-field">
+        <label for="auth-email-input">{copy.emailLabel}</label>
+        <input
+          id="auth-email-input"
+          class="auth-input"
+          type="email"
+          autocomplete="email"
+          placeholder={copy.emailPh}
+          required
+        />
+      </div>
+
+      <div id="auth-otp-turnstile" class="turnstile-box" hidden></div>
+
+      <div class="auth-field" id="auth-code-group" hidden>
+        <div class="auth-code-head">
+          <label for="auth-code-input">{copy.codeLabel}</label>
+          <button type="button" class="auth-link-btn" id="auth-change-email-btn">{copy.changeEmail}</button>
+        </div>
+        <input
+          id="auth-code-input"
+          class="auth-input auth-code-input"
+          type="text"
+          inputmode="numeric"
+          pattern="[0-9]{6}"
+          maxlength="6"
+          autocomplete="one-time-code"
+          placeholder={copy.codePh}
+        />
+      </div>
+
+      <div class="auth-form-actions">
+        <button type="button" class="btn btn-secondary" id="auth-send-code-btn">{copy.sendCode}</button>
+        <button type="submit" class="btn btn-primary" id="auth-verify-btn" hidden>{copy.verifyBtn}</button>
+      </div>
+      <p class="auth-provider-hint" id="auth-email-hint" hidden>{copy.emailUnavail}</p>
+    </form>
+  </div>
+</div>
+
+<script is:inline define:vars={{ authCopy: copy }}>
+  (() => {
+    const state = {
+      loaded: false,
+      user: null,
+      providers: { google: false, email: false, turnstileSiteKey: '' },
+      bookmarks: new Set(),
+      pendingEmail: '',
+      cooldownSec: 0,
+      cooldownTimer: null,
+      turnstileToken: '',
+      turnstileWidgetId: null,
+    };
+
+    let turnstileLoader = null;
+    function loadTurnstileScript() {
+      if (window.turnstile) return Promise.resolve(window.turnstile);
+      if (turnstileLoader) return turnstileLoader;
+      turnstileLoader = new Promise((resolve, reject) => {
+        const s = document.createElement('script');
+        s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit';
+        s.async = true;
+        s.defer = true;
+        s.onload = () => resolve(window.turnstile);
+        s.onerror = () => reject(new Error('Failed to load Turnstile'));
+        document.head.appendChild(s);
+      });
+      return turnstileLoader;
+    }
+
+    async function mountTurnstile(containerEl, onToken) {
+      const siteKey = state.providers.turnstileSiteKey;
+      if (!siteKey || !containerEl) return null;
+      containerEl.hidden = false;
+      try {
+        const ts = await loadTurnstileScript();
+        if (!ts) return null;
+        containerEl.textContent = '';
+        return ts.render(containerEl, {
+          sitekey: siteKey,
+          theme: 'light',
+          callback: (token) => onToken(token),
+          'expired-callback': () => onToken(''),
+          'error-callback': () => onToken(''),
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    const backdrop = document.getElementById('auth-modal-backdrop');
+    const closeBtn = document.getElementById('auth-close-btn');
+    const subtitleEl = document.getElementById('auth-modal-subtitle');
+    const errEl = document.getElementById('auth-modal-error');
+    const infoEl = document.getElementById('auth-modal-info');
+    const googleBtn = document.getElementById('auth-google-btn');
+    const googleHint = document.getElementById('auth-google-hint');
+    const emailForm = document.getElementById('auth-email-form');
+    const emailInput = document.getElementById('auth-email-input');
+    const codeGroup = document.getElementById('auth-code-group');
+    const codeInput = document.getElementById('auth-code-input');
+    const changeEmailBtn = document.getElementById('auth-change-email-btn');
+    const sendCodeBtn = document.getElementById('auth-send-code-btn');
+    const verifyBtn = document.getElementById('auth-verify-btn');
+    const emailHint = document.getElementById('auth-email-hint');
+    const otpTurnstileBox = document.getElementById('auth-otp-turnstile');
+
+    function setNotice(el, msg) {
+      if (!el) return;
+      el.textContent = msg || '';
+      el.hidden = !msg;
+    }
+
+    function updateHeaderAccountUi() {
+      const loginBtn = document.getElementById('header-login-btn');
+      const userLink = document.getElementById('header-user-link');
+      const userAvatar = document.getElementById('header-user-avatar');
+      const userInitial = document.getElementById('header-user-initial');
+      const userName = document.getElementById('header-user-name');
+      if (!loginBtn || !userLink) return;
+
+      if (state.user) {
+        loginBtn.hidden = true;
+        userLink.hidden = false;
+        userLink.href = authCopy.meHref;
+        if (userName) userName.textContent = state.user.name || 'Me';
+        if (userAvatar && userInitial) {
+          if (state.user.avatarUrl) {
+            userAvatar.src = state.user.avatarUrl;
+            userAvatar.hidden = false;
+            userInitial.hidden = true;
+          } else {
+            userAvatar.hidden = true;
+            userInitial.hidden = false;
+            userInitial.textContent = (state.user.name || state.user.email || 'U').slice(0, 1).toUpperCase();
+          }
+        }
+      } else {
+        loginBtn.hidden = false;
+        userLink.hidden = true;
+      }
+    }
+
+    function updateBookmarkButtons() {
+      document.querySelectorAll('[data-bookmark-btn]').forEach((btn) => {
+        const slug = btn.getAttribute('data-bookmark-slug') || '';
+        const saved = Boolean(slug && state.bookmarks.has(slug));
+        btn.classList.toggle('is-bookmarked', saved);
+        btn.setAttribute('aria-pressed', saved ? 'true' : 'false');
+        const label = btn.querySelector('[data-bookmark-label]');
+        if (label) {
+          label.textContent = saved ? authCopy.bookmarkSaved : authCopy.bookmarkSave;
+        }
+      });
+    }
+
+    function syncProviderUi() {
+      if (googleBtn && googleHint) {
+        const hasGoogle = Boolean(state.providers.google);
+        googleBtn.classList.toggle('is-disabled', !hasGoogle);
+        googleBtn.setAttribute('aria-disabled', String(!hasGoogle));
+        googleHint.hidden = hasGoogle;
+        const returnTo = `${window.location.pathname}${window.location.search}`;
+        googleBtn.href = `/api/auth/google/start?returnTo=${encodeURIComponent(returnTo)}`;
+      }
+      if (sendCodeBtn && emailHint) {
+        const hasEmail = Boolean(state.providers.email);
+        sendCodeBtn.disabled = !hasEmail || state.cooldownSec > 0;
+        emailHint.hidden = hasEmail;
+      }
+    }
+
+    function emitAuthChange() {
+      updateHeaderAccountUi();
+      updateBookmarkButtons();
+      syncProviderUi();
+      window.dispatchEvent(
+        new CustomEvent('solaris:auth-change', {
+          detail: { user: state.user, providers: state.providers, bookmarks: Array.from(state.bookmarks) },
+        }),
+      );
+    }
+
+    async function refreshSession() {
+      try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          state.user = data.user || null;
+          state.providers = data.providers || state.providers;
+        }
+      } catch {
+        // Keep anonymous defaults silently
+      }
+
+      state.bookmarks.clear();
+      if (state.user) {
+        try {
+          const bRes = await fetch('/api/bookmarks', { cache: 'no-store' });
+          if (bRes.ok) {
+            const bData = await bRes.json();
+            (bData.slugs || []).forEach((s) => state.bookmarks.add(s));
+          }
+        } catch {
+          // Ignore bookmark preload errors
+        }
+      }
+
+      state.loaded = true;
+      emitAuthChange();
+      return state;
+    }
+
+    function openLogin(hintText) {
+      if (!backdrop) return;
+      setNotice(errEl, '');
+      setNotice(infoEl, '');
+      if (subtitleEl) subtitleEl.textContent = hintText || authCopy.subtitle;
+      syncProviderUi();
+      backdrop.hidden = false;
+      backdrop.classList.add('is-open');
+      if (state.providers.email && state.providers.turnstileSiteKey && state.turnstileWidgetId === null) {
+        mountTurnstile(otpTurnstileBox, (tok) => {
+          state.turnstileToken = tok;
+        }).then((wid) => {
+          state.turnstileWidgetId = wid;
+        });
+      }
+      setTimeout(() => {
+        if (state.providers.email) emailInput?.focus();
+      }, 40);
+    }
+
+    function closeLogin() {
+      if (!backdrop) return;
+      backdrop.classList.remove('is-open');
+      backdrop.hidden = true;
+    }
+
+    function startCooldown(seconds) {
+      if (state.cooldownTimer) clearInterval(state.cooldownTimer);
+      state.cooldownSec = seconds;
+      const tick = () => {
+        if (!sendCodeBtn) return;
+        if (state.cooldownSec <= 0) {
+          clearInterval(state.cooldownTimer);
+          state.cooldownTimer = null;
+          sendCodeBtn.textContent = authCopy.sendCode;
+          sendCodeBtn.disabled = !state.providers.email;
+          return;
+        }
+        sendCodeBtn.disabled = true;
+        sendCodeBtn.textContent = `${state.cooldownSec}${authCopy.resendPrefix}`;
+        state.cooldownSec -= 1;
+      };
+      tick();
+      state.cooldownTimer = setInterval(tick, 1000);
+    }
+
+    googleBtn?.addEventListener('click', (e) => {
+      if (!state.providers.google) {
+        e.preventDefault();
+        setNotice(errEl, authCopy.googleUnavail);
+      }
+    });
+
+    changeEmailBtn?.addEventListener('click', () => {
+      if (emailInput) emailInput.readOnly = false;
+      if (codeGroup) codeGroup.hidden = true;
+      if (verifyBtn) verifyBtn.hidden = true;
+      if (codeInput) codeInput.value = '';
+      setNotice(infoEl, '');
+      setNotice(errEl, '');
+      emailInput?.focus();
+    });
+
+    sendCodeBtn?.addEventListener('click', async () => {
+      const email = String(emailInput?.value || '').trim();
+      setNotice(errEl, '');
+      setNotice(infoEl, '');
+      if (!email) {
+        emailInput?.focus();
+        return;
+      }
+      sendCodeBtn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/email/send', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, turnstileToken: state.turnstileToken }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setNotice(errEl, data.error || 'Failed to send code.');
+          sendCodeBtn.disabled = !state.providers.email;
+          return;
+        }
+        state.pendingEmail = email;
+        if (emailInput) emailInput.readOnly = true;
+        if (codeGroup) codeGroup.hidden = false;
+        if (verifyBtn) verifyBtn.hidden = false;
+        setNotice(infoEl, authCopy.sentOk);
+        startCooldown(60);
+        codeInput?.focus();
+      } catch {
+        setNotice(errEl, 'Network error.');
+        sendCodeBtn.disabled = !state.providers.email;
+      }
+    });
+
+    emailForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (verifyBtn?.hidden) {
+        sendCodeBtn?.click();
+        return;
+      }
+      const email = String(emailInput?.value || state.pendingEmail || '').trim();
+      const code = String(codeInput?.value || '').trim();
+      setNotice(errEl, '');
+      if (!email || !code) return;
+      verifyBtn.disabled = true;
+      try {
+        const res = await fetch('/api/auth/email/verify', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, code }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          setNotice(errEl, data.error || 'Verification failed.');
+          verifyBtn.disabled = false;
+          return;
+        }
+        await refreshSession();
+        verifyBtn.disabled = false;
+        closeLogin();
+      } catch {
+        setNotice(errEl, 'Network error.');
+        verifyBtn.disabled = false;
+      }
+    });
+
+    closeBtn?.addEventListener('click', closeLogin);
+    backdrop?.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeLogin();
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && backdrop?.classList.contains('is-open')) {
+        closeLogin();
+      }
+    });
+
+    document.getElementById('header-login-btn')?.addEventListener('click', () => {
+      openLogin();
+    });
+
+    document.addEventListener('click', async (e) => {
+      const btn = e.target?.closest?.('[data-bookmark-btn]');
+      if (!btn) return;
+      const slug = btn.getAttribute('data-bookmark-slug') || '';
+      if (!slug) return;
+      if (!state.user) {
+        openLogin();
+        return;
+      }
+      const isSaved = state.bookmarks.has(slug);
+      btn.disabled = true;
+      try {
+        const res = await fetch('/api/bookmarks', {
+          method: isSaved ? 'DELETE' : 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug }),
+        });
+        if (res.ok) {
+          if (isSaved) state.bookmarks.delete(slug);
+          else state.bookmarks.add(slug);
+          updateBookmarkButtons();
+          window.dispatchEvent(
+            new CustomEvent('solaris:bookmarks-change', { detail: { slugs: Array.from(state.bookmarks) } }),
+          );
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.SolarisAuth = {
+      getState: () => state,
+      refresh: refreshSession,
+      openLogin,
+      closeLogin,
+      mountTurnstile,
+      syncBookmarks: updateBookmarkButtons,
+      async logout() {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        await refreshSession();
+      },
+      async saveToolRecord({ toolKey, title, payload }) {
+        if (!state.user) {
+          openLogin();
+          return { ok: false, authRequired: true };
+        }
+        const res = await fetch('/api/tool-records', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ toolKey, title, payload }),
+        });
+        const data = await res.json();
+        return { ok: res.ok, ...data };
+      },
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    const authErr = urlParams.get('auth_error');
+    if (authErr) {
+      urlParams.delete('auth_error');
+      const cleaned = urlParams.toString()
+        ? `${window.location.pathname}?${urlParams.toString()}`
+        : window.location.pathname;
+      history.replaceState(null, '', cleaned);
+    }
+
+    refreshSession().then(() => {
+      if (authErr) {
+        openLogin();
+        setNotice(errEl, `${authCopy.authErrPrefix}${authErr}`);
+      }
+    });
+  })();
+</script>

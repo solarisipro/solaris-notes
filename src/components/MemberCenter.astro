@@ -1,0 +1,387 @@
+---
+import { getCollection } from 'astro:content';
+import { CATEGORIES, type Lang } from '../config/site';
+import { formatNoteDate, getNotePermalink, getNoteSlug, getNotesByLang } from '../utils/notes';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+const allNotes = await getCollection('notes');
+const langNotes = getNotesByLang(allNotes, lang);
+
+const noteCatalog = Object.fromEntries(
+  langNotes.map((entry) => {
+    const slug = getNoteSlug(entry);
+    return [
+      slug,
+      {
+        slug,
+        title: entry.data.title,
+        summary: entry.data.summary,
+        categoryLabel: CATEGORIES[entry.data.category][lang],
+        cover: entry.data.cover,
+        permalink: getNotePermalink(entry),
+        date: formatNoteDate(entry.data.date),
+      },
+    ];
+  }),
+);
+
+const homeHref = isZh ? '/' : '/en/';
+const checkerHref = isZh ? '/tools/gemini-student-check/' : '/en/tools/gemini-student-check/';
+
+const copy = isZh
+  ? {
+      back: '返回全部笔记',
+      title: '我的收藏与自检记录',
+      signedOutTitle: '登录后管理你的收藏与排查记录',
+      signedOutDesc: '支持 Google 一键登录或邮箱 6 位验证码（QQ / 163 / Gmail），数据安全保存在云端。',
+      loginBtn: '立即登录 / 注册',
+      logoutBtn: '退出登录',
+      adminBadge: '管理员',
+      tabBookmarks: '我的收藏',
+      tabRecords: '自检记录',
+      emptyBookmarks: '你还没有收藏任何笔记。打开任意笔记点击右上角「收藏笔记」即可加入这里。',
+      emptyRecords: '还没有保存过 Gemini 学生认证排查记录。去自检工具勾选后点「保存本次记录」即可留档。',
+      goChecker: '前往自检工具',
+      removeBookmark: '取消收藏',
+      copyTicket: '复制申诉邮件',
+      copied: '已复制',
+      deleteRecord: '删除记录',
+      scorePrefix: '自检进度',
+      scenarioPrefix: '排查场景',
+    }
+  : {
+      back: 'Back to all notes',
+      title: 'Saved Notes & Checker Records',
+      signedOutTitle: 'Sign in to view your bookmarks and saved runs',
+      signedOutDesc: 'Use Google or a 6-digit email verification code to sync across devices.',
+      loginBtn: 'Sign in',
+      logoutBtn: 'Sign out',
+      adminBadge: 'Admin',
+      tabBookmarks: 'Bookmarks',
+      tabRecords: 'Checker Records',
+      emptyBookmarks: 'No bookmarked notes yet. Open any note and click Bookmark to save it here.',
+      emptyRecords: 'No saved Gemini Student Checker runs yet.',
+      goChecker: 'Open Checker',
+      removeBookmark: 'Remove',
+      copyTicket: 'Copy Ticket',
+      copied: 'Copied',
+      deleteRecord: 'Delete',
+      scorePrefix: 'Score',
+      scenarioPrefix: 'Scenario',
+    };
+---
+<main class="wrap member-shell">
+  <a class="permalink-back" href={homeHref}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+    <span>{copy.back}</span>
+  </a>
+
+  <section class="member-empty-card" id="member-signed-out" hidden>
+    <h1>{copy.signedOutTitle}</h1>
+    <p>{copy.signedOutDesc}</p>
+    <button type="button" class="btn btn-primary" id="member-login-trigger">{copy.loginBtn}</button>
+  </section>
+
+  <div id="member-signed-in" hidden>
+    <section class="member-profile-card">
+      <div class="member-profile-left">
+        <img class="member-avatar" id="member-avatar" src="" alt="" hidden />
+        <span class="member-avatar-fallback" id="member-avatar-fallback" hidden></span>
+        <div>
+          <div class="member-name-row">
+            <h1 id="member-name"></h1>
+            <span class="comment-badge is-admin" id="member-admin-badge" hidden>{copy.adminBadge}</span>
+          </div>
+          <p class="member-email" id="member-email"></p>
+        </div>
+      </div>
+      <div class="member-profile-actions">
+        <a class="btn btn-secondary" href={checkerHref}>{copy.goChecker}</a>
+        <button type="button" class="btn btn-secondary" id="member-logout-btn">{copy.logoutBtn}</button>
+      </div>
+    </section>
+
+    <div class="member-tabs" role="tablist">
+      <button type="button" class="filter-pill is-active" data-member-tab="bookmarks" role="tab" aria-selected="true">
+        <span>{copy.tabBookmarks}</span>
+        <span class="member-tab-count" id="member-bookmarks-count">0</span>
+      </button>
+      <button type="button" class="filter-pill" data-member-tab="records" role="tab" aria-selected="false">
+        <span>{copy.tabRecords}</span>
+        <span class="member-tab-count" id="member-records-count">0</span>
+      </button>
+    </div>
+
+    <section id="member-pane-bookmarks" class="member-pane">
+      <div class="member-grid" id="member-bookmarks-grid"></div>
+      <p class="member-empty-hint" id="member-bookmarks-empty" hidden>{copy.emptyBookmarks}</p>
+    </section>
+
+    <section id="member-pane-records" class="member-pane" hidden>
+      <div class="member-records-list" id="member-records-list"></div>
+      <p class="member-empty-hint" id="member-records-empty" hidden>{copy.emptyRecords}</p>
+    </section>
+  </div>
+</main>
+
+<script id="member-notes-catalog" type="application/json" set:html={JSON.stringify(noteCatalog)}></script>
+
+<script is:inline define:vars={{ mCopy: copy }}>
+  (() => {
+    const catalogEl = document.getElementById('member-notes-catalog');
+    const catalog = catalogEl ? JSON.parse(catalogEl.textContent || '{}') : {};
+
+    const signedOutEl = document.getElementById('member-signed-out');
+    const signedInEl = document.getElementById('member-signed-in');
+    const avatarEl = document.getElementById('member-avatar');
+    const avatarFallbackEl = document.getElementById('member-avatar-fallback');
+    const nameEl = document.getElementById('member-name');
+    const emailEl = document.getElementById('member-email');
+    const adminBadgeEl = document.getElementById('member-admin-badge');
+
+    const tabBtns = Array.from(document.querySelectorAll('[data-member-tab]'));
+    const paneBookmarks = document.getElementById('member-pane-bookmarks');
+    const paneRecords = document.getElementById('member-pane-records');
+    const bookmarksGrid = document.getElementById('member-bookmarks-grid');
+    const bookmarksEmpty = document.getElementById('member-bookmarks-empty');
+    const bookmarksCount = document.getElementById('member-bookmarks-count');
+    const recordsList = document.getElementById('member-records-list');
+    const recordsEmpty = document.getElementById('member-records-empty');
+    const recordsCount = document.getElementById('member-records-count');
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-member-tab');
+        tabBtns.forEach((b) => {
+          const active = b === btn;
+          b.classList.toggle('is-active', active);
+          b.setAttribute('aria-selected', active ? 'true' : 'false');
+        });
+        if (paneBookmarks) paneBookmarks.hidden = key !== 'bookmarks';
+        if (paneRecords) paneRecords.hidden = key !== 'records';
+      });
+    });
+
+    document.getElementById('member-login-trigger')?.addEventListener('click', () => {
+      window.SolarisAuth?.openLogin?.();
+    });
+
+    document.getElementById('member-logout-btn')?.addEventListener('click', async () => {
+      await window.SolarisAuth?.logout?.();
+    });
+
+    function renderBookmarks(slugs) {
+      if (!bookmarksGrid || !bookmarksEmpty || !bookmarksCount) return;
+      bookmarksGrid.textContent = '';
+      bookmarksCount.textContent = String(slugs.length);
+      bookmarksEmpty.hidden = slugs.length > 0;
+
+      slugs.forEach((slug) => {
+        const meta = catalog[slug];
+        const card = document.createElement('article');
+        card.className = 'member-bookmark-card';
+
+        const link = document.createElement('a');
+        link.className = 'member-bookmark-link';
+        link.href = meta ? meta.permalink : `/notes/zh/${slug}/`;
+
+        if (meta?.cover) {
+          const img = document.createElement('img');
+          img.className = 'member-bookmark-cover';
+          img.src = meta.cover;
+          img.alt = meta.title;
+          img.loading = 'lazy';
+          link.appendChild(img);
+        }
+
+        const info = document.createElement('div');
+        info.className = 'member-bookmark-info';
+
+        const topMeta = document.createElement('div');
+        topMeta.className = 'member-bookmark-meta';
+        if (meta?.categoryLabel) {
+          const cat = document.createElement('span');
+          cat.className = 'cat-tag';
+          cat.textContent = meta.categoryLabel;
+          topMeta.appendChild(cat);
+        }
+        if (meta?.date) {
+          const dt = document.createElement('span');
+          dt.className = 'detail-date';
+          dt.textContent = meta.date;
+          topMeta.appendChild(dt);
+        }
+        info.appendChild(topMeta);
+
+        const h3 = document.createElement('h3');
+        h3.textContent = meta ? meta.title : slug;
+        info.appendChild(h3);
+
+        if (meta?.summary) {
+          const sum = document.createElement('p');
+          sum.textContent = meta.summary;
+          info.appendChild(sum);
+        }
+
+        link.appendChild(info);
+        card.appendChild(link);
+
+        const foot = document.createElement('div');
+        foot.className = 'member-bookmark-foot';
+        const removeBtn = document.createElement('button');
+        removeBtn.type = 'button';
+        removeBtn.className = 'btn btn-secondary btn-sm';
+        removeBtn.textContent = mCopy.removeBookmark;
+        removeBtn.addEventListener('click', async () => {
+          removeBtn.disabled = true;
+          const res = await fetch(`/api/bookmarks?slug=${encodeURIComponent(slug)}`, { method: 'DELETE' });
+          if (res.ok) {
+            await window.SolarisAuth?.refresh?.();
+          } else {
+            removeBtn.disabled = false;
+          }
+        });
+        foot.appendChild(removeBtn);
+        card.appendChild(foot);
+        bookmarksGrid.appendChild(card);
+      });
+    }
+
+    function renderRecords(records) {
+      if (!recordsList || !recordsEmpty || !recordsCount) return;
+      recordsList.textContent = '';
+      recordsCount.textContent = String(records.length);
+      recordsEmpty.hidden = records.length > 0;
+
+      records.forEach((rec) => {
+        const card = document.createElement('article');
+        card.className = 'member-record-card';
+
+        const head = document.createElement('div');
+        head.className = 'member-record-head';
+
+        const titleWrap = document.createElement('div');
+        const h3 = document.createElement('h3');
+        h3.textContent = rec.title || 'Gemini Check Record';
+        titleWrap.appendChild(h3);
+
+        const metaLine = document.createElement('div');
+        metaLine.className = 'member-record-meta';
+        const p = rec.payload || {};
+        const scorePart = typeof p.score === 'number' ? `${mCopy.scorePrefix}: ${p.score}/5` : '';
+        const errPart = p.errorTitle ? `${mCopy.scenarioPrefix}: ${p.errorTitle}` : '';
+        const datePart = (rec.createdAt || '').slice(0, 16).replace('T', ' ');
+        metaLine.textContent = [datePart, scorePart, errPart].filter(Boolean).join(' · ');
+        titleWrap.appendChild(metaLine);
+
+        const actions = document.createElement('div');
+        actions.className = 'member-record-actions';
+
+        if (p.ticketText) {
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'btn btn-secondary btn-sm';
+          copyBtn.textContent = mCopy.copyTicket;
+          copyBtn.addEventListener('click', async () => {
+            await navigator.clipboard.writeText(p.ticketText);
+            copyBtn.textContent = mCopy.copied;
+            setTimeout(() => {
+              copyBtn.textContent = mCopy.copyTicket;
+            }, 1500);
+          });
+          actions.appendChild(copyBtn);
+        }
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-secondary btn-sm';
+        delBtn.textContent = mCopy.deleteRecord;
+        delBtn.addEventListener('click', async () => {
+          delBtn.disabled = true;
+          const res = await fetch(`/api/tool-records/${encodeURIComponent(rec.id)}`, { method: 'DELETE' });
+          if (res.ok) {
+            await loadToolRecords();
+          } else {
+            delBtn.disabled = false;
+          }
+        });
+        actions.appendChild(delBtn);
+
+        head.appendChild(titleWrap);
+        head.appendChild(actions);
+        card.appendChild(head);
+
+        if (p.ticketText) {
+          const pre = document.createElement('pre');
+          pre.className = 'member-record-ticket';
+          pre.textContent = p.ticketText;
+          card.appendChild(pre);
+        }
+
+        recordsList.appendChild(card);
+      });
+    }
+
+    async function loadToolRecords() {
+      try {
+        const res = await fetch('/api/tool-records', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+        renderRecords(data.records || []);
+      } catch {
+        // Ignore transient failure
+      }
+    }
+
+    function syncMemberView(detail) {
+      const state = detail || window.SolarisAuth?.getState?.();
+      const user = state?.user || null;
+      if (!user) {
+        if (signedOutEl) signedOutEl.hidden = false;
+        if (signedInEl) signedInEl.hidden = true;
+        return;
+      }
+
+      if (signedOutEl) signedOutEl.hidden = true;
+      if (signedInEl) signedInEl.hidden = false;
+      if (nameEl) nameEl.textContent = user.name || user.email;
+      if (emailEl) emailEl.textContent = user.email;
+      if (adminBadgeEl) adminBadgeEl.hidden = !user.isAdmin;
+
+      if (avatarEl && avatarFallbackEl) {
+        if (user.avatarUrl) {
+          avatarEl.src = user.avatarUrl;
+          avatarEl.hidden = false;
+          avatarFallbackEl.hidden = true;
+        } else {
+          avatarEl.hidden = true;
+          avatarFallbackEl.hidden = false;
+          avatarFallbackEl.textContent = (user.name || user.email || 'U').slice(0, 1).toUpperCase();
+        }
+      }
+
+      const slugs = Array.isArray(state.bookmarks)
+        ? state.bookmarks
+        : Array.from(state.bookmarks || []);
+      renderBookmarks(slugs);
+      loadToolRecords();
+    }
+
+    window.addEventListener('solaris:auth-change', (e) => syncMemberView(e.detail));
+    window.addEventListener('solaris:bookmarks-change', (e) => {
+      renderBookmarks(e.detail?.slugs || []);
+    });
+
+    const initialState = window.SolarisAuth?.getState?.();
+    if (initialState?.loaded) {
+      syncMemberView(initialState);
+    }
+  })();
+</script>

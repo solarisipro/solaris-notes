@@ -11,8 +11,10 @@ const { lang, switchLangHref, showSearch = false } = Astro.props;
 const copy = SITE.copy[lang];
 const homeHref = lang === 'en' ? '/en/' : '/';
 const checkerHref = lang === 'en' ? '/en/tools/gemini-student-check/' : '/tools/gemini-student-check/';
+const meHref = lang === 'en' ? '/en/me/' : '/me/';
 const checkerLabel = lang === 'en' ? 'Checker' : '自检工具';
 const switchLabel = lang === 'zh' ? 'EN' : '中文';
+const signInLabel = lang === 'zh' ? '登录' : 'Sign in';
 ---
 <header class="site-header">
   <div class="wrap header-inner">
@@ -71,6 +73,18 @@ const switchLabel = lang === 'zh' ? 'EN' : '中文';
           <path d="M4 4a16 16 0 0 1 16 16" />
           <circle cx="5" cy="19" r="1" />
         </svg>
+      </a>
+      <button type="button" class="nav-btn nav-btn-auth" id="header-login-btn">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        <span>{signInLabel}</span>
+      </button>
+      <a class="nav-btn nav-btn-user" id="header-user-link" href={meHref} hidden>
+        <img class="nav-user-avatar" id="header-user-avatar" src="" alt="" hidden />
+        <span class="nav-user-initial" id="header-user-initial" hidden></span>
+        <span class="nav-user-name" id="header-user-name"></span>
       </a>
     </div>
   </div>

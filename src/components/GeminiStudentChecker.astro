@@ -136,6 +136,9 @@ const ui = isZh
         },
       ],
       toTicketBtn: '去第 3 步生成英文申诉邮件',
+      saveRecordBtn: '保存本次记录',
+      savingRecordBtn: '保存中…',
+      savedRecordBtn: '已保存（去个人中心查看）',
       ticketHeading: '填 4 项信息，自动拼好 SheerID 英文申诉邮件',
       ticketHint: '全部内容仅在本地浏览器拼接。复制后前往 SheerID 官方帮助中心提交，并记得附上官方 PDF。',
       fields: {
@@ -283,6 +286,9 @@ const ui = isZh
         },
       ],
       toTicketBtn: 'Go to Step 3: Generate Ticket',
+      saveRecordBtn: 'Save Check Record',
+      savingRecordBtn: 'Saving…',
+      savedRecordBtn: 'Saved to /en/me/',
       ticketHeading: 'Fill 4 fields to generate a ready-to-send SheerID ticket',
       ticketHint: 'Assembled locally in your browser. Copy the message, open SheerID Help Center, and attach your official term-dated PDF.',
       fields: {
@@ -407,13 +413,18 @@ const ui = isZh
         <span class="status-dot is-warn" id="status-dot"></span>
         <span id="status-summary">{ui.readyWarn}</span>
       </div>
-      <a class="btn btn-primary" href={ui.officialUrl} target="_blank" rel="noopener noreferrer">
-        <span>{ui.openOfficial}</span>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M7 17 17 7" />
-          <path d="M7 7h10v10" />
-        </svg>
-      </a>
+      <div class="score-actions">
+        <a class="btn btn-primary" href={ui.officialUrl} target="_blank" rel="noopener noreferrer">
+          <span>{ui.openOfficial}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M7 17 17 7" />
+            <path d="M7 7h10v10" />
+          </svg>
+        </a>
+        <button type="button" class="btn btn-secondary" data-save-checker-record>
+          <span>{ui.saveRecordBtn}</span>
+        </button>
+      </div>
     </div>
   </section>
 
@@ -481,6 +492,9 @@ const ui = isZh
             <path d="M7 7h10v10" />
           </svg>
         </a>
+        <button type="button" class="btn btn-secondary" data-save-checker-record>
+          <span>{ui.saveRecordBtn}</span>
+        </button>
       </div>
     </div>
 
@@ -523,7 +537,7 @@ const ui = isZh
   </section>
 </main>
 
-<script define:vars={{ readyOkText: ui.readyOk, readyStage1Text: ui.readyStage1Only, readyWarnText: ui.readyWarn, copyBtnText: ui.copyTicket, copiedBtnText: ui.copiedTicket }}>
+<script define:vars={{ readyOkText: ui.readyOk, readyStage1Text: ui.readyStage1Only, readyWarnText: ui.readyWarn, copyBtnText: ui.copyTicket, copiedBtnText: ui.copiedTicket, saveBtnText: ui.saveRecordBtn, savingBtnText: ui.savingRecordBtn, savedBtnText: ui.savedRecordBtn, checkerLang: lang }}>
   (() => {
     const tabBtns = Array.from(document.querySelectorAll('[data-tool-tab]'));
     const tabPanes = Array.from(document.querySelectorAll('[data-tool-pane]'));
@@ -661,6 +675,48 @@ const ui = isZh
         ticketOutput?.select();
         document.execCommand('copy');
       }
+    });
+    const saveRecordBtns = Array.from(document.querySelectorAll('[data-save-checker-record]'));
+    saveRecordBtns.forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const checkedIds = checkInputs
+          .filter((el) => el.checked)
+          .map((el) => el.getAttribute('data-check-id'));
+        const activeErrPill = errPills.find((p) => p.classList.contains('is-active'));
+        const activeErrCard = errCards.find((c) => !c.hidden);
+        const schoolVal = (tkSchool?.value || '').trim();
+        const title = schoolVal
+          ? `Gemini ${checkerLang === 'zh' ? '排查' : 'Check'} · ${schoolVal} (${checkedIds.length}/5)`
+          : `Gemini ${checkerLang === 'zh' ? '学生认证排查' : 'Student Check'} (${checkedIds.length}/5)`;
+
+        btn.disabled = true;
+        const span = btn.querySelector('span');
+        if (span) span.textContent = savingBtnText;
+
+        try {
+          const res = await window.SolarisAuth?.saveToolRecord?.({
+            toolKey: 'gemini-student-check',
+            title,
+            payload: {
+              score: checkedIds.length,
+              checks: checkedIds,
+              errorScenario: activeErrPill?.getAttribute('data-error-pick') || '',
+              errorTitle: activeErrCard?.querySelector('h3')?.textContent || '',
+              ticketText: ticketOutput?.value || '',
+            },
+          });
+          if (res?.ok && span) {
+            span.textContent = savedBtnText;
+            setTimeout(() => {
+              span.textContent = saveBtnText;
+            }, 2500);
+          } else if (span) {
+            span.textContent = saveBtnText;
+          }
+        } finally {
+          btn.disabled = false;
+        }
+      });
     });
   })();
 </script>

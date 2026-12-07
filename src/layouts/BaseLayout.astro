@@ -3,6 +3,7 @@ import '../styles/tokens.css';
 import '../styles/global.css';
 import { ADSENSE, SITE, type Lang } from '../config/site';
 import Header from '../components/Header.astro';
+import AuthModal from '../components/AuthModal.astro';
 
 interface Props {
   title: string;
@@ -74,5 +75,6 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.siteUrl).toString() : undefin
         </nav>
       </div>
     </footer>
+    <AuthModal lang={lang} />
   </body>
 </html>

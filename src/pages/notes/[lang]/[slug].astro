@@ -3,7 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ProductCtaCard from '../../../components/ProductCtaCard.astro';
 import AdSlot from '../../../components/AdSlot.astro';
-import GiscusComments from '../../../components/GiscusComments.astro';
+import CommentsSection from '../../../components/CommentsSection.astro';
 import SourceStrip from '../../../components/SourceStrip.astro';
 import { ADSENSE, CATEGORIES, SITE, type Lang } from '../../../config/site';
 import {
@@ -50,6 +50,8 @@ const readingLabel = lang === 'zh' ? `约 ${readingMinutes} 分钟阅读` : `${r
 const takeawaysTitle = lang === 'zh' ? '核心结论' : 'Key Takeaways';
 const tocTitle = lang === 'zh' ? '目录导航' : 'On This Page';
 const takeaways = entry.data.takeaways || [];
+const slug = getNoteSlug(entry);
+const bookmarkLabel = lang === 'zh' ? '收藏笔记' : 'Bookmark';
 ---
 <BaseLayout
   title={`${entry.data.title} — ${SITE.brand} ${SITE.subBrand}`}
@@ -179,6 +181,18 @@ const takeaways = entry.data.takeaways || [];
           <p class="article-lead">{entry.data.summary}</p>
 
           <div class="detail-actions">
+            <button
+              type="button"
+              class="btn btn-secondary"
+              data-bookmark-btn
+              data-bookmark-slug={slug}
+              aria-pressed="false"
+            >
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+              </svg>
+              <span data-bookmark-label>{bookmarkLabel}</span>
+            </button>
             <button type="button" class="btn btn-secondary" id="page-copy-btn">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
@@ -214,7 +228,7 @@ const takeaways = entry.data.takeaways || [];
 
         <ProductCtaCard ctaKey={entry.data.productCta} lang={lang} />
         <AdSlot slot={ADSENSE.slots.noteBottom} lang={lang} />
-        <GiscusComments term={getNoteSlug(entry)} lang={lang} />
+        <CommentsSection slug={slug} lang={lang} />
       </article>
     </div>
   </main>

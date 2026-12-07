@@ -1,6 +1,6 @@
 ---
 import { render } from 'astro:content';
-import { CATEGORIES, GISCUS, SITE, type CategoryKey, type Lang } from '../config/site';
+import { CATEGORIES, SITE, type CategoryKey, type Lang } from '../config/site';
 import {
   findTranslation,
   formatNoteDate,
@@ -12,6 +12,7 @@ import {
 import ProductCtaCard from './ProductCtaCard.astro';
 import SourceStrip from './SourceStrip.astro';
 import AiRadarStrip from './AiRadarStrip.astro';
+import CommentsSection from './CommentsSection.astro';
 
 interface Props {
   notes: NoteEntry[];
@@ -201,6 +202,19 @@ const clientPayload = renderedNotes.map((item) => ({
       </div>
       <h2 class="detail-title" id="modal-title"></h2>
       <div class="detail-actions">
+        <button
+          type="button"
+          class="btn btn-secondary"
+          id="modal-bookmark-btn"
+          data-bookmark-btn
+          data-bookmark-slug=""
+          aria-pressed="false"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+          </svg>
+          <span data-bookmark-label>{lang === 'zh' ? '收藏笔记' : 'Bookmark'}</span>
+        </button>
         <a class="btn btn-secondary" id="modal-permalink-btn" href="#">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
@@ -223,18 +237,14 @@ const clientPayload = renderedNotes.map((item) => ({
 
       <div id="modal-body-mount"></div>
 
-      <section class="comments-box" aria-label={copy.commentsHeading}>
-        <h3>{copy.commentsHeading}</h3>
-        <p class="comments-hint">{copy.commentsNote}</p>
-        <div id="modal-giscus-mount"></div>
-      </section>
+      <CommentsSection mountId="modal-comments-root" lang={lang} />
     </div>
   </div>
 </div>
 
 <script id="notes-payload" type="application/json" set:html={JSON.stringify(clientPayload)}></script>
 
-<script define:vars={{ giscusConfig: GISCUS, giscusLang: lang === 'zh' ? 'zh-CN' : 'en', copyText: copy }}>
+<script define:vars={{ copyText: copy }}>
   (() => {
     const payloadEl = document.getElementById('notes-payload');
     if (!payloadEl) return;
@@ -299,7 +309,8 @@ const clientPayload = renderedNotes.map((item) => ({
     const copyLabel = document.getElementById('modal-copy-label');
     const langBtn = document.getElementById('modal-lang-btn');
     const bodyMount = document.getElementById('modal-body-mount');
-    const giscusMount = document.getElementById('modal-giscus-mount');
+    const commentsMount = document.getElementById('modal-comments-root');
+    const modalBookmarkBtn = document.getElementById('modal-bookmark-btn');
     const detailPane = document.getElementById('modal-detail-pane');
 
     let currentNote = null;
@@ -408,8 +419,12 @@ const clientPayload = renderedNotes.map((item) => ({
       bodyMount.appendChild(tpl.content.cloneNode(true));
       detailPane.scrollTop = 0;
 
+      if (modalBookmarkBtn) {
+        modalBookmarkBtn.setAttribute('data-bookmark-slug', note.id);
+        window.SolarisAuth?.syncBookmarks?.();
+      }
       renderSlide();
-      mountGiscus(note.id);
+      window.SolarisComments?.mount?.(commentsMount, note.id);
 
       backdrop.hidden = false;
       backdrop.classList.add('is-open');
@@ -427,7 +442,6 @@ const clientPayload = renderedNotes.map((item) => ({
       backdrop.classList.remove('is-open');
       backdrop.hidden = true;
       document.body.style.overflow = '';
-      giscusMount.innerHTML = '';
       currentNote = null;
 
       const url = new URL(window.location.href);

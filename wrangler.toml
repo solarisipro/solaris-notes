@@ -1,0 +1,12 @@
+name = "solaris-notes"
+compatibility_date = "2026-01-01"
+pages_build_output_dir = "dist"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "solaris-notes-db"
+database_id = "f1fbd707-0014-4099-9a8f-46abd547fc49"
+
+[vars]
+ADMIN_EMAIL = "solaris.ipro@gmail.com"
+RESEND_FROM = "Solaris Notes <noreply@solaris-sub.xyz>"

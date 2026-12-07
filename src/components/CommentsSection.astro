@@ -1,0 +1,386 @@
+---
+import type { Lang } from '../config/site';
+
+interface Props {
+  slug?: string;
+  lang: Lang;
+  mountId?: string;
+}
+
+const { slug = '', lang, mountId } = Astro.props;
+const isZh = lang === 'zh';
+
+const copy = isZh
+  ? {
+      heading: '讨论与留言',
+      subtitleGuest: '支持登录带头像直发，或免登录填昵称直接发表评论（先发后审）。',
+      subtitleSigned: '已登录，可直接发表评论。',
+      guestNameLabel: '你的昵称',
+      guestNamePh: '填写昵称即可发表（无需注册）',
+      signInHintBtn: '登录 / 注册账号',
+      bodyPh: '分享你的实战经验、报错或补充看法（2–2000 字）…',
+      submitBtn: '发表评论',
+      submittingBtn: '发送中…',
+      emptyText: '还没有评论，来发表第一条实用反馈吧。',
+      loadingText: '正在加载评论…',
+      guestBadge: '游客',
+      adminBadge: '作者',
+      deleteBtn: '删除',
+      confirmDelete: '确定删除这条评论吗？',
+      justNow: '刚刚',
+      minAgo: '分钟前',
+      hrAgo: '小时前',
+      dayAgo: '天前',
+    }
+  : {
+      heading: 'Discussion',
+      subtitleGuest: 'Sign in with Google/email or post directly as a guest with a nickname.',
+      subtitleSigned: 'Signed in — post your note or question below.',
+      guestNameLabel: 'Nickname',
+      guestNamePh: 'Display name (no account required)',
+      signInHintBtn: 'Sign in',
+      bodyPh: 'Share your setup, edge cases, or feedback (2–2000 chars)…',
+      submitBtn: 'Post comment',
+      submittingBtn: 'Posting…',
+      emptyText: 'No comments yet. Be the first to share a note.',
+      loadingText: 'Loading comments…',
+      guestBadge: 'Guest',
+      adminBadge: 'Author',
+      deleteBtn: 'Delete',
+      confirmDelete: 'Delete this comment?',
+      justNow: 'Just now',
+      minAgo: 'm ago',
+      hrAgo: 'h ago',
+      dayAgo: 'd ago',
+    };
+---
+<section
+  class="comments-box"
+  id={mountId}
+  data-comments-root
+  data-comments-slug={slug}
+  data-comments-lang={lang}
+  aria-label={copy.heading}
+>
+  <div class="comments-head">
+    <div>
+      <h3>{copy.heading}</h3>
+      <p class="comments-hint" data-comments-subtitle>{copy.subtitleGuest}</p>
+    </div>
+    <span class="comments-count" data-comments-count hidden></span>
+  </div>
+
+  <form class="comment-form" data-comment-form novalidate>
+    <div class="comment-guest-row" data-comment-guest-row>
+      <input
+        type="text"
+        class="comment-input"
+        data-comment-guest-name
+        maxlength="32"
+        placeholder={copy.guestNamePh}
+        aria-label={copy.guestNameLabel}
+      />
+      <button type="button" class="btn btn-secondary btn-sm" data-comment-login-btn>
+        <span>{copy.signInHintBtn}</span>
+      </button>
+    </div>
+
+    <div class="comment-user-bar" data-comment-user-bar hidden>
+      <span class="comment-user-pill" data-comment-user-label></span>
+    </div>
+
+    <!-- Honeypot field hidden from human readers -->
+    <input type="text" name="website" tabindex="-1" autocomplete="off" class="hp-field" aria-hidden="true" data-comment-hp />
+
+    <textarea
+      class="comment-textarea"
+      rows="3"
+      maxlength="2000"
+      placeholder={copy.bodyPh}
+      data-comment-body
+      required
+    ></textarea>
+
+    <div class="turnstile-box" data-comment-turnstile hidden></div>
+
+    <div class="comment-form-foot">
+      <span class="comment-feedback" data-comment-feedback role="status"></span>
+      <button type="submit" class="btn btn-primary" data-comment-submit>{copy.submitBtn}</button>
+    </div>
+  </form>
+
+  <div class="comment-list" data-comment-list>
+    <p class="comment-empty">{copy.loadingText}</p>
+  </div>
+</section>
+
+<script is:inline define:vars={{ cmtCopy: copy }}>
+  (() => {
+    const controllers = new WeakMap();
+
+    function formatTime(iso) {
+      const ts = Date.parse(iso || '');
+      if (!Number.isFinite(ts)) return '';
+      const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      if (diffMin < 2) return cmtCopy.justNow;
+      if (diffMin < 60) return `${diffMin} ${cmtCopy.minAgo}`;
+      const diffHr = Math.floor(diffMin / 60);
+      if (diffHr < 24) return `${diffHr} ${cmtCopy.hrAgo}`;
+      const diffDay = Math.floor(diffHr / 24);
+      if (diffDay < 30) return `${diffDay} ${cmtCopy.dayAgo}`;
+      return iso.slice(0, 10);
+    }
+
+    function initController(rootEl) {
+      if (controllers.has(rootEl)) return controllers.get(rootEl);
+
+      const subtitleEl = rootEl.querySelector('[data-comments-subtitle]');
+      const countEl = rootEl.querySelector('[data-comments-count]');
+      const form = rootEl.querySelector('[data-comment-form]');
+      const guestRow = rootEl.querySelector('[data-comment-guest-row]');
+      const guestInput = rootEl.querySelector('[data-comment-guest-name]');
+      const loginBtn = rootEl.querySelector('[data-comment-login-btn]');
+      const userBar = rootEl.querySelector('[data-comment-user-bar]');
+      const userLabel = rootEl.querySelector('[data-comment-user-label]');
+      const hpInput = rootEl.querySelector('[data-comment-hp]');
+      const bodyInput = rootEl.querySelector('[data-comment-body]');
+      const turnstileBox = rootEl.querySelector('[data-comment-turnstile]');
+      const feedbackEl = rootEl.querySelector('[data-comment-feedback]');
+      const submitBtn = rootEl.querySelector('[data-comment-submit]');
+      const listEl = rootEl.querySelector('[data-comment-list]');
+
+      const ctx = {
+        slug: rootEl.getAttribute('data-comments-slug') || '',
+        turnstileToken: '',
+        turnstileWidgetId: null,
+      };
+
+      function syncAuthUi() {
+        const auth = window.SolarisAuth?.getState?.();
+        const user = auth?.user || null;
+        if (user) {
+          if (guestRow) guestRow.hidden = true;
+          if (userBar) userBar.hidden = false;
+          if (userLabel) userLabel.textContent = user.name || user.email;
+          if (subtitleEl) subtitleEl.textContent = cmtCopy.subtitleSigned;
+          if (turnstileBox) turnstileBox.hidden = true;
+        } else {
+          if (guestRow) guestRow.hidden = false;
+          if (userBar) userBar.hidden = true;
+          if (subtitleEl) subtitleEl.textContent = cmtCopy.subtitleGuest;
+          if (auth?.providers?.turnstileSiteKey && turnstileBox && ctx.turnstileWidgetId === null) {
+            window.SolarisAuth.mountTurnstile(turnstileBox, (tok) => {
+              ctx.turnstileToken = tok;
+            }).then((wid) => {
+              ctx.turnstileWidgetId = wid;
+            });
+          }
+        }
+      }
+
+      function renderComments(comments) {
+        if (!listEl) return;
+        listEl.textContent = '';
+        if (countEl) {
+          countEl.textContent = String(comments.length);
+          countEl.hidden = comments.length === 0;
+        }
+
+        if (!comments.length) {
+          const p = document.createElement('p');
+          p.className = 'comment-empty';
+          p.textContent = cmtCopy.emptyText;
+          listEl.appendChild(p);
+          return;
+        }
+
+        comments.forEach((c) => {
+          const item = document.createElement('article');
+          item.className = 'comment-item';
+          item.setAttribute('data-comment-id', c.id);
+
+          const head = document.createElement('div');
+          head.className = 'comment-item-head';
+
+          const authorWrap = document.createElement('div');
+          authorWrap.className = 'comment-author-wrap';
+
+          if (c.authorAvatar) {
+            const img = document.createElement('img');
+            img.className = 'comment-avatar';
+            img.src = c.authorAvatar;
+            img.alt = '';
+            img.loading = 'lazy';
+            authorWrap.appendChild(img);
+          } else {
+            const avatarFallback = document.createElement('span');
+            avatarFallback.className = 'comment-avatar-fallback';
+            avatarFallback.textContent = (c.authorName || 'G').slice(0, 1).toUpperCase();
+            authorWrap.appendChild(avatarFallback);
+          }
+
+          const nameSpan = document.createElement('strong');
+          nameSpan.className = 'comment-author-name';
+          nameSpan.textContent = c.authorName || cmtCopy.guestBadge;
+          authorWrap.appendChild(nameSpan);
+
+          if (c.isAdminAuthor) {
+            const badge = document.createElement('span');
+            badge.className = 'comment-badge is-admin';
+            badge.textContent = cmtCopy.adminBadge;
+            authorWrap.appendChild(badge);
+          } else if (c.isGuest) {
+            const badge = document.createElement('span');
+            badge.className = 'comment-badge';
+            badge.textContent = cmtCopy.guestBadge;
+            authorWrap.appendChild(badge);
+          }
+
+          const rightMeta = document.createElement('div');
+          rightMeta.className = 'comment-item-meta';
+
+          const timeEl = document.createElement('time');
+          timeEl.className = 'comment-time';
+          timeEl.setAttribute('datetime', c.createdAt || '');
+          timeEl.textContent = formatTime(c.createdAt);
+          rightMeta.appendChild(timeEl);
+
+          if (c.canDelete) {
+            const delBtn = document.createElement('button');
+            delBtn.type = 'button';
+            delBtn.className = 'comment-del-btn';
+            delBtn.textContent = cmtCopy.deleteBtn;
+            delBtn.addEventListener('click', async () => {
+              if (!window.confirm(cmtCopy.confirmDelete)) return;
+              delBtn.disabled = true;
+              try {
+                const res = await fetch(`/api/comments/${encodeURIComponent(c.id)}`, { method: 'DELETE' });
+                if (res.ok) {
+                  await loadComments();
+                } else {
+                  delBtn.disabled = false;
+                }
+              } catch {
+                delBtn.disabled = false;
+              }
+            });
+            rightMeta.appendChild(delBtn);
+          }
+
+          head.appendChild(authorWrap);
+          head.appendChild(rightMeta);
+
+          const bodyP = document.createElement('p');
+          bodyP.className = 'comment-item-body';
+          bodyP.textContent = c.body || '';
+
+          item.appendChild(head);
+          item.appendChild(bodyP);
+          listEl.appendChild(item);
+        });
+      }
+
+      async function loadComments() {
+        if (!ctx.slug || !listEl) return;
+        try {
+          const res = await fetch(`/api/comments?slug=${encodeURIComponent(ctx.slug)}`, { cache: 'no-store' });
+          if (!res.ok) return;
+          const data = await res.json();
+          renderComments(data.comments || []);
+        } catch {
+          // Leave existing state quietly
+        }
+      }
+
+      loginBtn?.addEventListener('click', () => {
+        window.SolarisAuth?.openLogin?.();
+      });
+
+      form?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!ctx.slug) return;
+        const user = window.SolarisAuth?.getState?.()?.user || null;
+        const guestName = String(guestInput?.value || '').trim();
+        const body = String(bodyInput?.value || '').trim();
+        if (feedbackEl) feedbackEl.textContent = '';
+
+        if (!user && !guestName) {
+          guestInput?.focus();
+          return;
+        }
+        if (body.length < 2) {
+          bodyInput?.focus();
+          return;
+        }
+
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = cmtCopy.submittingBtn;
+        }
+
+        try {
+          const res = await fetch('/api/comments', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              slug: ctx.slug,
+              guestName,
+              body,
+              website: hpInput?.value || '',
+              turnstileToken: ctx.turnstileToken,
+            }),
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            if (feedbackEl) feedbackEl.textContent = data.error || 'Failed to post.';
+            return;
+          }
+          if (bodyInput) bodyInput.value = '';
+          if (ctx.turnstileWidgetId !== null && window.turnstile) {
+            window.turnstile.reset(ctx.turnstileWidgetId);
+            ctx.turnstileToken = '';
+          }
+          await loadComments();
+        } catch {
+          if (feedbackEl) feedbackEl.textContent = 'Network error.';
+        } finally {
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = cmtCopy.submitBtn;
+          }
+        }
+      });
+
+      window.addEventListener('solaris:auth-change', () => {
+        syncAuthUi();
+        if (ctx.slug) loadComments();
+      });
+
+      const controller = {
+        mountSlug(nextSlug) {
+          ctx.slug = nextSlug || '';
+          if (feedbackEl) feedbackEl.textContent = '';
+          syncAuthUi();
+          if (ctx.slug) loadComments();
+        },
+      };
+
+      controllers.set(rootEl, controller);
+      syncAuthUi();
+      if (ctx.slug) loadComments();
+      return controller;
+    }
+
+    document.querySelectorAll('[data-comments-root]').forEach((el) => {
+      initController(el);
+    });
+
+    window.SolarisComments = {
+      mount(rootEl, slug) {
+        if (!rootEl) return;
+        const ctrl = initController(rootEl);
+        ctrl.mountSlug(slug);
+      },
+    };
+  })();
+</script>

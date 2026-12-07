@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import MemberCenter from '../components/MemberCenter.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title={`我的收藏与记录 — ${SITE.brand} ${SITE.subBrand}`}
+  description="管理你在 Solaris Notes 收藏的双语笔记与保存的 Gemini 学生认证排查记录。"
+  lang="zh"
+  canonicalPath="/me/"
+  switchLangHref="/en/me/"
+>
+  <MemberCenter lang="zh" />
+</BaseLayout>
