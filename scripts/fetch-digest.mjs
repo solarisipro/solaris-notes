@@ -332,7 +332,7 @@ async function synthesizeWithGemini(item) {
     '  * tags: 3 concise tags.',
     '  * takeaways: exactly 3 crisp one-line takeaways for the visual card.',
     '  * slideCaptions: exactly 3 captions (cover, key debate breakdown, actionable checklist).',
-    '  * markdown: 3 short sections using "## " headings: (1) Why people are debating this / 大家在争什么, (2) Trade-offs & patterns from the thread / 主流观点与方案对比, (3) Actionable checklist for indie builders / 给独立开发者的可执行清单. Keep factual to the provided discussion; NEVER invent URLs or fake benchmarks; NEVER mention any Chinese domestic ICP/store domains.',
+    '  * markdown: comprehensive, practical playbook (700-1200 chars in zh, equivalent depth in en) using "## " headings: (1) Quick Diagnostic Table in Markdown (`| Symptom / 现象 | Root Cause / 原因 | Verified Fix / 已验证解法 | Trade-offs / 注意事项 |`), (2) Step-by-step verified solutions from the community (include concrete paths, commands, parameters, or copyable templates — never vague advice like "be careful" without telling how), (3) Verification & checklist (how to confirm it worked + edge cases). Keep strictly factual to the provided discussion; NEVER invent URLs or fake benchmarks; NEVER mention any Chinese domestic ICP/store domains.',
     '',
     'SOURCE DATA:',
     `Source: ${item.sourceLabelEn} (${item.sourceUrl})`,

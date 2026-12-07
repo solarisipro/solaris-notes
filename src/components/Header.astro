@@ -10,6 +10,8 @@ interface Props {
 const { lang, switchLangHref, showSearch = false } = Astro.props;
 const copy = SITE.copy[lang];
 const homeHref = lang === 'en' ? '/en/' : '/';
+const checkerHref = lang === 'en' ? '/en/tools/gemini-student-check/' : '/tools/gemini-student-check/';
+const checkerLabel = lang === 'en' ? 'Checker' : '自检工具';
 const switchLabel = lang === 'zh' ? 'EN' : '中文';
 ---
 <header class="site-header">
@@ -41,6 +43,13 @@ const switchLabel = lang === 'zh' ? 'EN' : '中文';
     )}
 
     <div class="header-actions">
+      <a class="nav-btn" href={checkerHref}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 11l3 3L22 4" />
+          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+        </svg>
+        <span>{checkerLabel}</span>
+      </a>
       <a class="nav-btn" href={switchLangHref} title={copy.switchTranslation}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10" />

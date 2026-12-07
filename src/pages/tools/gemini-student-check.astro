@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import GeminiStudentChecker from '../../components/GeminiStudentChecker.astro';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title={`Gemini 学生认证自检与工单工作台 — ${SITE.brand} ${SITE.subBrand}`}
+  description="纯前端本机运行的 Google Gemini 学生认证资格预检、地区/家庭组排查与 SheerID 英文申诉工单生成器。"
+  lang="zh"
+  canonicalPath="/tools/gemini-student-check/"
+  switchLangHref="/en/tools/gemini-student-check/"
+>
+  <GeminiStudentChecker lang="zh" />
+</BaseLayout>

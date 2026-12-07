@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import GeminiStudentChecker from '../../../components/GeminiStudentChecker.astro';
+import { SITE } from '../../../config/site';
+---
+<BaseLayout
+  title={`Gemini Student Verification Checker — ${SITE.brand} ${SITE.subBrand}`}
+  description="Client-side preflight checker for Google Gemini student offer eligibility, Google Play region conflicts, and SheerID support ticket generation."
+  lang="en"
+  canonicalPath="/en/tools/gemini-student-check/"
+  switchLangHref="/tools/gemini-student-check/"
+>
+  <GeminiStudentChecker lang="en" />
+</BaseLayout>
