@@ -1,0 +1,126 @@
+{
+  "updatedAt": "2026-12-07T09:13:09.956Z",
+  "sourcesCount": 5,
+  "items": [
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/7/llm-ui-smells/",
+      "publishedAt": "2026-12-07T05:33:18.000Z",
+      "zh": {
+        "title": "大模型UI生成的常见异味与防范指南",
+        "summary": "识别并避免使用AI生成UI界面时常出现的套路化文本和设计缺陷。"
+      },
+      "en": {
+        "title": "LLM UI Smells & How to Avoid Them",
+        "summary": "Learn to identify and avoid the common patterns and tells of LLM-generated UI design and text."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9j",
+      "source": "Lobste.rs",
+      "tag": "industry",
+      "url": "https://carette.xyz/posts/intel_xe3_vs_apple_m2_bf16_gap/",
+      "publishedAt": "2026-12-06T11:46:49.000Z",
+      "zh": {
+        "title": "Intel Xe3与Apple M2的bfloat16性能差距",
+        "summary": "技术社群对比分析了Intel Xe3和Apple M2在bfloat16处理上的表现差距。"
+      },
+      "en": {
+        "title": "Intel Xe3 vs Apple M2 bfloat16 gap",
+        "summary": "Discussion and community analysis comparing the bfloat16 performance gap between Intel Xe3 and Apple M2."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9v",
+      "source": "OpenAI",
+      "tag": "industry",
+      "url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
+      "publishedAt": "2026-12-05T09:00:00.000Z",
+      "zh": {
+        "title": "OpenAI与Anthropic就密码学进展发表联合声明",
+        "summary": "两家公司指出在线加密存在脆弱性，并支持加速采用NIST后量子标准。"
+      },
+      "en": {
+        "title": "Joint statement from OpenAI and Anthropic on cryptography advances",
+        "summary": "OpenAI and Anthropic highlight online crypto weaknesses and urge faster adoption of NIST post-quantum standards."
+      }
+    },
+    {
+      "id": "hn-aHR0cHM6Ly9u",
+      "source": "HN",
+      "tag": "industry",
+      "url": "https://news.ycombinator.com/item?id=50787397",
+      "publishedAt": "2026-12-06T20:29:13Z",
+      "zh": {
+        "title": "美国国家安全局考虑限制AI驱动的密码学研究",
+        "summary": "NSA正在权衡是否对人工智能辅助的密码学相关工作实施监管限制。"
+      },
+      "en": {
+        "title": "NSA weighing restrictions on AI-powered cryptography work",
+        "summary": "Reports indicate the NSA is considering restrictions on AI-assisted cryptography research and development."
+      }
+    },
+    {
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "oss",
+      "url": "https://github.com/larpcity/larp",
+      "publishedAt": "2026-12-05T11:09:19Z",
+      "zh": {
+        "title": "Xbox Series至Windows的D3D12兼容层开源",
+        "summary": "开源项目larp发布Xbox Series到Windows D3D12兼容层源码，基于GPL-3.0协议。"
+      },
+      "en": {
+        "title": "Xbox Series to Windows D3D12 compatibility layer source released",
+        "summary": "The larp project releases open-source GPL-3.0 code for an Xbox Series to Windows D3D12 compatibility layer."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/6/datasette-apps/",
+      "publishedAt": "2026-12-06T21:40:29.000Z",
+      "zh": {
+        "title": "Datasette Apps：基于数据构建自定义HTML与JS应用",
+        "summary": "Datasette推出新功能，允许在沙盒中直接围绕数据库构建定制化Web应用。"
+      },
+      "en": {
+        "title": "Datasette Apps: build custom HTML+JS apps against your data",
+        "summary": "Datasette introduces apps allowing developers to build custom sandboxed HTML and JS applications on data."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9v",
+      "source": "OpenAI",
+      "tag": "industry",
+      "url": "https://openai.com/index/expanding-ai-access-california-government",
+      "publishedAt": "2026-12-04T16:00:00.000Z",
+      "zh": {
+        "title": "OpenAI扩大加州公职人员的AI访问权限",
+        "summary": "符合条件的加州公共机构可免费获得ChatGPT Enterprise平台费并享受半价用量。"
+      },
+      "en": {
+        "title": "Expanding AI access for California’s public servants",
+        "summary": "Eligible California agencies get ChatGPT Enterprise with zero monthly platform fees and 50% usage discounts."
+      }
+    },
+    {
+      "id": "hn-aHR0cHM6Ly9u",
+      "source": "HN",
+      "tag": "tool",
+      "url": "https://news.ycombinator.com/item?id=50788769",
+      "publishedAt": "2026-12-06T22:53:09Z",
+      "zh": {
+        "title": "Claude准备错误报告时会消耗用户自己的Token",
+        "summary": "开发者发现Claude在为Anthropic生成错误报告时会扣除用户自身的Token额度。"
+      },
+      "en": {
+        "title": "Claude now burns your own tokens preparing bug reports for Anthropic",
+        "summary": "Users note that Claude consumes personal token quotas when compiling bug reports for Anthropic."
+      }
+    }
+  ]
+}

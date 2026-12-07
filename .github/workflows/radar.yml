@@ -1,0 +1,62 @@
+name: AI Radar Live Feed (Every 2h)
+
+on:
+  schedule:
+    - cron: '15 */2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: solaris-notes-radar-data
+  cancel-in-progress: true
+
+permissions:
+  contents: write
+
+jobs:
+  radar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Fetch live AI radar JSON
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          node scripts/fetch-radar.mjs --out /tmp/radar.json
+          node -e "
+            const fs = require('node:fs');
+            const raw = fs.readFileSync('/tmp/radar.json', 'utf8');
+            if (/vendorakit|云创|\bICP\b|yunti/i.test(raw)) {
+              throw new Error('Redline term detected in radar.json');
+            }
+            const data = JSON.parse(raw);
+            if (!Array.isArray(data.items) || data.items.length < 1) {
+              throw new Error('radar.json contains zero items');
+            }
+            console.log('Validated radar.json items:', data.items.length);
+          "
+
+      - name: Publish radar.json to radar-data branch
+        run: |
+          ORIGIN_URL="$(git remote get-url origin)"
+          mkdir -p /tmp/radar-branch
+          cp /tmp/radar.json /tmp/radar-branch/radar.json
+          cd /tmp/radar-branch
+          git init
+          git checkout -B radar-data
+          git config user.name "solaris-notes-bot"
+          git config user.email "solaris.ipro@gmail.com"
+          git add radar.json
+          git commit -m "chore(radar): update live AI radar ($(date -u +%Y-%m-%dT%H:%M:%SZ))"
+          git remote add origin "$ORIGIN_URL"
+          git push --force origin radar-data

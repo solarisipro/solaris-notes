@@ -1,0 +1,508 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+import type { Lang } from '../config/site';
+
+interface RadarText {
+  title: string;
+  summary: string;
+}
+
+interface RadarItem {
+  id: string;
+  source: string;
+  tag: string;
+  url: string;
+  publishedAt: string;
+  zh: RadarText;
+  en: RadarText;
+}
+
+interface RadarPayload {
+  updatedAt: string;
+  sourcesCount?: number;
+  items: RadarItem[];
+}
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const RADAR_REMOTE_URL = 'https://raw.githubusercontent.com/solarisipro/solaris-notes/radar-data/radar.json';
+const COLLAPSED_COUNT = 4;
+
+let initialPayload: RadarPayload = { updatedAt: '', items: [] };
+try {
+  const radarPath = path.resolve(process.cwd(), 'public', 'radar.json');
+  if (fs.existsSync(radarPath)) {
+    const parsed = JSON.parse(fs.readFileSync(radarPath, 'utf8'));
+    if (parsed && Array.isArray(parsed.items)) {
+      initialPayload = parsed;
+    }
+  }
+} catch {
+  initialPayload = { updatedAt: '', items: [] };
+}
+
+const items = initialPayload.items || [];
+const initialUpdatedAt = initialPayload.updatedAt || '';
+
+const copy = lang === 'zh'
+  ? {
+      heading: 'AI 实时雷达',
+      subtitle: '每 2 小时同步官方博客、HN 与 GitHub 新星',
+      expandPrefix: '展开全部',
+      collapse: '收起',
+      justNow: '刚刚更新',
+      minutesAgo: '分钟前',
+      hoursAgo: '小时前',
+      daysAgo: '天前',
+    }
+  : {
+      heading: 'Live AI Radar',
+      subtitle: 'Synced every 2h from AI labs, HN & rising repos',
+      expandPrefix: 'Show all',
+      collapse: 'Collapse',
+      justNow: 'Just updated',
+      minutesAgo: 'm ago',
+      hoursAgo: 'h ago',
+      daysAgo: 'd ago',
+    };
+
+function formatInitialTime(iso: string): string {
+  if (!iso) return '';
+  const ts = Date.parse(iso);
+  if (!Number.isFinite(ts)) return '';
+  const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+  if (diffMin < 2) return copy.justNow;
+  if (diffMin < 60) return lang === 'zh' ? `${diffMin} ${copy.minutesAgo}` : `${diffMin}${copy.minutesAgo}`;
+  const diffHours = Math.floor(diffHoursOrMin(diffMin));
+  if (diffHours < 24) return lang === 'zh' ? `${diffHours} ${copy.hoursAgo}` : `${diffHours}${copy.hoursAgo}`;
+  const diffDays = Math.floor(diffHours / 24);
+  return lang === 'zh' ? `${diffDays} ${copy.daysAgo}` : `${diffDays}${copy.daysAgo}`;
+}
+
+function diffHoursOrMin(diffMin: number): number {
+  return diffMin / 60;
+}
+---
+<section
+  class="radar-strip"
+  id="ai-radar-strip"
+  aria-label={copy.heading}
+  hidden={items.length === 0}
+  data-lang={lang}
+  data-updated-at={initialUpdatedAt}
+>
+  <div class="radar-head">
+    <div class="radar-title-group">
+      <span class="radar-dot" aria-hidden="true"></span>
+      <h2 class="radar-heading">{copy.heading}</h2>
+      <span class="radar-sub">{copy.subtitle}</span>
+    </div>
+    <div class="radar-actions">
+      <time class="radar-time" id="radar-updated-label" datetime={initialUpdatedAt}>
+        {formatInitialTime(initialUpdatedAt)}
+      </time>
+      <button
+        type="button"
+        class="radar-toggle"
+        id="radar-toggle-btn"
+        aria-expanded="false"
+        hidden={items.length <= COLLAPSED_COUNT}
+      >
+        {`${copy.expandPrefix} (${items.length})`}
+      </button>
+    </div>
+  </div>
+
+  <ul class="radar-list" id="radar-list" data-expanded="false">
+    {items.map((item, idx) => {
+      const content = lang === 'zh' ? item.zh : item.en;
+      const isHidden = idx >= COLLAPSED_COUNT;
+      return (
+        <li class={`radar-item${isHidden ? ' is-extra' : ''}`}>
+          <a
+            class="radar-link"
+            href={item.url}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <span class="radar-source">{item.source}</span>
+            <span class="radar-main">
+              <span class="radar-item-title">{content?.title || ''}</span>
+              {content?.summary && (
+                <span class="radar-item-summary">{content.summary}</span>
+              )}
+            </span>
+            <svg
+              class="radar-arrow"
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="1.6"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M7 17 17 7" />
+              <path d="M7 7h10v10" />
+            </svg>
+          </a>
+        </li>
+      );
+    })}
+  </ul>
+</section>
+
+<script define:vars={{ RADAR_REMOTE_URL, COLLAPSED_COUNT, lang, copy }}>
+  (() => {
+    const strip = document.getElementById('ai-radar-strip');
+    const list = document.getElementById('radar-list');
+    const timeEl = document.getElementById('radar-updated-label');
+    const toggleBtn = document.getElementById('radar-toggle-btn');
+    if (!strip || !list || !timeEl || !toggleBtn) return;
+
+    let expanded = false;
+    let totalCount = list.querySelectorAll('.radar-item').length;
+
+    function formatRelative(iso) {
+      if (!iso) return '';
+      const ts = Date.parse(iso);
+      if (!Number.isFinite(ts)) return '';
+      const diffMin = Math.max(0, Math.floor((Date.now() - ts) / 60000));
+      if (diffMin < 2) return copy.justNow;
+      if (diffMin < 60) return lang === 'zh' ? `${diffMin} ${copy.minutesAgo}` : `${diffMin}${copy.minutesAgo}`;
+      const diffHours = Math.floor(diffMin / 60);
+      if (diffHours < 24) return lang === 'zh' ? `${diffHours} ${copy.hoursAgo}` : `${diffHours}${copy.hoursAgo}`;
+      const diffDays = Math.floor(diffHours / 24);
+      return lang === 'zh' ? `${diffDays} ${copy.daysAgo}` : `${diffDays}${copy.daysAgo}`;
+    }
+
+    function updateToggleUi() {
+      toggleBtn.hidden = totalCount <= COLLAPSED_COUNT;
+      toggleBtn.setAttribute('aria-expanded', String(expanded));
+      list.dataset.expanded = String(expanded);
+      toggleBtn.textContent = expanded ? copy.collapse : `${copy.expandPrefix} (${totalCount})`;
+    }
+
+    toggleBtn.addEventListener('click', () => {
+      expanded = !expanded;
+      updateToggleUi();
+    });
+
+    function createArrowSvg() {
+      const svgNS = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(svgNS, 'svg');
+      svg.setAttribute('class', 'radar-arrow');
+      svg.setAttribute('width', '14');
+      svg.setAttribute('height', '14');
+      svg.setAttribute('viewBox', '0 0 24 24');
+      svg.setAttribute('fill', 'none');
+      svg.setAttribute('stroke', 'currentColor');
+      svg.setAttribute('stroke-width', '1.6');
+      svg.setAttribute('stroke-linecap', 'round');
+      svg.setAttribute('stroke-linejoin', 'round');
+      svg.setAttribute('aria-hidden', 'true');
+      const p1 = document.createElementNS(svgNS, 'path');
+      p1.setAttribute('d', 'M7 17 17 7');
+      const p2 = document.createElementNS(svgNS, 'path');
+      p2.setAttribute('d', 'M7 7h10v10');
+      svg.appendChild(p1);
+      svg.appendChild(p2);
+      return svg;
+    }
+
+    function renderItems(items, updatedAt) {
+      list.textContent = '';
+      items.forEach((item, idx) => {
+        const localized = lang === 'zh' ? item.zh : item.en;
+        if (!localized?.title || !item.url) return;
+        const li = document.createElement('li');
+        li.className = `radar-item${idx >= COLLAPSED_COUNT ? ' is-extra' : ''}`;
+
+        const a = document.createElement('a');
+        a.className = 'radar-link';
+        a.href = item.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+
+        const sourceSpan = document.createElement('span');
+        sourceSpan.className = 'radar-source';
+        sourceSpan.textContent = item.source || 'AI';
+
+        const mainSpan = document.createElement('span');
+        mainSpan.className = 'radar-main';
+
+        const titleSpan = document.createElement('span');
+        titleSpan.className = 'radar-item-title';
+        titleSpan.textContent = localized.title;
+        mainSpan.appendChild(titleSpan);
+
+        if (localized.summary) {
+          const sumSpan = document.createElement('span');
+          sumSpan.className = 'radar-item-summary';
+          sumSpan.textContent = localized.summary;
+          mainSpan.appendChild(sumSpan);
+        }
+
+        a.appendChild(sourceSpan);
+        a.appendChild(mainSpan);
+        a.appendChild(createArrowSvg());
+        li.appendChild(a);
+        list.appendChild(li);
+      });
+
+      totalCount = list.querySelectorAll('.radar-item').length;
+      if (totalCount > 0) {
+        strip.hidden = false;
+      }
+      if (updatedAt) {
+        strip.dataset.updatedAt = updatedAt;
+        timeEl.setAttribute('datetime', updatedAt);
+        timeEl.textContent = formatRelative(updatedAt);
+      }
+      updateToggleUi();
+    }
+
+    const currentIso = strip.dataset.updatedAt || '';
+    if (currentIso) {
+      timeEl.textContent = formatRelative(currentIso);
+    }
+
+    async function syncLiveRadar() {
+      try {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
+        const res = await fetch(RADAR_REMOTE_URL, { cache: 'no-store', signal: controller.signal });
+        clearTimeout(timer);
+        if (!res.ok) return;
+        const payload = await res.json();
+        if (!payload || !Array.isArray(payload.items) || payload.items.length === 0) return;
+
+        const remoteTs = Date.parse(payload.updatedAt || '');
+        const localTs = Date.parse(strip.dataset.updatedAt || '');
+        const shouldReplace =
+          totalCount === 0 || (Number.isFinite(remoteTs) && (!Number.isFinite(localTs) || remoteTs > localTs));
+
+        if (shouldReplace) {
+          renderItems(payload.items, payload.updatedAt);
+        }
+      } catch {
+        // Keep SSR snapshot silently on timeout/offline
+      }
+    }
+
+    syncLiveRadar();
+  })();
+</script>
+
+<style is:global>
+  .radar-strip {
+    margin: 0 0 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+  }
+
+  .radar-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 16px;
+    border-bottom: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+
+  .radar-title-group {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .radar-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--success);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 3px var(--success-soft);
+  }
+
+  .radar-heading {
+    margin: 0;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+  }
+
+  .radar-sub {
+    font-size: 12px;
+    color: var(--text-tertiary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .radar-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .radar-time {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--text-tertiary);
+    white-space: nowrap;
+  }
+
+  .radar-toggle {
+    height: 26px;
+    padding: 0 10px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 12px;
+    font-weight: 500;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+
+  .radar-toggle:hover {
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-color: transparent;
+  }
+
+  .radar-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .radar-list[data-expanded='false'] .radar-item.is-extra {
+    display: none;
+  }
+
+  .radar-item {
+    border-bottom: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+  }
+
+  .radar-item:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .radar-list[data-expanded='false'] .radar-item:nth-child(3),
+  .radar-list[data-expanded='false'] .radar-item:nth-child(4),
+  .radar-list[data-expanded='true'] .radar-item:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+
+  .radar-link {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 11px 16px;
+    color: inherit;
+    text-decoration: none;
+    transition: background-color 150ms ease-out;
+  }
+
+  .radar-link:hover {
+    background: var(--bg-subtle);
+    text-decoration: none;
+  }
+
+  .radar-source {
+    flex-shrink: 0;
+    margin-top: 2px;
+    padding: 2px 7px;
+    border-radius: var(--r-control);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 11px;
+    font-weight: 600;
+    font-family: var(--font-mono);
+    line-height: 1.4;
+  }
+
+  .radar-main {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  .radar-item-title {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+    line-height: 1.4;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .radar-item-summary {
+    font-size: 12px;
+    color: var(--text-secondary);
+    line-height: 1.45;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .radar-arrow {
+    flex-shrink: 0;
+    margin-top: 3px;
+    color: var(--text-tertiary);
+    transition: transform 150ms ease-out, color 150ms ease-out;
+  }
+
+  .radar-link:hover .radar-arrow {
+    color: var(--primary);
+    transform: translate(1px, -1px);
+  }
+
+  @media (max-width: 820px) {
+    .radar-sub {
+      display: none;
+    }
+
+    .radar-list {
+      grid-template-columns: 1fr;
+    }
+
+    .radar-item {
+      border-right: 0;
+    }
+
+    .radar-list[data-expanded='false'] .radar-item:nth-child(3) {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .radar-list[data-expanded='true'] .radar-item:nth-last-child(2) {
+      border-bottom: 1px solid var(--border);
+    }
+
+    .radar-list[data-expanded='true'] .radar-item:last-child {
+      border-bottom: 0;
+    }
+  }
+</style>

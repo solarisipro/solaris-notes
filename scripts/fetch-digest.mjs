@@ -1,59 +1,56 @@
 #!/usr/bin/env node
 /**
- * Fetch high-signal community discussions (HN, Reddit, GitHub Trending),
- * synthesize bilingual Solaris Notes playbooks via Gemini 2.5 Flash,
- * and generate cover/slide PNGs.
+ * Fetch high-signal AI & indie-dev discussions (HN, AI RSS, GitHub 4-day rising)
+ * or a single breaking URL (--url), synthesize bilingual Solaris Notes playbooks
+ * via Gemini, and generate cover/slide PNGs.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import {
+  PROHIBITED_PATTERN,
+  fetchAiRssFeeds,
+  fetchGitHubTrending,
+  fetchHackerNews,
+  fetchJson,
+  fetchSingleUrlCandidate,
+  loadLocalEnv,
+  truncate,
+} from './lib/sources.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const NOTES_DIR = path.join(ROOT, 'src', 'content', 'notes');
 const HISTORY_PATH = path.join(ROOT, 'scripts', 'digest-history.json');
 
-const USER_AGENT = 'solaris-notes-digest/1.0 (https://notes.solaris-sub.xyz)';
-const PROHIBITED_PATTERN = /vendorakit|云创|\bICP\b|yunti/i;
 const SUBREDDITS = ['SideProject', 'SaaS', 'LocalLLaMA', 'webdev'];
-
-function loadLocalEnv() {
-  for (const filename of ['.env.local', '.env']) {
-    const filePath = path.join(ROOT, filename);
-    if (!fs.existsSync(filePath)) continue;
-    const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
-    for (const rawLine of lines) {
-      const line = rawLine.trim();
-      if (!line || line.startsWith('#')) continue;
-      const eq = line.indexOf('=');
-      if (eq === -1) continue;
-      const key = line.slice(0, eq).trim();
-      let val = line.slice(eq + 1).trim();
-      if ((val.startsWith('"') && val.endsWith('"')) || (val.startsWith("'") && val.endsWith("'"))) {
-        val = val.slice(1, -1);
-      }
-      if (key && !(key in process.env)) {
-        process.env[key] = val;
-      }
-    }
-  }
-}
 
 function parseArgs(argv) {
   const opts = {
     dryRun: false,
-    count: 2,
-    sources: ['hn', 'reddit', 'github'],
+    force: false,
+    count: 1,
+    url: '',
+    note: '',
+    sources: ['hn', 'rss', 'github'],
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
     if (arg === '--dry-run') {
       opts.dryRun = true;
+    } else if (arg === '--force') {
+      opts.force = true;
     } else if (arg === '--count' && argv[i + 1]) {
       const n = Number.parseInt(argv[i + 1], 10);
       if (!Number.isNaN(n)) opts.count = Math.min(Math.max(n, 1), 10);
+      i += 1;
+    } else if (arg === '--url' && argv[i + 1]) {
+      opts.url = argv[i + 1].trim();
+      i += 1;
+    } else if (arg === '--note' && argv[i + 1]) {
+      opts.note = argv[i + 1].trim();
       i += 1;
     } else if (arg === '--sources' && argv[i + 1]) {
       opts.sources = argv[i + 1]
@@ -64,35 +61,6 @@ function parseArgs(argv) {
     }
   }
   return opts;
-}
-
-function stripHtml(input) {
-  return String(input || '')
-    .replace(/<[^>]+>/g, ' ')
-    .replace(/&#x27;/g, "'")
-    .replace(/&#x2F;/g, '/')
-    .replace(/&quot;/g, '"')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/\s+/g, ' ')
-    .trim();
-}
-
-function truncate(text, maxLen = 320) {
-  const s = String(text || '').trim();
-  return s.length > maxLen ? `${s.slice(0, maxLen - 1)}…` : s;
-}
-
-async function fetchJson(url, headers = {}) {
-  const res = await fetch(url, {
-    headers: { 'User-Agent': USER_AGENT, Accept: 'application/json', ...headers },
-    signal: AbortSignal.timeout(12000),
-  });
-  if (!res.ok) {
-    throw new Error(`HTTP ${res.status} for ${url}`);
-  }
-  return res.json();
 }
 
 function loadDedupState() {
@@ -127,50 +95,6 @@ function loadDedupState() {
   return { urls, slugs, history };
 }
 
-async function fetchHackerNews(seenUrls) {
-  try {
-    const search = await fetchJson(
-      'https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=24',
-    );
-    const candidates = (search.hits || [])
-      .filter((h) => h.title && (h.num_comments || 0) >= 20)
-      .map((h) => ({
-        source: 'hn',
-        sourceLabel: '社区热议 · HN',
-        sourceLabelEn: 'Community · HN',
-        id: h.objectID,
-        title: h.title,
-        articleUrl: h.url || '',
-        sourceUrl: `https://news.ycombinator.com/item?id=${h.objectID}`,
-        points: h.points || 0,
-        commentsCount: h.num_comments || 0,
-        score: (h.num_comments || 0) * 1.5 + (h.points || 0) * 0.4,
-      }))
-      .filter((item) => !seenUrls.has(item.sourceUrl))
-      .sort((a, b) => b.score - a.score)
-      .slice(0, 6);
-
-    for (const item of candidates) {
-      try {
-        const detail = await fetchJson(`https://hn.algolia.com/api/v1/items/${item.id}`);
-        const comments = (detail.children || [])
-          .filter((c) => c.text && !c.deleted)
-          .slice(0, 12)
-          .map((c) => `${c.author || 'anon'}: ${truncate(stripHtml(c.text), 300)}`);
-        item.comments = comments;
-        item.summaryText = stripHtml(detail.text || '');
-      } catch {
-        item.comments = [];
-        item.summaryText = '';
-      }
-    }
-    return candidates;
-  } catch (err) {
-    console.warn(`[warn] Hacker News fetch failed: ${err.message}`);
-    return [];
-  }
-}
-
 async function fetchReddit(seenUrls) {
   const results = [];
   for (const sub of SUBREDDITS) {
@@ -183,6 +107,7 @@ async function fetchReddit(seenUrls) {
         if (seenUrls.has(sourceUrl)) continue;
         results.push({
           source: 'reddit',
+          sourceShort: `r/${sub}`,
           sourceLabel: `社区热议 · r/${sub}`,
           sourceLabelEn: `Community · r/${sub}`,
           permalink: p.permalink,
@@ -215,40 +140,6 @@ async function fetchReddit(seenUrls) {
     }
   }
   return top;
-}
-
-async function fetchGitHubTrending(seenUrls) {
-  try {
-    const sinceDate = new Date(Date.now() - 14 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-    const headers = process.env.GITHUB_TOKEN
-      ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
-      : {};
-    const url = `https://api.github.com/search/repositories?q=${encodeURIComponent(
-      `created:>${sinceDate} stars:>40`,
-    )}&sort=stars&order=desc&per_page=12`;
-    const data = await fetchJson(url, headers);
-    return (data.items || [])
-      .filter((r) => r.description && !seenUrls.has(r.html_url))
-      .map((r) => ({
-        source: 'github',
-        sourceLabel: '开源热榜 · GitHub',
-        sourceLabelEn: 'Trending · GitHub',
-        title: `${r.full_name} — ${truncate(r.description, 100)}`,
-        articleUrl: r.homepage || '',
-        sourceUrl: r.html_url,
-        points: r.stargazers_count || 0,
-        commentsCount: r.open_issues_count || 0,
-        score: (r.stargazers_count || 0) * 0.25,
-        summaryText: `${r.description} | Language: ${r.language || 'Mixed'} | Topics: ${(r.topics || []).join(', ')}`,
-        comments: [
-          `Stars: ${r.stargazers_count}, Forks: ${r.forks_count}, Language: ${r.language || 'N/A'}`,
-        ],
-      }))
-      .slice(0, 5);
-  } catch (err) {
-    console.warn(`[warn] GitHub Trending fetch failed: ${err.message}`);
-    return [];
-  }
 }
 
 function selectBalancedCandidates(buckets, count) {
@@ -319,7 +210,7 @@ async function synthesizeWithGemini(item) {
 
   const prompt = [
     'You are the editor of Solaris Notes (notes.solaris-sub.xyz), an indie software studio playbook site.',
-    'Turn the following REAL community discussion into a sharp, Xiaohongshu-style bilingual (Chinese + English) breakdown.',
+    'Turn the following REAL community discussion or AI release into a sharp, Xiaohongshu-style bilingual (Chinese + English) breakdown.',
     '',
     'Requirements:',
     '- slug: lowercase kebab-case ASCII slug (3-6 words, max 48 chars).',
@@ -332,7 +223,7 @@ async function synthesizeWithGemini(item) {
     '  * tags: 3 concise tags.',
     '  * takeaways: exactly 3 crisp one-line takeaways for the visual card.',
     '  * slideCaptions: exactly 3 captions (cover, key debate breakdown, actionable checklist).',
-    '  * markdown: comprehensive, practical playbook (700-1200 chars in zh, equivalent depth in en) using "## " headings: (1) Quick Diagnostic Table in Markdown (`| Symptom / 现象 | Root Cause / 原因 | Verified Fix / 已验证解法 | Trade-offs / 注意事项 |`), (2) Step-by-step verified solutions from the community (include concrete paths, commands, parameters, or copyable templates — never vague advice like "be careful" without telling how), (3) Verification & checklist (how to confirm it worked + edge cases). Keep strictly factual to the provided discussion; NEVER invent URLs or fake benchmarks; NEVER mention any Chinese domestic ICP/store domains.',
+    '  * markdown: comprehensive, practical playbook (700-1200 chars in zh, equivalent depth in en) using "## " headings: (1) Quick Diagnostic / Overview Table in Markdown (`| Symptom or Scenario / 场景 | Key Change or Root Cause / 核心变化与原因 | Actionable Approach / 可执行方案 | Trade-offs / 注意事项 |`), (2) Step-by-step verified workflows, specs, or solutions from the source (include concrete paths, commands, parameters, pricing/limits, or copyable templates — never vague advice like "be careful" without telling how), (3) Verification & checklist (how to adopt or verify + edge cases). Keep strictly factual to the provided source; NEVER invent URLs or fake benchmarks; NEVER mention any Chinese domestic ICP/store domains.',
     '',
     'SOURCE DATA:',
     `Source: ${item.sourceLabelEn} (${item.sourceUrl})`,
@@ -398,6 +289,11 @@ function assertSafeContent(payload) {
   if (hit) {
     throw new Error(`Prohibited term detected in generated output: ${hit[0]}`);
   }
+  const zhLen = String(payload?.zh?.markdown || '').trim().length;
+  const enLen = String(payload?.en?.markdown || '').trim().length;
+  if (zhLen < 300 || enLen < 300) {
+    throw new Error(`Generated markdown too short (zh=${zhLen}, en=${enLen})`);
+  }
 }
 
 function formatNoteMarkdown({ lang, slug, dateStr, category, coverRatio, productCta, sourceUrl, sourceLabel, block }) {
@@ -436,17 +332,28 @@ function formatNoteMarkdown({ lang, slug, dateStr, category, coverRatio, product
 }
 
 async function main() {
-  loadLocalEnv();
+  loadLocalEnv(ROOT);
   const opts = parseArgs(process.argv.slice(2));
   const dedup = loadDedupState();
 
-  const tasks = [];
-  if (opts.sources.includes('hn')) tasks.push(fetchHackerNews(dedup.urls));
-  if (opts.sources.includes('reddit')) tasks.push(fetchReddit(dedup.urls));
-  if (opts.sources.includes('github')) tasks.push(fetchGitHubTrending(dedup.urls));
+  let picked = [];
+  if (opts.url) {
+    const candidate = await fetchSingleUrlCandidate(opts.url, opts.note);
+    if (!opts.force && dedup.urls.has(candidate.sourceUrl)) {
+      console.log(`URL already processed (pass --force to regenerate): ${candidate.sourceUrl}`);
+      return;
+    }
+    picked = [candidate];
+  } else {
+    const tasks = [];
+    if (opts.sources.includes('hn')) tasks.push(fetchHackerNews(dedup.urls, { aiOnly: false, fetchComments: true }));
+    if (opts.sources.includes('rss')) tasks.push(fetchAiRssFeeds(dedup.urls, { maxAgeHours: 72 }));
+    if (opts.sources.includes('github')) tasks.push(fetchGitHubTrending(dedup.urls, { days: 4 }));
+    if (opts.sources.includes('reddit')) tasks.push(fetchReddit(dedup.urls));
 
-  const buckets = await Promise.all(tasks);
-  const picked = selectBalancedCandidates(buckets, opts.count);
+    const buckets = await Promise.all(tasks);
+    picked = selectBalancedCandidates(buckets, opts.count);
+  }
 
   if (picked.length === 0) {
     console.log('No new community topics found after deduplication.');
@@ -518,8 +425,12 @@ async function main() {
         'utf8',
       );
 
-      dedup.history.processedUrls.push(item.sourceUrl);
-      dedup.history.processedSlugs.push(slug);
+      if (!dedup.history.processedUrls.includes(item.sourceUrl)) {
+        dedup.history.processedUrls.push(item.sourceUrl);
+      }
+      if (!dedup.history.processedSlugs.includes(slug)) {
+        dedup.history.processedSlugs.push(slug);
+      }
       generatedCount += 1;
       console.log(`✓ Wrote src/content/notes/${slug}/{zh,en}.md`);
     } catch (err) {

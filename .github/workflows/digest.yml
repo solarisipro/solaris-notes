@@ -1,14 +1,34 @@
-name: Weekly Community Digest
+name: Auto AI Digest & Instant Publish
 
 on:
   schedule:
-    - cron: '0 2 * * 1,4'
+    - cron: '0 1,12 * * *'
   workflow_dispatch:
     inputs:
-      count:
-        description: 'Number of community topics to synthesize'
+      url:
+        description: 'Optional breaking news / GitHub / HN URL for instant bilingual breakdown'
         required: false
-        default: '2'
+        default: ''
+      note:
+        description: 'Optional editor angle / context note for the URL'
+        required: false
+        default: ''
+      count:
+        description: 'Number of topics when url is empty (default 1)'
+        required: false
+        default: '1'
+      mode:
+        description: 'Publish mode: direct push to main + deploy, or open PR'
+        required: false
+        type: choice
+        default: 'direct'
+        options:
+          - direct
+          - pr
+
+concurrency:
+  group: solaris-notes-main-publish
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -35,26 +55,46 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
-      - name: Fetch community topics & synthesize bilingual notes
+      - name: Fetch topics & synthesize bilingual notes
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          INPUT_URL: ${{ inputs.url }}
+          INPUT_NOTE: ${{ inputs.note }}
+          INPUT_COUNT: ${{ inputs.count }}
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
             echo "GEMINI_API_KEY secret is not configured; skipping automated digest."
             exit 0
           fi
-          node scripts/fetch-digest.mjs --count "${{ inputs.count || '2' }}"
+          if [ -n "$INPUT_URL" ]; then
+            if [ -n "$INPUT_NOTE" ]; then
+              node scripts/fetch-digest.mjs --url "$INPUT_URL" --note "$INPUT_NOTE"
+            else
+              node scripts/fetch-digest.mjs --url "$INPUT_URL"
+            fi
+          else
+            node scripts/fetch-digest.mjs --count "${INPUT_COUNT:-1}"
+          fi
+          if [ -n "$(git status --porcelain src/content/notes)" ]; then
+            node scripts/fetch-radar.mjs
+          fi
 
-      - name: Verify Astro static build
-        run: npm run build
+      - name: Verify Astro static build & redline scan
+        run: |
+          npm run build
+          if grep -rniE "vendorakit|云创|陕ICP备|yunti" dist/; then
+            echo "Redline violation detected in dist/"
+            exit 1
+          fi
 
-      - name: Create pull request if new notes were generated
+      - name: Create pull request (PR mode)
+        if: inputs.mode == 'pr'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if [ -z "$(git status --porcelain)" ]; then
+          if [ -z "$(git status --porcelain src/content/notes public/notes public/radar.json scripts/digest-history.json)" ]; then
             echo "No new digest files generated."
             exit 0
           fi
@@ -62,11 +102,49 @@ jobs:
           git config user.name "solaris-notes-bot"
           git config user.email "solaris.ipro@gmail.com"
           git checkout -b "$BRANCH"
-          git add src/content/notes public/notes scripts/digest-history.json
-          git commit -m "content(digest): add community topic playbooks"
+          git add src/content/notes public/notes public/radar.json scripts/digest-history.json
+          git commit -m "content(digest): add AI & community playbooks"
           git push -u origin "$BRANCH"
           gh pr create \
-            --title "content(digest): community playbooks ($(date -u +%Y-%m-%d))" \
-            --body "Automated community digest generated via Gemini. Review the Markdown files and source links, then merge to trigger deployment." \
+            --title "content(digest): AI & community playbooks ($(date -u +%Y-%m-%d))" \
+            --body "Automated digest generated via Gemini. Review the Markdown files and source links, then merge to deploy." \
             --base main \
             --head "$BRANCH"
+
+      - name: Commit & push directly to main (direct mode)
+        id: direct_push
+        if: inputs.mode != 'pr'
+        run: |
+          if [ -z "$(git status --porcelain src/content/notes public/notes public/radar.json scripts/digest-history.json)" ]; then
+            echo "No new digest files generated; skipping push and deploy."
+            echo "published=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "solaris-notes-bot"
+          git config user.email "solaris.ipro@gmail.com"
+          git add src/content/notes public/notes public/radar.json scripts/digest-history.json
+          git commit -m "content(digest): auto-publish AI & community playbooks"
+          git pull --rebase origin main
+          git push origin main
+          echo "published=true" >> "$GITHUB_OUTPUT"
+
+      - name: Check Cloudflare credentials
+        id: check_cf
+        if: steps.direct_push.outputs.published == 'true'
+        env:
+          CF_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CF_ACCOUNT: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          if [ -n "$CF_TOKEN" ] && [ -n "$CF_ACCOUNT" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Deploy updated dist to Cloudflare Pages
+        if: steps.direct_push.outputs.published == 'true' && steps.check_cf.outputs.enabled == 'true'
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy dist --project-name=solaris-notes --branch=main

@@ -11,6 +11,7 @@ import {
 } from '../utils/notes';
 import ProductCtaCard from './ProductCtaCard.astro';
 import SourceStrip from './SourceStrip.astro';
+import AiRadarStrip from './AiRadarStrip.astro';
 
 interface Props {
   notes: NoteEntry[];
@@ -89,6 +90,8 @@ const clientPayload = renderedNotes.map((item) => ({
       ))}
     </div>
   </section>
+
+  <AiRadarStrip lang={lang} />
 
   <section class="masonry-grid" id="notes-grid" aria-label="Notes waterfall">
     {renderedNotes.map((item) => {
