@@ -190,6 +190,7 @@ const clientPayload = renderedNotes.map((item) => ({
         <span class="carousel-caption" id="modal-slide-caption"></span>
         <div class="carousel-dots" id="modal-slide-dots"></div>
       </div>
+      <div class="modal-thumbs" id="modal-slide-thumbs" hidden></div>
     </div>
 
     <div class="detail-pane" id="modal-detail-pane">
@@ -286,6 +287,7 @@ const clientPayload = renderedNotes.map((item) => ({
     const slideImg = document.getElementById('modal-slide-img');
     const slideCaption = document.getElementById('modal-slide-caption');
     const slideDots = document.getElementById('modal-slide-dots');
+    const slideThumbs = document.getElementById('modal-slide-thumbs');
     const prevBtn = document.getElementById('modal-prev-btn');
     const nextBtn = document.getElementById('modal-next-btn');
     const modalCategory = document.getElementById('modal-category');
@@ -317,8 +319,9 @@ const clientPayload = renderedNotes.map((item) => ({
       nextBtn.hidden = !multi;
 
       slideDots.innerHTML = '';
+      if (slideThumbs) slideThumbs.textContent = '';
       if (multi) {
-        slides.forEach((_, idx) => {
+        slides.forEach((s, idx) => {
           const dot = document.createElement('button');
           dot.type = 'button';
           dot.className = `carousel-dot${idx === currentSlideIdx ? ' is-active' : ''}`;
@@ -328,7 +331,26 @@ const clientPayload = renderedNotes.map((item) => ({
             renderSlide();
           });
           slideDots.appendChild(dot);
+
+          if (slideThumbs) {
+            const thumbBtn = document.createElement('button');
+            thumbBtn.type = 'button';
+            thumbBtn.className = `modal-thumb${idx === currentSlideIdx ? ' is-active' : ''}`;
+            thumbBtn.setAttribute('aria-label', s.caption || `Slide ${idx + 1}`);
+            const thumbImg = document.createElement('img');
+            thumbImg.src = s.src;
+            thumbImg.alt = '';
+            thumbBtn.appendChild(thumbImg);
+            thumbBtn.addEventListener('click', () => {
+              currentSlideIdx = idx;
+              renderSlide();
+            });
+            slideThumbs.appendChild(thumbBtn);
+          }
         });
+      }
+      if (slideThumbs) {
+        slideThumbs.hidden = !multi;
       }
     }
 
