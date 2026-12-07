@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import NoteFeed from '../../components/NoteFeed.astro';
+import { SITE } from '../../config/site';
+import { getNotesByLang } from '../../utils/notes';
+
+const allNotes = await getCollection('notes');
+const enNotes = getNotesByLang(allNotes, 'en');
+const copy = SITE.copy.en;
+---
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  lang="en"
+  canonicalPath="/en/"
+  switchLangHref="/"
+  showSearch={true}
+>
+  <NoteFeed notes={enNotes} allNotes={allNotes} lang="en" />
+</BaseLayout>

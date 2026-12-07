@@ -1,0 +1,35 @@
+---
+import { GISCUS, SITE, type Lang } from '../config/site';
+
+interface Props {
+  term: string;
+  lang: Lang;
+}
+
+const { term, lang } = Astro.props;
+const copy = SITE.copy[lang];
+---
+<section class="comments-box" aria-label={copy.commentsHeading}>
+  <h3>{copy.commentsHeading}</h3>
+  <p class="comments-hint">{copy.commentsNote}</p>
+  <div class="giscus-mount" data-term={term} data-lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+    <script
+      is:inline
+      src="https://giscus.app/client.js"
+      data-repo={GISCUS.repo}
+      data-repo-id={GISCUS.repoId}
+      data-category={GISCUS.category}
+      data-category-id={GISCUS.categoryId}
+      data-mapping={GISCUS.mapping}
+      data-term={term}
+      data-strict={GISCUS.strict}
+      data-reactions-enabled={GISCUS.reactionsEnabled}
+      data-emit-metadata={GISCUS.emitMetadata}
+      data-input-position={GISCUS.inputPosition}
+      data-theme={GISCUS.theme}
+      data-lang={lang === 'zh' ? 'zh-CN' : 'en'}
+      crossorigin="anonymous"
+      async
+    ></script>
+  </div>
+</section>

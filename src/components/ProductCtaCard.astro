@@ -1,0 +1,28 @@
+---
+import { PRODUCT_CTAS, SITE, type Lang, type ProductCtaKey } from '../config/site';
+
+interface Props {
+  ctaKey: ProductCtaKey;
+  lang: Lang;
+}
+
+const { ctaKey, lang } = Astro.props;
+const product = PRODUCT_CTAS[ctaKey] ?? PRODUCT_CTAS['solaris-hub'];
+const prefix = SITE.copy[lang].ctaPrefix;
+---
+<aside class="cta-card" aria-label={prefix}>
+  <div class="cta-card-info">
+    <div class="cta-card-head">
+      <strong>{product.name}</strong>
+      <span class="cta-card-badge">{product.badge[lang]}</span>
+    </div>
+    <p class="cta-card-desc">{product.desc[lang]}</p>
+  </div>
+  <a class="btn btn-primary" href={product.href} target="_blank" rel="noopener noreferrer">
+    <span>{product.ctaLabel[lang]}</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M7 17 17 7" />
+      <path d="M7 7h10v10" />
+    </svg>
+  </a>
+</aside>

@@ -1,0 +1,45 @@
+:root {
+  /* Surfaces */
+  --bg: #f7f8fb;
+  --surface: #ffffff;
+  --bg-subtle: #f1f3f8;
+  --bg-muted: #eaeef5;
+
+  /* Typography */
+  --text: #1a1d23;
+  --text-secondary: #5b6472;
+  --text-tertiary: #8d95a3;
+
+  /* Borders */
+  --border: #e5e8f0;
+  --border-strong: #d1d7e4;
+
+  /* Brand primary (Solaris cobalt indigo) */
+  --primary: #3b5bdb;
+  --primary-hover: #2f4bc4;
+  --primary-soft: #eef2ff;
+
+  /* Semantic accents */
+  --success: #16a34a;
+  --success-soft: #eaf6ee;
+  --warning: #b45309;
+  --warning-soft: #fdf3e3;
+  --danger: #dc2626;
+  --danger-soft: #fdecec;
+
+  /* Radii (strict 3-tier system) */
+  --r-control: 6px;
+  --r-card: 10px;
+  --r-pill: 999px;
+
+  /* Shadows (strict 2-tier system) */
+  --shadow-card: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.07);
+  --shadow-float: 0 4px 12px rgba(16, 24, 40, 0.08);
+
+  /* Fonts */
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* Layout */
+  --maxw: 1248px;
+}

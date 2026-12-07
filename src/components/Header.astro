@@ -1,0 +1,68 @@
+---
+import { SITE, type Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+  switchLangHref: string;
+  showSearch?: boolean;
+}
+
+const { lang, switchLangHref, showSearch = false } = Astro.props;
+const copy = SITE.copy[lang];
+const homeHref = lang === 'en' ? '/en/' : '/';
+const switchLabel = lang === 'zh' ? 'EN' : '中文';
+---
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href={homeHref}>
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 6h16M4 12h11M4 18h7" />
+        </svg>
+      </span>
+      <span>{SITE.brand}</span>
+      <span class="brand-sub">{SITE.subBrand}</span>
+    </a>
+
+    {showSearch && (
+      <div class="header-search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="11" cy="11" r="8" />
+          <path d="m21 21-4.3-4.3" />
+        </svg>
+        <input
+          id="note-search-input"
+          class="search-input"
+          type="search"
+          placeholder={copy.searchPlaceholder}
+          aria-label={copy.searchPlaceholder}
+        />
+      </div>
+    )}
+
+    <div class="header-actions">
+      <a class="nav-btn" href={switchLangHref} title={copy.switchTranslation}>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <path d="M2 12h20" />
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        </svg>
+        <span>{switchLabel}</span>
+      </a>
+      <a class="nav-btn" href={SITE.hubUrl} target="_blank" rel="noopener noreferrer">
+        <span>Hub</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17 17 7" />
+          <path d="M7 7h10v10" />
+        </svg>
+      </a>
+      <a class="nav-btn nav-btn-icon hide-mobile" href="/rss.xml" title="RSS Feed" aria-label="RSS Feed">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 11a9 9 0 0 1 9 9" />
+          <path d="M4 4a16 16 0 0 1 16 16" />
+          <circle cx="5" cy="19" r="1" />
+        </svg>
+      </a>
+    </div>
+  </div>
+</header>

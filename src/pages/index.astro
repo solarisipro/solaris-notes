@@ -1,0 +1,21 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import NoteFeed from '../components/NoteFeed.astro';
+import { SITE } from '../config/site';
+import { getNotesByLang } from '../utils/notes';
+
+const allNotes = await getCollection('notes');
+const zhNotes = getNotesByLang(allNotes, 'zh');
+const copy = SITE.copy.zh;
+---
+<BaseLayout
+  title={copy.title}
+  description={copy.description}
+  lang="zh"
+  canonicalPath="/"
+  switchLangHref="/en/"
+  showSearch={true}
+>
+  <NoteFeed notes={zhNotes} allNotes={allNotes} lang="zh" />
+</BaseLayout>

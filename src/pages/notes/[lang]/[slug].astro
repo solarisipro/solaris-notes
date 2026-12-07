@@ -1,0 +1,189 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import ProductCtaCard from '../../../components/ProductCtaCard.astro';
+import GiscusComments from '../../../components/GiscusComments.astro';
+import { CATEGORIES, SITE, type Lang } from '../../../config/site';
+import {
+  findTranslation,
+  formatNoteDate,
+  getNotePermalink,
+  getNoteSlug,
+  getSlidesForNote,
+} from '../../../utils/notes';
+
+export async function getStaticPaths() {
+  const allNotes = await getCollection('notes');
+  return allNotes.map((entry) => ({
+    params: {
+      lang: entry.data.lang,
+      slug: getNoteSlug(entry),
+    },
+    props: {
+      entry,
+      allNotes,
+    },
+  }));
+}
+
+const { entry, allNotes } = Astro.props;
+const lang: Lang = entry.data.lang;
+const copy = SITE.copy[lang];
+const { Content } = await render(entry);
+const slides = getSlidesForNote(entry);
+const dateStr = formatNoteDate(entry.data.date);
+const categoryLabel = CATEGORIES[entry.data.category][lang];
+const translation = findTranslation(allNotes, entry);
+const homeHref = lang === 'en' ? '/en/' : '/';
+const switchHref = translation ? getNotePermalink(translation) : lang === 'en' ? '/' : '/en/';
+const canonicalPath = getNotePermalink(entry);
+---
+<BaseLayout
+  title={`${entry.data.title} — ${SITE.brand} ${SITE.subBrand}`}
+  description={entry.data.summary}
+  lang={lang}
+  canonicalPath={canonicalPath}
+  ogImage={entry.data.cover}
+  switchLangHref={switchHref}
+>
+  <main class="wrap permalink-shell">
+    <a class="permalink-back" href={homeHref}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      <span>{copy.backToFeed}</span>
+    </a>
+
+    <article class="permalink-card">
+      <div class="carousel-pane">
+        <div class="carousel-stage">
+          <img id="page-slide-img" src={slides[0].src} alt={slides[0].caption || entry.data.title} />
+          {slides.length > 1 && (
+            <>
+              <button type="button" class="carousel-nav prev" id="page-prev-btn" aria-label="Previous slide">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m15 18-6-6 6-6" />
+                </svg>
+              </button>
+              <button type="button" class="carousel-nav next" id="page-next-btn" aria-label="Next slide">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 18 6-6-6-6" />
+                </svg>
+              </button>
+            </>
+          )}
+        </div>
+        <div class="carousel-footer">
+          <span class="carousel-caption" id="page-slide-caption">
+            1/{slides.length} · {slides[0].caption}
+          </span>
+          <div class="carousel-dots" id="page-slide-dots">
+            {slides.length > 1 &&
+              slides.map((_, idx) => (
+                <button
+                  type="button"
+                  class={`carousel-dot${idx === 0 ? ' is-active' : ''}`}
+                  data-slide-dot={idx}
+                  aria-label={`Slide ${idx + 1}`}
+                />
+              ))}
+          </div>
+        </div>
+      </div>
+
+      <div class="detail-pane">
+        <div class="detail-top">
+          <span class="cat-tag">{categoryLabel}</span>
+          <time class="detail-date" datetime={dateStr}>{dateStr}</time>
+        </div>
+
+        <h1 class="detail-title">{entry.data.title}</h1>
+
+        <div class="detail-actions">
+          <button type="button" class="btn btn-secondary" id="page-copy-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            <span id="page-copy-label">{copy.copyLink}</span>
+          </button>
+          {translation && (
+            <a class="btn btn-secondary" href={getNotePermalink(translation)}>
+              <span>{copy.switchTranslation}</span>
+            </a>
+          )}
+        </div>
+
+        <div class="prose">
+          <Content />
+        </div>
+
+        {entry.data.tags.length > 0 && (
+          <div class="tag-row">
+            {entry.data.tags.map((tag) => (
+              <span class="hash-tag">#{tag}</span>
+            ))}
+          </div>
+        )}
+
+        <ProductCtaCard ctaKey={entry.data.productCta} lang={lang} />
+        <GiscusComments term={getNoteSlug(entry)} lang={lang} />
+      </div>
+    </article>
+  </main>
+
+  <script define:vars={{ slides, title: entry.data.title, copyLabelText: copy.copyLink, copiedText: copy.copied }}>
+    (() => {
+      let idx = 0;
+      const img = document.getElementById('page-slide-img');
+      const caption = document.getElementById('page-slide-caption');
+      const dots = Array.from(document.querySelectorAll('[data-slide-dot]'));
+      const prev = document.getElementById('page-prev-btn');
+      const next = document.getElementById('page-next-btn');
+      const copyBtn = document.getElementById('page-copy-btn');
+      const copyLabel = document.getElementById('page-copy-label');
+
+      function updateSlide() {
+        const current = slides[idx];
+        if (!current || !img || !caption) return;
+        img.src = current.src;
+        img.alt = current.caption || title;
+        caption.textContent = `${idx + 1}/${slides.length} · ${current.caption || ''}`;
+        dots.forEach((dot, dIdx) => {
+          dot.classList.toggle('is-active', dIdx === idx);
+        });
+      }
+
+      prev?.addEventListener('click', () => {
+        idx = (idx - 1 + slides.length) % slides.length;
+        updateSlide();
+      });
+
+      next?.addEventListener('click', () => {
+        idx = (idx + 1) % slides.length;
+        updateSlide();
+      });
+
+      dots.forEach((dot) => {
+        dot.addEventListener('click', () => {
+          idx = Number(dot.getAttribute('data-slide-dot') || 0);
+          updateSlide();
+        });
+      });
+
+      copyBtn?.addEventListener('click', async () => {
+        try {
+          await navigator.clipboard.writeText(window.location.href);
+          if (copyLabel) {
+            copyLabel.textContent = copiedText;
+            setTimeout(() => {
+              copyLabel.textContent = copyLabelText;
+            }, 1800);
+          }
+        } catch {
+          window.prompt(copyLabelText, window.location.href);
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

@@ -1,0 +1,68 @@
+---
+import '../styles/tokens.css';
+import '../styles/global.css';
+import { SITE, type Lang } from '../config/site';
+import Header from '../components/Header.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  lang: Lang;
+  canonicalPath?: string;
+  ogImage?: string;
+  switchLangHref?: string;
+  showSearch?: boolean;
+}
+
+const {
+  title,
+  description,
+  lang,
+  canonicalPath = lang === 'en' ? '/en/' : '/',
+  ogImage,
+  switchLangHref = lang === 'en' ? '/' : '/en/',
+  showSearch = false,
+} = Astro.props;
+
+const canonicalUrl = new URL(canonicalPath, SITE.siteUrl).toString();
+const ogImageUrl = ogImage ? new URL(ogImage, SITE.siteUrl).toString() : undefined;
+---
+<!doctype html>
+<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.brand} ${SITE.subBrand} RSS`} href="/rss.xml" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+  </head>
+  <body>
+    <Header lang={lang} switchLangHref={switchLangHref} showSearch={showSearch} />
+    <slot />
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <div>
+          © {new Date().getFullYear()} {SITE.brand} · <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        </div>
+        <nav class="footer-links" aria-label="Footer links">
+          <a href={SITE.hubUrl} target="_blank" rel="noopener noreferrer">Solaris Hub</a>
+          <a href={`${SITE.hubUrl}/privacy.html`} target="_blank" rel="noopener noreferrer">Privacy</a>
+          <a href={`${SITE.hubUrl}/terms.html`} target="_blank" rel="noopener noreferrer">Terms</a>
+          <a href="/rss.xml">RSS</a>
+          <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
+        </nav>
+      </div>
+    </footer>
+  </body>
+</html>

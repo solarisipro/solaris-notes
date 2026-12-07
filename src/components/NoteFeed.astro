@@ -1,0 +1,452 @@
+---
+import { render } from 'astro:content';
+import { CATEGORIES, GISCUS, SITE, type CategoryKey, type Lang } from '../config/site';
+import {
+  findTranslation,
+  formatNoteDate,
+  getNotePermalink,
+  getNoteSlug,
+  getSlidesForNote,
+  type NoteEntry,
+} from '../utils/notes';
+import ProductCtaCard from './ProductCtaCard.astro';
+
+interface Props {
+  notes: NoteEntry[];
+  allNotes: NoteEntry[];
+  lang: Lang;
+}
+
+const { notes, allNotes, lang } = Astro.props;
+const copy = SITE.copy[lang];
+const categoryKeys = Object.keys(CATEGORIES) as CategoryKey[];
+
+const renderedNotes = await Promise.all(
+  notes.map(async (entry) => {
+    const { Content } = await render(entry);
+    const slug = getNoteSlug(entry);
+    const permalink = getNotePermalink(entry);
+    const translation = findTranslation(allNotes, entry);
+    const slides = getSlidesForNote(entry);
+    const dateStr = formatNoteDate(entry.data.date);
+    const categoryLabel = CATEGORIES[entry.data.category][lang];
+    const searchIndex = [
+      entry.data.title,
+      entry.data.summary,
+      categoryLabel,
+      ...entry.data.tags,
+    ]
+      .join(' ')
+      .toLowerCase();
+
+    return {
+      entry,
+      Content,
+      slug,
+      permalink,
+      translationHref: translation ? getNotePermalink(translation) : null,
+      slides,
+      dateStr,
+      categoryLabel,
+      searchIndex,
+    };
+  }),
+);
+
+const clientPayload = renderedNotes.map((item) => ({
+  id: item.slug,
+  title: item.entry.data.title,
+  date: item.dateStr,
+  categoryLabel: item.categoryLabel,
+  permalink: item.permalink,
+  translationHref: item.translationHref,
+  slides: item.slides,
+}));
+---
+
+<main class="wrap">
+  <section class="feed-toolbar" aria-label="Feed filters">
+    <div class="feed-intro">
+      <h1>{lang === 'zh' ? '实操复盘与工程笔记' : 'Field Notes & Operation Playbooks'}</h1>
+      <p>
+        {lang === 'zh'
+          ? '记录 Solaris Labs 的独立开发、AI 工作流、出海部署与真实踩坑。'
+          : 'Hands-on teardowns of indie engineering, AI workflows, deployments, and lessons learned.'}
+      </p>
+    </div>
+
+    <div class="pill-bar" role="tablist" aria-label="Categories">
+      <button type="button" class="filter-pill is-active" data-cat="all" role="tab" aria-selected="true">
+        {copy.allCategories}
+      </button>
+      {categoryKeys.map((key) => (
+        <button type="button" class="filter-pill" data-cat={key} role="tab" aria-selected="false">
+          {CATEGORIES[key][lang]}
+        </button>
+      ))}
+    </div>
+  </section>
+
+  <section class="masonry-grid" id="notes-grid" aria-label="Notes waterfall">
+    {renderedNotes.map((item) => {
+      const ratioClass = item.entry.data.coverRatio === '4/3' ? 'ratio-4-3' : 'ratio-3-4';
+      const slideCount = item.slides.length;
+      return (
+        <article
+          class="note-card"
+          data-note-card={item.slug}
+          data-category={item.entry.data.category}
+          data-search={item.searchIndex}
+        >
+          <a class="card-link" href={item.permalink} data-note-open={item.slug}>
+            <div class={`card-media ${ratioClass}`}>
+              <img src={item.entry.data.cover} alt={item.entry.data.title} loading="lazy" />
+              {slideCount > 1 && (
+                <span class="slide-badge" aria-label={`${slideCount} slides`}>
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <rect x="3" y="5" width="14" height="14" rx="2" />
+                    <path d="M7 3h12a2 2 0 0 1 2 2v12" />
+                  </svg>
+                  <span>{slideCount}</span>
+                </span>
+              )}
+            </div>
+            <div class="card-body">
+              <h2 class="card-title">{item.entry.data.title}</h2>
+              <p class="card-summary">{item.entry.data.summary}</p>
+              <div class="card-meta">
+                <span class="cat-tag">{item.categoryLabel}</span>
+                <time class="card-date" datetime={item.dateStr}>{item.dateStr}</time>
+              </div>
+            </div>
+          </a>
+        </article>
+      );
+    })}
+  </section>
+
+  <div class="empty-state" id="notes-empty" aria-live="polite">
+    <h2>{copy.emptyTitle}</h2>
+    <p>{copy.emptyDesc}</p>
+  </div>
+</main>
+
+{renderedNotes.map((item) => (
+  <template data-note-template={item.slug}>
+    <div class="prose">
+      <item.Content />
+    </div>
+    {item.entry.data.tags.length > 0 && (
+      <div class="tag-row">
+        {item.entry.data.tags.map((tag) => (
+          <span class="hash-tag">#{tag}</span>
+        ))}
+      </div>
+    )}
+    <ProductCtaCard ctaKey={item.entry.data.productCta} lang={lang} />
+  </template>
+))}
+
+<div class="note-modal-backdrop" id="note-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+  <div class="note-modal">
+    <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label={copy.close} title={copy.close}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M18 6 6 18" />
+        <path d="m6 6 12 12" />
+      </svg>
+    </button>
+
+    <div class="carousel-pane">
+      <div class="carousel-stage">
+        <img id="modal-slide-img" src="" alt="" />
+        <button type="button" class="carousel-nav prev" id="modal-prev-btn" aria-label="Previous slide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6" />
+          </svg>
+        </button>
+        <button type="button" class="carousel-nav next" id="modal-next-btn" aria-label="Next slide">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m9 18 6-6-6-6" />
+          </svg>
+        </button>
+      </div>
+      <div class="carousel-footer">
+        <span class="carousel-caption" id="modal-slide-caption"></span>
+        <div class="carousel-dots" id="modal-slide-dots"></div>
+      </div>
+    </div>
+
+    <div class="detail-pane" id="modal-detail-pane">
+      <div class="detail-top">
+        <span class="cat-tag" id="modal-category"></span>
+        <span class="detail-date" id="modal-date"></span>
+      </div>
+      <h2 class="detail-title" id="modal-title"></h2>
+      <div class="detail-actions">
+        <a class="btn btn-secondary" id="modal-permalink-btn" href="#">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+            <polyline points="15 3 21 3 21 9" />
+            <line x1="10" y1="14" x2="21" y2="3" />
+          </svg>
+          <span>{copy.openPermalink}</span>
+        </a>
+        <button type="button" class="btn btn-secondary" id="modal-copy-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+          </svg>
+          <span id="modal-copy-label">{copy.copyLink}</span>
+        </button>
+        <a class="btn btn-secondary" id="modal-lang-btn" href="#" hidden>
+          <span>{copy.switchTranslation}</span>
+        </a>
+      </div>
+
+      <div id="modal-body-mount"></div>
+
+      <section class="comments-box" aria-label={copy.commentsHeading}>
+        <h3>{copy.commentsHeading}</h3>
+        <p class="comments-hint">{copy.commentsNote}</p>
+        <div id="modal-giscus-mount"></div>
+      </section>
+    </div>
+  </div>
+</div>
+
+<script id="notes-payload" type="application/json" set:html={JSON.stringify(clientPayload)}></script>
+
+<script define:vars={{ giscusConfig: GISCUS, giscusLang: lang === 'zh' ? 'zh-CN' : 'en', copyText: copy }}>
+  (() => {
+    const payloadEl = document.getElementById('notes-payload');
+    if (!payloadEl) return;
+    const notesList = JSON.parse(payloadEl.textContent || '[]');
+    const noteMap = new Map(notesList.map((n) => [n.id, n]));
+
+    const cards = Array.from(document.querySelectorAll('[data-note-card]'));
+    const pills = Array.from(document.querySelectorAll('.filter-pill'));
+    const searchInput = document.getElementById('note-search-input');
+    const emptyEl = document.getElementById('notes-empty');
+
+    let activeCategory = 'all';
+    let searchTerm = '';
+
+    function applyFilters() {
+      let visible = 0;
+      cards.forEach((card) => {
+        const cat = card.getAttribute('data-category') || '';
+        const text = card.getAttribute('data-search') || '';
+        const matchCat = activeCategory === 'all' || cat === activeCategory;
+        const matchSearch = !searchTerm || text.includes(searchTerm);
+        const show = matchCat && matchSearch;
+        card.classList.toggle('is-hidden', !show);
+        if (show) visible += 1;
+      });
+      if (emptyEl) emptyEl.classList.toggle('is-visible', visible === 0);
+    }
+
+    pills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        activeCategory = pill.getAttribute('data-cat') || 'all';
+        pills.forEach((p) => {
+          const selected = p === pill;
+          p.classList.toggle('is-active', selected);
+          p.setAttribute('aria-selected', selected ? 'true' : 'false');
+        });
+        applyFilters();
+      });
+    });
+
+    if (searchInput) {
+      searchInput.addEventListener('input', (e) => {
+        searchTerm = (e.target.value || '').trim().toLowerCase();
+        applyFilters();
+      });
+    }
+
+    const backdrop = document.getElementById('note-modal-backdrop');
+    const closeBtn = document.getElementById('modal-close-btn');
+    const slideImg = document.getElementById('modal-slide-img');
+    const slideCaption = document.getElementById('modal-slide-caption');
+    const slideDots = document.getElementById('modal-slide-dots');
+    const prevBtn = document.getElementById('modal-prev-btn');
+    const nextBtn = document.getElementById('modal-next-btn');
+    const modalCategory = document.getElementById('modal-category');
+    const modalDate = document.getElementById('modal-date');
+    const modalTitle = document.getElementById('modal-title');
+    const permalinkBtn = document.getElementById('modal-permalink-btn');
+    const copyBtn = document.getElementById('modal-copy-btn');
+    const copyLabel = document.getElementById('modal-copy-label');
+    const langBtn = document.getElementById('modal-lang-btn');
+    const bodyMount = document.getElementById('modal-body-mount');
+    const giscusMount = document.getElementById('modal-giscus-mount');
+    const detailPane = document.getElementById('modal-detail-pane');
+
+    let currentNote = null;
+    let currentSlideIdx = 0;
+
+    function renderSlide() {
+      if (!currentNote) return;
+      const slides = currentNote.slides || [];
+      if (slides.length === 0) return;
+      const slide = slides[currentSlideIdx] || slides[0];
+      slideImg.src = slide.src;
+      slideImg.alt = slide.caption || currentNote.title;
+      slideCaption.textContent = `${currentSlideIdx + 1}/${slides.length} · ${slide.caption || ''}`;
+
+      const multi = slides.length > 1;
+      prevBtn.hidden = !multi;
+      nextBtn.hidden = !multi;
+
+      slideDots.innerHTML = '';
+      if (multi) {
+        slides.forEach((_, idx) => {
+          const dot = document.createElement('button');
+          dot.type = 'button';
+          dot.className = `carousel-dot${idx === currentSlideIdx ? ' is-active' : ''}`;
+          dot.setAttribute('aria-label', `Slide ${idx + 1}`);
+          dot.addEventListener('click', () => {
+            currentSlideIdx = idx;
+            renderSlide();
+          });
+          slideDots.appendChild(dot);
+        });
+      }
+    }
+
+    function mountGiscus(term) {
+      giscusMount.innerHTML = '';
+      const script = document.createElement('script');
+      script.src = 'https://giscus.app/client.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      script.setAttribute('data-repo', giscusConfig.repo);
+      script.setAttribute('data-repo-id', giscusConfig.repoId);
+      script.setAttribute('data-category', giscusConfig.category);
+      script.setAttribute('data-category-id', giscusConfig.categoryId);
+      script.setAttribute('data-mapping', giscusConfig.mapping);
+      script.setAttribute('data-term', term);
+      script.setAttribute('data-strict', giscusConfig.strict);
+      script.setAttribute('data-reactions-enabled', giscusConfig.reactionsEnabled);
+      script.setAttribute('data-emit-metadata', giscusConfig.emitMetadata);
+      script.setAttribute('data-input-position', giscusConfig.inputPosition);
+      script.setAttribute('data-theme', giscusConfig.theme);
+      script.setAttribute('data-lang', giscusLang);
+      giscusMount.appendChild(script);
+    }
+
+    function openModal(id, updateQuery = true) {
+      const note = noteMap.get(id);
+      const tpl = document.querySelector(`template[data-note-template="${id}"]`);
+      if (!note || !tpl || !backdrop) return;
+
+      currentNote = note;
+      currentSlideIdx = 0;
+
+      modalCategory.textContent = note.categoryLabel;
+      modalDate.textContent = note.date;
+      modalTitle.textContent = note.title;
+      permalinkBtn.href = note.permalink;
+      copyLabel.textContent = copyText.copyLink;
+
+      if (note.translationHref) {
+        langBtn.href = note.translationHref;
+        langBtn.hidden = false;
+      } else {
+        langBtn.hidden = true;
+      }
+
+      bodyMount.innerHTML = '';
+      bodyMount.appendChild(tpl.content.cloneNode(true));
+      detailPane.scrollTop = 0;
+
+      renderSlide();
+      mountGiscus(note.id);
+
+      backdrop.hidden = false;
+      backdrop.classList.add('is-open');
+      document.body.style.overflow = 'hidden';
+
+      if (updateQuery) {
+        const url = new URL(window.location.href);
+        url.searchParams.set('note', id);
+        history.replaceState(null, '', url.toString());
+      }
+    }
+
+    function closeModal() {
+      if (!backdrop) return;
+      backdrop.classList.remove('is-open');
+      backdrop.hidden = true;
+      document.body.style.overflow = '';
+      giscusMount.innerHTML = '';
+      currentNote = null;
+
+      const url = new URL(window.location.href);
+      if (url.searchParams.has('note')) {
+        url.searchParams.delete('note');
+        history.replaceState(null, '', url.toString());
+      }
+    }
+
+    document.querySelectorAll('[data-note-open]').forEach((link) => {
+      link.addEventListener('click', (e) => {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+        e.preventDefault();
+        const id = link.getAttribute('data-note-open');
+        if (id) openModal(id);
+      });
+    });
+
+    closeBtn?.addEventListener('click', closeModal);
+    backdrop?.addEventListener('click', (e) => {
+      if (e.target === backdrop) closeModal();
+    });
+
+    prevBtn?.addEventListener('click', () => {
+      if (!currentNote) return;
+      const len = currentNote.slides.length;
+      currentSlideIdx = (currentSlideIdx - 1 + len) % len;
+      renderSlide();
+    });
+
+    nextBtn?.addEventListener('click', () => {
+      if (!currentNote) return;
+      const len = currentNote.slides.length;
+      currentSlideIdx = (currentSlideIdx + 1) % len;
+      renderSlide();
+    });
+
+    copyBtn?.addEventListener('click', async () => {
+      if (!currentNote) return;
+      const fullUrl = new URL(currentNote.permalink, window.location.origin).toString();
+      try {
+        await navigator.clipboard.writeText(fullUrl);
+        copyLabel.textContent = copyText.copied;
+        setTimeout(() => {
+          copyLabel.textContent = copyText.copyLink;
+        }, 1800);
+      } catch {
+        window.prompt(copyText.copyLink, fullUrl);
+      }
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (!backdrop?.classList.contains('is-open')) return;
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'ArrowLeft' && currentNote?.slides.length > 1) {
+        currentSlideIdx = (currentSlideIdx - 1 + currentNote.slides.length) % currentNote.slides.length;
+        renderSlide();
+      }
+      if (e.key === 'ArrowRight' && currentNote?.slides.length > 1) {
+        currentSlideIdx = (currentSlideIdx + 1) % currentNote.slides.length;
+        renderSlide();
+      }
+    });
+
+    const initialNote = new URLSearchParams(window.location.search).get('note');
+    if (initialNote && noteMap.has(initialNote)) {
+      openModal(initialNote, false);
+    }
+  })();
+</script>
