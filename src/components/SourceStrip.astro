@@ -1,0 +1,27 @@
+---
+import { SITE, type Lang } from '../config/site';
+
+interface Props {
+  sourceUrl?: string;
+  sourceLabel?: string;
+  lang: Lang;
+}
+
+const { sourceUrl, sourceLabel, lang } = Astro.props;
+const copy = SITE.copy[lang];
+---
+{sourceUrl && (
+  <aside class="source-strip" aria-label={copy.sourceLink}>
+    <div class="source-strip-text">
+      <span class="source-strip-label">{sourceLabel || copy.digestBadge}</span>
+      <p class="source-strip-note">{copy.sourceNote}</p>
+    </div>
+    <a class="btn btn-secondary" href={sourceUrl} target="_blank" rel="noopener noreferrer">
+      <span>{copy.sourceLink}</span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M7 17 17 7" />
+        <path d="M7 7h10v10" />
+      </svg>
+    </a>
+  </aside>
+)}

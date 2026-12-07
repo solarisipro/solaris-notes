@@ -33,6 +33,9 @@ export const SITE = {
       commentsNote: '使用 GitHub 账号登录后即可评论（基于 GitHub Discussions）。',
       backToFeed: '返回全部笔记',
       ctaPrefix: '关联工具',
+      digestBadge: '社区热议',
+      sourceNote: '整理自公开社区高赞讨论，欢迎对照原帖查看完整上下文。',
+      sourceLink: '查看原帖',
     },
     en: {
       title: 'Solaris Notes — Indie Dev & AI Operation Playbooks',
@@ -50,6 +53,9 @@ export const SITE = {
       commentsNote: 'Sign in with GitHub to leave a comment (powered by GitHub Discussions).',
       backToFeed: 'Back to all notes',
       ctaPrefix: 'Related Tool',
+      digestBadge: 'Community',
+      sourceNote: 'Distilled from high-signal community threads. Read the original discussion for full context.',
+      sourceLink: 'Original thread',
     },
   },
 } as const;

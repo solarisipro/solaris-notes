@@ -1,0 +1,72 @@
+name: Weekly Community Digest
+
+on:
+  schedule:
+    - cron: '0 2 * * 1,4'
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'Number of community topics to synthesize'
+        required: false
+        default: '2'
+
+permissions:
+  contents: write
+  pull-requests: write
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install Python & CJK font dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y fonts-noto-cjk python3-pil
+
+      - name: Install Node dependencies
+        run: npm ci
+
+      - name: Fetch community topics & synthesize bilingual notes
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          if [ -z "$GEMINI_API_KEY" ]; then
+            echo "GEMINI_API_KEY secret is not configured; skipping automated digest."
+            exit 0
+          fi
+          node scripts/fetch-digest.mjs --count "${{ inputs.count || '2' }}"
+
+      - name: Verify Astro static build
+        run: npm run build
+
+      - name: Create pull request if new notes were generated
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "No new digest files generated."
+            exit 0
+          fi
+          BRANCH="digest/auto-$(date -u +%Y%m%d-%H%M%S)"
+          git config user.name "solaris-notes-bot"
+          git config user.email "solaris.ipro@gmail.com"
+          git checkout -b "$BRANCH"
+          git add src/content/notes public/notes scripts/digest-history.json
+          git commit -m "content(digest): add community topic playbooks"
+          git push -u origin "$BRANCH"
+          gh pr create \
+            --title "content(digest): community playbooks ($(date -u +%Y-%m-%d))" \
+            --body "Automated community digest generated via Gemini 2.5 Flash. Review the Markdown files and source links, then merge to trigger deployment." \
+            --base main \
+            --head "$BRANCH"

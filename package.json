@@ -8,6 +8,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "covers": "python3 scripts/gen-covers.py",
+    "digest": "node scripts/fetch-digest.mjs",
     "check": "astro build"
   },
   "dependencies": {

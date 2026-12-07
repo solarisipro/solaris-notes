@@ -25,6 +25,9 @@ const notes = defineCollection({
       .enum(['solaris-hub', 'cultucore', 'redditlead', 'mv3-kit'])
       .default('solaris-hub'),
     takeaways: z.array(z.string()).default([]),
+    sourceType: z.enum(['original', 'digest']).default('original'),
+    sourceUrl: z.string().url().optional(),
+    sourceLabel: z.string().optional(),
   }),
 });
 

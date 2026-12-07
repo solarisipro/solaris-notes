@@ -19,6 +19,10 @@ FONT_CANDIDATES = [
     "/System/Library/Fonts/Hiragino Sans GB.ttc",
     "/System/Library/Fonts/STHeiti Medium.ttc",
     "/System/Library/Fonts/Supplemental/Songti.ttc",
+    "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/noto-cjk/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/noto/NotoSansCJK-Regular.ttc",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
 ]
 
 # Design tokens matching solaris-notes/src/styles/tokens.css
@@ -313,6 +317,12 @@ def main() -> None:
         date_str = str(fm.get("date", ""))[:10]
         takeaways = [str(x) for x in fm.get("takeaways", [])]
         headings = extract_headings(body)
+        source_type = str(fm.get("sourceType", "original")).strip()
+        footer_left = (
+            "SOLARIS LABS · COMMUNITY DIGEST"
+            if source_type == "digest"
+            else "SOLARIS LABS · NOTES"
+        )
 
         cover_out = PUBLIC_DIR / cover.lstrip("/")
         draw_cover_card(
@@ -322,7 +332,7 @@ def main() -> None:
             title=title,
             summary=summary,
             takeaways=takeaways,
-            footer_left="SOLARIS LABS · NOTES",
+            footer_left=footer_left,
             footer_right=date_str,
         )
         count += 1
@@ -349,7 +359,7 @@ def main() -> None:
                     step_label=step_label,
                     heading=heading,
                     bullets=bullets,
-                    footer_left="SOLARIS LABS · NOTES",
+                    footer_left=footer_left,
                     footer_right=f"{s_idx} / {len(slides)}",
                 )
                 count += 1

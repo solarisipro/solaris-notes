@@ -10,6 +10,7 @@ import {
   type NoteEntry,
 } from '../utils/notes';
 import ProductCtaCard from './ProductCtaCard.astro';
+import SourceStrip from './SourceStrip.astro';
 
 interface Props {
   notes: NoteEntry[];
@@ -58,6 +59,8 @@ const clientPayload = renderedNotes.map((item) => ({
   title: item.entry.data.title,
   date: item.dateStr,
   categoryLabel: item.categoryLabel,
+  sourceType: item.entry.data.sourceType,
+  sourceLabel: item.entry.data.sourceLabel || copy.digestBadge,
   permalink: item.permalink,
   translationHref: item.translationHref,
   slides: item.slides,
@@ -115,7 +118,12 @@ const clientPayload = renderedNotes.map((item) => ({
               <h2 class="card-title">{item.entry.data.title}</h2>
               <p class="card-summary">{item.entry.data.summary}</p>
               <div class="card-meta">
-                <span class="cat-tag">{item.categoryLabel}</span>
+                <div class="card-meta-tags">
+                  <span class="cat-tag">{item.categoryLabel}</span>
+                  {item.entry.data.sourceType === 'digest' && (
+                    <span class="digest-pill">{item.entry.data.sourceLabel || copy.digestBadge}</span>
+                  )}
+                </div>
                 <time class="card-date" datetime={item.dateStr}>{item.dateStr}</time>
               </div>
             </div>
@@ -133,6 +141,11 @@ const clientPayload = renderedNotes.map((item) => ({
 
 {renderedNotes.map((item) => (
   <template data-note-template={item.slug}>
+    <SourceStrip
+      sourceUrl={item.entry.data.sourceUrl}
+      sourceLabel={item.entry.data.sourceLabel}
+      lang={lang}
+    />
     <div class="prose">
       <item.Content />
     </div>
@@ -179,6 +192,7 @@ const clientPayload = renderedNotes.map((item) => ({
     <div class="detail-pane" id="modal-detail-pane">
       <div class="detail-top">
         <span class="cat-tag" id="modal-category"></span>
+        <span class="digest-pill" id="modal-digest-pill" hidden></span>
         <span class="detail-date" id="modal-date"></span>
       </div>
       <h2 class="detail-title" id="modal-title"></h2>
@@ -272,6 +286,7 @@ const clientPayload = renderedNotes.map((item) => ({
     const prevBtn = document.getElementById('modal-prev-btn');
     const nextBtn = document.getElementById('modal-next-btn');
     const modalCategory = document.getElementById('modal-category');
+    const modalDigestPill = document.getElementById('modal-digest-pill');
     const modalDate = document.getElementById('modal-date');
     const modalTitle = document.getElementById('modal-title');
     const permalinkBtn = document.getElementById('modal-permalink-btn');
@@ -344,6 +359,14 @@ const clientPayload = renderedNotes.map((item) => ({
       currentSlideIdx = 0;
 
       modalCategory.textContent = note.categoryLabel;
+      if (modalDigestPill) {
+        if (note.sourceType === 'digest') {
+          modalDigestPill.textContent = note.sourceLabel;
+          modalDigestPill.hidden = false;
+        } else {
+          modalDigestPill.hidden = true;
+        }
+      }
       modalDate.textContent = note.date;
       modalTitle.textContent = note.title;
       permalinkBtn.href = note.permalink;

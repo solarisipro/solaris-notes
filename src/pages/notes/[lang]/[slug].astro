@@ -3,6 +3,7 @@ import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ProductCtaCard from '../../../components/ProductCtaCard.astro';
 import GiscusComments from '../../../components/GiscusComments.astro';
+import SourceStrip from '../../../components/SourceStrip.astro';
 import { CATEGORIES, SITE, type Lang } from '../../../config/site';
 import {
   findTranslation,
@@ -94,6 +95,9 @@ const canonicalPath = getNotePermalink(entry);
       <div class="detail-pane">
         <div class="detail-top">
           <span class="cat-tag">{categoryLabel}</span>
+          {entry.data.sourceType === 'digest' && (
+            <span class="digest-pill">{entry.data.sourceLabel || copy.digestBadge}</span>
+          )}
           <time class="detail-date" datetime={dateStr}>{dateStr}</time>
         </div>
 
@@ -113,6 +117,12 @@ const canonicalPath = getNotePermalink(entry);
             </a>
           )}
         </div>
+
+        <SourceStrip
+          sourceUrl={entry.data.sourceUrl}
+          sourceLabel={entry.data.sourceLabel}
+          lang={lang}
+        />
 
         <div class="prose">
           <Content />
