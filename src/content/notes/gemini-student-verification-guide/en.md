@@ -16,9 +16,9 @@ cover: "/notes/gemini-student-verification-guide/cover-en.png"
 coverRatio: "3/4"
 productCta: solaris-hub
 takeaways:
-  - "Leave Google Family groups and align payments.google.com country first"
-  - "Isolate a single personal Gmail in an Incognito profile to stop /u/0 drift"
-  - "Use an official term-dated PDF + 5-field SheerID ticket to clear lockouts"
+  - "Gate 1 (SheerID) needs no billing profile; Gate 2 (Google checkout) checks Family & country"
+  - "Passing Gate 1 alone (or via third-party bypass) still fails Gate 2 and risks account lock"
+  - "Isolate a single personal Gmail in an Incognito profile to stop redirect drift"
 slides:
   - src: "/notes/gemini-student-verification-guide/cover-en.png"
     caption: "Why retrying the form fails: two separate verification gates"
@@ -28,7 +28,14 @@ slides:
     caption: "Copy-paste SheerID reset template & post-claim checks"
 ---
 
-> **Interactive Preflight Tool**: Not sure which gate is blocking you? Use our local [Gemini Student Eligibility Checker & SheerID Ticket Generator](/en/tools/gemini-student-check/) to diagnose your account setup and generate a ready-to-send support ticket.
+> **Interactive Preflight Tool**: Not sure which gate is blocking you? Use our local [Gemini Student 3-Step Troubleshooter](/en/tools/gemini-student-check/) that separates SheerID enrollment checks from Google billing checks and generates a SheerID support ticket.
+
+## Understand the Two Separate Gates First
+
+Why does enrollment verification work without a card, yet redemption still fails later? Because two separate systems run back-to-back:
+
+1. **Gate 1 · SheerID Enrollment Check (No card or Payments profile needed)**: SheerID only verifies student status once the verification modal loads in an eligible region.
+2. **Gate 2 · Google Checkout & Activation (Family & billing checked here)**: After SheerID passes, Google checks Family Group membership, Payments country, and conflicting subscriptions. Passing (or paying someone to bypass) Gate 1 alone will still fail Gate 2 and risks permanent account flags.
 
 ## Quick Diagnostic Matrix
 

@@ -20,16 +20,32 @@ const ui = isZh
       subtitle: '不堆术语、不乱跳转：先自检 5 项条件，卡住了按报错点开对应解法，需要人工申诉直接生成英文邮件。',
       privacy: '纯浏览器本地运行，不上传任何账号信息；凡标有「需先登录 Google」的入口，打开前请先登录你的个人 Gmail。',
       tabs: [
-        { id: 'preflight', num: '1', label: '认证前自检（5 项）' },
+        { id: 'preflight', num: '1', label: '两关条件自检（5 项）' },
         { id: 'errors', num: '2', label: '卡住了按报错找解法' },
         { id: 'ticket', num: '3', label: '生成 SheerID 申诉邮件' },
       ],
-      checks: [
+      stage1Title: '第一关 · 过 SheerID 学籍验证（不需要绑卡或付款资料）',
+      stage1Note: '只要网络在支持地区、能刷出验证弹窗，这步只核对学生身份，不看你有没有付款资料。',
+      stage1Checks: [
         {
           id: 'personalGmail',
-          label: '我用的是个人 @gmail.com（满 18 岁），不是学校邮箱直接登录',
-          how: '学校邮箱仅在后续 SheerID 表单里填写；Google 订阅本身必须绑在个人 Gmail 上。',
+          label: '我用的是满 18 岁的个人 @gmail.com（不在本窗口登学校邮箱）',
+          how: '学校邮箱仅在 SheerID 表单内填写；订阅本身必须绑在个人 Gmail 上。',
         },
+        {
+          id: 'isolatedSession',
+          label: '我已新开干净无痕窗口，且里面只登录了这 1 个个人 Gmail',
+          how: '同一浏览器登录多个 Gmail 极易在回调跳转时串到别的号。',
+        },
+        {
+          id: 'studentProof',
+          label: '我备好了真实学校邮箱，或带「全名 + 校名 + 本学期日期」的官方 PDF',
+          how: '仅当学校不在自动库时需上传 PDF（不要用手机端截屏）。',
+        },
+      ],
+      stage2Title: '第二关 · SheerID 通过后，回 Google 激活订阅（这一步才查账单与家庭组）',
+      stage2Note: '很多人第一关过了（或花钱代过第一关）回到 Google 仍领不到，就是卡在下面两项。',
+      stage2Checks: [
         {
           id: 'noFamily',
           label: '这个 Gmail 没有加入（也没有管理）任何 Google 家庭组',
@@ -38,28 +54,19 @@ const ui = isZh
           linkHref: 'https://myaccount.google.com/family/details',
         },
         {
-          id: 'playCountry',
-          label: 'Google 付款资料里的国家与我就读学校所在支持地区一致',
+          id: 'playAndSub',
+          label: '付款资料国家与优惠地区一致，且无苹果/运营商代扣的旧 Google One 冲突',
           how: '点击核对 → ',
-          linkLabel: '查看付款国家设置（需先登录 Google）',
+          linkLabel: '付款国家设置',
           linkHref: 'https://pay.google.com/gp/w/home/settings',
-        },
-        {
-          id: 'isolatedSession',
-          label: '我已新开了一个干净无痕窗口，且里面只登录了这 1 个个人 Gmail',
-          how: '同一浏览器登录多个 Google 账号极易在跳转回调时串到别的号。',
-        },
-        {
-          id: 'noConflictSub',
-          label: '这个账号目前没有通过苹果 App Store 或运营商代扣的 Google One 会员',
-          how: '点击核对 → ',
-          linkLabel: '查看现有订阅（需先登录 Google）',
-          linkHref: 'https://one.google.com/settings',
+          linkLabel2: '现有订阅检查（均需先登录 Google）',
+          linkHref2: 'https://one.google.com/settings',
         },
       ],
-      readyLabel: '环境确认进度',
-      readyOk: '5 / 5 项已确认，点击右侧按钮直接去官方活动页申请。',
-      readyWarn: '请先在上方确认还缺的条件（尤其家庭组与付款国家），再点官方页，避免浪费核验次数。',
+      readyLabel: '两关确认进度',
+      readyOk: '前后两关 5/5 项已全部确认，可直接去官方活动页完成认证并顺利激活订阅。',
+      readyStage1Only: '第一关（SheerID 学籍验证）已就绪——这一步确实不需要付款资料；但验证通过后回 Google 激活订阅前，仍需确认第二关的家庭组与付款国家，否则会提示优惠不可用。',
+      readyWarn: '请先确认第一关的个人 Gmail、单号无痕与真实学籍条件，避免浪费 SheerID 验证次数。',
       openOfficial: '打开 Gemini 学生官方活动页',
       officialUrl: 'https://gemini.google/students/',
       errorHeading: '你现在卡在哪种情况？（点选 1 项查看具体解法）',
@@ -160,16 +167,32 @@ const ui = isZh
       subtitle: 'Zero jargon and only verified official URLs: check the 5 prerequisites, pick your exact error for a step-by-step fix, or generate a SheerID ticket.',
       privacy: 'Runs 100% locally in your browser. Links marked "Google sign-in required" open Google account settings after you sign into your personal Gmail.',
       tabs: [
-        { id: 'preflight', num: '1', label: 'Preflight Check (5)' },
+        { id: 'preflight', num: '1', label: 'Two-Gate Check (5)' },
         { id: 'errors', num: '2', label: 'Fix by Error' },
         { id: 'ticket', num: '3', label: 'SheerID Ticket' },
       ],
-      checks: [
+      stage1Title: 'Gate 1 · Pass SheerID Student Check (No card or Payments profile needed)',
+      stage1Note: 'As long as the verification form loads in an eligible region, SheerID only checks enrollment — not your billing profile.',
+      stage1Checks: [
         {
           id: 'personalGmail',
-          label: 'Using a personal @gmail.com (18+), not logging into Google with a school .edu account',
-          how: 'Enter your school email only inside the SheerID verification form; the subscription belongs on a personal Gmail.',
+          label: 'Using a personal @gmail.com (18+), without signing into Google with an .edu login',
+          how: 'Enter your school email inside SheerID only; the subscription stays on your personal Gmail.',
         },
+        {
+          id: 'isolatedSession',
+          label: 'Clean Incognito window with ONLY 1 target personal Gmail signed in',
+          how: 'Multiple Google logins in the same browser cause account-switching bugs during OAuth callbacks.',
+        },
+        {
+          id: 'studentProof',
+          label: 'Real school email ready, or official PDF showing legal name, school & current term dates',
+          how: 'Needed only if SheerID instant university lookup asks for manual upload (no mobile screenshots).',
+        },
+      ],
+      stage2Title: 'Gate 2 · Activate Offer on Google After SheerID Passes (Billing & Family checked here)',
+      stage2Note: 'Passing SheerID alone does not guarantee redemption — Google checks Family Group & Payments region at checkout.',
+      stage2Checks: [
         {
           id: 'noFamily',
           label: 'Not a member or manager of any active Google Family Group',
@@ -178,28 +201,19 @@ const ui = isZh
           linkHref: 'https://myaccount.google.com/family/details',
         },
         {
-          id: 'playCountry',
-          label: 'Google Payments country matches your university and offer-eligible region',
+          id: 'playAndSub',
+          label: 'Payments country matches eligible region, with no Apple/carrier-billed Google One conflict',
           how: 'Check here → ',
-          linkLabel: 'Google Payments Settings (Google sign-in required)',
+          linkLabel: 'Payments Settings',
           linkHref: 'https://pay.google.com/gp/w/home/settings',
-        },
-        {
-          id: 'isolatedSession',
-          label: 'Opened a clean Incognito window with ONLY 1 target personal Gmail signed in',
-          how: 'Multiple Google logins in the same browser cause account-switching bugs during OAuth callbacks.',
-        },
-        {
-          id: 'noConflictSub',
-          label: 'No conflicting Apple App Store or carrier-billed Google One plan on this account',
-          how: 'Check here → ',
-          linkLabel: 'Google One Settings (Google sign-in required)',
-          linkHref: 'https://one.google.com/settings',
+          linkLabel2: 'Google One Settings (Google sign-in required)',
+          linkHref2: 'https://one.google.com/settings',
         },
       ],
-      readyLabel: 'Preflight Progress',
-      readyOk: '5 / 5 verified. You can open the official Gemini Students offer page now.',
-      readyWarn: 'Confirm the remaining checks above (especially Family Group & Payments country) before starting SheerID.',
+      readyLabel: 'Two-Gate Progress',
+      readyOk: 'All 5 checks across both gates confirmed. Open the official Gemini Students offer page now.',
+      readyStage1Only: 'Gate 1 (SheerID) is ready — no card is required for enrollment verification. Still verify Gate 2 (Family Group & Payments country) before Google checkout.',
+      readyWarn: 'Confirm Gate 1 checks (personal Gmail, isolated Incognito, valid enrollment proof) before starting SheerID.',
       openOfficial: 'Open Gemini Students Offer',
       officialUrl: 'https://gemini.google/students/',
       errorHeading: 'Where are you stuck? (Select 1 to view its exact fix)',
@@ -335,23 +349,53 @@ const ui = isZh
     ))}
   </nav>
 
-  <!-- Step 1: Preflight Checklist -->
+  <!-- Step 1: Two-Gate Preflight Checklist -->
   <section class="tool-panel" data-tool-pane="preflight">
-    <div class="check-list">
-      {ui.checks.map((item) => (
-        <label class="check-item" for={`chk-${item.id}`}>
-          <input type="checkbox" id={`chk-${item.id}`} data-check-id={item.id} />
-          <div class="check-item-text">
-            <strong>{item.label}</strong>
-            <span class="check-how">
-              {item.how}
-              {item.linkHref && (
-                <a href={item.linkHref} target="_blank" rel="noopener noreferrer">{item.linkLabel} ↗</a>
-              )}
-            </span>
-          </div>
-        </label>
-      ))}
+    <div class="check-group">
+      <div class="check-group-head">
+        <h3>{ui.stage1Title}</h3>
+        <p>{ui.stage1Note}</p>
+      </div>
+      <div class="check-list">
+        {ui.stage1Checks.map((item) => (
+          <label class="check-item" for={`chk-${item.id}`}>
+            <input type="checkbox" id={`chk-${item.id}`} data-check-id={item.id} data-stage="1" />
+            <div class="check-item-text">
+              <strong>{item.label}</strong>
+              <span class="check-how">{item.how}</span>
+            </div>
+          </label>
+        ))}
+      </div>
+    </div>
+
+    <div class="check-group">
+      <div class="check-group-head">
+        <h3>{ui.stage2Title}</h3>
+        <p>{ui.stage2Note}</p>
+      </div>
+      <div class="check-list">
+        {ui.stage2Checks.map((item) => (
+          <label class="check-item" for={`chk-${item.id}`}>
+            <input type="checkbox" id={`chk-${item.id}`} data-check-id={item.id} data-stage="2" />
+            <div class="check-item-text">
+              <strong>{item.label}</strong>
+              <span class="check-how">
+                {item.how}
+                {item.linkHref && (
+                  <a href={item.linkHref} target="_blank" rel="noopener noreferrer">{item.linkLabel} ↗</a>
+                )}
+                {item.linkHref2 && (
+                  <>
+                    {' · '}
+                    <a href={item.linkHref2} target="_blank" rel="noopener noreferrer">{item.linkLabel2} ↗</a>
+                  </>
+                )}
+              </span>
+            </div>
+          </label>
+        ))}
+      </div>
     </div>
 
     <div class="score-bar">
@@ -479,7 +523,7 @@ const ui = isZh
   </section>
 </main>
 
-<script define:vars={{ readyOkText: ui.readyOk, readyWarnText: ui.readyWarn, copyBtnText: ui.copyTicket, copiedBtnText: ui.copiedTicket }}>
+<script define:vars={{ readyOkText: ui.readyOk, readyStage1Text: ui.readyStage1Only, readyWarnText: ui.readyWarn, copyBtnText: ui.copyTicket, copiedBtnText: ui.copiedTicket }}>
   (() => {
     const tabBtns = Array.from(document.querySelectorAll('[data-tool-tab]'));
     const tabPanes = Array.from(document.querySelectorAll('[data-tool-pane]'));
@@ -523,20 +567,23 @@ const ui = isZh
     });
 
     const checkInputs = Array.from(document.querySelectorAll('[data-check-id]'));
+    const stage1Inputs = checkInputs.filter((el) => el.getAttribute('data-stage') === '1');
     const scoreNum = document.getElementById('score-num');
     const statusDot = document.getElementById('status-dot');
     const statusSummary = document.getElementById('status-summary');
 
     function updateProgress() {
       const passed = checkInputs.filter((el) => el.checked).length;
+      const stage1Ready = stage1Inputs.every((el) => el.checked);
       if (scoreNum) scoreNum.textContent = String(passed);
       if (statusDot) {
         statusDot.className = `status-dot ${
-          passed === 5 ? 'is-ok' : passed >= 3 ? 'is-warn' : 'is-bad'
+          passed === 5 ? 'is-ok' : stage1Ready ? 'is-warn' : 'is-bad'
         }`;
       }
       if (statusSummary) {
-        statusSummary.textContent = passed === 5 ? readyOkText : readyWarnText;
+        statusSummary.textContent =
+          passed === 5 ? readyOkText : stage1Ready ? readyStage1Text : readyWarnText;
       }
     }
 

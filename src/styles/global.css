@@ -1108,6 +1108,27 @@ input {
   font-weight: 500;
 }
 
+.check-group {
+  margin-bottom: 20px;
+}
+
+.check-group-head {
+  margin-bottom: 12px;
+}
+
+.check-group-head h3 {
+  margin: 0 0 2px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.check-group-head p {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--text-secondary);
+}
+
 .error-pills {
   display: flex;
   flex-wrap: wrap;

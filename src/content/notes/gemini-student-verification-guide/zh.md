@@ -16,9 +16,9 @@ cover: "/notes/gemini-student-verification-guide/cover-zh.png"
 coverRatio: "3/4"
 productCta: solaris-hub
 takeaways:
-  - "先查清家庭组与 payments.google.com 账单国，否则 SheerID 过了也领不到"
-  - "浏览器同时登多 Gmail 必串号，必须用无痕/独立 Profile 单号直达"
-  - "触发 Limit Exceeded 立刻停手，用官方表单 + 5 要素英文模板一次解锁"
+  - "第一关 SheerID 学籍验证不需要付款资料；第二关 Google 领订阅才查家庭组与账单国"
+  - "只过第一关（或找人代过）仍可能被第二关拦下，且有封号锁区风险"
+  - "浏览器同登多 Gmail 必串号，必须用无痕窗口单号直达"
 slides:
   - src: "/notes/gemini-student-verification-guide/cover-zh.png"
     caption: "为什么光重刷表单没用：两套独立风控的真实卡点"
@@ -28,7 +28,14 @@ slides:
     caption: "工单必填 5 要素与激活后 3 项核验"
 ---
 
-> **在线自检工作台**：不确定自己卡在哪一步？直接打开纯本机运行的 [Gemini 学生认证资格自检 & SheerID 工单生成器](/tools/gemini-student-check/)，勾选当前状态即可一键定位卡点并生成英文申诉工单。
+> **在线自检工作台**：不确定自己卡在哪一关？直接打开纯本机运行的 [Gemini 学生认证 3 步排错向导](/tools/gemini-student-check/)，把 SheerID 学籍验证与 Google 账单激活拆开自检，并可一键生成英文工单。
+
+## 先分清前后两关，才不会白忙活
+
+很多人有疑问：“不是刷出验证弹窗就能认证了吗，为什么还要看家庭组和付款资料？”因为整个流程其实是**两关分开校验**：
+
+1. **第一关 · SheerID 学籍验证（不需要绑卡或付款资料）**：只要网络在支持地区、能刷出验证弹窗，SheerID **只验你是不是在读学生**，完全不查付款资料和家庭组。
+2. **第二关 · 回到 Google 激活订阅（这一步才查家庭组与账单国）**：SheerID 通过后跳回 Google 领优惠时，Google 才会校验**是否在家庭组里、付款国家是否匹配、有没有旧订阅冲突**。这也是为什么有人就算“过了第一关（甚至花钱找人代过）”，回到 Google 依然领不到，还可能因为非本人学籍材料导致主号被风控锁死。
 
 ## 快速诊断表：先对号入座再动手
 
