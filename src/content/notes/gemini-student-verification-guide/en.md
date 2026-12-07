@@ -28,6 +28,8 @@ slides:
     caption: "Copy-paste SheerID reset template & post-claim checks"
 ---
 
+> **Interactive Preflight Tool**: Not sure which gate is blocking you? Use our local [Gemini Student Eligibility Checker & SheerID Ticket Generator](/en/tools/gemini-student-check/) to diagnose your account setup and generate a ready-to-send support ticket.
+
 ## Quick Diagnostic Matrix
 
 | Symptom / Error | Root Cause | Exact Fix | Side Effect / Trade-off |
