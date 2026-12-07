@@ -1053,6 +1053,104 @@ input {
   flex-shrink: 0;
 }
 
+.tool-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.tool-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: var(--r-control);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-secondary);
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 150ms ease-out, color 150ms ease-out, border-color 150ms ease-out;
+}
+
+.tool-tab:hover {
+  background: var(--bg-subtle);
+  color: var(--text);
+}
+
+.tool-tab.is-active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  border-color: var(--primary);
+}
+
+.tool-tab-num {
+  width: 20px;
+  height: 20px;
+  border-radius: var(--r-pill);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--bg-muted);
+  color: var(--text-secondary);
+}
+
+.tool-tab.is-active .tool-tab-num {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.check-how a {
+  font-weight: 500;
+}
+
+.error-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 12px 0 16px;
+}
+
+.solution-card {
+  padding: 20px;
+  border-radius: var(--r-control);
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+}
+
+.solution-card h3 {
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.solution-why {
+  margin: 0 0 12px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+.solution-steps {
+  margin: 0 0 16px;
+  padding-left: 20px;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+.solution-steps li {
+  margin-bottom: 6px;
+}
+
+.solution-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
 .tool-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

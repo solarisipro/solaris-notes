@@ -15,263 +15,283 @@ const homeHref = isZh ? '/' : '/en/';
 const ui = isZh
   ? {
       back: '返回图文攻略',
-      title: 'Gemini 学生认证 · 资格自检与排错工作台',
-      subtitle:
-        '基于社区实测整理的两段式自检面板：先核对 Google 账号与账单环境，再定位具体报错并一键生成 SheerID 英文申诉工单。',
-      privacy: '纯浏览器本地运行：不上传、不记录任何邮箱、学校或账号信息，仅提供官方核验路径与排查清单。',
-      step1: '1. 环境与报错自检',
-      step1Hint: '按你当前真实状态勾选，右侧实时给出卡点与官方入口。',
+      homeLink: '全部笔记',
+      title: 'Gemini 学生认证 · 3 步排错向导',
+      subtitle: '不堆术语、不乱跳转：先自检 5 项条件，卡住了按报错点开对应解法，需要人工申诉直接生成英文邮件。',
+      privacy: '纯浏览器本地运行，不上传任何账号信息；凡标有「需先登录 Google」的入口，打开前请先登录你的个人 Gmail。',
+      tabs: [
+        { id: 'preflight', num: '1', label: '认证前自检（5 项）' },
+        { id: 'errors', num: '2', label: '卡住了按报错找解法' },
+        { id: 'ticket', num: '3', label: '生成 SheerID 申诉邮件' },
+      ],
       checks: [
         {
           id: 'personalGmail',
-          label: '使用的是满 18 岁的个人 @gmail.com 账号（非学校 .edu Workspace 登录）',
-          hint: '学校账号仅在 SheerID 表单内填写，不能用来直接兑换个人订阅。',
-          fixTitle: '切换为个人 @gmail.com 主号',
-          fixDesc: '退出学校 Workspace 登录，改用个人 @gmail.com 打开官方活动页；学校邮箱仅在后续 SheerID 验证栏填写。',
-          fixLinkLabel: '打开 Gemini 学生页',
-          fixHref: 'https://gemini.google.com/students',
+          label: '我用的是个人 @gmail.com（满 18 岁），不是学校邮箱直接登录',
+          how: '学校邮箱仅在后续 SheerID 表单里填写；Google 订阅本身必须绑在个人 Gmail 上。',
         },
         {
           id: 'noFamily',
-          label: '当前账号未加入（或未管理）任何 Google 家庭组',
-          hint: '活动条款明确禁止活跃家庭组成员领取学生优惠。',
-          fixTitle: '先退出或解散 Google 家庭组',
-          fixDesc: '打开家庭组管理页退出当前家庭组（管理员需解散），否则领优惠按钮会灰掉或结账失败。',
-          fixLinkLabel: '管理家庭组',
-          fixHref: 'https://families.google.com',
+          label: '这个 Gmail 没有加入（也没有管理）任何 Google 家庭组',
+          how: '点击核对 → ',
+          linkLabel: '查看家庭组（需先登录 Google）',
+          linkHref: 'https://myaccount.google.com/family/details',
         },
         {
           id: 'playCountry',
-          label: 'payments.google.com 付款国家与高校/当前优惠支持地区一致',
-          hint: '这是 SheerID 通过后 Google 仍报 Offer not available 的最常见原因。',
-          fixTitle: '核对并清理冲突的付款资料国家',
-          fixDesc: '进入 Settings 检查 Country/Region；若挂着旧国家付款资料且无未结清订阅，关闭旧资料并等 15 分钟再试（注意 Play 改区通常有 12 个月冷却期）。',
-          fixLinkLabel: '检查付款资料',
-          fixHref: 'https://payments.google.com',
+          label: 'Google 付款资料里的国家与我就读学校所在支持地区一致',
+          how: '点击核对 → ',
+          linkLabel: '查看付款国家设置（需先登录 Google）',
+          linkHref: 'https://pay.google.com/gp/w/home/settings',
         },
         {
           id: 'isolatedSession',
-          label: '已使用独立空白 Chrome Profile 或无痕窗口，且仅登录 1 个目标 Gmail',
-          hint: '同浏览器登录多个账号会导致 /u/0 回调串号。',
-          fixTitle: '用空白无痕窗口单号隔离',
-          fixDesc: '新建空白无痕窗口，清掉 one.google.com 与 sheerid.com Cookie，只登录唯一目标个人 Gmail（切勿同窗口登 .edu）。',
-          fixLinkLabel: '前往 Google One 优惠页',
-          fixHref: 'https://one.google.com/ai-student',
+          label: '我已新开了一个干净无痕窗口，且里面只登录了这 1 个个人 Gmail',
+          how: '同一浏览器登录多个 Google 账号极易在跳转回调时串到别的号。',
         },
         {
           id: 'noConflictSub',
-          label: '账号当前没有冲突的付费 Google One / Apple / 运营商代扣订阅',
-          hint: '第三方代扣会锁死账单路径，导致学生方案无法挂载。',
-          fixTitle: '先处理现有冲突订阅',
-          fixDesc: '在 Google One 设置核对订阅来源；若由 App Store 或运营商代扣，需先停掉自动续费等周期结束，或联系 Google One 客服按比例切换。',
-          fixLinkLabel: '查看 Google One 订阅',
-          fixHref: 'https://one.google.com/settings',
+          label: '这个账号目前没有通过苹果 App Store 或运营商代扣的 Google One 会员',
+          how: '点击核对 → ',
+          linkLabel: '查看现有订阅（需先登录 Google）',
+          linkHref: 'https://one.google.com/settings',
         },
       ],
-      scenarioLabel: '当前遇到的具体情况',
-      scenarios: [
-        { value: 'precheck', text: '准备首次认证（先排查环境）' },
-        { value: 'offer-unavailable', text: '已过 SheerID，但 Google 提示 Offer not available / 国家不匹配' },
-        { value: 'limit-exceeded', text: '提示 Verification Limit Exceeded（次数超限）' },
-        { value: 'doc-rejected', text: '文档上传被拒，或人工审核卡住超过 72 小时' },
-        { value: 'loop-drift', text: '反复跳回 SheerID 重验，或错绑到另一个 Gmail' },
+      readyLabel: '环境确认进度',
+      readyOk: '5 / 5 项已确认，点击右侧按钮直接去官方活动页申请。',
+      readyWarn: '请先在上方确认还缺的条件（尤其家庭组与付款国家），再点官方页，避免浪费核验次数。',
+      openOfficial: '打开 Gemini 学生官方活动页',
+      officialUrl: 'https://gemini.google/students/',
+      errorHeading: '你现在卡在哪种情况？（点选 1 项查看具体解法）',
+      errors: [
+        {
+          id: 'offer-unavailable',
+          pill: '优惠不可用 / 国家不匹配',
+          title: 'SheerID 发了通过邮件，但 Google 页面提示「此优惠不可用」或地区不匹配',
+          why: 'Google 会单独校验你的 Google 家庭组状态和付款资料国家，不会因为过了 SheerID 就自动放行。',
+          steps: [
+            '打开「家庭组管理页（需先登录 Google）」，如果已加入家庭组先退出（管理员需先解散）。',
+            '打开「付款国家设置（需先登录 Google）」，确认 Country/Region 与学校地区一致；若挂着旧国家多余资料且无在途订阅，关闭多余资料并等 15 分钟。',
+            '注意：修改 Google Play 国家通常有 12 个月冷却期，确认没问题后再用无痕窗口重进官方活动页。',
+          ],
+          links: [
+            { label: '家庭组管理页（需先登录 Google）', href: 'https://myaccount.google.com/family/details' },
+            { label: '付款国家设置（需先登录 Google）', href: 'https://pay.google.com/gp/w/home/settings' },
+            { label: 'Google One 官方帮助（免登录可查）', href: 'https://support.google.com/googleone' },
+          ],
+          toTicket: false,
+        },
+        {
+          id: 'limit-exceeded',
+          pill: '提示次数超限',
+          title: '页面提示「Verification Limit Exceeded」（核验次数已达上限）',
+          why: '短时间内填错信息或反复提交触发了 SheerID 防刷锁定，再换浏览器继续点只会延长锁定期。',
+          steps: [
+            '立刻停止提交表单，从学校教务系统导出带校徽/抬头、法定全名和本学期起止日期的官方 PDF（不要用手机截屏）。',
+            '切换到「第 3 步：生成 SheerID 申诉邮件」，填好 4 项基础信息后一键复制英文邮件。',
+            '打开 SheerID 官方帮助中心提交工单并附上该 PDF，请客服人工重置次数并审单。',
+          ],
+          links: [
+            { label: 'SheerID 官方帮助中心（免登录可看）', href: 'https://support.sheerid.com/en-US/help-center' },
+          ],
+          toTicket: true,
+        },
+        {
+          id: 'doc-rejected',
+          pill: '材料被拒 / 审核超时',
+          title: '上传证明被拒，或者人工审核卡住超过 72 小时没音讯',
+          why: '手机端教务 App 截屏缺少官方字段或学期日期，容易被自动系统拒掉或落入积压队列。',
+          steps: [
+            '自查材料是否同时满足 3 点：官方导出的 PDF、全名与表单逐字一致、清楚印有校名与当前有效学期日期。',
+            '切换到「第 3 步：生成 SheerID 申诉邮件」，选择「材料被拒 / 超时」场景并复制英文申诉正文。',
+            '前往 SheerID 官方帮助中心发工单附上正式 PDF 催审。',
+          ],
+          links: [
+            { label: 'SheerID 官方帮助中心（免登录可看）', href: 'https://support.sheerid.com/en-US/help-center' },
+          ],
+          toTicket: true,
+        },
+        {
+          id: 'loop-drift',
+          pill: '循环重验 / 绑错号',
+          title: '点击领取后反复跳回重验，或发现权益错绑到另一个 Gmail',
+          why: '浏览器同时登录了多个 Gmail 或校园邮箱，授权跳转时自动切换成了默认主号。',
+          steps: [
+            '彻底关闭当前窗口，新开一个空白无痕窗口，仅登录唯一目标个人 Gmail（切勿登录学校邮箱）。',
+            '在无痕窗口直接访问下方的「Gemini 学生官方活动页」重试。',
+            '如果确定已把 SheerID 绑到了错误的副号（Google 无法跨号迁移），请去第 3 步向 SheerID 提交人工重置申诉。',
+          ],
+          links: [
+            { label: 'Gemini 学生官方活动页', href: 'https://gemini.google/students/' },
+            { label: 'SheerID 官方帮助中心（免登录可看）', href: 'https://support.sheerid.com/en-US/help-center' },
+          ],
+          toTicket: true,
+        },
       ],
-      step2: '2. 实时诊断结论',
-      readyLabel: '环境就绪度',
-      readyOk: '5/5 项环境条件已对齐，可直接打开官方页开始认证。',
-      readyWarn: '还有前置环境未对齐，建议先按下方逐条处理再提交，避免白白消耗 SheerID 次数。',
-      pdfHeading: '人工上传材料 3 要素（缺一不可）',
-      pdfItems: [
-        '使用教务系统导出的官方 PDF（不要用手机端教务截屏）',
-        '文件里的法定全名与表单填写逐字完全一致',
-        '同屏清晰可见学校全称/校徽，以及当前学期的明确起止日期',
-      ],
-      step3: '3. SheerID 人工申诉工单生成器（遇到次数超限 / 审单被拒时使用）',
-      step3Hint: '所有内容只在当前页面本地拼接，不会发送给任何第三方。填完一键复制去官方表单提交。',
+      toTicketBtn: '去第 3 步生成英文申诉邮件',
+      ticketHeading: '填 4 项信息，自动拼好 SheerID 英文申诉邮件',
+      ticketHint: '全部内容仅在本地浏览器拼接。复制后前往 SheerID 官方帮助中心提交，并记得附上官方 PDF。',
       fields: {
-        name: '法定全名（英文/拼音，与学籍一致）',
-        namePh: '例如 Zhang San',
-        school: '高校官方英文全称',
-        schoolPh: '例如 University of ...',
-        eduEmail: '学校邮箱（.edu 或机构邮箱）',
+        name: '法定全名（英文/拼音）',
+        namePh: '如 Zhang San',
+        school: '学校官方英文名',
+        schoolPh: '如 University of ...',
+        eduEmail: '学校邮箱（.edu / 机构域）',
         eduEmailPh: 'name@university.edu',
-        personalEmail: '要领权益的个人 Gmail',
+        personalEmail: '领权益的个人 Gmail',
         personalEmailPh: 'name@gmail.com',
-        reason: '工单场景',
+        reason: '遇到的报错类型',
         reasons: [
-          { value: 'limit', text: 'Verification Limit Exceeded（申请重置次数并人工审单）' },
-          { value: 'rejected', text: 'Document Rejected / Delayed >72h（补交官方 PDF 申请人工复核）' },
+          { value: 'limit', text: 'Verification Limit Exceeded（申请重置次数）' },
+          { value: 'rejected', text: '材料被拒 / 审核超 72 小时（补交 PDF 复核）' },
         ],
-        vid: 'SheerID Verification ID（可选，确认邮件里有就填）',
-        vidPh: '没有可留空',
+        vid: 'SheerID Verification ID（选填）',
+        vidPh: '确认邮件里有就填，没有留空',
       },
-      copyTicket: '一键复制英文工单',
-      copiedTicket: '已复制工单全文',
-      openSheerId: '打开 SheerID 官方工单页',
-      openGemini: '直达 Gemini 学生官方页',
-      homeLink: '浏览全部笔记',
-      scenarioNotes: {
-        precheck: {
-          title: '认证前建议顺序',
-          desc: '确认左侧 5 项全绿后，再点击下方“直达 Gemini 学生官方页”按正常流程填报即可。',
-          href: 'https://gemini.google.com/students',
-          cta: '前往官方认证页',
-        },
-        'offer-unavailable': {
-          title: 'SheerID 已过但 Google 领不到权益',
-          desc: '90% 是家庭组或 payments.google.com 账单国不匹配所致；若 5 项全绿仍报不可用，带 SheerID 确认截图找 Google One 客服排查。',
-          href: 'https://one.google.com/support',
-          cta: '联系 Google One 支持',
-        },
-        'limit-exceeded': {
-          title: '遇到 Verification Limit Exceeded 立刻停手',
-          desc: '不要继续换浏览器或连点重试。直接使用下方「工单生成器」把 5 要素填全并附上官方学期 PDF，提交至 SheerID 官方表单请求重置。',
-          href: 'https://www.sheerid.com/help/student/',
-          cta: '打开 SheerID 表单',
-        },
-        'doc-rejected': {
-          title: '材料被拒或人工审单超时（>72 小时）',
-          desc: '确认 PDF 非手机截图且包含全名 + 校名 + 本学期日期后，通过下方工单模板向 SheerID 补交正式在读/缴费 PDF 请求人工介入。',
-          href: 'https://www.sheerid.com/help/student/',
-          cta: '打开 SheerID 表单',
-        },
-        'loop-drift': {
-          title: '循环重验 / 错绑副号',
-          desc: '务必在新无痕窗口只登唯一目标个人 Gmail 并清理 Cookie；若已明确把 SheerID 绑到了错误副号，需向 SheerID 申诉重置或等待周期结束。',
-          href: 'https://www.sheerid.com/help/student/',
-          cta: '打开 SheerID 表单',
-        },
-      },
+      copyTicket: '一键复制英文邮件',
+      copiedTicket: '已复制全文',
+      openSheerId: '打开 SheerID 帮助中心',
+      sheerIdUrl: 'https://support.sheerid.com/en-US/help-center',
     }
   : {
       back: 'Back to Playbook',
-      title: 'Gemini Student Offer · Eligibility & SheerID Workbench',
-      subtitle:
-        'A local two-stage preflight check: verify your Google Account and Payments region before submitting, diagnose blocks, and generate a clean SheerID support ticket.',
-      privacy: '100% client-side in your browser: zero data is stored, logged, or uploaded. Links point strictly to official Google & SheerID pages.',
-      step1: '1. Account & Error Preflight',
-      step1Hint: 'Check what currently applies to your account to see exact fixes.',
+      homeLink: 'All Notes',
+      title: 'Gemini Student Offer · 3-Step Troubleshooter',
+      subtitle: 'Zero jargon and only verified official URLs: check the 5 prerequisites, pick your exact error for a step-by-step fix, or generate a SheerID ticket.',
+      privacy: 'Runs 100% locally in your browser. Links marked "Google sign-in required" open Google account settings after you sign into your personal Gmail.',
+      tabs: [
+        { id: 'preflight', num: '1', label: 'Preflight Check (5)' },
+        { id: 'errors', num: '2', label: 'Fix by Error' },
+        { id: 'ticket', num: '3', label: 'SheerID Ticket' },
+      ],
       checks: [
         {
           id: 'personalGmail',
-          label: 'Using a personal @gmail.com account (18+), not a school-managed .edu Workspace login',
-          hint: 'Your institutional email is only entered inside the SheerID form, not used to host the Google One plan.',
-          fixTitle: 'Switch to a personal @gmail.com account',
-          fixDesc: 'Sign out of school Workspace accounts and redeem on your personal Gmail; enter your school email only when SheerID asks.',
-          fixLinkLabel: 'Open Gemini Students',
-          fixHref: 'https://gemini.google.com/students',
+          label: 'Using a personal @gmail.com (18+), not logging into Google with a school .edu account',
+          how: 'Enter your school email only inside the SheerID verification form; the subscription belongs on a personal Gmail.',
         },
         {
           id: 'noFamily',
           label: 'Not a member or manager of any active Google Family Group',
-          hint: 'Google One student offer terms disallow active Family Group membership.',
-          fixTitle: 'Exit your Google Family Group first',
-          fixDesc: 'Open Family settings and leave (or disband if manager) before attempting redemption.',
-          fixLinkLabel: 'Manage Family Group',
-          fixHref: 'https://families.google.com',
+          how: 'Check here → ',
+          linkLabel: 'Google Family Settings (Google sign-in required)',
+          linkHref: 'https://myaccount.google.com/family/details',
         },
         {
           id: 'playCountry',
-          label: 'payments.google.com country matches your university and offer-eligible region',
-          hint: 'Top cause of passing SheerID yet seeing "Offer not available" at checkout.',
-          fixTitle: 'Align your Payments Profile country',
-          fixDesc: 'Check Country/Region under payments.google.com → Settings and close conflicting legacy country profiles (note: Play country changes have a 12-month cooldown).',
-          fixLinkLabel: 'Open Payments Settings',
-          fixHref: 'https://payments.google.com',
+          label: 'Google Payments country matches your university and offer-eligible region',
+          how: 'Check here → ',
+          linkLabel: 'Google Payments Settings (Google sign-in required)',
+          linkHref: 'https://pay.google.com/gp/w/home/settings',
         },
         {
           id: 'isolatedSession',
-          label: 'Isolated Incognito window or fresh Chrome Profile with ONLY 1 target Gmail signed in',
-          hint: 'Multiple signed-in Google accounts cause /u/0 OAuth redirect drift.',
-          fixTitle: 'Use a clean single-account Chrome Profile',
-          fixDesc: 'Clear one.google.com & sheerid.com cookies or open Incognito, sign in with only the single target Gmail, and avoid logging into .edu in the same window.',
-          fixLinkLabel: 'Open Google One Offer',
-          fixHref: 'https://one.google.com/ai-student',
+          label: 'Opened a clean Incognito window with ONLY 1 target personal Gmail signed in',
+          how: 'Multiple Google logins in the same browser cause account-switching bugs during OAuth callbacks.',
         },
         {
           id: 'noConflictSub',
-          label: 'No conflicting paid Google One / Apple App Store / carrier-billed plan attached',
-          hint: 'Third-party billing locks subscription upgrades.',
-          fixTitle: 'Resolve existing subscription conflicts',
-          fixDesc: 'Check one.google.com/settings. Cancel Apple/carrier auto-renewal to let the cycle end, or contact Google One support with your SheerID Verification ID.',
-          fixLinkLabel: 'Check Google One Settings',
-          fixHref: 'https://one.google.com/settings',
+          label: 'No conflicting Apple App Store or carrier-billed Google One plan on this account',
+          how: 'Check here → ',
+          linkLabel: 'Google One Settings (Google sign-in required)',
+          linkHref: 'https://one.google.com/settings',
         },
       ],
-      scenarioLabel: 'Current situation',
-      scenarios: [
-        { value: 'precheck', text: 'Pre-flight check before starting verification' },
-        { value: 'offer-unavailable', text: 'SheerID approved, but Google shows Offer not available / region mismatch' },
-        { value: 'limit-exceeded', text: 'Blocked with "Verification Limit Exceeded"' },
-        { value: 'doc-rejected', text: 'Document rejected or manual review stuck >72h' },
-        { value: 'loop-drift', text: 'Stuck in re-verification loop or bound to wrong Gmail' },
+      readyLabel: 'Preflight Progress',
+      readyOk: '5 / 5 verified. You can open the official Gemini Students offer page now.',
+      readyWarn: 'Confirm the remaining checks above (especially Family Group & Payments country) before starting SheerID.',
+      openOfficial: 'Open Gemini Students Offer',
+      officialUrl: 'https://gemini.google/students/',
+      errorHeading: 'Where are you stuck? (Select 1 to view its exact fix)',
+      errors: [
+        {
+          id: 'offer-unavailable',
+          pill: 'Offer Unavailable / Country',
+          title: 'SheerID approved, but Google shows "Offer not available" or a Play country error',
+          why: 'Google separately enforces Family Group exclusion and Payments Profile region matching after SheerID finishes.',
+          steps: [
+            'Open Google Family Settings (sign-in required) and exit any active family group (disband if you are the manager).',
+            'Open Google Payments Settings (sign-in required) and align Country/Region; close conflicting legacy country profiles if no active subscription ties them.',
+            'Wait 15 minutes (note: Play country changes have a 12-month cooldown) and reopen the offer page in Incognito.',
+          ],
+          links: [
+            { label: 'Family Settings (Google sign-in required)', href: 'https://myaccount.google.com/family/details' },
+            { label: 'Payments Settings (Google sign-in required)', href: 'https://pay.google.com/gp/w/home/settings' },
+            { label: 'Google One Help Center', href: 'https://support.google.com/googleone' },
+          ],
+          toTicket: false,
+        },
+        {
+          id: 'limit-exceeded',
+          pill: 'Verification Limit Exceeded',
+          title: 'Locked with "Verification Limit Exceeded"',
+          why: 'Repeated retries or typos triggered SheerID anti-abuse throttling; opening new browsers only prolongs the lock.',
+          steps: [
+            'Stop retrying the form. Export an official PDF from your registrar (enrollment letter, schedule, or tuition receipt — not a mobile screenshot).',
+            'Switch to Step 3 above to generate a complete 5-field English SheerID ticket.',
+            'Submit your request via the SheerID Help Center with the term-dated PDF attached.',
+          ],
+          links: [
+            { label: 'SheerID Help Center', href: 'https://support.sheerid.com/en-US/help-center' },
+          ],
+          toTicket: true,
+        },
+        {
+          id: 'doc-rejected',
+          pill: 'Doc Rejected / >72h Wait',
+          title: 'Uploaded proof rejected or manual review stuck past 72 hours',
+          why: 'Mobile portal screenshots often miss official university branding or explicit current-semester dates.',
+          steps: [
+            'Verify your PDF clearly shows all 3 items: full legal name matching the form, university name/logo, and current academic term dates.',
+            'Switch to Step 3 to generate a manual review request email.',
+            'Submit via the SheerID Help Center with your official PDF.',
+          ],
+          links: [
+            { label: 'SheerID Help Center', href: 'https://support.sheerid.com/en-US/help-center' },
+          ],
+          toTicket: true,
+        },
+        {
+          id: 'loop-drift',
+          pill: 'Loop / Wrong Account',
+          title: 'Infinite re-verification loop or tied to the wrong Gmail',
+          why: 'Multiple signed-in Google accounts in the browser caused the callback to pick a secondary account.',
+          steps: [
+            'Open a clean Incognito window and sign in to ONLY the single target personal Gmail.',
+            'Visit the official Gemini Students page below directly inside that Incognito window.',
+            'If SheerID already locked your enrollment to the wrong Gmail, use Step 3 to request a manual reset from SheerID.',
+          ],
+          links: [
+            { label: 'Gemini Students Official Page', href: 'https://gemini.google/students/' },
+            { label: 'SheerID Help Center', href: 'https://support.sheerid.com/en-US/help-center' },
+          ],
+          toTicket: true,
+        },
       ],
-      step2: '2. Live Diagnostic Result',
-      readyLabel: 'Readiness Score',
-      readyOk: 'All 5 preflight conditions look aligned. You can safely proceed on the official page.',
-      readyWarn: 'Resolve the flagged blockers below before retrying so you do not burn SheerID verification attempts.',
-      pdfHeading: 'Manual PDF Upload 3-Point Check',
-      pdfItems: [
-        'Use an official registrar/portal PDF export (avoid cropped mobile screenshots)',
-        'Full legal name matches your SheerID submission letter-for-letter',
-        'University name/logo and current semester dates are clearly visible',
-      ],
-      step3: '3. SheerID Support Ticket Generator',
-      step3Hint: 'Generated locally in your browser. Fill in your details, copy the message, and submit via the official SheerID portal.',
+      toTicketBtn: 'Go to Step 3: Generate Ticket',
+      ticketHeading: 'Fill 4 fields to generate a ready-to-send SheerID ticket',
+      ticketHint: 'Assembled locally in your browser. Copy the message, open SheerID Help Center, and attach your official term-dated PDF.',
       fields: {
-        name: 'Full Legal Name (matching university record)',
+        name: 'Full Legal Name',
         namePh: 'e.g. Jane Doe',
         school: 'Official University Name',
         schoolPh: 'e.g. University of ...',
-        eduEmail: 'Institutional Email (.edu / school domain)',
+        eduEmail: 'Institutional Email (.edu)',
         eduEmailPh: 'name@university.edu',
-        personalEmail: 'Personal Gmail for the Offer',
+        personalEmail: 'Personal Gmail',
         personalEmailPh: 'name@gmail.com',
-        reason: 'Ticket Reason',
+        reason: 'Issue Type',
         reasons: [
-          { value: 'limit', text: 'Verification Limit Exceeded (reset attempts & manual review)' },
-          { value: 'rejected', text: 'Document Rejected / Delayed >72h (attach official PDF)' },
+          { value: 'limit', text: 'Verification Limit Exceeded (reset request)' },
+          { value: 'rejected', text: 'Document Rejected / Delayed >72h' },
         ],
         vid: 'SheerID Verification ID (optional)',
         vidPh: 'Leave blank if unavailable',
       },
       copyTicket: 'Copy Support Ticket',
-      copiedTicket: 'Copied to Clipboard',
-      openSheerId: 'Open SheerID Help Portal',
-      openGemini: 'Open Gemini Students Page',
-      homeLink: 'All Playbooks',
-      scenarioNotes: {
-        precheck: {
-          title: 'Recommended Order',
-          desc: 'Once all 5 checks pass below, launch the official Gemini Students page in your isolated session.',
-          href: 'https://gemini.google.com/students',
-          cta: 'Go to Official Offer',
-        },
-        'offer-unavailable': {
-          title: 'SheerID Verified, Google Refuses Redemption',
-          desc: 'Most commonly caused by Family Group or Payments country mismatch. If all 5 checks pass, escalate to Google One Support with your SheerID confirmation.',
-          href: 'https://one.google.com/support',
-          cta: 'Google One Support',
-        },
-        'limit-exceeded': {
-          title: 'Stop Retrying on "Verification Limit Exceeded"',
-          desc: 'Opening new tabs extends the lockout. Fill the 5-field ticket generator below, attach your term-dated PDF, and submit to SheerID directly.',
-          href: 'https://www.sheerid.com/help/student/',
-          cta: 'SheerID Help Portal',
-        },
-        'doc-rejected': {
-          title: 'Document Rejected or Stuck >72 Hours',
-          desc: 'Verify your PDF shows legal name, university name, and current semester dates, then submit a manual review request via the ticket below.',
-          href: 'https://www.sheerid.com/help/student/',
-          cta: 'SheerID Help Portal',
-        },
-        'loop-drift': {
-          title: 'Re-verification Loop or Wrong Gmail',
-          desc: 'Use a clean Incognito window with only the single target Gmail. If already locked to the wrong account, request a SheerID reset.',
-          href: 'https://www.sheerid.com/help/student/',
-          cta: 'SheerID Help Portal',
-        },
-      },
+      copiedTicket: 'Copied',
+      openSheerId: 'Open SheerID Help Center',
+      sheerIdUrl: 'https://support.sheerid.com/en-US/help-center',
     };
 ---
 
@@ -300,70 +320,107 @@ const ui = isZh
     </div>
   </section>
 
-  <section class="tool-grid" aria-label="Eligibility Workbench">
-    <div class="tool-panel">
-      <h2>{ui.step1}</h2>
-      <p class="tool-panel-hint">{ui.step1Hint}</p>
+  <nav class="tool-tabs" role="tablist" aria-label="Troubleshooting steps">
+    {ui.tabs.map((tab, idx) => (
+      <button
+        type="button"
+        role="tab"
+        class={`tool-tab${idx === 0 ? ' is-active' : ''}`}
+        data-tool-tab={tab.id}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+      >
+        <span class="tool-tab-num">{tab.num}</span>
+        <span>{tab.label}</span>
+      </button>
+    ))}
+  </nav>
 
-      <div class="check-list">
-        {ui.checks.map((item) => (
-          <label class="check-item" for={`chk-${item.id}`}>
-            <input type="checkbox" id={`chk-${item.id}`} data-check-id={item.id} />
-            <div class="check-item-text">
-              <strong>{item.label}</strong>
-              <span>{item.hint}</span>
-            </div>
-          </label>
-        ))}
-      </div>
-
-      <div class="field-group">
-        <label class="field-label" for="scenario-select">{ui.scenarioLabel}</label>
-        <select id="scenario-select" class="tool-select">
-          {ui.scenarios.map((s) => (
-            <option value={s.value}>{s.text}</option>
-          ))}
-        </select>
-      </div>
+  <!-- Step 1: Preflight Checklist -->
+  <section class="tool-panel" data-tool-pane="preflight">
+    <div class="check-list">
+      {ui.checks.map((item) => (
+        <label class="check-item" for={`chk-${item.id}`}>
+          <input type="checkbox" id={`chk-${item.id}`} data-check-id={item.id} />
+          <div class="check-item-text">
+            <strong>{item.label}</strong>
+            <span class="check-how">
+              {item.how}
+              {item.linkHref && (
+                <a href={item.linkHref} target="_blank" rel="noopener noreferrer">{item.linkLabel} ↗</a>
+              )}
+            </span>
+          </div>
+        </label>
+      ))}
     </div>
 
-    <div class="tool-panel">
-      <h2>{ui.step2}</h2>
-      <div class="score-bar">
-        <div>
-          <span class="score-label">{ui.readyLabel}</span>
-          <div class="score-value"><span id="score-num">0</span><small>/ 5</small></div>
-        </div>
-        <div class="score-status">
-          <span class="status-dot" id="status-dot"></span>
-          <span id="status-summary"></span>
-        </div>
+    <div class="score-bar">
+      <div>
+        <span class="score-label">{ui.readyLabel}</span>
+        <div class="score-value"><span id="score-num">0</span><small>/ 5</small></div>
       </div>
-
-      <div id="scenario-callout" class="scenario-box"></div>
-      <div id="issues-mount" class="issues-list"></div>
-
-      <div class="pdf-box">
-        <h3>{ui.pdfHeading}</h3>
-        <ul>
-          {ui.pdfItems.map((p, idx) => (
-            <li>
-              <label>
-                <input type="checkbox" data-pdf-check={idx} />
-                <span>{p}</span>
-              </label>
-            </li>
-          ))}
-        </ul>
+      <div class="score-status">
+        <span class="status-dot is-warn" id="status-dot"></span>
+        <span id="status-summary">{ui.readyWarn}</span>
       </div>
+      <a class="btn btn-primary" href={ui.officialUrl} target="_blank" rel="noopener noreferrer">
+        <span>{ui.openOfficial}</span>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17 17 7" />
+          <path d="M7 7h10v10" />
+        </svg>
+      </a>
     </div>
   </section>
 
-  <section class="tool-panel tool-ticket-panel" aria-label={ui.step3}>
+  <!-- Step 2: Single-Error Fix View -->
+  <section class="tool-panel" data-tool-pane="errors" hidden>
+    <h2>{ui.errorHeading}</h2>
+    <div class="error-pills" role="tablist" aria-label="Error scenarios">
+      {ui.errors.map((err, idx) => (
+        <button
+          type="button"
+          class={`filter-pill${idx === 0 ? ' is-active' : ''}`}
+          data-error-pick={err.id}
+        >
+          {err.pill}
+        </button>
+      ))}
+    </div>
+
+    {ui.errors.map((err, idx) => (
+      <article class="solution-card" data-error-card={err.id} hidden={idx !== 0}>
+        <h3>{err.title}</h3>
+        <p class="solution-why">{err.why}</p>
+        <ol class="solution-steps">
+          {err.steps.map((s) => <li>{s}</li>)}
+        </ol>
+        <div class="solution-links">
+          {err.links.map((lk) => (
+            <a class="btn btn-secondary" href={lk.href} target="_blank" rel="noopener noreferrer">
+              <span>{lk.label}</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </a>
+          ))}
+          {err.toTicket && (
+            <button type="button" class="btn btn-primary" data-jump-tab="ticket">
+              <span>{ui.toTicketBtn}</span>
+            </button>
+          )}
+        </div>
+      </article>
+    ))}
+  </section>
+
+  <!-- Step 3: SheerID Ticket Generator -->
+  <section class="tool-panel" data-tool-pane="ticket" hidden>
     <div class="tool-ticket-head">
       <div>
-        <h2>{ui.step3}</h2>
-        <p class="tool-panel-hint">{ui.step3Hint}</p>
+        <h2>{ui.ticketHeading}</h2>
+        <p class="tool-panel-hint">{ui.ticketHint}</p>
       </div>
       <div class="tool-ticket-actions">
         <button type="button" class="btn btn-primary" id="copy-ticket-btn">
@@ -373,15 +430,8 @@ const ui = isZh
           </svg>
           <span id="copy-ticket-label">{ui.copyTicket}</span>
         </button>
-        <a class="btn btn-secondary" href="https://www.sheerid.com/help/student/" target="_blank" rel="noopener noreferrer">
+        <a class="btn btn-secondary" href={ui.sheerIdUrl} target="_blank" rel="noopener noreferrer">
           <span>{ui.openSheerId}</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M7 17 17 7" />
-            <path d="M7 7h10v10" />
-          </svg>
-        </a>
-        <a class="btn btn-secondary" href="https://gemini.google.com/students" target="_blank" rel="noopener noreferrer">
-          <span>{ui.openGemini}</span>
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M7 17 17 7" />
             <path d="M7 7h10v10" />
@@ -429,39 +479,56 @@ const ui = isZh
   </section>
 </main>
 
-<script define:vars={{ checksData: ui.checks, scenarioNotes: ui.scenarioNotes, readyOkText: ui.readyOk, readyWarnText: ui.readyWarn, copyBtnText: ui.copyTicket, copiedBtnText: ui.copiedTicket }}>
+<script define:vars={{ readyOkText: ui.readyOk, readyWarnText: ui.readyWarn, copyBtnText: ui.copyTicket, copiedBtnText: ui.copiedTicket }}>
   (() => {
+    const tabBtns = Array.from(document.querySelectorAll('[data-tool-tab]'));
+    const tabPanes = Array.from(document.querySelectorAll('[data-tool-pane]'));
+
+    function switchTab(targetId) {
+      tabBtns.forEach((btn) => {
+        const active = btn.getAttribute('data-tool-tab') === targetId;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+      tabPanes.forEach((pane) => {
+        pane.hidden = pane.getAttribute('data-tool-pane') !== targetId;
+      });
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-tool-tab');
+        if (id) switchTab(id);
+      });
+    });
+
+    document.querySelectorAll('[data-jump-tab]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const id = btn.getAttribute('data-jump-tab');
+        if (id) switchTab(id);
+      });
+    });
+
+    const errPills = Array.from(document.querySelectorAll('[data-error-pick]'));
+    const errCards = Array.from(document.querySelectorAll('[data-error-card]'));
+
+    errPills.forEach((pill) => {
+      pill.addEventListener('click', () => {
+        const id = pill.getAttribute('data-error-pick');
+        errPills.forEach((p) => p.classList.toggle('is-active', p === pill));
+        errCards.forEach((c) => {
+          c.hidden = c.getAttribute('data-error-card') !== id;
+        });
+      });
+    });
+
     const checkInputs = Array.from(document.querySelectorAll('[data-check-id]'));
-    const scenarioSelect = document.getElementById('scenario-select');
     const scoreNum = document.getElementById('score-num');
     const statusDot = document.getElementById('status-dot');
     const statusSummary = document.getElementById('status-summary');
-    const scenarioCallout = document.getElementById('scenario-callout');
-    const issuesMount = document.getElementById('issues-mount');
 
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;');
-    }
-
-    function renderDiagnosis() {
-      const checkedMap = new Map(
-        checkInputs.map((el) => [el.getAttribute('data-check-id'), el.checked]),
-      );
-      let passed = 0;
-      const missing = [];
-
-      checksData.forEach((item) => {
-        if (checkedMap.get(item.id)) {
-          passed += 1;
-        } else {
-          missing.push(item);
-        }
-      });
-
+    function updateProgress() {
+      const passed = checkInputs.filter((el) => el.checked).length;
       if (scoreNum) scoreNum.textContent = String(passed);
       if (statusDot) {
         statusDot.className = `status-dot ${
@@ -471,40 +538,10 @@ const ui = isZh
       if (statusSummary) {
         statusSummary.textContent = passed === 5 ? readyOkText : readyWarnText;
       }
-
-      const scKey = scenarioSelect ? scenarioSelect.value : 'precheck';
-      const scInfo = scenarioNotes[scKey] || scenarioNotes.precheck;
-      if (scenarioCallout && scInfo) {
-        scenarioCallout.innerHTML = `
-          <div class="scenario-box-text">
-            <strong>${escapeHtml(scInfo.title)}</strong>
-            <p>${escapeHtml(scInfo.desc)}</p>
-          </div>
-          <a class="btn btn-secondary" href="${escapeHtml(scInfo.href)}" target="_blank" rel="noopener noreferrer">${escapeHtml(scInfo.cta)}</a>
-        `;
-      }
-
-      if (issuesMount) {
-        issuesMount.innerHTML = missing
-          .map(
-            (m) => `
-          <div class="issue-item">
-            <div class="issue-item-head">
-              <span class="status-dot is-bad"></span>
-              <strong>${escapeHtml(m.fixTitle)}</strong>
-            </div>
-            <p>${escapeHtml(m.fixDesc)}</p>
-            <a href="${escapeHtml(m.fixHref)}" target="_blank" rel="noopener noreferrer">${escapeHtml(m.fixLinkLabel)} →</a>
-          </div>
-        `,
-          )
-          .join('');
-      }
     }
 
-    checkInputs.forEach((el) => el.addEventListener('change', renderDiagnosis));
-    scenarioSelect?.addEventListener('change', renderDiagnosis);
-    renderDiagnosis();
+    checkInputs.forEach((el) => el.addEventListener('change', updateProgress));
+    updateProgress();
 
     const tkName = document.getElementById('tk-name');
     const tkSchool = document.getElementById('tk-school');

@@ -6,7 +6,7 @@ lang: en
 translationKey: gemini-student-verification-guide
 category: ai-workflow
 sourceType: digest
-sourceUrl: "https://gemini.google.com/students"
+sourceUrl: "https://gemini.google/students/"
 sourceLabel: "Community · Gemini Students"
 tags:
   - "Gemini"
@@ -46,22 +46,22 @@ slides:
 ### Fix A: Resolve `Play country mismatch` & Family Group Locks
 Google AI student promotions explicitly disallow active Family Group membership and validate your billing country at `payments.google.com`:
 
-1. **Leave any Family Group**: Visit `https://families.google.com` and exit your current family group (or step down/disband if you are the family manager).
-2. **Check Payments Profile Country**: Go to `https://payments.google.com` → **Settings** → verify **Country/Region** matches your university's supported promotion country.
+1. **Leave any Family Group**: Visit `https://myaccount.google.com/family/details` (Google sign-in required) and exit your current family group (or step down/disband if you are the family manager).
+2. **Check Payments Profile Country**: Go to `https://pay.google.com/gp/w/home/settings` (Google sign-in required) → verify **Country/Region** matches your university's supported promotion country.
 3. **Close conflicting legacy profiles**: If an old country profile remains active with no pending subscriptions, close the conflicting profile, keep only the matching region profile, wait 15 minutes, and reopen the offer page.
 
-### Fix B: Stop Multi-Account `/u/0` Drift
+### Fix B: Stop Multi-Account Redirect Drift
 Having both a personal Gmail and a school-managed Workspace account open in the same browser causes Google's OAuth callback to silently switch accounts mid-handshake:
 
 1. Open a **fresh Chrome Profile or Incognito window**.
 2. Sign in to **only one personal `@gmail.com` account** (do **not** sign into your `.edu` Google Workspace login inside this session).
-3. Navigate directly to `https://gemini.google.com/students` or `https://one.google.com/ai-student` to complete redemption.
+3. Navigate directly to `https://gemini.google/students/` to complete redemption.
 
 ### Fix C: Clear `Verification Limit Exceeded` & Document Rejections
 Automated OCR frequently rejects cropped mobile screenshots of student portals:
 
 1. **Export an official PDF**: Download an enrollment verification letter, current tuition receipt, or official schedule PDF from your registrar portal showing **your exact legal name, university name/logo, and current semester dates**.
-2. **Submit a single complete SheerID ticket**: Open `https://www.sheerid.com/help/student/` (or `customerservice@sheerid.com`) and include all 5 fields up front:
+2. **Submit a single complete SheerID ticket**: Open `https://support.sheerid.com/en-US/help-center` (or `customerservice@sheerid.com`) and include all 5 fields up front:
 
 ```text
 Subject: Manual Review / Verification Limit Reset for Google AI Student Offer
@@ -83,7 +83,7 @@ Attached is my official term-dated enrollment/tuition PDF showing my full name, 
 If `https://one.google.com/settings` shows an active subscription billed through Apple App Store or a mobile carrier, the student tier cannot attach automatically:
 
 1. Cancel auto-renewal at the original billing provider (Apple/Play) and let the cycle expire, **or**
-2. Contact `https://one.google.com/support` with your **SheerID Verification ID** screenshot to ask an agent to switch or prorate your active plan.
+2. Contact `https://support.google.com/googleone` with your **SheerID Verification ID** screenshot to ask an agent to switch or prorate your active plan.
 
 ---
 

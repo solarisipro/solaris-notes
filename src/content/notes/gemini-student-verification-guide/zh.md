@@ -6,7 +6,7 @@ lang: zh
 translationKey: gemini-student-verification-guide
 category: ai-workflow
 sourceType: digest
-sourceUrl: "https://gemini.google.com/students"
+sourceUrl: "https://gemini.google/students/"
 sourceLabel: "社区热议 · Gemini 学生认证"
 tags:
   - "Gemini"
@@ -48,22 +48,22 @@ slides:
 ### 解法 A：解决 `Play country mismatch` 与家庭组冲突
 Google AI 学生优惠条款明确要求**不能处于活跃的 Google 家庭组**中，且以 `payments.google.com` 的付款资料国家为准（而不是只看 IP）：
 
-1. **退出家庭组**：打开 `https://families.google.com` → 查看是否已加入或管理着家庭组；如果只是普通成员，先点退出（若是管理员，需先解散或评估成员共享损失）。
-2. **对齐付款资料国家**：打开 `https://payments.google.com` → 顶部点 **Settings（设置）** → 核对 **Country/Region** 是否与你就读高校及当前所在优惠地区一致。
+1. **退出家庭组**：打开 `https://myaccount.google.com/family/details`（需先登录 Google）→ 查看是否已加入或管理着家庭组；如果只是普通成员，先点退出（若是管理员，需先解散或评估成员共享损失）。
+2. **对齐付款资料国家**：打开 `https://pay.google.com/gp/w/home/settings`（需先登录 Google）→ 核对 **Country/Region** 是否与你就读高校及当前所在优惠地区一致。
 3. **清理冲突旧资料**：如果下方挂着其他国家的历史付款资料，且该地区没有未结清订阅，可在 Settings 底部关闭多余的旧国资料，仅保留当前地区付款资料后，等待 15 分钟再重开兑换页。
 
 ### 解法 B：彻底解决多 Gmail 串号与循环跳转
-如果你在 Chrome 里同时登录了主号、副号和校园 Workspace 邮箱，点击 `gemini.google.com/students` 时极易在回调瞬间切回默认 `/u/0` 账号，导致“SheerID 过了但当前号没资格”：
+如果你在 Chrome 里同时登录了主号、副号和校园 Workspace 邮箱，点击官方活动页时极易在回调瞬间切回默认主号，导致“SheerID 过了但当前号没资格”：
 
 1. 在 Chrome 右上角新建一个**完全空白的访客/独立 Profile**（或无痕窗口）。
 2. **只登录 1 个账号**：仅登录你要领取权益的**个人 `@gmail.com` 账号**（切勿在此窗口登录 `.edu` Workspace 邮箱）。
-3. 清理一次 `one.google.com` 与 `sheerid.com` 的本地 Cookie 后，直接访问 `https://gemini.google.com/students`（或 `https://one.google.com/ai-student`）完成领取。
+3. 清理一次 `one.google.com` 与 `sheerid.com` 的本地 Cookie 后，直接访问 `https://gemini.google/students/` 完成领取。
 
 ### 解法 C：突破 `Verification Limit Exceeded` 与材料秒拒
 SheerID 的自动库只认官方结构化数据，手机端教务 App 截屏往往会被 OCR 直接拒掉：
 
 1. **换掉截图，改交官方导出 PDF**：从学校教务系统导出**带校方抬头/校徽的 PDF**（官方在读证明、本学期正式课表或学费缴费单），必须同屏包含三项：**与表单逐字一致的法定全名 + 校名 + 本学期明确起止日期**。
-2. **被锁次数后的官方人工工单**：打开 SheerID 学生支持表单 `https://www.sheerid.com/help/student/`（如遇地区打不开表单可留存工单邮件渠道 `customerservice@sheerid.com`），把下面模板一次性填全并附上 PDF，避免跟自动回复来回拉扯：
+2. **被锁次数后的官方人工工单**：打开 SheerID 官方帮助中心 `https://support.sheerid.com/en-US/help-center`（或使用工单模板配合官方客服邮件 `customerservice@sheerid.com`），把下面模板一次性填全并附上 PDF，避免跟自动回复来回拉扯：
 
 ```text
 Subject: Manual Review / Verification Limit Reset for Google AI Student Offer
@@ -85,7 +85,7 @@ Attached is my official term-dated enrollment/tuition PDF showing my full name, 
 如果 `https://one.google.com/settings` 里显示当前账号已有付费版 Google One（尤其是通过苹果 App Store 或运营商账单代扣的套餐），优惠通常无法直接覆盖叠加：
 
 1. 先到原扣费渠道（Apple 订阅或 Google Play）取消自动续费并等当前周期结束，或
-2. 若已收到 SheerID 的 **Verification ID（通过确认邮件里的编号）**，直接打开 `https://one.google.com/support` 联系 Google One 客服，附上 SheerID 确认截图请求协助切换至学生优惠方案。
+2. 若已收到 SheerID 的 **Verification ID（通过确认邮件里的编号）**，直接打开 `https://support.google.com/googleone`（Google One 帮助中心）联系支持，附上 SheerID 确认截图请求协助切换至学生优惠方案。
 
 ---
 
