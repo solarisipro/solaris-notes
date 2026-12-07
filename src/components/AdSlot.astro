@@ -1,0 +1,46 @@
+---
+import { ADSENSE, type Lang } from '../config/site';
+
+interface Props {
+  slot: string;
+  lang: Lang;
+}
+
+const { slot, lang } = Astro.props;
+const enabled = Boolean(ADSENSE.client && slot);
+const label = lang === 'zh' ? '赞助内容' : 'Advertisement';
+---
+{enabled && (
+  <aside class="ad-slot" aria-label={label}>
+    <div class="ad-slot-label">{label}</div>
+    <ins
+      class="adsbygoogle"
+      style="display:block"
+      data-ad-client={ADSENSE.client}
+      data-ad-slot={slot}
+      data-ad-format="auto"
+      data-full-width-responsive="true"
+    ></ins>
+    <script is:inline>
+      (window.adsbygoogle = window.adsbygoogle || []).push({});
+    </script>
+  </aside>
+)}
+
+<style>
+  .ad-slot {
+    margin: 20px 0;
+    padding: 12px 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--r-card);
+  }
+
+  .ad-slot-label {
+    margin-bottom: 8px;
+    font-size: 11px;
+    line-height: 1.2;
+    color: var(--text-tertiary);
+    letter-spacing: 0.02em;
+  }
+</style>

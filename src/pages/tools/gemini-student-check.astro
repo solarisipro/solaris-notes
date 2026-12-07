@@ -1,7 +1,8 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
 import GeminiStudentChecker from '../../components/GeminiStudentChecker.astro';
-import { SITE } from '../../config/site';
+import { ADSENSE, SITE } from '../../config/site';
 ---
 <BaseLayout
   title={`Gemini 学生认证自检与工单工作台 — ${SITE.brand} ${SITE.subBrand}`}
@@ -11,4 +12,9 @@ import { SITE } from '../../config/site';
   switchLangHref="/en/tools/gemini-student-check/"
 >
   <GeminiStudentChecker lang="zh" />
+  {ADSENSE.slots.toolBottom && (
+    <div class="wrap">
+      <AdSlot slot={ADSENSE.slots.toolBottom} lang="zh" />
+    </div>
+  )}
 </BaseLayout>

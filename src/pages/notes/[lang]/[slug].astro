@@ -2,9 +2,10 @@
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../../layouts/BaseLayout.astro';
 import ProductCtaCard from '../../../components/ProductCtaCard.astro';
+import AdSlot from '../../../components/AdSlot.astro';
 import GiscusComments from '../../../components/GiscusComments.astro';
 import SourceStrip from '../../../components/SourceStrip.astro';
-import { CATEGORIES, SITE, type Lang } from '../../../config/site';
+import { ADSENSE, CATEGORIES, SITE, type Lang } from '../../../config/site';
 import {
   findTranslation,
   formatNoteDate,
@@ -137,6 +138,7 @@ const canonicalPath = getNotePermalink(entry);
         )}
 
         <ProductCtaCard ctaKey={entry.data.productCta} lang={lang} />
+        <AdSlot slot={ADSENSE.slots.noteBottom} lang={lang} />
         <GiscusComments term={getNoteSlug(entry)} lang={lang} />
       </div>
     </article>

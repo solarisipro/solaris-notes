@@ -130,3 +130,13 @@ export const GISCUS = {
   inputPosition: 'top',
   theme: 'light',
 } as const;
+
+export const ADSENSE = {
+  publisherId: 'pub-2307390395908258',
+  client: 'ca-pub-2307390395908258',
+  // 留空时仅挂载所有权校验脚本；等 AdSense 过审后填入广告单元 slot ID 即自动在详情页/工具页底部展示
+  slots: {
+    noteBottom: '',
+    toolBottom: '',
+  },
+} as const;

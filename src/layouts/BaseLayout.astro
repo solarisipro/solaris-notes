@@ -1,7 +1,7 @@
 ---
 import '../styles/tokens.css';
 import '../styles/global.css';
-import { SITE, type Lang } from '../config/site';
+import { ADSENSE, SITE, type Lang } from '../config/site';
 import Header from '../components/Header.astro';
 
 interface Props {
@@ -46,6 +46,16 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.siteUrl).toString() : undefin
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
+    {ADSENSE.client && (
+      <>
+        <meta name="google-adsense-account" content={ADSENSE.client} />
+        <script
+          async
+          src={`https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=${ADSENSE.client}`}
+          crossorigin="anonymous"
+        ></script>
+      </>
+    )}
   </head>
   <body>
     <Header lang={lang} switchLangHref={switchLangHref} showSearch={showSearch} />
