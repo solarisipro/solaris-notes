@@ -1,4 +1,16 @@
 {
-  "processedUrls": [],
-  "processedSlugs": []
+  "processedUrls": [
+    "https://news.ycombinator.com/item?id=50784883",
+    "https://github.com/wrong-nebula/forma",
+    "https://news.ycombinator.com/item?id=50783703",
+    "https://github.com/alesha-pro/llm.asm",
+    "https://news.ycombinator.com/item?id=50787332"
+  ],
+  "processedSlugs": [
+    "open-source-math-models-reality-check",
+    "forma-rust-blender-ai-agents",
+    "llm-ui-smells-avoidance",
+    "llm-asm-bare-metal-ai-os",
+    "lutnick-nvidia-probe-fbi-controversy"
+  ]
 }

@@ -311,7 +311,7 @@ const GEMINI_SCHEMA = {
 
 async function synthesizeWithGemini(item) {
   const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
   const baseUrl = (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com').replace(
     /\/+$/,
     '',

@@ -23,7 +23,7 @@ npm run dev      # http://localhost:4321
 
 ## Community Digest Pipeline (`npm run digest`)
 
-Pulls high-signal discussions from Hacker News, Reddit (`r/SideProject`, `r/SaaS`, `r/LocalLLaMA`, `r/webdev`), and GitHub Trending, then uses Gemini 2.5 Flash to synthesize bilingual playbooks with original source links.
+Pulls high-signal discussions from Hacker News, Reddit (`r/SideProject`, `r/SaaS`, `r/LocalLLaMA`, `r/webdev`), and GitHub Trending, then uses Gemini (`gemini-3.5-flash-lite`) to synthesize bilingual playbooks with original source links.
 
 ```bash
 cp .env.example .env.local            # add GEMINI_API_KEY

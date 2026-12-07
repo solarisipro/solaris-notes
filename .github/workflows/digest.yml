@@ -38,7 +38,7 @@ jobs:
       - name: Fetch community topics & synthesize bilingual notes
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-2.5-flash' }}
+          GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if [ -z "$GEMINI_API_KEY" ]; then
@@ -67,6 +67,6 @@ jobs:
           git push -u origin "$BRANCH"
           gh pr create \
             --title "content(digest): community playbooks ($(date -u +%Y-%m-%d))" \
-            --body "Automated community digest generated via Gemini 2.5 Flash. Review the Markdown files and source links, then merge to trigger deployment." \
+            --body "Automated community digest generated via Gemini. Review the Markdown files and source links, then merge to trigger deployment." \
             --base main \
             --head "$BRANCH"
