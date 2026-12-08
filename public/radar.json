@@ -1,65 +1,125 @@
 {
-  "updatedAt": "2026-12-08T02:29:25.563Z",
-  "sourcesCount": 8,
+  "updatedAt": "2026-12-08T22:55:20.757Z",
+  "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
       "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yfdv87/qwen4_35b_odd_behaviour_it_makes_typos_for_a/",
-      "publishedAt": "2026-12-07T20:33:58.000Z",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yg1sax/all_i_want_for_christmas_is_ideally_sooner/",
+      "publishedAt": "2026-12-08T16:40:05.000Z",
       "zh": {
-        "title": "Qwen4 35B测试暴露文件名幻觉与无限循环反思",
-        "summary": "开发者反馈Qwen4在处理英文文件夹名时会出现拼写错误并陷入无限内耗推理。"
+        "title": "社区热议 Qwen 4 27B 架构设想",
+        "summary": "开发者在社区探讨采用原生循环架构与 nvfp4 KV 缓存的 Qwen 4 模型设想。"
       },
       "en": {
-        "title": "Qwen4 35B Exibits Typo Loops and Infinite Reasoning on Folder Names",
-        "summary": "Testers note Qwen4 makes typos on folder names and gets stuck in endless internal monologue loops."
+        "title": "Community Discusses Hypothetical Qwen 4 27B Architecture",
+        "summary": "Developers discuss a hypothetical Qwen 4 model featuring native looping and nvfp4 KV cache."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
       "tag": "tool",
-      "url": "https://github.com/liebridunin1973/meshmuse",
-      "publishedAt": "2026-12-07T01:16:07Z",
+      "url": "https://github.com/sai2fast/zword",
+      "publishedAt": "2026-12-07T06:58:03Z",
       "zh": {
-        "title": "开源项目Meshmuse：为Blender打造的AI助手与MCP桥接器",
-        "summary": "该工具支持通过本地或云端模型在Blender中直接生成3D对象、材质和灯光。"
+        "title": "sai2fast/zword：专为 AI 剂设计的逆向工程引擎",
+        "summary": "该 Rust 工具可在几秒内反编译整个二进制文件，且每个答案均有原始字节支持。"
       },
       "en": {
-        "title": "Meshmuse Brings AI Assistant and MCP Bridge to Blender",
-        "summary": "An open-source bridge allowing local or cloud models to construct 3D scenes in Blender."
+        "title": "sai2fast/zword: Reverse Engineering Engine Built for AI Agents",
+        "summary": "This Rust tool decompiles binaries in seconds, backing every answer with original bytes."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
       "tag": "model",
-      "url": "https://t.me/huggingface_news/319",
-      "publishedAt": "2026-12-08T01:15:34.000Z",
+      "url": "https://t.me/ai_machinelearning_big_data/11529",
+      "publishedAt": "2026-12-08T21:28:01.000Z",
       "zh": {
-        "title": "Ling-3.2-flash发布：560B MoE长文本推理模型",
-        "summary": "原生多模态MoE架构专为开发者处理深度代码库分析和大规模文档提取设计。"
+        "title": "蚂蚁数科开源 LingDT-Decision-Fast-1.0",
+        "summary": "蚂蚁数科发布面向 AI  агентов 的开源 MoE 决策模型，支持分类与结构化信息提取。"
       },
       "en": {
-        "title": "Ling-3.2-Flash: 560B MoE Powerhouse for Long-Context Engineering",
-        "summary": "A massive native multimodal MoE model built for deep codebase analysis and long contexts."
+        "title": "Ant Digital Releases LingDT-Decision-Fast-1.0 MoE Model",
+        "summary": "Ant Digital released an open MoE model built for AI agents to handle decision-making and extraction."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
       "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50796504",
-      "publishedAt": "2026-12-07T15:39:06Z",
+      "url": "https://news.ycombinator.com/item?id=50809071",
+      "publishedAt": "2026-12-08T14:48:53Z",
       "zh": {
-        "title": "HN热议：AI操作“技能”是否已经变得不再重要？",
-        "summary": "社区针对日常AI使用习惯及其对人类技能演进的影响展开激烈讨论。"
+        "title": "关注唐纳德·高德纳讲座：克劳德与计算机程序设计艺术",
+        "summary": "探讨计算机先驱唐纳德·高德纳关于大模型与计算机程序设计艺术的最新演讲。"
       },
       "en": {
-        "title": "Hacker News Discussion: Is AI Skill Irrelevant?",
-        "summary": "Developers debate the shifting value of human proficiency as AI adoption deepens."
+        "title": "On Donald Knuth's Lecture: Claude and The Art of Computer Programming",
+        "summary": "A discussion on Donald Knuth's recent lecture regarding AI and the art of computer programming."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/8/earshot/",
+      "publishedAt": "2026-12-08T22:38:00.000Z",
+      "zh": {
+        "title": "Earshot：主打完全端侧运行的语音转文字工具",
+        "summary": "Earshot 实现完全在本地设备上运行的语音转文字功能，保护用户隐私。"
+      },
+      "en": {
+        "title": "Earshot: Local-Only Speech-to-Text Transcription Tool",
+        "summary": "Earshot provides speech-to-text transcription running entirely on the local device."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9o",
+      "source": "HuggingFace",
+      "tag": "model",
+      "url": "https://huggingface.co/blog/allenai/specter3",
+      "publishedAt": "2026-12-08T20:06:21.000Z",
+      "zh": {
+        "title": "SPECTER3：用于科学检索与专利匹配的嵌入模型",
+        "summary": "SPECTER3 专注于学术文献搜索与专利检索领域的向量嵌入任务。"
+      },
+      "en": {
+        "title": "SPECTER3: Embeddings for Scientific Search and Patent Retrieval",
+        "summary": "SPECTER3 provides specialized vector embeddings for scientific literature and patent search."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9v",
+      "source": "OpenAI",
+      "tag": "industry",
+      "url": "https://openai.com/index/vulnerability-response-with-ai",
+      "publishedAt": "2026-12-08T18:00:00.000Z",
+      "zh": {
+        "title": "OpenAI 探讨漏洞响应与风险评估的扩展应用",
+        "summary": "了解 OpenAI 如何利用 Codex 协调关键漏洞响应、评估风险并测试防御措施。"
+      },
+      "en": {
+        "title": "OpenAI Explores Scaling Coordinated Vulnerability Responses",
+        "summary": "Learn how OpenAI uses Codex to coordinate vulnerability responses and assess software risks."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9i",
+      "source": "Google AI",
+      "tag": "model",
+      "url": "https://blog.google/products-and-platforms/products/search/nano-banana-3-search/",
+      "publishedAt": "2026-12-08T17:00:00.000Z",
+      "zh": {
+        "title": "谷歌发布 Nano Banana 3 图像生成与编辑模型",
+        "summary": "谷歌在搜索中推出 Nano Banana 3，支持分步精确编辑与透明背景功能。"
+      },
+      "en": {
+        "title": "Google Launches Nano Banana 3 Image Generation Model in Search",
+        "summary": "Google introduces Nano Banana 3 in Search for step-by-step image editing and transparent backgrounds."
       }
     },
     {
@@ -69,87 +129,27 @@
       "url": "https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html",
       "publishedAt": "2026-12-08T00:14:13.000Z",
       "zh": {
-        "title": "深入解析AI底层数学：细看亚n对数n乘法算法",
-        "summary": "探讨现代AI计算背后的数学原理与底层乘法算法的性能优化细节。"
+        "title": "探讨 AI 数学中的亚nlogn乘法算法",
+        "summary": "技术社区深入探讨 AI 数学中涉及的子 n-log-n 乘法算法原理。"
       },
       "en": {
-        "title": "A Look into the Sub-N-Log-N Multiplication Algorithm in AI Math",
-        "summary": "An exploration of mathematical mechanics and performance algorithms underlying AI."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9z",
-      "source": "SimonW",
-      "tag": "tool",
-      "url": "https://simonwillison.net/2026/Dec/7/llm/",
-      "publishedAt": "2026-12-07T23:57:32.000Z",
-      "zh": {
-        "title": "LLM CLI工具升级：加入推理、OpenAI端点与Datasette集成",
-        "summary": "Simon Willison扩展其生态工具，增强命令行与推理端点的深度集成能力。"
-      },
-      "en": {
-        "title": "LLM CLI Tool Gains Reasoning, OpenAI Endpoints, and Datasette Integration",
-        "summary": "The popular command-line tool expands its ecosystem support for reasoning and OpenAI endpoints."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9i",
-      "source": "Google AI",
-      "tag": "industry",
-      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/kaggle-ai-evaluation-intensive-course-january-2027/",
-      "publishedAt": "2026-12-07T18:00:00.000Z",
-      "zh": {
-        "title": "Google与Kaggle联合推出全新AI评估密集训练营",
-        "summary": "双方合作启动为期5天的AI评估课程，目前已全面开放注册申请。"
-      },
-      "en": {
-        "title": "Google and Kaggle Launch New AI Evaluation Intensive Course",
-        "summary": "Registration is now open for a collaborative 5-day intensive on AI evaluation."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9v",
-      "source": "OpenAI",
-      "tag": "industry",
-      "url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
-      "publishedAt": "2026-12-05T09:00:00.000Z",
-      "zh": {
-        "title": "OpenAI与Anthropic联合发布密码学安全进展声明",
-        "summary": "两家机构指出部分网络密码学存在漏洞，呼吁加速采用NIST后量子标准。"
-      },
-      "en": {
-        "title": "OpenAI and Anthropic Issue Joint Statement on Cryptography Vulnerabilities",
-        "summary": "The AI labs highlight web crypto weaknesses and advocate for fast adoption of NIST post-quantum standards."
+        "title": "Exploring Sub-N-Log-N Multiplication Algorithms in AI Math",
+        "summary": "A deep dive into the sub-n-log-n multiplication algorithms relevant to AI mathematics."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1yfhr33/when_is_it_okay_to_ask_or_search_things_on_ai/",
-      "publishedAt": "2026-12-07T23:20:24.000Z",
+      "tag": "agent",
+      "url": "https://www.reddit.com/r/SideProject/comments/1yg780q/tell_me_about_your_business_ill_build_a_few_free/",
+      "publishedAt": "2026-12-08T20:18:10.000Z",
       "zh": {
-        "title": "社群探讨：日常生活中频繁使用AI究竟算不算偷懒？",
-        "summary": "用户讨论在日常查询和琐事处理中过度依赖AI平台所引发的舆论争议。"
+        "title": "Faaji 平台探索网络研讨会营销漏斗构建",
+        "summary": "开发者通过 Faaji 平台实验如何帮助教练和专家通过直播研讨会销售产品。"
       },
       "en": {
-        "title": "Reddit Discussion: When Is It Okay to Ask or Search Things on AI?",
-        "summary": "Users debate the social stigma and practical boundaries of using AI for everyday queries."
-      }
-    },
-    {
-      "id": "github-aHR0cHM6Ly9n",
-      "source": "GitHub",
-      "tag": "oss",
-      "url": "https://github.com/sai2fast/zword",
-      "publishedAt": "2026-12-07T06:58:03Z",
-      "zh": {
-        "title": "开源Zword：专为AI Agent打造的逆向工程引擎",
-        "summary": "基于Rust构建的二进制逆向工具，可在数秒内实现全二进制反编译且字节完全可溯源。"
-      },
-      "en": {
-        "title": "Zword: The Reverse Engineering Engine Built for AI Agents",
-        "summary": "An open-source Rust engine that decompiles whole binaries in seconds with byte-level grounding."
+        "title": "Faaji Platform Experiments with Webinar Funnels for Creators",
+        "summary": "Faaji is a platform experimenting with how experts sell products through live webinars and challenges."
       }
     }
   ]

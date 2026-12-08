@@ -5,7 +5,8 @@
     "https://news.ycombinator.com/item?id=50783703",
     "https://github.com/alesha-pro/llm.asm",
     "https://news.ycombinator.com/item?id=50787332",
-    "https://news.ycombinator.com/item?id=50794287"
+    "https://news.ycombinator.com/item?id=50794287",
+    "https://news.ycombinator.com/item?id=50802204"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -13,6 +14,7 @@
     "llm-ui-smells-avoidance",
     "llm-asm-bare-metal-ai-os",
     "lutnick-nvidia-probe-fbi-controversy",
-    "tesla-spacex-merger-talks-end"
+    "tesla-spacex-merger-talks-end",
+    "ai-number-theory-proofs-breakdown"
   ]
 }
