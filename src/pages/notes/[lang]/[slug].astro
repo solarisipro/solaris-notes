@@ -52,6 +52,7 @@ const tocTitle = lang === 'zh' ? '目录导航' : 'On This Page';
 const takeaways = entry.data.takeaways || [];
 const slug = getNoteSlug(entry);
 const bookmarkLabel = lang === 'zh' ? '收藏笔记' : 'Bookmark';
+const viewsSuffix = lang === 'zh' ? '阅读' : 'views';
 ---
 <BaseLayout
   title={`${entry.data.title} — ${SITE.brand} ${SITE.subBrand}`}
@@ -175,6 +176,7 @@ const bookmarkLabel = lang === 'zh' ? '收藏笔记' : 'Bookmark';
             )}
             <time class="detail-date" datetime={dateStr}>{dateStr}</time>
             <span class="detail-date">· {readingLabel}</span>
+            <span class="detail-date" id="page-view-count" data-view-count={slug} hidden></span>
           </div>
 
           <h1 class="article-title">{entry.data.title}</h1>
@@ -233,7 +235,7 @@ const bookmarkLabel = lang === 'zh' ? '收藏笔记' : 'Bookmark';
     </div>
   </main>
 
-  <script define:vars={{ slides, title: entry.data.title, copyLabelText: copy.copyLink, copiedText: copy.copied }}>
+  <script define:vars={{ slides, title: entry.data.title, copyLabelText: copy.copyLink, copiedText: copy.copied, pageSlug: slug, viewsSuffix }}>
     (() => {
       let idx = 0;
       const img = document.getElementById('page-slide-img');
@@ -333,6 +335,23 @@ const bookmarkLabel = lang === 'zh' ? '收藏笔记' : 'Bookmark';
         );
 
         headingEls.forEach((el) => observer.observe(el));
+      }
+
+      const pageViewEl = document.getElementById('page-view-count');
+      if (pageSlug && pageViewEl) {
+        fetch('/api/views', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ slug: pageSlug }),
+        })
+          .then((res) => (res.ok ? res.json() : null))
+          .then((data) => {
+            if (data && typeof data.views === 'number') {
+              pageViewEl.textContent = `· ${data.views} ${viewsSuffix}`;
+              pageViewEl.hidden = false;
+            }
+          })
+          .catch(() => {});
       }
     })();
   </script>

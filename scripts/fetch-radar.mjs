@@ -12,6 +12,8 @@ import {
   fetchAiRssFeeds,
   fetchGitHubTrending,
   fetchHackerNews,
+  fetchRedditArcticShift,
+  fetchTelegramChannels,
   loadLocalEnv,
   truncate,
 } from './lib/sources.mjs';
@@ -22,7 +24,7 @@ const ROOT = path.resolve(__dirname, '..');
 function parseArgs(argv) {
   const opts = {
     out: path.join(ROOT, 'public', 'radar.json'),
-    limit: 8,
+    limit: 10,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -155,10 +157,12 @@ async function main() {
   loadLocalEnv(ROOT);
   const opts = parseArgs(process.argv.slice(2));
 
-  const [rssItems, hnItems, ghItems] = await Promise.all([
+  const [rssItems, hnItems, ghItems, redditItems, tgItems] = await Promise.all([
     fetchAiRssFeeds(new Set(), { maxAgeHours: 72 }),
     fetchHackerNews(new Set(), { aiOnly: true, fetchComments: false }),
-    fetchGitHubTrending(new Set(), { days: 4 }),
+    fetchGitHubTrending(new Set(), { days: 2 }),
+    fetchRedditArcticShift(new Set(), { maxAgeHours: 48 }),
+    fetchTelegramChannels(new Set(), { maxAgeHours: 48 }),
   ]);
 
   const rssBySource = new Map();
@@ -167,7 +171,10 @@ async function main() {
     rssBySource.get(item.sourceShort).push(item);
   }
 
-  const picked = pickBalancedRadarItems([...rssBySource.values(), hnItems, ghItems], opts.limit);
+  const picked = pickBalancedRadarItems(
+    [redditItems, ghItems, tgItems, hnItems, ...rssBySource.values()],
+    opts.limit,
+  );
 
   let translatedMap = null;
   try {

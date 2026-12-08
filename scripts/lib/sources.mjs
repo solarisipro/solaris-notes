@@ -11,6 +11,14 @@ export const PROHIBITED_PATTERN = /vendorakit|云创|\bICP\b|yunti/i;
 export const AI_TOPIC_PATTERN =
   /\b(ai|llm|gpt|claude|gemini|openai|anthropic|deepseek|qwen|mistral|llama|ollama|agent|agents|mcp|cursor|codex|copilot|rag|diffusion|inference|model|reasoning)\b/i;
 
+export const DEFAULT_REDDIT_SUBS = ['LocalLLaMA', 'ClaudeAI', 'OpenAI', 'SideProject'];
+export const DEFAULT_TG_CHANNELS = [
+  'huggingface_news',
+  'ai_machinelearning_big_data',
+  'githubtrending',
+  'deepseek_ai',
+];
+
 export const AI_RSS_FEEDS = [
   {
     name: 'OpenAI',
@@ -331,6 +339,157 @@ export async function fetchGitHubTrending(seenUrls = new Set(), { days = 4 } = {
     console.warn(`[warn] GitHub Trending fetch failed: ${err.message}`);
     return [];
   }
+}
+
+export async function fetchRedditArcticShift(
+  seenUrls = new Set(),
+  { maxAgeHours = 48, subreddits = DEFAULT_REDDIT_SUBS } = {},
+) {
+  const cutoffMs = Date.now() - maxAgeHours * 60 * 60 * 1000;
+  const results = [];
+
+  await Promise.all(
+    subreddits.map(async (sub) => {
+      try {
+        const url = `https://arctic-shift.photon-reddit.com/api/posts/search?subreddit=${encodeURIComponent(sub)}&limit=35&sort=desc`;
+        const data = await fetchJson(url);
+        const posts = (data?.data || []).filter(Boolean);
+        const subPicked = [];
+
+        for (const p of posts) {
+          if (p.over_18 || !p.title || !p.permalink) continue;
+          const selftext = String(p.selftext || '').trim();
+          if (selftext === '[removed]' || selftext === '[deleted]') continue;
+
+          const createdMs = Number(p.created_utc || 0) * 1000;
+          if (createdMs && createdMs < cutoffMs) continue;
+
+          const sourceUrl = `https://www.reddit.com${p.permalink}`;
+          if (seenUrls.has(sourceUrl)) continue;
+          if (PROHIBITED_PATTERN.test(`${p.title} ${selftext}`)) continue;
+
+          const isSelf = !p.url || p.url.includes('reddit.com/r/');
+          if (isSelf && selftext.length < 40 && (p.num_comments || 0) < 2 && (p.score || 0) < 3) {
+            continue;
+          }
+
+          const ageHours = createdMs ? Math.max(0, (Date.now() - createdMs) / 3600000) : 12;
+          const freshnessBoost = Math.max(0, 48 - ageHours) * 1.4;
+          const score = (p.num_comments || 0) * 2.5 + (p.score || 0) * 0.8 + freshnessBoost;
+
+          subPicked.push({
+            source: 'reddit',
+            sourceShort: 'Reddit',
+            defaultTag: sub === 'SideProject' ? 'tool' : 'model',
+            sourceLabel: `Reddit · r/${sub}`,
+            sourceLabelEn: `Reddit · r/${sub}`,
+            title: truncate(stripHtml(p.title), 140),
+            articleUrl: !isSelf ? p.url : '',
+            sourceUrl,
+            publishedAt: createdMs ? new Date(createdMs).toISOString() : new Date().toISOString(),
+            points: p.score || 0,
+            commentsCount: p.num_comments || 0,
+            score,
+            summaryText: truncate(stripHtml(selftext || p.title), 500),
+            comments: [],
+          });
+        }
+
+        subPicked.sort((a, b) => b.score - a.score);
+        results.push(...subPicked.slice(0, 3));
+      } catch (err) {
+        console.warn(`[warn] Reddit Arctic Shift r/${sub} failed: ${err.message}`);
+      }
+    }),
+  );
+
+  return results.sort((a, b) => b.score - a.score).slice(0, 8);
+}
+
+export async function fetchTelegramChannels(
+  seenUrls = new Set(),
+  { maxAgeHours = 48 } = {},
+) {
+  const envChannels = String(process.env.TELEGRAM_CHANNELS || '')
+    .split(',')
+    .map((s) => s.trim().replace(/^@/, ''))
+    .filter(Boolean);
+  const channels = envChannels.length > 0 ? envChannels : DEFAULT_TG_CHANNELS;
+  const cutoffMs = Date.now() - maxAgeHours * 60 * 60 * 1000;
+  const results = [];
+
+  await Promise.all(
+    channels.map(async (channel) => {
+      try {
+        const html = await fetchText(`https://t.me/s/${encodeURIComponent(channel)}`, {
+          Accept: 'text/html,application/xhtml+xml',
+        });
+        const chunks = html.split('<div class="tgme_widget_message_wrap').slice(1);
+        const picked = [];
+
+        for (const chunk of chunks) {
+          const postMatch = chunk.match(/data-post=["']([^"']+)["']/);
+          const timeMatch = chunk.match(/<time[^>]*datetime=["']([^"']+)["']/i);
+          const textMatch = chunk.match(/<div class="tgme_widget_message_text[^>]*>([\s\S]*?)<\/div>/i);
+          if (!postMatch?.[1] || !textMatch?.[1]) continue;
+
+          const publishedMs = timeMatch?.[1] ? Date.parse(timeMatch[1]) : 0;
+          if (publishedMs && publishedMs < cutoffMs) continue;
+
+          const sourceUrl = `https://t.me/${postMatch[1]}`;
+          if (seenUrls.has(sourceUrl)) continue;
+
+          const normalized = decodeXmlEntities(
+            textMatch[1].replace(/<br\s*\/?>/gi, '\n'),
+          )
+            .replace(/<[^>]+>/g, ' ')
+            .replace(/[ \t]+/g, ' ')
+            .trim();
+
+          if (normalized.length < 35 || PROHIBITED_PATTERN.test(normalized)) continue;
+
+          const firstLine = normalized
+            .split(/\n+/)
+            .map((l) => l.trim())
+            .find((l) => l.length >= 12) || normalized;
+          const title = truncate(firstLine.replace(/https?:\/\/\S+/g, '').trim() || firstLine, 95);
+          if (title.length < 10) continue;
+
+          const linkMatches = Array.from(textMatch[1].matchAll(/href=["'](https?:\/\/[^"']+)["']/gi)).map(
+            (m) => m[1],
+          );
+          const externalUrl = linkMatches.find((u) => !u.includes('t.me/')) || '';
+
+          const ageHours = publishedMs ? Math.max(0, (Date.now() - publishedMs) / 3600000) : 24;
+          const score = Math.max(20, 90 - ageHours * 1.5);
+
+          picked.push({
+            source: 'telegram',
+            sourceShort: 'TG',
+            defaultTag: 'industry',
+            sourceLabel: `TG · @${channel}`,
+            sourceLabelEn: `TG · @${channel}`,
+            title,
+            articleUrl: externalUrl,
+            sourceUrl,
+            publishedAt: publishedMs ? new Date(publishedMs).toISOString() : new Date().toISOString(),
+            points: 0,
+            commentsCount: 0,
+            score,
+            summaryText: truncate(normalized.replace(/\s+/g, ' '), 400),
+            comments: [],
+          });
+        }
+
+        picked.sort((a, b) => b.score - a.score);
+        results.push(...picked.slice(0, 2));
+      } catch (err) {
+        console.warn(`[warn] Telegram @${channel} fetch failed: ${err.message}`);
+      }
+    }),
+  );
+
+  return results.sort((a, b) => b.score - a.score);
 }
 
 function assertSafePublicUrl(rawUrl) {

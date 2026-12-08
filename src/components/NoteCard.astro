@@ -1,0 +1,80 @@
+---
+import type { Lang } from '../config/site';
+
+interface Props {
+  slug: string;
+  category: string;
+  searchIndex: string;
+  permalink: string;
+  ratioClass: string;
+  slideCount: number;
+  cover: string;
+  title: string;
+  summary: string;
+  categoryLabel: string;
+  sourceType: 'original' | 'digest';
+  sourceLabel: string;
+  dateStr: string;
+  lang: Lang;
+  useModal?: boolean;
+}
+
+const {
+  slug,
+  category,
+  searchIndex,
+  permalink,
+  ratioClass,
+  slideCount,
+  cover,
+  title,
+  summary,
+  categoryLabel,
+  sourceType,
+  sourceLabel,
+  dateStr,
+  lang,
+  useModal = true,
+} = Astro.props;
+
+const slideBadgeText = lang === 'zh' ? `${slideCount} 图` : `${slideCount} slides`;
+---
+<article
+  class="note-card"
+  data-note-card={slug}
+  data-category={category}
+  data-note-type={sourceType === 'digest' ? 'digest' : 'evergreen'}
+  data-note-date={dateStr}
+  data-search={searchIndex}
+>
+  <a class="card-link" href={permalink} data-note-open={useModal ? slug : undefined}>
+    <div class={`card-media ${ratioClass}`}>
+      <img src={cover} alt={title} loading="lazy" />
+      {slideCount > 1 && (
+        <span class="slide-badge" aria-label={slideBadgeText}>
+          <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="3" y="5" width="14" height="14" rx="2" />
+            <path d="M7 3h12a2 2 0 0 1 2 2v12" />
+          </svg>
+          <span>{slideBadgeText}</span>
+        </span>
+      )}
+    </div>
+    <div class="card-body">
+      <h3 class="card-title">{title}</h3>
+      <p class="card-summary">{summary}</p>
+      <div class="card-meta">
+        <div class="card-meta-tags">
+          <span class="cat-tag">{categoryLabel}</span>
+          {sourceType === 'digest' && (
+            <span class="digest-pill">{sourceLabel}</span>
+          )}
+        </div>
+        <div class="card-stats">
+          <span class="card-views" data-view-count={slug} hidden></span>
+          <time class="card-date" datetime={dateStr}>{dateStr}</time>
+        </div>
+      </div>
+    </div>
+  </a>
+</article>

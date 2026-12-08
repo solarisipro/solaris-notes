@@ -67,6 +67,7 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.siteUrl).toString() : undefin
           © {new Date().getFullYear()} {SITE.brand} · <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
         </div>
         <nav class="footer-links" aria-label="Footer links">
+          <a href={lang === 'zh' ? '/archive/' : '/en/archive/'}>{lang === 'zh' ? '归档' : 'Archive'}</a>
           <a href={SITE.hubUrl} target="_blank" rel="noopener noreferrer">Solaris Hub</a>
           <a href={`${SITE.hubUrl}/privacy.html`} target="_blank" rel="noopener noreferrer">Privacy</a>
           <a href={`${SITE.hubUrl}/terms.html`} target="_blank" rel="noopener noreferrer">Terms</a>

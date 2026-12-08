@@ -1,8 +1,8 @@
-name: AI Radar Live Feed (Every 2h)
+name: AI Social Radar Live Feed (Hourly)
 
 on:
   schedule:
-    - cron: '15 */2 * * *'
+    - cron: '15 * * * *'
   workflow_dispatch:
 
 concurrency:
@@ -31,6 +31,7 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash-lite' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TELEGRAM_CHANNELS: ${{ vars.TELEGRAM_CHANNELS || '' }}
         run: |
           node scripts/fetch-radar.mjs --out /tmp/radar.json
           node -e "

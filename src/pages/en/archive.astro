@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ArchiveTimeline from '../../components/ArchiveTimeline.astro';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title={`Timeline Archive — ${SITE.brand} ${SITE.subBrand}`}
+  description="Browse the complete historical timeline archive of Solaris Notes AI digests and evergreen playbooks."
+  lang="en"
+  canonicalPath="/en/archive/"
+  switchLangHref="/archive/"
+>
+  <ArchiveTimeline lang="en" />
+</BaseLayout>

@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ArchiveTimeline from '../components/ArchiveTimeline.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title={`全部历史归档 — ${SITE.brand} ${SITE.subBrand}`}
+  description="浏览 Solaris Notes 完整历史时间轴归档：7 天前的 AI 社区热点拆解与全部常青实操攻略。"
+  lang="zh"
+  canonicalPath="/archive/"
+  switchLangHref="/en/archive/"
+>
+  <ArchiveTimeline lang="zh" />
+</BaseLayout>

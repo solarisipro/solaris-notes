@@ -14,10 +14,10 @@ import {
   fetchAiRssFeeds,
   fetchGitHubTrending,
   fetchHackerNews,
-  fetchJson,
+  fetchRedditArcticShift,
   fetchSingleUrlCandidate,
+  fetchTelegramChannels,
   loadLocalEnv,
-  truncate,
 } from './lib/sources.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,7 +25,7 @@ const ROOT = path.resolve(__dirname, '..');
 const NOTES_DIR = path.join(ROOT, 'src', 'content', 'notes');
 const HISTORY_PATH = path.join(ROOT, 'scripts', 'digest-history.json');
 
-const SUBREDDITS = ['SideProject', 'SaaS', 'LocalLLaMA', 'webdev'];
+const DEFAULT_SOURCES = ['hn', 'rss', 'reddit', 'github'];
 
 function parseArgs(argv) {
   const opts = {
@@ -34,7 +34,7 @@ function parseArgs(argv) {
     count: 1,
     url: '',
     note: '',
-    sources: ['hn', 'rss', 'github'],
+    sources: DEFAULT_SOURCES,
   };
   for (let i = 0; i < argv.length; i += 1) {
     const arg = argv[i];
@@ -93,53 +93,6 @@ function loadDedupState() {
   }
 
   return { urls, slugs, history };
-}
-
-async function fetchReddit(seenUrls) {
-  const results = [];
-  for (const sub of SUBREDDITS) {
-    try {
-      const data = await fetchJson(`https://www.reddit.com/r/${sub}/hot.json?limit=8`);
-      const posts = (data?.data?.children || []).map((c) => c.data).filter(Boolean);
-      for (const p of posts) {
-        if (p.stickied || p.over_18 || (p.num_comments || 0) < 8) continue;
-        const sourceUrl = `https://www.reddit.com${p.permalink}`;
-        if (seenUrls.has(sourceUrl)) continue;
-        results.push({
-          source: 'reddit',
-          sourceShort: `r/${sub}`,
-          sourceLabel: `社区热议 · r/${sub}`,
-          sourceLabelEn: `Community · r/${sub}`,
-          permalink: p.permalink,
-          title: p.title,
-          articleUrl: p.url_overridden_by_dest || '',
-          sourceUrl,
-          points: p.score || 0,
-          commentsCount: p.num_comments || 0,
-          score: (p.num_comments || 0) * 1.8 + (p.score || 0) * 0.5,
-          summaryText: truncate(p.selftext || '', 600),
-          comments: [],
-        });
-      }
-    } catch (err) {
-      console.warn(`[warn] Reddit r/${sub} fetch failed: ${err.message}`);
-    }
-  }
-
-  const top = results.sort((a, b) => b.score - a.score).slice(0, 5);
-  for (const item of top) {
-    try {
-      const thread = await fetchJson(`https://www.reddit.com${item.permalink}.json?limit=15`);
-      const commentNodes = thread?.[1]?.data?.children || [];
-      item.comments = commentNodes
-        .filter((n) => n.kind === 't1' && n.data?.body && n.data.body !== '[deleted]')
-        .slice(0, 12)
-        .map((n) => `${n.data.author || 'user'} (${n.data.score || 0}↑): ${truncate(n.data.body, 300)}`);
-    } catch {
-      item.comments = [];
-    }
-  }
-  return top;
 }
 
 function selectBalancedCandidates(buckets, count) {
@@ -349,7 +302,8 @@ async function main() {
     if (opts.sources.includes('hn')) tasks.push(fetchHackerNews(dedup.urls, { aiOnly: false, fetchComments: true }));
     if (opts.sources.includes('rss')) tasks.push(fetchAiRssFeeds(dedup.urls, { maxAgeHours: 72 }));
     if (opts.sources.includes('github')) tasks.push(fetchGitHubTrending(dedup.urls, { days: 4 }));
-    if (opts.sources.includes('reddit')) tasks.push(fetchReddit(dedup.urls));
+    if (opts.sources.includes('reddit')) tasks.push(fetchRedditArcticShift(dedup.urls, { maxAgeHours: 72 }));
+    if (opts.sources.includes('tg')) tasks.push(fetchTelegramChannels(dedup.urls, { maxAgeHours: 72 }));
 
     const buckets = await Promise.all(tasks);
     picked = selectBalancedCandidates(buckets, opts.count);

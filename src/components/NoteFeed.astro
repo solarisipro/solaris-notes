@@ -13,6 +13,7 @@ import ProductCtaCard from './ProductCtaCard.astro';
 import SourceStrip from './SourceStrip.astro';
 import AiRadarStrip from './AiRadarStrip.astro';
 import CommentsSection from './CommentsSection.astro';
+import NoteCard from './NoteCard.astro';
 
 interface Props {
   notes: NoteEntry[];
@@ -23,6 +24,7 @@ interface Props {
 const { notes, allNotes, lang } = Astro.props;
 const copy = SITE.copy[lang];
 const categoryKeys = Object.keys(CATEGORIES) as CategoryKey[];
+const archiveHref = lang === 'zh' ? '/archive/' : '/en/archive/';
 
 const renderedNotes = await Promise.all(
   notes.map(async (entry) => {
@@ -55,6 +57,53 @@ const renderedNotes = await Promise.all(
     };
   }),
 );
+
+const digestNotes = renderedNotes.filter((item) => item.entry.data.sourceType === 'digest');
+const evergreenNotes = renderedNotes.filter((item) => item.entry.data.sourceType !== 'digest');
+
+const dayGroupMap = new Map<string, typeof renderedNotes>();
+for (const item of digestNotes) {
+  if (!dayGroupMap.has(item.dateStr)) dayGroupMap.set(item.dateStr, []);
+  dayGroupMap.get(item.dateStr)!.push(item);
+}
+const digestDayGroups = Array.from(dayGroupMap.entries()).map(([date, items]) => ({
+  date,
+  items,
+}));
+
+const ui = lang === 'zh'
+  ? {
+      timelineTitle: '近 7 天 AI 动态时间轴',
+      timelineSub: 'AI 信息圈变化极快，首页仅保留最近 7 天热点拆解；更早内容自动沉入归档。',
+      timelineEmpty: '近 7 天暂无更多已归档简报，上方实时雷达持续每小时更新，或查看历史归档。',
+      archiveLink: '查看全部历史归档',
+      evergreenTitle: '常青实操攻略',
+      evergreenSub: '验证流、出海部署与真实踩坑复盘，长期有效置顶留存。',
+      todayLabel: '今天',
+      yesterdayLabel: '昨天',
+      daysAgoSuffix: '天前',
+      archivedBadge: '历史归档',
+      countSuffix: '篇',
+      viewsSuffix: '阅读',
+      allArchivePrefix: '查看 7 天前的历史归档（',
+      allArchiveSuffix: ' 篇）',
+    }
+  : {
+      timelineTitle: 'Last 7 Days · AI Timeline',
+      timelineSub: 'AI moves fast — the feed spotlights the latest 7 days of breakdowns while older posts roll into the archive.',
+      timelineEmpty: 'No fresh digests in the 7-day window right now. Check the hourly radar above or browse the full archive.',
+      archiveLink: 'Browse full archive',
+      evergreenTitle: 'Evergreen Field Playbooks',
+      evergreenSub: 'Long-lived verification guides, overseas infra teardowns, and engineering postmortems.',
+      todayLabel: 'Today',
+      yesterdayLabel: 'Yesterday',
+      daysAgoSuffix: 'd ago',
+      archivedBadge: 'Archived',
+      countSuffix: 'notes',
+      viewsSuffix: 'views',
+      allArchivePrefix: 'Browse older archive (',
+      allArchiveSuffix: ' notes)',
+    };
 
 const clientPayload = renderedNotes.map((item) => ({
   id: item.slug,
@@ -94,48 +143,101 @@ const clientPayload = renderedNotes.map((item) => ({
 
   <AiRadarStrip lang={lang} />
 
-  <section class="masonry-grid" id="notes-grid" aria-label="Notes waterfall">
-    {renderedNotes.map((item) => {
-      const ratioClass = item.entry.data.coverRatio === '4/3' ? 'ratio-4-3' : 'ratio-3-4';
-      const slideCount = item.slides.length;
-      return (
-        <article
-          class="note-card"
-          data-note-card={item.slug}
-          data-category={item.entry.data.category}
-          data-search={item.searchIndex}
-        >
-          <a class="card-link" href={item.permalink} data-note-open={item.slug}>
-            <div class={`card-media ${ratioClass}`}>
-              <img src={item.entry.data.cover} alt={item.entry.data.title} loading="lazy" />
-              {slideCount > 1 && (
-                <span class="slide-badge" aria-label={`${slideCount} slides`}>
-                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="5" width="14" height="14" rx="2" />
-                    <path d="M7 3h12a2 2 0 0 1 2 2v12" />
-                  </svg>
-                  <span>{slideCount}</span>
-                </span>
-              )}
+  {digestDayGroups.length > 0 && (
+    <section class="feed-section" id="timeline-section" aria-label={ui.timelineTitle}>
+      <div class="feed-section-head">
+        <div>
+          <h2>{ui.timelineTitle}</h2>
+          <p>{ui.timelineSub}</p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href={archiveHref}>
+          <span>{ui.archiveLink}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="timeline-track" id="timeline-track">
+        {digestDayGroups.map((group) => (
+          <div class="timeline-day" data-day-group={group.date}>
+            <div class="timeline-day-head">
+              <span class="timeline-node" aria-hidden="true"></span>
+              <h3 class="timeline-day-title" data-day-label={group.date}>{group.date}</h3>
+              <span class="timeline-day-badge" data-day-archived-badge hidden>{ui.archivedBadge}</span>
+              <span class="timeline-day-count" data-day-count>{group.items.length} {ui.countSuffix}</span>
             </div>
-            <div class="card-body">
-              <h2 class="card-title">{item.entry.data.title}</h2>
-              <p class="card-summary">{item.entry.data.summary}</p>
-              <div class="card-meta">
-                <div class="card-meta-tags">
-                  <span class="cat-tag">{item.categoryLabel}</span>
-                  {item.entry.data.sourceType === 'digest' && (
-                    <span class="digest-pill">{item.entry.data.sourceLabel || copy.digestBadge}</span>
-                  )}
-                </div>
-                <time class="card-date" datetime={item.dateStr}>{item.dateStr}</time>
-              </div>
+            <div class="timeline-cards-grid">
+              {group.items.map((item) => (
+                <NoteCard
+                  slug={item.slug}
+                  category={item.entry.data.category}
+                  searchIndex={item.searchIndex}
+                  permalink={item.permalink}
+                  ratioClass={item.entry.data.coverRatio === '4/3' ? 'ratio-4-3' : 'ratio-3-4'}
+                  slideCount={item.slides.length}
+                  cover={item.entry.data.cover}
+                  title={item.entry.data.title}
+                  summary={item.entry.data.summary}
+                  categoryLabel={item.categoryLabel}
+                  sourceType={item.entry.data.sourceType}
+                  sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
+                  dateStr={item.dateStr}
+                  lang={lang}
+                />
+              ))}
             </div>
-          </a>
-        </article>
-      );
-    })}
-  </section>
+          </div>
+        ))}
+      </div>
+
+      <p class="timeline-empty-note" id="timeline-empty" hidden>{ui.timelineEmpty}</p>
+
+      <div class="archive-banner" id="timeline-archive-banner" hidden>
+        <span id="timeline-archive-text"></span>
+        <a class="btn btn-secondary btn-sm" href={archiveHref}>
+          <span>{ui.archiveLink}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+    </section>
+  )}
+
+  {evergreenNotes.length > 0 && (
+    <section class="feed-section" id="evergreen-section" aria-label={ui.evergreenTitle}>
+      <div class="feed-section-head">
+        <div>
+          <h2>{ui.evergreenTitle}</h2>
+          <p>{ui.evergreenSub}</p>
+        </div>
+      </div>
+
+      <div class="evergreen-grid" id="evergreen-grid">
+        {evergreenNotes.map((item) => (
+          <NoteCard
+            slug={item.slug}
+            category={item.entry.data.category}
+            searchIndex={item.searchIndex}
+            permalink={item.permalink}
+            ratioClass={item.entry.data.coverRatio === '4/3' ? 'ratio-4-3' : 'ratio-3-4'}
+            slideCount={item.slides.length}
+            cover={item.entry.data.cover}
+            title={item.entry.data.title}
+            summary={item.entry.data.summary}
+            categoryLabel={item.categoryLabel}
+            sourceType={item.entry.data.sourceType}
+            sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
+            dateStr={item.dateStr}
+            lang={lang}
+          />
+        ))}
+      </div>
+    </section>
+  )}
 
   <div class="empty-state" id="notes-empty" aria-live="polite">
     <h2>{copy.emptyTitle}</h2>
@@ -199,6 +301,7 @@ const clientPayload = renderedNotes.map((item) => ({
         <span class="cat-tag" id="modal-category"></span>
         <span class="digest-pill" id="modal-digest-pill" hidden></span>
         <span class="detail-date" id="modal-date"></span>
+        <span class="detail-date" id="modal-views" hidden></span>
       </div>
       <h2 class="detail-title" id="modal-title"></h2>
       <div class="detail-actions">
@@ -244,7 +347,7 @@ const clientPayload = renderedNotes.map((item) => ({
 
 <script id="notes-payload" type="application/json" set:html={JSON.stringify(clientPayload)}></script>
 
-<script define:vars={{ copyText: copy }}>
+<script define:vars={{ copyText: copy, feedUi: ui, feedLang: lang }}>
   (() => {
     const payloadEl = document.getElementById('notes-payload');
     if (!payloadEl) return;
@@ -252,26 +355,172 @@ const clientPayload = renderedNotes.map((item) => ({
     const noteMap = new Map(notesList.map((n) => [n.id, n]));
 
     const cards = Array.from(document.querySelectorAll('[data-note-card]'));
+    const dayGroups = Array.from(document.querySelectorAll('[data-day-group]'));
+    const timelineSection = document.getElementById('timeline-section');
+    const timelineEmpty = document.getElementById('timeline-empty');
+    const archiveBanner = document.getElementById('timeline-archive-banner');
+    const archiveText = document.getElementById('timeline-archive-text');
+    const evergreenSection = document.getElementById('evergreen-section');
     const pills = Array.from(document.querySelectorAll('.filter-pill'));
     const searchInput = document.getElementById('note-search-input');
     const emptyEl = document.getElementById('notes-empty');
 
     let activeCategory = 'all';
     let searchTerm = '';
+    const viewCounts = {};
+
+    function parseUtcMidnight(isoDate) {
+      const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+      if (!m) return null;
+      return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
+    }
+
+    const now = new Date();
+    const todayMidnightUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+    let archivedDigestCount = 0;
+
+    dayGroups.forEach((group) => {
+      const dayStr = group.getAttribute('data-day-group') || '';
+      const dayMs = parseUtcMidnight(dayStr);
+      const diffDays = dayMs !== null ? Math.floor((todayMidnightUtc - dayMs) / 86400000) : 0;
+      const isArchived = diffDays > 7;
+      group.setAttribute('data-is-archived', isArchived ? 'true' : 'false');
+      if (diffDays === 0) group.setAttribute('data-is-today', 'true');
+
+      if (isArchived) {
+        archivedDigestCount += group.querySelectorAll('[data-note-card]').length;
+      }
+
+      const labelEl = group.querySelector('[data-day-label]');
+      const badgeEl = group.querySelector('[data-day-archived-badge]');
+      if (badgeEl) badgeEl.hidden = !isArchived;
+      if (labelEl && dayStr.length === 10) {
+        const shortDay = dayStr.slice(5);
+        if (diffDays === 0) {
+          labelEl.textContent = `${feedUi.todayLabel} · ${shortDay}`;
+        } else if (diffDays === 1) {
+          labelEl.textContent = `${feedUi.yesterdayLabel} · ${shortDay}`;
+        } else if (diffDays > 1 && diffDays <= 7) {
+          labelEl.textContent =
+            feedLang === 'zh'
+              ? `${diffDays} ${feedUi.daysAgoSuffix} · ${shortDay}`
+              : `${diffDays}${feedUi.daysAgoSuffix} · ${shortDay}`;
+        } else {
+          labelEl.textContent = dayStr;
+        }
+      }
+    });
 
     function applyFilters() {
-      let visible = 0;
-      cards.forEach((card) => {
-        const cat = card.getAttribute('data-category') || '';
-        const text = card.getAttribute('data-search') || '';
-        const matchCat = activeCategory === 'all' || cat === activeCategory;
-        const matchSearch = !searchTerm || text.includes(searchTerm);
-        const show = matchCat && matchSearch;
-        card.classList.toggle('is-hidden', !show);
-        if (show) visible += 1;
+      let totalVisible = 0;
+      let timelineVisible = 0;
+      const includeArchived = Boolean(searchTerm);
+
+      dayGroups.forEach((group) => {
+        const isArchived = group.getAttribute('data-is-archived') === 'true';
+        const groupCards = Array.from(group.querySelectorAll('[data-note-card]'));
+        let groupVisible = 0;
+
+        groupCards.forEach((card) => {
+          const cat = card.getAttribute('data-category') || '';
+          const text = card.getAttribute('data-search') || '';
+          const matchCat = activeCategory === 'all' || cat === activeCategory;
+          const matchSearch = !searchTerm || text.includes(searchTerm);
+          const matchFreshness = includeArchived || !isArchived;
+          const show = matchCat && matchSearch && matchFreshness;
+          card.classList.toggle('is-hidden', !show);
+          if (show) {
+            groupVisible += 1;
+            timelineVisible += 1;
+            totalVisible += 1;
+          }
+        });
+
+        group.hidden = groupVisible === 0;
+        const countEl = group.querySelector('[data-day-count]');
+        if (countEl) countEl.textContent = `${groupVisible} ${feedUi.countSuffix}`;
       });
-      if (emptyEl) emptyEl.classList.toggle('is-visible', visible === 0);
+
+      if (timelineEmpty) {
+        timelineEmpty.hidden = timelineVisible > 0 || includeArchived;
+      }
+      if (timelineSection && includeArchived) {
+        timelineSection.hidden = timelineVisible === 0;
+      } else if (timelineSection) {
+        timelineSection.hidden = false;
+      }
+
+      if (archiveBanner && archiveText) {
+        const showBanner = archivedDigestCount > 0 && !includeArchived;
+        archiveBanner.hidden = !showBanner;
+        if (showBanner) {
+          archiveText.textContent = `${feedUi.allArchivePrefix}${archivedDigestCount}${feedUi.allArchiveSuffix}`;
+        }
+      }
+
+      let evergreenVisible = 0;
+      cards
+        .filter((card) => card.getAttribute('data-note-type') !== 'digest')
+        .forEach((card) => {
+          const cat = card.getAttribute('data-category') || '';
+          const text = card.getAttribute('data-search') || '';
+          const show = (activeCategory === 'all' || cat === activeCategory) && (!searchTerm || text.includes(searchTerm));
+          card.classList.toggle('is-hidden', !show);
+          if (show) {
+            evergreenVisible += 1;
+            totalVisible += 1;
+          }
+        });
+
+      if (evergreenSection) {
+        evergreenSection.hidden = evergreenVisible === 0;
+      }
+
+      if (emptyEl) emptyEl.classList.toggle('is-visible', totalVisible === 0);
     }
+
+    function updateViewLabels() {
+      document.querySelectorAll('[data-view-count]').forEach((el) => {
+        const slug = el.getAttribute('data-view-count') || '';
+        const val = Number(viewCounts[slug] || 0);
+        el.textContent = `${val} ${feedUi.viewsSuffix}`;
+        el.hidden = false;
+      });
+    }
+
+    function loadViewCounts() {
+      fetch('/api/views', { cache: 'no-store' })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (!data?.counts) return;
+          Object.assign(viewCounts, data.counts);
+          updateViewLabels();
+        })
+        .catch(() => {});
+    }
+
+    function recordView(slug) {
+      fetch('/api/views', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ slug }),
+      })
+        .then((res) => (res.ok ? res.json() : null))
+        .then((data) => {
+          if (data && typeof data.views === 'number') {
+            viewCounts[slug] = data.views;
+            updateViewLabels();
+            if (currentNote?.id === slug && modalViews) {
+              modalViews.textContent = `· ${data.views} ${feedUi.viewsSuffix}`;
+              modalViews.hidden = false;
+            }
+          }
+        })
+        .catch(() => {});
+    }
+
+    applyFilters();
+    loadViewCounts();
 
     pills.forEach((pill) => {
       pill.addEventListener('click', () => {
@@ -303,6 +552,7 @@ const clientPayload = renderedNotes.map((item) => ({
     const modalCategory = document.getElementById('modal-category');
     const modalDigestPill = document.getElementById('modal-digest-pill');
     const modalDate = document.getElementById('modal-date');
+    const modalViews = document.getElementById('modal-views');
     const modalTitle = document.getElementById('modal-title');
     const permalinkBtn = document.getElementById('modal-permalink-btn');
     const copyBtn = document.getElementById('modal-copy-btn');
@@ -365,27 +615,6 @@ const clientPayload = renderedNotes.map((item) => ({
       }
     }
 
-    function mountGiscus(term) {
-      giscusMount.innerHTML = '';
-      const script = document.createElement('script');
-      script.src = 'https://giscus.app/client.js';
-      script.async = true;
-      script.crossOrigin = 'anonymous';
-      script.setAttribute('data-repo', giscusConfig.repo);
-      script.setAttribute('data-repo-id', giscusConfig.repoId);
-      script.setAttribute('data-category', giscusConfig.category);
-      script.setAttribute('data-category-id', giscusConfig.categoryId);
-      script.setAttribute('data-mapping', giscusConfig.mapping);
-      script.setAttribute('data-term', term);
-      script.setAttribute('data-strict', giscusConfig.strict);
-      script.setAttribute('data-reactions-enabled', giscusConfig.reactionsEnabled);
-      script.setAttribute('data-emit-metadata', giscusConfig.emitMetadata);
-      script.setAttribute('data-input-position', giscusConfig.inputPosition);
-      script.setAttribute('data-theme', giscusConfig.theme);
-      script.setAttribute('data-lang', giscusLang);
-      giscusMount.appendChild(script);
-    }
-
     function openModal(id, updateQuery = true) {
       const note = noteMap.get(id);
       const tpl = document.querySelector(`template[data-note-template="${id}"]`);
@@ -404,6 +633,14 @@ const clientPayload = renderedNotes.map((item) => ({
         }
       }
       modalDate.textContent = note.date;
+      if (modalViews) {
+        if (typeof viewCounts[note.id] === 'number') {
+          modalViews.textContent = `· ${viewCounts[note.id]} ${feedUi.viewsSuffix}`;
+          modalViews.hidden = false;
+        } else {
+          modalViews.hidden = true;
+        }
+      }
       modalTitle.textContent = note.title;
       permalinkBtn.href = note.permalink;
       copyLabel.textContent = copyText.copyLink;
@@ -425,6 +662,7 @@ const clientPayload = renderedNotes.map((item) => ({
       }
       renderSlide();
       window.SolarisComments?.mount?.(commentsMount, note.id);
+      recordView(note.id);
 
       backdrop.hidden = false;
       backdrop.classList.add('is-open');

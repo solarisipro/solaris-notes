@@ -1,0 +1,174 @@
+---
+import { getCollection } from 'astro:content';
+import { CATEGORIES, SITE, type Lang } from '../config/site';
+import { formatNoteDate, getNotePermalink, getNoteSlug, getNotesByLang, getSlidesForNote } from '../utils/notes';
+import NoteCard from './NoteCard.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+const allNotes = await getCollection('notes');
+const langNotes = getNotesByLang(allNotes, lang);
+const copy = SITE.copy[lang];
+const homeHref = isZh ? '/' : '/en/';
+
+const grouped = new Map<string, typeof langNotes>();
+for (const entry of langNotes) {
+  const day = formatNoteDate(entry.data.date);
+  if (!grouped.has(day)) grouped.set(day, []);
+  grouped.get(day)!.push(entry);
+}
+
+const dayGroups = Array.from(grouped.entries()).map(([date, entries]) => ({
+  date,
+  items: entries.map((entry) => ({
+    entry,
+    slug: getNoteSlug(entry),
+    permalink: getNotePermalink(entry),
+    slides: getSlidesForNote(entry),
+    dateStr: formatNoteDate(entry.data.date),
+    categoryLabel: CATEGORIES[entry.data.category][lang],
+    searchIndex: [
+      entry.data.title,
+      entry.data.summary,
+      CATEGORIES[entry.data.category][lang],
+      ...entry.data.tags,
+    ]
+      .join(' ')
+      .toLowerCase(),
+  })),
+}));
+
+const ui = isZh
+  ? {
+      back: '返回主页',
+      title: '全部历史时间轴归档',
+      subtitle: '保留全部 AI 社区速递与常青实操攻略。主页默认仅聚焦近 7 天资讯，所有历史记录在此完整留存并支持随时查阅。',
+      all: '全部',
+      digestOnly: 'AI 资讯归档',
+      evergreenOnly: '常青实操攻略',
+      viewsSuffix: '阅读',
+      countSuffix: '篇',
+    }
+  : {
+      back: 'Back to feed',
+      title: 'Full Timeline Archive',
+      subtitle: 'All historical AI digests and evergreen playbooks. The main feed spotlights the latest 7 days of AI updates while keeping every article accessible here.',
+      all: 'All',
+      digestOnly: 'AI Digests',
+      evergreenOnly: 'Evergreen Playbooks',
+      viewsSuffix: 'views',
+      countSuffix: 'notes',
+    };
+---
+<main class="wrap archive-shell">
+  <a class="permalink-back" href={homeHref}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+    <span>{ui.back}</span>
+  </a>
+
+  <header class="archive-header">
+    <div>
+      <h1>{ui.title}</h1>
+      <p>{ui.subtitle}</p>
+    </div>
+    <div class="pill-bar" role="tablist" aria-label="Archive filter">
+      <button type="button" class="filter-pill is-active" data-archive-filter="all" role="tab" aria-selected="true">
+        {ui.all} ({langNotes.length})
+      </button>
+      <button type="button" class="filter-pill" data-archive-filter="digest" role="tab" aria-selected="false">
+        {ui.digestOnly}
+      </button>
+      <button type="button" class="filter-pill" data-archive-filter="evergreen" role="tab" aria-selected="false">
+        {ui.evergreenOnly}
+      </button>
+    </div>
+  </header>
+
+  <div class="timeline-track" id="archive-timeline-track">
+    {dayGroups.map((group) => (
+      <section class="timeline-day" data-archive-day={group.date}>
+        <div class="timeline-day-head">
+          <span class="timeline-node" aria-hidden="true"></span>
+          <h2 class="timeline-day-title">{group.date}</h2>
+          <span class="timeline-day-count" data-archive-day-count>{group.items.length} {ui.countSuffix}</span>
+        </div>
+        <div class="timeline-cards-grid">
+          {group.items.map((item) => (
+            <NoteCard
+              slug={item.slug}
+              category={item.entry.data.category}
+              searchIndex={item.searchIndex}
+              permalink={item.permalink}
+              ratioClass={item.entry.data.coverRatio === '4/3' ? 'ratio-4-3' : 'ratio-3-4'}
+              slideCount={item.slides.length}
+              cover={item.entry.data.cover}
+              title={item.entry.data.title}
+              summary={item.entry.data.summary}
+              categoryLabel={item.categoryLabel}
+              sourceType={item.entry.data.sourceType}
+              sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
+              dateStr={item.dateStr}
+              lang={lang}
+              useModal={false}
+            />
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</main>
+
+<script is:inline define:vars={{ viewsSuffix: ui.viewsSuffix, countSuffix: ui.countSuffix }}>
+  (() => {
+    const filterBtns = Array.from(document.querySelectorAll('[data-archive-filter]'));
+    const dayGroups = Array.from(document.querySelectorAll('[data-archive-day]'));
+    let activeType = 'all';
+
+    function applyArchiveFilter() {
+      dayGroups.forEach((group) => {
+        const cards = Array.from(group.querySelectorAll('[data-note-card]'));
+        let visibleCount = 0;
+        cards.forEach((card) => {
+          const type = card.getAttribute('data-note-type') || 'digest';
+          const show = activeType === 'all' || type === activeType;
+          card.classList.toggle('is-hidden', !show);
+          if (show) visibleCount += 1;
+        });
+        group.hidden = visibleCount === 0;
+        const countEl = group.querySelector('[data-archive-day-count]');
+        if (countEl) countEl.textContent = `${visibleCount} ${countSuffix}`;
+      });
+    }
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeType = btn.getAttribute('data-archive-filter') || 'all';
+        filterBtns.forEach((b) => {
+          const selected = b === btn;
+          b.classList.toggle('is-active', selected);
+          b.setAttribute('aria-selected', selected ? 'true' : 'false');
+        });
+        applyArchiveFilter();
+      });
+    });
+
+    fetch('/api/views', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const counts = data?.counts || {};
+        document.querySelectorAll('[data-view-count]').forEach((el) => {
+          const slug = el.getAttribute('data-view-count') || '';
+          const val = Number(counts[slug] || 0);
+          el.textContent = `${val} ${viewsSuffix}`;
+          el.hidden = false;
+        });
+      })
+      .catch(() => {});
+  })();
+</script>
