@@ -1,35 +1,65 @@
 {
-  "updatedAt": "2026-12-07T09:13:09.956Z",
-  "sourcesCount": 5,
+  "updatedAt": "2026-12-08T01:04:10.241Z",
+  "sourcesCount": 7,
   "items": [
     {
-      "id": "rss-aHR0cHM6Ly9z",
-      "source": "SimonW",
-      "tag": "tool",
-      "url": "https://simonwillison.net/2026/Dec/7/llm-ui-smells/",
-      "publishedAt": "2026-12-07T05:33:18.000Z",
+      "id": "rss-aHR0cHM6Ly92",
+      "source": "Lobste.rs",
+      "tag": "industry",
+      "url": "https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html",
+      "publishedAt": "2026-12-08T00:14:13.000Z",
       "zh": {
-        "title": "大模型UI生成的常见异味与防范指南",
-        "summary": "识别并避免使用AI生成UI界面时常出现的套路化文本和设计缺陷。"
+        "title": "探索AI数学原理：解析sub-n-log-n乘法算法",
+        "summary": "开发者通过该算法深入理解大模型背后的数学原理与计算优化。"
       },
       "en": {
-        "title": "LLM UI Smells & How to Avoid Them",
-        "summary": "Learn to identify and avoid the common patterns and tells of LLM-generated UI design and text."
+        "title": "Understanding AI Math: A Look at Sub-n-log-n Multiplication",
+        "summary": "An in-depth look at the sub-n-log-n multiplication algorithm and its implications for AI mathematics."
       }
     },
     {
-      "id": "rss-aHR0cHM6Ly9j",
-      "source": "Lobste.rs",
-      "tag": "industry",
-      "url": "https://carette.xyz/posts/intel_xe3_vs_apple_m2_bf16_gap/",
-      "publishedAt": "2026-12-06T11:46:49.000Z",
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "model",
+      "url": "https://simonwillison.net/2026/Dec/7/transcribe-2/",
+      "publishedAt": "2026-12-07T21:46:56.000Z",
       "zh": {
-        "title": "Intel Xe3与Apple M2的bfloat16性能差距",
-        "summary": "技术社群对比分析了Intel Xe3和Apple M2在bfloat16处理上的表现差距。"
+        "title": "Cohere发布Transcribe 2语音模型及配套Web应用",
+        "summary": "Cohere开源的Transcribe 2包含完整版与nano版，均采用Apache 2.0协议。"
       },
       "en": {
-        "title": "Intel Xe3 vs Apple M2 bfloat16 gap",
-        "summary": "Discussion and community analysis comparing the bfloat16 performance gap between Intel Xe3 and Apple M2."
+        "title": "Cohere Launches Transcribe 2 Speech Models with Web App",
+        "summary": "Cohere released Apache 2.0 licensed Transcribe 2 full and nano models alongside a web app."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9i",
+      "source": "Google AI",
+      "tag": "industry",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/kaggle-ai-evaluation-intensive-course-january-2027/",
+      "publishedAt": "2026-12-07T18:00:00.000Z",
+      "zh": {
+        "title": "谷歌联合Kaggle推出为期5天的AI评估训练营",
+        "summary": "该课程旨在帮助开发者深入掌握AI模型评估的核心技能与方法。"
+      },
+      "en": {
+        "title": "Google and Kaggle Launch 5-Day AI Evaluation Intensive",
+        "summary": "Google and Kaggle have opened registration for a new 5-day intensive course on AI evaluation."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9o",
+      "source": "HuggingFace",
+      "tag": "oss",
+      "url": "https://huggingface.co/blog/harness-adapters-for-all",
+      "publishedAt": "2026-12-07T00:00:00.000Z",
+      "zh": {
+        "title": "Hugging Face推出全新开源适配器工具",
+        "summary": "该工具旨在为开发者提供更便捷的模型微调适配方案。"
+      },
+      "en": {
+        "title": "Hugging Face Releases New Universal Adapter Harness",
+        "summary": "A new release focusing on making adapters easily accessible for all machine learning models."
       }
     },
     {
@@ -39,27 +69,27 @@
       "url": "https://openai.com/index/joint-statement-recent-advances-cryptography",
       "publishedAt": "2026-12-05T09:00:00.000Z",
       "zh": {
-        "title": "OpenAI与Anthropic就密码学进展发表联合声明",
-        "summary": "两家公司指出在线加密存在脆弱性，并支持加速采用NIST后量子标准。"
+        "title": "OpenAI与Anthropic发表联合密码学声明",
+        "summary": "两家公司指出当前网络密码存在弱点，呼吁加速采用NIST后量子标准。"
       },
       "en": {
-        "title": "Joint statement from OpenAI and Anthropic on cryptography advances",
-        "summary": "OpenAI and Anthropic highlight online crypto weaknesses and urge faster adoption of NIST post-quantum standards."
+        "title": "OpenAI and Anthropic Issue Joint Cryptography Statement",
+        "summary": "OpenAI and Anthropic highlight online crypto weaknesses and urge fast NIST post-quantum adoption."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
       "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50787397",
-      "publishedAt": "2026-12-06T20:29:13Z",
+      "url": "https://news.ycombinator.com/item?id=50796504",
+      "publishedAt": "2026-12-07T15:39:06Z",
       "zh": {
-        "title": "美国国家安全局考虑限制AI驱动的密码学研究",
-        "summary": "NSA正在权衡是否对人工智能辅助的密码学相关工作实施监管限制。"
+        "title": "HN热议：人工智能时代的手工编程技能是否已过时？",
+        "summary": "开发者社区围绕AI辅助编程对传统编程技能的冲击展开深度讨论。"
       },
       "en": {
-        "title": "NSA weighing restrictions on AI-powered cryptography work",
-        "summary": "Reports indicate the NSA is considering restrictions on AI-assisted cryptography research and development."
+        "title": "HN Discussion: Is AI 'Skill' Irrelevant in Modern Dev?",
+        "summary": "Community members debate whether traditional programming skills are becoming obsolete in the AI era."
       }
     },
     {
@@ -69,57 +99,27 @@
       "url": "https://github.com/larpcity/larp",
       "publishedAt": "2026-12-05T11:09:19Z",
       "zh": {
-        "title": "Xbox Series至Windows的D3D12兼容层开源",
-        "summary": "开源项目larp发布Xbox Series到Windows D3D12兼容层源码，基于GPL-3.0协议。"
+        "title": "Xbox Series转Windows D3D12开源兼容层项目",
+        "summary": "开源项目larp提供Xbox到Windows的D3D12兼容层源码，基于GPL-3.0协议。"
       },
       "en": {
-        "title": "Xbox Series to Windows D3D12 compatibility layer source released",
-        "summary": "The larp project releases open-source GPL-3.0 code for an Xbox Series to Windows D3D12 compatibility layer."
+        "title": "Larp: Open-Source Xbox Series to Windows D3D12 Layer",
+        "summary": "Source code released for larp, a GPL-3.0 Xbox Series to Windows D3D12 compatibility layer."
       }
     },
     {
-      "id": "rss-aHR0cHM6Ly9z",
-      "source": "SimonW",
-      "tag": "tool",
-      "url": "https://simonwillison.net/2026/Dec/6/datasette-apps/",
-      "publishedAt": "2026-12-06T21:40:29.000Z",
+      "id": "rss-aHR0cHM6Ly9u",
+      "source": "Lobste.rs",
+      "tag": "model",
+      "url": "https://ncase.me/alexnot-paper/AlexNot2026.pdf",
+      "publishedAt": "2026-12-08T00:11:48.000Z",
       "zh": {
-        "title": "Datasette Apps：基于数据构建自定义HTML与JS应用",
-        "summary": "Datasette推出新功能，允许在沙盒中直接围绕数据库构建定制化Web应用。"
+        "title": "纯符号AI实验ALEXNOT挑战ARC-AGI测试",
+        "summary": "该极简实验探索了无神经网络的纯符号AI在问题求解和模式匹配上的极限。"
       },
       "en": {
-        "title": "Datasette Apps: build custom HTML+JS apps against your data",
-        "summary": "Datasette introduces apps allowing developers to build custom sandboxed HTML and JS applications on data."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9v",
-      "source": "OpenAI",
-      "tag": "industry",
-      "url": "https://openai.com/index/expanding-ai-access-california-government",
-      "publishedAt": "2026-12-04T16:00:00.000Z",
-      "zh": {
-        "title": "OpenAI扩大加州公职人员的AI访问权限",
-        "summary": "符合条件的加州公共机构可免费获得ChatGPT Enterprise平台费并享受半价用量。"
-      },
-      "en": {
-        "title": "Expanding AI access for California’s public servants",
-        "summary": "Eligible California agencies get ChatGPT Enterprise with zero monthly platform fees and 50% usage discounts."
-      }
-    },
-    {
-      "id": "hn-aHR0cHM6Ly9u",
-      "source": "HN",
-      "tag": "tool",
-      "url": "https://news.ycombinator.com/item?id=50788769",
-      "publishedAt": "2026-12-06T22:53:09Z",
-      "zh": {
-        "title": "Claude准备错误报告时会消耗用户自己的Token",
-        "summary": "开发者发现Claude在为Anthropic生成错误报告时会扣除用户自身的Token额度。"
-      },
-      "en": {
-        "title": "Claude now burns your own tokens preparing bug reports for Anthropic",
-        "summary": "Users note that Claude consumes personal token quotas when compiling bug reports for Anthropic."
+        "title": "Pure-Symbolic AI Experiment ALEXNOT Tackles ARC-AGI",
+        "summary": "ALEXNOT is a minimalist, neural-net-free experiment exploring pure-symbolic AI on ARC-AGI."
       }
     }
   ]
