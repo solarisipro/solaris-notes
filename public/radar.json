@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-09T10:01:45.676Z",
+  "updatedAt": "2026-12-09T12:02:09.748Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1ygjix8/cia_director_calls_frontier_ai_models_digital/",
-      "publishedAt": "2026-12-09T06:37:41.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ygl75v/should_we_ban_posts_with_ts_in_the_headline/",
+      "publishedAt": "2026-12-09T08:29:01.000Z",
       "zh": {
-        "title": "CIA局长将前沿AI模型比作数字核武器",
-        "summary": "情报机构正密切关注AI与生物及自主武器结合带来的潜在灾难性风险。"
+        "title": "Should we ban Posts with t/s in the headline without naming the…",
+        "summary": "All this brainless BS posts that need one to read miles of text or fo…"
       },
       "en": {
-        "title": "CIA Director compares frontier AI models to digital nuclear weapons",
-        "summary": "Intelligence agencies are closely tracking potential catastrophic risks from combining AI with autonomous weapons."
+        "title": "Should we ban Posts with t/s in the headline without naming the Quant in the headline too?",
+        "summary": "All this brainless BS posts that need one to read miles of text or follow links to identify the quant used for the…"
       }
     },
     {
@@ -24,102 +24,102 @@
       "url": "https://github.com/RitOnchain/awesome-claude-trading",
       "publishedAt": "2026-12-08T10:52:45Z",
       "zh": {
-        "title": "awesome-claude-trading：Claude量化交易资源库",
-        "summary": "汇集了使用Claude进行算法交易和开发的精选Python开源项目资源。"
+        "title": "RitOnchain/awesome-claude-trading — Curated list of awesome Cla…",
+        "summary": "Curated list of awesome Claude trading resources. | Language: Python …"
       },
       "en": {
-        "title": "awesome-claude-trading: Curated Claude trading resources",
-        "summary": "A curated list of Python resources and tools for algorithmic trading using Claude."
+        "title": "RitOnchain/awesome-claude-trading — Curated list of awesome Claude trading resources.",
+        "summary": "Curated list of awesome Claude trading resources. | Language: Python | Topics: algorithmic-trading, claude"
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "agent",
-      "url": "https://t.me/ai_machinelearning_big_data/11532",
-      "publishedAt": "2026-12-09T09:10:10.000Z",
+      "tag": "industry",
+      "url": "https://t.me/githubtrending/16091",
+      "publishedAt": "2026-12-09T12:00:05.000Z",
       "zh": {
-        "title": "研究表明编码 агенты 未显著加速科学出版物产出",
-        "summary": "MIT与Anthropic的一项随机试验显示，AI工具未在短期内提升特定科研产出效率。"
+        "title": "#python #ai_agent #autonomous_agent #claude #claude_code #codex…",
+        "summary": "#python #ai_agent #autonomous_agent #claude #claude_code #codex #cold…"
       },
       "en": {
-        "title": "Coding agents did not accelerate scientific paper output",
-        "summary": "A randomized trial by MIT and Anthropic showed AI tools did not boost short-term quantitative research output."
+        "title": "#python #ai_agent #autonomous_agent #claude #claude_code #codex #cold_email #email_verificatio…",
+        "summary": "#python #ai_agent #autonomous_agent #claude #claude_code #codex #cold_email #email_verification #grok #grok_bot #h…"
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "model",
+      "tag": "agent",
       "url": "https://news.ycombinator.com/item?id=50810966",
       "publishedAt": "2026-12-08T17:03:55Z",
       "zh": {
-        "title": "Nano Banana 3 模型发布",
-        "summary": "该新版本带来了图像生成与编辑能力的显著升级。"
+        "title": "Nano Banana 3",
+        "summary": "Nano Banana 3"
       },
       "en": {
-        "title": "Nano Banana 3 released",
-        "summary": "A new model release bringing advanced image generation and editing capabilities."
+        "title": "Nano Banana 3",
+        "summary": "Nano Banana 3"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "tool",
+      "tag": "agent",
       "url": "https://simonwillison.net/2026/Dec/9/datasette/",
       "publishedAt": "2026-12-09T05:52:48.000Z",
       "zh": {
-        "title": "Datasette 1.0a48 版本发布",
-        "summary": "引入了全新的表格筛选表单，支持外键与常见值的自动补全搜索。"
+        "title": "datasette 1.0a48",
+        "summary": "Release: datasette 1.0a48 Another substantial feature release for the…"
       },
       "en": {
-        "title": "Datasette 1.0a48 released with new table filters",
-        "summary": "A substantial alpha release featuring a new table filter form with autocomplete search for foreign keys."
+        "title": "datasette 1.0a48",
+        "summary": "Release: datasette 1.0a48 Another substantial feature release for the Datasette alpha series: A new table filter f…"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly93",
       "source": "Lobste.rs",
-      "tag": "industry",
+      "tag": "tool",
       "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
       "publishedAt": "2026-12-09T03:39:36.000Z",
       "zh": {
-        "title": "探讨为何限制LLM用于密码学研究是不利的",
-        "summary": "文章分析了密码学研究中限制大语言模型应用所带来的负面影响与弊端。"
+        "title": "Un cri de cœur chiffré: why restricting LLM usage for cryptogra…",
+        "summary": "Comments"
       },
       "en": {
-        "title": "Why restricting LLM usage for cryptography research is harmful",
-        "summary": "An analysis discussing the negative impacts of restricting the use of large language models in cryptography research."
+        "title": "Un cri de cœur chiffré: why restricting LLM usage for cryptography research is bad",
+        "summary": "Comments"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "model",
+      "tag": "oss",
       "url": "https://huggingface.co/blog/allenai/specter3",
       "publishedAt": "2026-12-08T20:06:21.000Z",
       "zh": {
-        "title": "SPECTER3：用于科学搜索与专利检索的嵌入模型",
-        "summary": "提供高精度的向量嵌入，专为学术文献搜索和专利检索场景优化。"
+        "title": "SPECTER3: Embeddings for scientific search and patent retrieval",
+        "summary": "SPECTER3: Embeddings for scientific search and patent retrieval"
       },
       "en": {
         "title": "SPECTER3: Embeddings for scientific search and patent retrieval",
-        "summary": "A new embedding model optimized for scientific search and patent retrieval tasks."
+        "summary": "SPECTER3: Embeddings for scientific search and patent retrieval"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9v",
       "source": "OpenAI",
-      "tag": "tool",
+      "tag": "model",
       "url": "https://openai.com/index/vulnerability-response-with-ai",
       "publishedAt": "2026-12-08T18:00:00.000Z",
       "zh": {
-        "title": "OpenAI分享漏洞协同响应机制",
-        "summary": "了解OpenAI如何利用Codex协调漏洞响应并评估软件风险。"
+        "title": "Scaling a coordinated response to critical vulnerabilities",
+        "summary": "Learn how OpenAI uses Codex to coordinate vulnerability response, ass…"
       },
       "en": {
-        "title": "OpenAI details coordinated response to critical vulnerabilities",
-        "summary": "Learn how OpenAI uses Codex to coordinate vulnerability response and assess software risks."
+        "title": "Scaling a coordinated response to critical vulnerabilities",
+        "summary": "Learn how OpenAI uses Codex to coordinate vulnerability response, assess risks across software products, and test …"
       }
     },
     {
@@ -129,27 +129,27 @@
       "url": "https://blog.google/products-and-platforms/products/search/nano-banana-3-search/",
       "publishedAt": "2026-12-08T17:00:00.000Z",
       "zh": {
-        "title": "谷歌搜索集成Nano Banana 3图像生成与编辑功能",
-        "summary": "用户现在可在谷歌搜索中直接使用该图像模型进行精准编辑与透明背景处理。"
+        "title": "Create and edit images in Search with Nano Banana 3, our best i…",
+        "summary": "Create and edit images in Google Search with Nano Banana 3. Enjoy pre…"
       },
       "en": {
-        "title": "Google Search integrates Nano Banana 3 for image creation and editing",
-        "summary": "Users can now create and edit images directly in Google Search with precise step-by-step control."
+        "title": "Create and edit images in Search with Nano Banana 3, our best image model yet.",
+        "summary": "Create and edit images in Google Search with Nano Banana 3. Enjoy precise step-by-step editing and transparent bac…"
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ygji8b/ai_is_mostly_for_coding_and_lonely_people_i_have/",
-      "publishedAt": "2026-12-09T06:36:30.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ygl4i1/if_theres_a_real_danger_with_ai_its_not_that_its/",
+      "publishedAt": "2026-12-09T08:23:43.000Z",
       "zh": {
-        "title": "开发者探讨AI在特定科研领域的局限性",
-        "summary": "有研究者指出，在演化发育生物学等复杂科研场景中盲目使用AI代理可能效率低下。"
+        "title": "if there's a real danger with AI, its not that its too powerful…",
+        "summary": "The world would be a far better place if it was run by a really indep…"
       },
       "en": {
-        "title": "Developer discusses limitations of AI in specific scientific research",
-        "summary": "A researcher shares challenges and time-losses when attempting to use AI agents for evo-devo studies."
+        "title": "if there's a real danger with AI, its not that its too powerful, its AI being controlled and ow…",
+        "summary": "The world would be a far better place if it was run by a really independent AI. AI in the hands of the rich and po…"
       }
     }
   ]
