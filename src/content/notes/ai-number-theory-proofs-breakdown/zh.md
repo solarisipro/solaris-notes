@@ -1,7 +1,7 @@
 ---
 title: "AI攻克数论猜想：Alpöge成果复盘与启示"
 summary: "AI在大模型与海量计算加持下，正快速攻克ABC猜想、Vojta等数论顶级难题，引发学界对研究范式与署名权的深度讨论。"
-date: 2026-12-08
+date: 2026-12-09
 lang: zh
 translationKey: ai-number-theory-proofs-breakdown
 category: ai-workflow

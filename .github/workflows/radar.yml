@@ -1,8 +1,7 @@
 name: AI Social Radar Live Feed (Hourly)
 
 on:
-  schedule:
-    - cron: '15 * * * *'
+  # Scheduled hourly by Cloudflare Worker `solaris-notes-scheduler` (workers/scheduler/) via workflow_dispatch
   workflow_dispatch:
 
 concurrency:

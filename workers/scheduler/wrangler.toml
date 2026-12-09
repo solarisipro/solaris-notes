@@ -1,0 +1,16 @@
+name = "solaris-notes-scheduler"
+main = "src/index.js"
+compatibility_date = "2026-01-01"
+
+[triggers]
+crons = [
+  "0 */2 * * *",
+  "15 * * * *"
+]
+
+[vars]
+GITHUB_REPO = "solarisipro/solaris-notes"
+GITHUB_REF = "main"
+DIGEST_WORKFLOW = "digest.yml"
+RADAR_WORKFLOW = "radar.yml"
+DIGEST_COUNT = "1"

@@ -1,7 +1,7 @@
 ---
 title: "AI Conquers Major Number Theory Conjectures: Alpöge Claims Breakdown"
 summary: "Levent Alpöge's AI-assisted proofs for ABC and Vojta conjectures spark intense debate on math research paradigms and reproducibility."
-date: 2026-12-08
+date: 2026-12-09
 lang: en
 translationKey: ai-number-theory-proofs-breakdown
 category: ai-workflow

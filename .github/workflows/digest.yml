@@ -1,8 +1,7 @@
 name: Auto AI Digest & Instant Publish
 
 on:
-  schedule:
-    - cron: '0 1,12 * * *'
+  # Scheduled every 2 hours by Cloudflare Worker `solaris-notes-scheduler` (workers/scheduler/) via workflow_dispatch
   workflow_dispatch:
     inputs:
       url:

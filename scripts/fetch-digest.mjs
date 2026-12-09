@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   PROHIBITED_PATTERN,
   fetchAiRssFeeds,
@@ -284,6 +284,21 @@ function formatNoteMarkdown({ lang, slug, dateStr, category, coverRatio, product
   return lines.join('\n');
 }
 
+/**
+ * Format a Date into YYYY-MM-DD in Asia/Shanghai (UTC+8) so early-morning
+ * Beijing runs do not get stamped with the previous UTC calendar day.
+ */
+export function formatShanghaiDate(date = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Shanghai',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).formatToParts(date);
+  const byType = Object.fromEntries(parts.map((p) => [p.type, p.value]));
+  return `${byType.year}-${byType.month}-${byType.day}`;
+}
+
 async function main() {
   loadLocalEnv(ROOT);
   const opts = parseArgs(process.argv.slice(2));
@@ -331,7 +346,7 @@ async function main() {
     process.exit(1);
   }
 
-  const today = new Date().toISOString().slice(0, 10);
+  const today = formatShanghaiDate();
   let generatedCount = 0;
 
   for (const item of picked) {
@@ -399,11 +414,13 @@ async function main() {
   }
 }
 
-main()
-  .then(() => {
-    process.exit(0);
-  })
-  .catch((err) => {
-    console.error(err);
-    process.exit(1);
-  });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main()
+    .then(() => {
+      process.exit(0);
+    })
+    .catch((err) => {
+      console.error(err);
+      process.exit(1);
+    });
+}
