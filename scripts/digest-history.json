@@ -9,7 +9,8 @@
     "https://news.ycombinator.com/item?id=50802204",
     "https://news.ycombinator.com/item?id=50809071",
     "https://news.ycombinator.com/item?id=50810966",
-    "https://news.ycombinator.com/item?id=50808749"
+    "https://news.ycombinator.com/item?id=50808749",
+    "https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -21,6 +22,7 @@
     "ai-number-theory-proofs-breakdown",
     "donald-knuth-claude-art-computer-programming",
     "nano-banana-3-ai-image-generation",
-    "ai-builder-burnout-playbook"
+    "ai-builder-burnout-playbook",
+    "lenovo-thinkstation-pgx-hackathon"
   ]
 }
