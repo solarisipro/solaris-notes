@@ -1,80 +1,95 @@
 {
-  "updatedAt": "2026-12-08T22:55:20.757Z",
+  "updatedAt": "2026-12-09T08:01:51.960Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yg1sax/all_i_want_for_christmas_is_ideally_sooner/",
-      "publishedAt": "2026-12-08T16:40:05.000Z",
+      "tag": "industry",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yghii7/openai_and_anthropic_threatened_by_companies/",
+      "publishedAt": "2026-12-09T04:36:42.000Z",
       "zh": {
-        "title": "社区热议 Qwen 4 27B 架构设想",
-        "summary": "开发者在社区探讨采用原生循环架构与 nvfp4 KV 缓存的 Qwen 4 模型设想。"
+        "title": "开发者加速转向高性价比中国AI模型",
+        "summary": "由于成本优势，企业和开发者正将AI使用量从美国头部实验室转向中国模型。"
       },
       "en": {
-        "title": "Community Discusses Hypothetical Qwen 4 27B Architecture",
-        "summary": "Developers discuss a hypothetical Qwen 4 model featuring native looping and nvfp4 KV cache."
+        "title": "Developers Shift to Cheaper Chinese AI Models",
+        "summary": "Companies and developers are increasingly shifting their AI usage from US frontier labs to Chinese models due to cost."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "tool",
-      "url": "https://github.com/sai2fast/zword",
-      "publishedAt": "2026-12-07T06:58:03Z",
+      "tag": "oss",
+      "url": "https://github.com/RitOnchain/awesome-claude-trading",
+      "publishedAt": "2026-12-08T10:52:45Z",
       "zh": {
-        "title": "sai2fast/zword：专为 AI 剂设计的逆向工程引擎",
-        "summary": "该 Rust 工具可在几秒内反编译整个二进制文件，且每个答案均有原始字节支持。"
+        "title": "awesome-claude-trading：Claude交易资源精选列表",
+        "summary": "这是一个专注于Claude算法交易的精选开源资源列表，基于Python构建。"
       },
       "en": {
-        "title": "sai2fast/zword: Reverse Engineering Engine Built for AI Agents",
-        "summary": "This Rust tool decompiles binaries in seconds, backing every answer with original bytes."
+        "title": "awesome-claude-trading: Curated Claude Trading Resources",
+        "summary": "A curated list of awesome algorithmic trading resources built with Python utilizing Claude."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "model",
-      "url": "https://t.me/ai_machinelearning_big_data/11529",
-      "publishedAt": "2026-12-08T21:28:01.000Z",
+      "tag": "industry",
+      "url": "https://t.me/ai_machinelearning_big_data/11531",
+      "publishedAt": "2026-12-09T07:47:56.000Z",
       "zh": {
-        "title": "蚂蚁数科开源 LingDT-Decision-Fast-1.0",
-        "summary": "蚂蚁数科发布面向 AI  агентов 的开源 MoE 决策模型，支持分类与结构化信息提取。"
+        "title": "12款俄产AI代理平台116项指标深度对比",
+        "summary": "分析机构对12个俄罗斯AI代理平台进行了多维度全面评估。"
       },
       "en": {
-        "title": "Ant Digital Releases LingDT-Decision-Fast-1.0 MoE Model",
-        "summary": "Ant Digital released an open MoE model built for AI agents to handle decision-making and extraction."
+        "title": "12 Russian AI Agent Platforms Compared Across 116 Criteria",
+        "summary": "An analytical center published a comprehensive comparison of 12 Russian AI agent platforms and tools."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50809071",
-      "publishedAt": "2026-12-08T14:48:53Z",
+      "tag": "model",
+      "url": "https://news.ycombinator.com/item?id=50810966",
+      "publishedAt": "2026-12-08T17:03:55Z",
       "zh": {
-        "title": "关注唐纳德·高德纳讲座：克劳德与计算机程序设计艺术",
-        "summary": "探讨计算机先驱唐纳德·高德纳关于大模型与计算机程序设计艺术的最新演讲。"
+        "title": "Nano Banana 3发布",
+        "summary": "Google推出了全新的图像生成与编辑模型Nano Banana 3。"
       },
       "en": {
-        "title": "On Donald Knuth's Lecture: Claude and The Art of Computer Programming",
-        "summary": "A discussion on Donald Knuth's recent lecture regarding AI and the art of computer programming."
+        "title": "Nano Banana 3 Released",
+        "summary": "Nano Banana 3 has been released as a new image generation and editing model."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
       "tag": "tool",
-      "url": "https://simonwillison.net/2026/Dec/8/earshot/",
-      "publishedAt": "2026-12-08T22:38:00.000Z",
+      "url": "https://simonwillison.net/2026/Dec/9/datasette/",
+      "publishedAt": "2026-12-09T05:52:48.000Z",
       "zh": {
-        "title": "Earshot：主打完全端侧运行的语音转文字工具",
-        "summary": "Earshot 实现完全在本地设备上运行的语音转文字功能，保护用户隐私。"
+        "title": "Datasette 1.0a48版本发布",
+        "summary": "带来支持外键和常用值自动补全的新表筛选表单等重大功能更新。"
       },
       "en": {
-        "title": "Earshot: Local-Only Speech-to-Text Transcription Tool",
-        "summary": "Earshot provides speech-to-text transcription running entirely on the local device."
+        "title": "Datasette 1.0a48 Released with New Table Filters",
+        "summary": "A substantial alpha release introducing a new table filter form with autocomplete for foreign keys."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly93",
+      "source": "Lobste.rs",
+      "tag": "industry",
+      "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
+      "publishedAt": "2026-12-09T03:39:36.000Z",
+      "zh": {
+        "title": "为何限制LLM用于密码学研究不利于行业发展",
+        "summary": "文章探讨了解密密码学研究中限制大模型使用的负面影响。"
+      },
+      "en": {
+        "title": "Why Restricting LLM Usage for Cryptography Research is Harmful",
+        "summary": "An opinion piece discussing why imposing restrictions on LLM usage for cryptography research is problematic."
       }
     },
     {
@@ -84,27 +99,27 @@
       "url": "https://huggingface.co/blog/allenai/specter3",
       "publishedAt": "2026-12-08T20:06:21.000Z",
       "zh": {
-        "title": "SPECTER3：用于科学检索与专利匹配的嵌入模型",
-        "summary": "SPECTER3 专注于学术文献搜索与专利检索领域的向量嵌入任务。"
+        "title": "SPECTER3发布：用于科学搜索与专利检索的嵌入模型",
+        "summary": "专为学术文献科学搜索与专利检索优化的全新嵌入模型。"
       },
       "en": {
-        "title": "SPECTER3: Embeddings for Scientific Search and Patent Retrieval",
-        "summary": "SPECTER3 provides specialized vector embeddings for scientific literature and patent search."
+        "title": "SPECTER3: Embeddings for Scientific Search and Patent",
+        "summary": "Introducing SPECTER3, a specialized embedding model designed for scientific search and patent retrieval."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9v",
       "source": "OpenAI",
-      "tag": "industry",
+      "tag": "tool",
       "url": "https://openai.com/index/vulnerability-response-with-ai",
       "publishedAt": "2026-12-08T18:00:00.000Z",
       "zh": {
-        "title": "OpenAI 探讨漏洞响应与风险评估的扩展应用",
-        "summary": "了解 OpenAI 如何利用 Codex 协调关键漏洞响应、评估风险并测试防御措施。"
+        "title": "OpenAI利用Codex扩展漏洞协同响应",
+        "summary": "OpenAI分享了使用Codex评估软件风险并在修复前测试防御的实践。"
       },
       "en": {
-        "title": "OpenAI Explores Scaling Coordinated Vulnerability Responses",
-        "summary": "Learn how OpenAI uses Codex to coordinate vulnerability responses and assess software risks."
+        "title": "OpenAI Scales Coordinated Vulnerability Response with Codex",
+        "summary": "Learn how OpenAI uses Codex to coordinate vulnerability response and assess software risks before patching."
       }
     },
     {
@@ -114,42 +129,27 @@
       "url": "https://blog.google/products-and-platforms/products/search/nano-banana-3-search/",
       "publishedAt": "2026-12-08T17:00:00.000Z",
       "zh": {
-        "title": "谷歌发布 Nano Banana 3 图像生成与编辑模型",
-        "summary": "谷歌在搜索中推出 Nano Banana 3，支持分步精确编辑与透明背景功能。"
+        "title": "Google搜索集成Nano Banana 3图像模型",
+        "summary": "用户可在搜索中直接使用Nano Banana 3进行精确的逐步图像编辑。"
       },
       "en": {
-        "title": "Google Launches Nano Banana 3 Image Generation Model in Search",
-        "summary": "Google introduces Nano Banana 3 in Search for step-by-step image editing and transparent backgrounds."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly92",
-      "source": "Lobste.rs",
-      "tag": "industry",
-      "url": "https://vitalik.eth.limo/general/2026/12/07/what_ai_math_is_like_a_look_into_the_sub-n-log-n_multiplication_algorithm.html",
-      "publishedAt": "2026-12-08T00:14:13.000Z",
-      "zh": {
-        "title": "探讨 AI 数学中的亚nlogn乘法算法",
-        "summary": "技术社区深入探讨 AI 数学中涉及的子 n-log-n 乘法算法原理。"
-      },
-      "en": {
-        "title": "Exploring Sub-N-Log-N Multiplication Algorithms in AI Math",
-        "summary": "A deep dive into the sub-n-log-n multiplication algorithms relevant to AI mathematics."
+        "title": "Google Search Integrates Nano Banana 3 Image Model",
+        "summary": "Create and edit images directly in Google Search using Nano Banana 3 with precise step-by-step controls."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "agent",
-      "url": "https://www.reddit.com/r/SideProject/comments/1yg780q/tell_me_about_your_business_ill_build_a_few_free/",
-      "publishedAt": "2026-12-08T20:18:10.000Z",
+      "tag": "industry",
+      "url": "https://www.reddit.com/r/OpenAI/comments/1yg8nim/openais_chief_scientist_we_may_be_just_months/",
+      "publishedAt": "2026-12-08T21:20:16.000Z",
       "zh": {
-        "title": "Faaji 平台探索网络研讨会营销漏斗构建",
-        "summary": "开发者通过 Faaji 平台实验如何帮助教练和专家通过直播研讨会销售产品。"
+        "title": "OpenAI首席科学家：或在数月内超越人类",
+        "summary": "高管言论引发对无法竞争的超强人工智能物种及停止点的讨论。"
       },
       "en": {
-        "title": "Faaji Platform Experiments with Webinar Funnels for Creators",
-        "summary": "Faaji is a platform experimenting with how experts sell products through live webinars and challenges."
+        "title": "OpenAI Chief Scientist Warns of Unbeatable Machine Species",
+        "summary": "OpenAI's Chief Scientist suggests we may be months away from creating an un-competable machine species."
       }
     }
   ]

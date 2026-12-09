@@ -6,7 +6,8 @@
     "https://github.com/alesha-pro/llm.asm",
     "https://news.ycombinator.com/item?id=50787332",
     "https://news.ycombinator.com/item?id=50794287",
-    "https://news.ycombinator.com/item?id=50802204"
+    "https://news.ycombinator.com/item?id=50802204",
+    "https://news.ycombinator.com/item?id=50809071"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -15,6 +16,7 @@
     "llm-asm-bare-metal-ai-os",
     "lutnick-nvidia-probe-fbi-controversy",
     "tesla-spacex-merger-talks-end",
-    "ai-number-theory-proofs-breakdown"
+    "ai-number-theory-proofs-breakdown",
+    "donald-knuth-claude-art-computer-programming"
   ]
 }
