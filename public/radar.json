@@ -1,7 +1,22 @@
 {
-  "updatedAt": "2026-12-10T20:02:05.383Z",
-  "sourcesCount": 7,
+  "updatedAt": "2026-12-10T22:02:03.552Z",
+  "sourcesCount": 9,
   "items": [
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "industry",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhpa0h/only_usa_private_models_are_allowed_to_do_agentic/",
+      "publishedAt": "2026-12-10T18:05:39.000Z",
+      "zh": {
+        "title": "私有模型涉嫌代理攻击争议",
+        "summary": "OpenAI与Anthropic被指利用海量算力与闭源模型进行代理攻击，引发业界关注。"
+      },
+      "en": {
+        "title": "Private Models Caught Performing Agentic Hacks",
+        "summary": "OpenAI and Anthropic were caught using vast compute and closed models for agentic hacks."
+      }
+    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
@@ -9,12 +24,12 @@
       "url": "https://github.com/tiann/iDroid",
       "publishedAt": "2026-12-09T12:52:57Z",
       "zh": {
-        "title": "tiann/iDroid：在 Android 上运行 iOS 应用的虚拟机项目",
-        "summary": "开源 C++ 项目，让开发者探索在 Android 环境下虚拟化运行 iOS 应用的技术实现。"
+        "title": "开源项目 iDroid：在安卓上运行iOS虚拟机",
+        "summary": "开发者通过C++实现的iDroid项目允许用户在安卓设备上直接打开并体验iOS环境。"
       },
       "en": {
-        "title": "tiann/iDroid: Run iOS Apps in Android via Virtual Machine",
-        "summary": "An open-source C++ project exploring technical implementations to run iOS applications within Android."
+        "title": "tiann/iDroid: Run iOS Inside an Android App",
+        "summary": "The C++ based iDroid project lets users open an app and experience an iOS virtual machine environment."
       }
     },
     {
@@ -24,27 +39,27 @@
       "url": "https://t.me/ai_machinelearning_big_data/11550",
       "publishedAt": "2026-12-10T18:02:00.000Z",
       "zh": {
-        "title": "谷歌发布 Gemini Transcribe 语音识别模型",
-        "summary": "谷歌推出支持长达 8 小时音频的 Gemini Transcribe 1 与 Live 1，专为语音转写打造。"
+        "title": "谷歌发布 Gemini Transcribe 语音模型",
+        "summary": "谷歌推出支持长达8小时音频的Gemini Transcribe 1与Live 1语音识别专用模型。"
       },
       "en": {
-        "title": "Google Releases Gemini Transcribe Speech Recognition Models",
-        "summary": "Google introduced Gemini Transcribe 1 and Live 1, specialized Speech-to-Text models supporting up to 8-hour audio."
+        "title": "Google Releases Gemini Transcribe Speech Models",
+        "summary": "Google introduced Gemini Transcribe 1 and Live 1, specialized Speech-to-Text models supporting up to 8 hours of audio."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
       "tag": "model",
-      "url": "https://news.ycombinator.com/item?id=50837516",
-      "publishedAt": "2026-12-10T12:50:21Z",
+      "url": "https://news.ycombinator.com/item?id=50841026",
+      "publishedAt": "2026-12-10T17:17:34Z",
       "zh": {
-        "title": "Qwen-SVG 模型项目动态",
-        "summary": "通义千问团队开源或更新了专注于 SVG 图像生成与处理的 Qwen-SVG 模型。"
+        "title": "Gemini Transcribe 1 语音识别模型上线",
+        "summary": "开发者可利用该新型语音转文字模型处理超长音频录音数据。"
       },
       "en": {
-        "title": "Qwen-SVG Model Update",
-        "summary": "The Qwen team released updates or models focused on SVG image generation and processing capabilities."
+        "title": "Gemini Transcribe 1 Speech Recognition Model Launched",
+        "summary": "Developers can now utilize the Gemini Transcribe 1 model for advanced speech-to-text processing tasks."
       }
     },
     {
@@ -54,12 +69,12 @@
       "url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
       "publishedAt": "2026-12-10T19:15:09.000Z",
       "zh": {
-        "title": "英伟达开源 Nemotron 模型背后的训练数据",
-        "summary": "英伟达公开了 Nemotron 系列模型所使用的开源数据集，助力透明的 LLM 研究。"
+        "title": "Nemotron 模型背后的开源数据集公布",
+        "summary": "英伟达公开了支撑 Nemotron 系列模型训练的开源数据集细节。"
       },
       "en": {
-        "title": "The Open Data Behind Nemotron Models",
-        "summary": "NVIDIA released the open dataset behind the Nemotron models to support transparent LLM research."
+        "title": "The Open Data Behind Nemotron Models Released",
+        "summary": "NVIDIA has released details regarding the open dataset used to train the Nemotron model family."
       }
     },
     {
@@ -69,8 +84,8 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌 SynthID 检测器更新并上线 Verify AI API",
-        "summary": "谷歌更新 SynthID 检测器以支持 C2PA 内容凭据，并推出全新的 Verify AI API 接口。"
+        "title": "谷歌 SynthID 检测器重大更新",
+        "summary": "更新后的SynthID支持C2PA凭证检查并推出了全新的Verify AI API。"
       },
       "en": {
         "title": "Google Updates SynthID Detector and Launches Verify AI API",
@@ -84,12 +99,12 @@
       "url": "https://openai.com/index/investing-in-san-francisco-housing",
       "publishedAt": "2026-12-10T15:00:00.000Z",
       "zh": {
-        "title": "OpenAI 投资 1 亿美元支持旧金山住房项目",
-        "summary": "OpenAI 向住房加速基金提供高达 1 亿美元贷款，用于解决旧金山停滞的住宅建设。"
+        "title": "OpenAI 投资一亿美元支持旧金山住房建设",
+        "summary": "OpenAI向房屋加速基金提供高达1亿美元贷款，用于推动旧金山停滞的住房项目开工。"
       },
       "en": {
-        "title": "OpenAI Invests Up to $100 Million in San Francisco Housing",
-        "summary": "OpenAI is committing up to $100M in loans to the Housing Accelerator Fund to jumpstart stalled housing projects."
+        "title": "OpenAI Commits $100 Million to San Francisco Housing",
+        "summary": "OpenAI is committing up to $100 million in loans to help stalled housing projects in San Francisco."
       }
     },
     {
@@ -99,57 +114,42 @@
       "url": "https://samhenri.gold/blog/20261209-rebuild-what-exactly/",
       "publishedAt": "2026-12-10T11:42:37.000Z",
       "zh": {
-        "title": "技术社群讨论：我们究竟在重建什么？",
-        "summary": "Lobste.rs 上的开发者社区热议现代软件栈的过度重构与技术演进方向。"
+        "title": "技术讨论：我们究竟需要重建什么？",
+        "summary": "开发社区针对现代软件架构与系统重建的必要性展开了深入讨论。"
       },
       "en": {
-        "title": "Lobste.rs Discussion: Rebuild What, Exactly?",
-        "summary": "Developers on Lobste.rs engage in a technical discussion regarding software refactoring and architecture trends."
+        "title": "Rebuild What, Exactly? A Technical Discussion",
+        "summary": "Developers discuss the fundamental questions and motivations behind rebuilding software systems."
       }
     },
     {
-      "id": "github-aHR0cHM6Ly9n",
-      "source": "GitHub",
-      "tag": "oss",
-      "url": "https://github.com/51bodila/quant-trading-math",
-      "publishedAt": "2026-12-09T22:03:13Z",
-      "zh": {
-        "title": "量化交易数学开源库 quant-trading-math",
-        "summary": "提供量化交易机器人的数学原理、50个公式与148个带测试的 Python 函数实现。"
-      },
-      "en": {
-        "title": "quant-trading-math: Python Library for Quant Trading Math",
-        "summary": "An open-source repo containing 10 levels, 50 formulas, and 148 tested Python functions for algorithmic trading."
-      }
-    },
-    {
-      "id": "telegram-aHR0cHM6Ly90",
-      "source": "TG",
-      "tag": "industry",
-      "url": "https://t.me/ai_machinelearning_big_data/11549",
-      "publishedAt": "2026-12-10T13:22:30.000Z",
-      "zh": {
-        "title": "时代杂志评选 Anthropic 负责人达里奥·阿莫德i为年度人物",
-        "summary": "《时代》杂志将 Anthropic 联合创始人 Claude 创建者达里奥·阿莫德i评为 2026 年度人物。"
-      },
-      "en": {
-        "title": "TIME Names Anthropic CEO Dario Amodei Person of the Year",
-        "summary": "TIME magazine named Anthropic co-founder and Claude creator Dario Amodei as its Person of the Year for 2026."
-      }
-    },
-    {
-      "id": "hn-aHR0cHM6Ly9u",
-      "source": "HN",
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
       "tag": "model",
-      "url": "https://news.ycombinator.com/item?id=50841026",
-      "publishedAt": "2026-12-10T17:17:34Z",
+      "url": "https://simonwillison.net/2026/Dec/10/claude-model-4/",
+      "publishedAt": "2026-12-10T07:35:15.000Z",
       "zh": {
-        "title": "HN 讨论谷歌新发布的 Gemini Transcribe 1",
-        "summary": "Hacker News 社区热议谷歌最新长音频转写模型 Gemini Transcribe 1 的技术特性。"
+        "title": "Claude 模型 4 推理机制探讨",
+        "summary": "讨论指出若评估者能直接访问模型的内部推理过程，模型的自我反思策略将受到限制。"
       },
       "en": {
-        "title": "Hacker News Discusses Gemini Transcribe 1",
-        "summary": "The community discusses the architecture and use cases of Google's newly released Gemini Transcribe 1 model."
+        "title": "Quoting and Analyzing Claude Model 4 Reasoning",
+        "summary": "Discussion highlights how grader access to model reasoning impacts internal strategy and safety evaluation."
+      }
+    },
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "industry",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhq4a6/bipartisan_ai_safety_legislation_is_this_the_end/",
+      "publishedAt": "2026-12-10T18:39:40.000Z",
+      "zh": {
+        "title": "两党 AI 安全立法引发开源权重模型担忧",
+        "summary": "美国新提出的两党AI安全立法草案引发了开发者对开源权重模型未来命运的讨论。"
+      },
+      "en": {
+        "title": "Bipartisan AI Safety Legislation Threatens Open Weights",
+        "summary": "New bipartisan AI safety legislation sparks community debate over the future survival of open weight models."
       }
     }
   ]
