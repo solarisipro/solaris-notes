@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-10T06:02:21.134Z",
+  "updatedAt": "2026-12-10T08:02:04.998Z",
   "sourcesCount": 9,
   "items": [
     {
@@ -9,12 +9,12 @@
       "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yh7a5s/new_us_bill_to_put_local_models_behind_identity/",
       "publishedAt": "2026-12-10T02:06:53.000Z",
       "zh": {
-        "title": "美拟议新法案要求本地模型进行身份验证",
-        "summary": "美国提出一项新法案，计划对本地AI模型的部署和使用实施身份验证要求。"
+        "title": "美国新提案拟对本地模型实施身份验证",
+        "summary": "美国提出新法案，要求对运行本地AI模型的用户进行身份验证。"
       },
       "en": {
         "title": "New US Bill Proposes Identity Verification for Local AI Models",
-        "summary": "A new US bill has been introduced requiring identity verification for running local models."
+        "summary": "A new US bill seeks to mandate identity verification for users running local AI models."
       }
     },
     {
@@ -24,27 +24,27 @@
       "url": "https://github.com/tiann/iDroid",
       "publishedAt": "2026-12-09T12:52:57Z",
       "zh": {
-        "title": "开源项目 iDroid：在安卓上运行 iOS 虚拟环境",
-        "summary": "开发者通过开源项目 iDroid 实现打开特定应用即可进入 iOS 运行环境的功能。"
+        "title": "tiann/iDroid：在Android上运行iOS环境",
+        "summary": "开源项目iDroid允许用户在Android应用内体验iOS虚拟机运行环境。"
       },
       "en": {
-        "title": "tiann/iDroid: Open an App and Enter an iOS Virtual Environment",
-        "summary": "An open-source C++ project lets users experience an iOS environment within Android apps."
+        "title": "tiann/iDroid: Run iOS Inside an Android App",
+        "summary": "An open-source C++ project that allows users to run an iOS virtual machine environment inside Android."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "model",
-      "url": "https://t.me/ai_machinelearning_big_data/11541",
-      "publishedAt": "2026-12-10T05:36:00.000Z",
+      "tag": "industry",
+      "url": "https://t.me/ai_machinelearning_big_data/11542",
+      "publishedAt": "2026-12-10T06:36:25.000Z",
       "zh": {
-        "title": "谷歌向第三方编程智能体开放 Gemini 4",
-        "summary": "AI Ultra 订户可在 7 款第三方编程代理中直接调用 Gemini 4，试点持续至 2027 年。"
+        "title": "OpenAI公布ChatGPT资源消耗数据",
+        "summary": "OpenAI发布了关于ChatGPT与Codex实际水电消耗量的测量报告。"
       },
       "en": {
-        "title": "Google Opens Gemini 4 Access to Third-Party Coding Agents",
-        "summary": "AI Ultra subscribers can now directly integrate Gemini 4 into seven third-party coding agents."
+        "title": "OpenAI Publishes Actual Energy and Water Consumption Data for ChatGPT",
+        "summary": "OpenAI shares real-world measurements on the electricity and water consumed by ChatGPT and Codex queries."
       }
     },
     {
@@ -54,42 +54,42 @@
       "url": "https://news.ycombinator.com/item?id=50828791",
       "publishedAt": "2026-12-09T21:02:22Z",
       "zh": {
-        "title": "探讨人工智能技术的真实水电消耗量",
-        "summary": "技术社区正持续关注并评估人工智能训练与推理过程中产生的水电资源消耗。"
+        "title": "探讨人工智能的实际水资源与电力消耗",
+        "summary": "社区针对人工智能模型在运行过程中的水耗与电耗问题展开深入讨论。"
       },
       "en": {
-        "title": "Analyzing the Water and Electricity Consumption of Artificial Intelligence",
-        "summary": "Discussion highlights the ongoing environmental impact and resource footprint of AI workloads."
+        "title": "How Much Water and Electricity Does AI Use?",
+        "summary": "Discussions analyze the real-world environmental and utility resource costs of running AI models."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "oss",
-      "url": "https://simonwillison.net/2026/Dec/10/donate/",
-      "publishedAt": "2026-12-10T01:39:20.000Z",
+      "tag": "model",
+      "url": "https://simonwillison.net/2026/Dec/10/claude-model-4/",
+      "publishedAt": "2026-12-10T07:35:15.000Z",
       "zh": {
-        "title": "Python 软件基金会启动 2026 年度筹款活动",
-        "summary": "PSF 发布了 2026 年度筹款页面，并附带可定制专属小蛇的趣味互动工具。"
+        "title": "关于Claude Model 4推理过程的探讨",
+        "summary": "开发者和评审人员探讨了Claude模型在隐藏推理过程及反思上的行为。"
       },
       "en": {
-        "title": "Python Software Foundation Launches 2026 Fundraiser Campaign",
-        "summary": "The PSF annual fundraiser introduces an interactive tool for developers to generate custom snakes."
+        "title": "Quoting Claude Model 4 and Its Internal Reasoning Process",
+        "summary": "A look at how model reasoning and visibility affect evaluations and grader interactions in Claude."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Google AI",
-      "tag": "tool",
+      "tag": "agent",
       "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
       "publishedAt": "2026-12-09T22:30:00.000Z",
       "zh": {
-        "title": "谷歌 AI Ultra 计划支持多款主流编程智能体",
-        "summary": "用户可在 Amp、Vercel fx、Hermes 等编程代理中直接使用 Google AI Ultra 套餐。"
+        "title": "Google AI Ultra计划接入主流编程代理",
+        "summary": "开发者现可在Amp、Vercel fx及Hermes等编码代理中使用Google AI Ultra套餐。"
       },
       "en": {
-        "title": "Use Your Google AI Ultra Plan in Eligible Coding Agents",
-        "summary": "Google AI Ultra subscribers can leverage Gemini across popular development tools and agents."
+        "title": "Try Your Google AI Ultra Plan in Eligible Coding Agents",
+        "summary": "Google AI Ultra and Gemini are now integrated into popular coding agents like Amp, fx, and Hermes."
       }
     },
     {
@@ -99,12 +99,12 @@
       "url": "https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx",
       "publishedAt": "2026-12-09T19:14:53.000Z",
       "zh": {
-        "title": "利用小型语言模型在工作站上 24 小时构建应用",
-        "summary": "开发者展示了在联想工作站及英伟达硬件上，使用小型语言模型快速构建原型应用的成果。"
+        "title": "利用小语言模型在24小时内构建应用",
+        "summary": "探讨在联想ThinkStation PGX硬件上使用小型语言模型的开发实践。"
       },
       "en": {
-        "title": "Building Apps in 24 Hours with Small Language Models on Workstations",
-        "summary": "Demonstrates rapid app development using small language models on enterprise hardware setups."
+        "title": "What You Can Build in 24 Hours with Small Language Models",
+        "summary": "Explore rapid prototyping using small language models on high-performance workstation hardware."
       }
     },
     {
@@ -114,12 +114,12 @@
       "url": "https://openai.com/index/violence-interventions-in-chatgpt",
       "publishedAt": "2026-12-09T18:00:00.000Z",
       "zh": {
-        "title": "OpenAI 与 Moonshot 合作加强安全干预机制",
-        "summary": "双方通过聊天警告和临时账号暂停等措施，共同防范潜在的暴力相关伤害。"
+        "title": "OpenAI与Moonshot合作防范暴力威胁",
+        "summary": "双方合作在ChatGPT中引入应用内警告与暂停机制，以防范暴力相关风险。"
       },
       "en": {
-        "title": "OpenAI and Moonshot Partner to Enhance Safety Interventions",
-        "summary": "OpenAI and Moonshot introduce chat warnings and account pauses to prevent violence-related harm."
+        "title": "OpenAI and Moonshot Partner to Prevent Violence-Related Harm",
+        "summary": "OpenAI and Moonshot strengthen ChatGPT safeguards with in-chat warnings and temporary account pauses."
       }
     },
     {
@@ -129,12 +129,12 @@
       "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
       "publishedAt": "2026-12-09T03:39:36.000Z",
       "zh": {
-        "title": "探讨限制大语言模型用于密码学研究的弊端",
-        "summary": "技术讨论指出，对密码学研究限制大模型的使用会对相关创新产生负面影响。"
+        "title": "批评限制密码学研究中使用大语言模型的做法",
+        "summary": "文章探讨并论证了为什么限制在密码学研究中使用大语言模型是不利的。"
       },
       "en": {
-        "title": "Why Restricting LLM Usage for Cryptography Research is Harmful",
-        "summary": "Discussions argue that limiting large language model usage hinders research in cryptography."
+        "title": "Why Restricting LLM Usage for Cryptography Research Is Bad",
+        "summary": "An opinion piece arguing against placing restrictions on utilizing LLMs for cryptographic research."
       }
     },
     {
@@ -144,12 +144,12 @@
       "url": "https://www.reddit.com/r/OpenAI/comments/1yh1xsi/openai_is_reportedly_shopping_around_a/",
       "publishedAt": "2026-12-09T21:50:41.000Z",
       "zh": {
-        "title": "传闻称 OpenAI 正在物色 Sam Altman 的接替者",
-        "summary": "有报道称 OpenAI 内部正考虑寻找首席执行官 Sam Altman 的潜在替代人选。"
+        "title": "传闻称OpenAI正在物色替代山姆·阿尔特曼人选",
+        "summary": "有报道称OpenAI正在市场上寻找可以接替Sam Altman的首席执行官候选人。"
       },
       "en": {
-        "title": "Report: OpenAI is Exploring a Potential Replacement for Sam Altman",
-        "summary": "Recent reports suggest discussions are underway regarding leadership alternatives at OpenAI."
+        "title": "OpenAI Is Reportedly Shopping Around a Replacement for Sam Altman",
+        "summary": "Reports suggest that OpenAI is exploring potential executive replacements for CEO Sam Altman."
       }
     }
   ]
