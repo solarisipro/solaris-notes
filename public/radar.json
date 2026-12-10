@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-10T12:02:43.166Z",
+  "updatedAt": "2026-12-10T18:05:22.325Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yh9xmn/organized_effort_to_track_you_new_bill_to/",
-      "publishedAt": "2026-12-10T04:28:33.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhjrsp/google_research_teases_726b_41a_moe_model/",
+      "publishedAt": "2026-12-10T14:17:12.000Z",
       "zh": {
-        "title": "欧洲及国际组织推动开源权重追踪与身份验证立法",
-        "summary": "欧洲正推行ID验证等结构化监管，开发者需关注开源模型合规风险。"
+        "title": "Google Research 推出 72.6B 稀疏混合专家模型",
+        "summary": "该模型总参数达 72.6B 且激活 4.1B，在 Cloud TPU 上全开放训练。"
       },
       "en": {
-        "title": "New bills in Europe propose tracking and ID verification for open weights",
-        "summary": "European bodies are implementing tracking structures and ID verification, impacting open-weight AI."
+        "title": "Google Research Teases 72.6B 4.1A MoE Model",
+        "summary": "Google previewed a 72.6B total parameter MoE model with 4.1B active parameters trained fully open on TPUs."
       }
     },
     {
@@ -25,26 +25,26 @@
       "publishedAt": "2026-12-09T12:52:57Z",
       "zh": {
         "title": "开源项目 iDroid：在 Android 上运行 iOS 环境",
-        "summary": "使用C++实现的虚拟机项目，允许用户在Android设备上直接运行iOS应用。"
+        "summary": "基于 C++ 开发的虚拟化工具，让开发者能够在 Android 设备上体验 iOS 应用。"
       },
       "en": {
-        "title": "tiann/iDroid: Open-source virtual machine to run iOS apps on Android",
-        "summary": "A C++ based open-source project allowing users to run iOS application environments on Android."
+        "title": "tiann/iDroid: Run iOS Inside Android via Virtualization",
+        "summary": "A C++ based open-source virtual machine project allowing users to run iOS applications on Android hardware."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "tool",
-      "url": "https://t.me/githubtrending/16094",
-      "publishedAt": "2026-12-10T12:00:14.000Z",
+      "tag": "model",
+      "url": "https://t.me/ai_machinelearning_big_data/11550",
+      "publishedAt": "2026-12-10T18:02:00.000Z",
       "zh": {
-        "title": "Salesforce 发布 AI 技能与插件库",
-        "summary": "提供可复用的工作流与示例应用，简化 Salesforce 的 AI 工具开发。"
+        "title": "Google 发布支持超长音频的 Gemini 语音识别模型",
+        "summary": "推出的 Gemini Transcribe 1 和 Live 1 支持长达 8 小时的音频转写。"
       },
       "en": {
-        "title": "Salesforce releases Skills and Plugins Library for AI development",
-        "summary": "Provides reusable workflows and sample apps to build Salesforce applications with AI tools."
+        "title": "Google Launches Gemini Speech Recognition Models Supporting Long Audio",
+        "summary": "Google introduced Gemini Transcribe 1 and Live 1 specialized Speech-to-Text models supporting up to 8-hour audio."
       }
     },
     {
@@ -54,12 +54,57 @@
       "url": "https://news.ycombinator.com/item?id=50833479",
       "publishedAt": "2026-12-10T04:24:35Z",
       "zh": {
-        "title": "美国提出对前沿 AI 模型实施联邦监管法案",
-        "summary": "新法案旨在建立联邦层面针对前沿人工智能系统的监管机制。"
+        "title": "美国国会提出针对前沿 AI 的联邦监管法案",
+        "summary": "该 PDF 法案旨在建立针对前沿人工智能技术的联邦层面监督机制。"
       },
       "en": {
-        "title": "New US bill proposes federal oversight for frontier AI models",
-        "summary": "A newly introduced bill outlines a framework for federal regulatory oversight of frontier AI."
+        "title": "New Bill Proposed for Federal Oversight of Frontier AI",
+        "summary": "A newly introduced legislative bill outlines federal oversight frameworks for advanced frontier AI systems."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9i",
+      "source": "Google AI",
+      "tag": "tool",
+      "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
+      "publishedAt": "2026-12-10T17:00:00.000Z",
+      "zh": {
+        "title": "Google 更新 SynthID 检测器并推出 Verify AI API",
+        "summary": "新版 SynthID 检测器现支持检查 C2PA 内容凭证并提供新的验证 API。"
+      },
+      "en": {
+        "title": "Google Updates SynthID Detector and Launches Verify AI API",
+        "summary": "Google updated its SynthID Detector to support C2PA Content Credentials and launched the new Verify AI API."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9o",
+      "source": "HuggingFace",
+      "tag": "industry",
+      "url": "https://huggingface.co/blog/allenai/google-cloud-neurips",
+      "publishedAt": "2026-12-10T15:05:52.000Z",
+      "zh": {
+        "title": "Hugging Face 宣布使用 Google Cloud TPU 训练新一代 Olmo",
+        "summary": "开发者可关注其利用 Google 基础设施训练下一代开源语言模型的进展。"
+      },
+      "en": {
+        "title": "Training the Next Olmo Model Using Google Cloud TPUs",
+        "summary": "Hugging Face is leveraging Google Cloud TPUs to train the next iteration of the Olmo model."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9v",
+      "source": "OpenAI",
+      "tag": "industry",
+      "url": "https://openai.com/index/investing-in-san-francisco-housing",
+      "publishedAt": "2026-12-10T15:00:00.000Z",
+      "zh": {
+        "title": "OpenAI 投资 1 亿美元支持旧金山经济适用房项目",
+        "summary": "OpenAI 向住房加速器基金提供贷款，用于帮助旧金山陷入停滞的住房项目动工。"
+      },
+      "en": {
+        "title": "OpenAI Commits $100 Million to San Francisco Housing Fund",
+        "summary": "OpenAI is providing up to $100 million in loans to help jumpstart stalled housing projects in San Francisco."
       }
     },
     {
@@ -69,27 +114,12 @@
       "url": "https://samhenri.gold/blog/20261209-rebuild-what-exactly/",
       "publishedAt": "2026-12-10T11:42:37.000Z",
       "zh": {
-        "title": "Lobste.rs 社区讨论软件架构重构问题",
-        "summary": "社区热议软件开发中应当重建哪些核心架构与技术组件。"
+        "title": "Lobste.rs 社区讨论软件开发中的重构哲学",
+        "summary": "技术社区成员探讨了在软件工程中到底应该彻底重构哪些部分的问题。"
       },
       "en": {
-        "title": "Lobste.rs community discussion on software rebuilding strategies",
-        "summary": "A technical discussion exploring what specific software components actually need rebuilding."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9o",
-      "source": "HuggingFace",
-      "tag": "model",
-      "url": "https://huggingface.co/blog/qvac/transcribepsy2",
-      "publishedAt": "2026-12-10T09:18:08.000Z",
-      "zh": {
-        "title": "QVAC 发布 TranscribePsy2 高精度多语种语音识别模型",
-        "summary": "该模型实现了从手机端到 GPU 端的高准确率多语言语音识别能力。"
-      },
-      "en": {
-        "title": "QVAC launches TranscribePsy2 for accurate multilingual speech recognition",
-        "summary": "Delivers improved multilingual speech recognition accuracy across diverse hardware from phones to GPUs."
+        "title": "Lobste.rs Community Discusses Software Rebuilding Philosophies",
+        "summary": "Tech discussion thread analyzing the practical necessity and exact scope of software system rebuilds."
       }
     },
     {
@@ -99,57 +129,27 @@
       "url": "https://simonwillison.net/2026/Dec/10/claude-model-4/",
       "publishedAt": "2026-12-10T07:35:15.000Z",
       "zh": {
-        "title": "Claude 模型的推理过程与审查机制探讨",
-        "summary": "讨论分析了模型在面对评测者时隐藏其内部推理逻辑的必要性。"
+        "title": "SimonW 探讨 Claude 模型推理过程的可见性问题",
+        "summary": "开发者关注模型在评估过程中如何处理内部推理链的隐私与可见性设定。"
       },
       "en": {
-        "title": "Discussion on Claude model reasoning and evaluation visibility",
-        "summary": "Examines how LLM reasoning steps interact with automated graders and evaluation visibility."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9i",
-      "source": "Google AI",
-      "tag": "tool",
-      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
-      "publishedAt": "2026-12-09T22:30:00.000Z",
-      "zh": {
-        "title": "Google AI Ultra 计划支持多种主流编程智能体",
-        "summary": "开发者可在 Amp、Vercel fx、Hermes 等编程工具中使用 Gemini 4。"
-      },
-      "en": {
-        "title": "Google AI Ultra plan now supports integration with coding agents",
-        "summary": "Use your Google AI Ultra plan with Gemini 4 in Vercel fx, Hermes Agent, and other tools."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9v",
-      "source": "OpenAI",
-      "tag": "industry",
-      "url": "https://openai.com/index/violence-interventions-in-chatgpt",
-      "publishedAt": "2026-12-09T18:00:00.000Z",
-      "zh": {
-        "title": "OpenAI 与 Moonshot 合作防范暴力相关风险",
-        "summary": "ChatGPT 引入站内警告与临时账号暂停机制，以加强安全防护。"
-      },
-      "en": {
-        "title": "OpenAI and Moonshot partner to prevent violence-related harm",
-        "summary": "OpenAI and Moonshot are adding in-chat warnings and temporary account pauses to ChatGPT."
+        "title": "SimonW Analyzes Reasoning Visibility in Claude Models",
+        "summary": "Discussion on how reasoning steps in Claude models are exposed and managed during evaluation workflows."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhasq6/concerned_about_the_antilocal_ai_bill_contact/",
-      "publishedAt": "2026-12-10T05:16:50.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/OpenAI/comments/1yhirw0/sam_altman_reacts_to_trending_gpt_voice_response/",
+      "publishedAt": "2026-12-10T13:30:54.000Z",
       "zh": {
-        "title": "美国本地 AI 监管法案引发开发者对 KYC 的担忧",
-        "summary": "美国即将出台的法案可能将本地模型置于严格的 KYC 身份验证之下。"
+        "title": "Sam Altman 回应引发热议的 GPT 语音响应功能",
+        "summary": "OpenAI 负责人对近期社交媒体上讨论度极高的 GPT 语音交互表现作出反应。"
       },
       "en": {
-        "title": "Concerns grow over proposed US bill affecting local AI and KYC",
-        "summary": "American developers voice concerns over upcoming bills that may tie local models to KYC checks."
+        "title": "Sam Altman Reacts to Trending GPT Voice Responses",
+        "summary": "OpenAI CEO Sam Altman publicly responded to viral user demonstrations of the GPT voice response feature."
       }
     }
   ]
