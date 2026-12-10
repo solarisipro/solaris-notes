@@ -1,80 +1,95 @@
 {
-  "updatedAt": "2026-12-09T22:01:37.582Z",
-  "sourcesCount": 9,
+  "updatedAt": "2026-12-10T04:01:40.200Z",
+  "sourcesCount": 8,
   "items": [
-    {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1ygs8u4/when_astra_63_drops/",
-      "publishedAt": "2026-12-09T15:08:41.000Z",
-      "zh": {
-        "title": "Astra 6.3 版本即将发布",
-        "summary": "开发者正密切关注 Astra 6.3 的功能更新与性能表现。"
-      },
-      "en": {
-        "title": "Astra 6.3 Release Anticipation",
-        "summary": "Developers are discussing the upcoming release and expected features of Astra 6.3."
-      }
-    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
       "tag": "oss",
-      "url": "https://github.com/RitOnchain/awesome-claude-trading",
-      "publishedAt": "2026-12-08T10:52:45Z",
+      "url": "https://github.com/Misakago/langcore-live2d-studio",
+      "publishedAt": "2026-12-09T12:17:22Z",
       "zh": {
-        "title": "awesome-claude-trading：精选 Claude 交易资源列表",
-        "summary": "收录了基于 Claude 进行量化交易和算法交易的精选 Python 资源。"
+        "title": "LangCore-Live2D-Studio开源",
+        "summary": "零SDK的WebGL2 Live2D工作室，支持本地ARKit隐私面部追踪与AI Agent技能。"
       },
       "en": {
-        "title": "awesome-claude-trading: Curated Claude Trading Resources",
-        "summary": "A curated collection of Python resources and tools for algorithmic trading with Claude."
+        "title": "LangCore-Live2D-Studio Released",
+        "summary": "Zero-SDK WebGL2 Live2D studio featuring local ARKit privacy face tracking and agent skill support."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "agent",
+      "tag": "industry",
       "url": "https://t.me/ai_machinelearning_big_data/11540",
       "publishedAt": "2026-12-09T17:42:47.000Z",
       "zh": {
-        "title": "OpenAI 携手马自达利用 AI 代理设计汽车零部件",
-        "summary": "OpenAI 和马自达测试了使用 AI 代理辅助工程师进行零件设计与工程模拟。"
+        "title": "OpenAI与马自达合作开发汽车",
+        "summary": "马自达将AI代理引入汽车研发，利用Codex与Astra模型进行零部件设计与工程仿真验证。"
       },
       "en": {
-        "title": "OpenAI and Mazda Deploy AI Agents for Automotive Design",
-        "summary": "OpenAI and Mazda tested AI agents to help engineers design automotive parts and run simulations."
+        "title": "OpenAI and Mazda Partner on AI-Driven Car Design",
+        "summary": "Mazda deploys AI agents to design car parts and run engineering simulations using OpenAI Codex and Astra."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
       "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50822944",
-      "publishedAt": "2026-12-09T14:23:33Z",
+      "url": "https://news.ycombinator.com/item?id=50828791",
+      "publishedAt": "2026-12-09T21:02:22Z",
       "zh": {
-        "title": "业界探讨：为何我们要认真对待 AI 高管？",
-        "summary": "社区针对将 AI 纳入企业高管职能的现象展开了讨论与反思。"
+        "title": "AI消耗多少水与电力资源",
+        "summary": "探讨人工智能模型在日常训练与推理过程中产生的水资源与电力实际消耗情况。"
       },
       "en": {
-        "title": "Discussion on Taking AI Executives Seriously",
-        "summary": "Hacker News community discusses the implications and validity of taking AI executives seriously."
+        "title": "Analyzing the Water and Electricity Usage of AI",
+        "summary": "An in-depth look at the resource consumption and environmental impact of AI model training and inference."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/9/running-local-llms/",
+      "publishedAt": "2026-12-09T23:56:27.000Z",
+      "zh": {
+        "title": "在Datasette中运行本地大模型",
+        "summary": "通过datasette-llama-server插件利用llama.cpp在Datasette内运行Qwen等本地模型。"
+      },
+      "en": {
+        "title": "Running Local LLMs Inside Datasette",
+        "summary": "The new datasette-llama-server plugin uses llama.cpp subprocesses to run local models inside Datasette."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9i",
+      "source": "Google AI",
+      "tag": "tool",
+      "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
+      "publishedAt": "2026-12-09T22:30:00.000Z",
+      "zh": {
+        "title": "Google AI Ultra支持主流编程代理",
+        "summary": "开发者可在Amp、Vercel fx、Hermes Agent及OpenClaw等编程代理中使用Google AI Ultra计划。"
+      },
+      "en": {
+        "title": "Google AI Ultra Plan Now Works with Coding Agents",
+        "summary": "Use your Google AI Ultra plan with Gemini 4 across popular coding agents like Amp, Vercel fx, and Hermes."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "model",
+      "tag": "oss",
       "url": "https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx",
       "publishedAt": "2026-12-09T19:14:53.000Z",
       "zh": {
-        "title": "在联想工作站上用小型语言模型快速开发",
-        "summary": "探讨在联想 ThinkStation PGX 上使用小型语言模型在 24 小时内构建应用。"
+        "title": "基于小型语言模型的24小时构建",
+        "summary": "探讨如何在联想ThinkStation PGX硬件上利用小型语言模型在24小时内快速构建应用。"
       },
       "en": {
-        "title": "Building with Small Language Models in 24 Hours",
-        "summary": "Explore what can be built in 24 hours using small language models on Lenovo hardware."
+        "title": "Building Fast with Small Language Models on Workstations",
+        "summary": "Explore what you can build in 24 hours using small language models on workstation hardware."
       }
     },
     {
@@ -84,42 +99,12 @@
       "url": "https://openai.com/index/violence-interventions-in-chatgpt",
       "publishedAt": "2026-12-09T18:00:00.000Z",
       "zh": {
-        "title": "OpenAI 与 Moonshot 合作预防暴力危害",
-        "summary": "ChatGPT 引入了聊天内警告和临时账号暂停功能，以防范暴力相关风险。"
+        "title": "OpenAI与Moonshot合作防范暴力风险",
+        "summary": "OpenAI与Moonshot合作推出聊天警告与临时账号暂停机制，以加强ChatGPT的安全防护。"
       },
       "en": {
-        "title": "OpenAI and Moonshot Partner to Prevent Violence-Related Harm",
-        "summary": "OpenAI and Moonshot strengthen ChatGPT safeguards with in-chat warnings and temporary pauses."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9i",
-      "source": "Google AI",
-      "tag": "agent",
-      "url": "https://blog.google/innovation-and-ai/models-and-research/google-research/policy-compass-south-africa-ai-research/",
-      "publishedAt": "2026-12-09T17:00:00.000Z",
-      "zh": {
-        "title": "谷歌联手南非共同设计政策研究 AI 助手",
-        "summary": "谷歌推出 Policy Compass，旨在帮助南非政策制定者测试草拟的政策。"
-      },
-      "en": {
-        "title": "Google Co-Designing an AI Research Assistant for Policymakers",
-        "summary": "Google is co-designing Policy Compass to help policymakers test draft policies in South Africa."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9z",
-      "source": "SimonW",
-      "tag": "tool",
-      "url": "https://simonwillison.net/2026/Dec/9/datasette/",
-      "publishedAt": "2026-12-09T05:52:48.000Z",
-      "zh": {
-        "title": "Datasette 1.0a48 Alpha 版本发布",
-        "summary": "Datasette 发布 alpha 系列新版本，新增包含外键自动补全的表格筛选表单。"
-      },
-      "en": {
-        "title": "Datasette 1.0a48 Release",
-        "summary": "A new Datasette alpha release features a table filter form with autocomplete search for foreign keys."
+        "title": "OpenAI and Moonshot Partner to Prevent Violence Harm",
+        "summary": "OpenAI and Moonshot are updating ChatGPT safeguards with in-chat warnings and temporary account pauses."
       }
     },
     {
@@ -129,27 +114,42 @@
       "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
       "publishedAt": "2026-12-09T03:39:36.000Z",
       "zh": {
-        "title": "为何限制大模型用于密码学研究是个错误",
-        "summary": "文章探讨并呼吁不应过度限制大语言模型在密码学研究中的使用。"
+        "title": "探讨限制大模型用于密码学研究的问题",
+        "summary": "社区讨论为何限制大模型在密码学研究中的使用是不利于行业发展的。"
       },
       "en": {
-        "title": "Why Restricting LLM Usage for Cryptography Research is Bad",
-        "summary": "An opinion piece arguing against restricting the use of LLMs for cryptography research."
+        "title": "Why Restricting LLM Usage for Cryptography Research Hurts",
+        "summary": "A community discussion arguing against restrictions on using large language models for cryptography research."
       }
     },
     {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1ygxnvb/dot_next_level_haluzination/",
-      "publishedAt": "2026-12-09T18:49:42.000Z",
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "tool",
+      "url": "https://github.com/fiendpelicanmarch/OllamaDesktop",
+      "publishedAt": "2026-12-09T23:12:19Z",
       "zh": {
-        "title": "关于 AI 幻觉与学术咨询偏差的讨论",
-        "summary": "用户分享了关于设备询问工业过程时出现严重幻觉的有趣案例。"
+        "title": "OllamaDesktop发布Windows端",
+        "summary": "为Ollama提供Windows桌面界面，支持本地大模型聊天、模型管理与便携模式。"
       },
       "en": {
-        "title": "Discussion on AI Hallucinations in Academic Research Queries",
-        "summary": "A user shares an amusing hallucination instance when asking an AI assistant about industrial processes."
+        "title": "OllamaDesktop Released for Windows",
+        "summary": "Windows desktop interface for Ollama featuring local chat, model management, and portable mode."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "model",
+      "url": "https://t.me/huggingface_news/323",
+      "publishedAt": "2026-12-09T16:00:07.000Z",
+      "zh": {
+        "title": "Meta发布首个脑电波基础模型",
+        "summary": "Meta推出Universal Brain，为神经科学提供支持5种脑电记录类型的统一编码架构。"
+      },
+      "en": {
+        "title": "Universal Brain: Meta's First Brain Foundation Model",
+        "summary": "Meta releases a unified architecture for neuroscientists to encode EEG, MEG, iEEG, fMRI, and fNIRS data."
       }
     }
   ]
