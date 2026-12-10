@@ -11,7 +11,8 @@
     "https://news.ycombinator.com/item?id=50810966",
     "https://news.ycombinator.com/item?id=50808749",
     "https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx",
-    "https://news.ycombinator.com/item?id=50826766"
+    "https://news.ycombinator.com/item?id=50826766",
+    "https://news.ycombinator.com/item?id=50826306"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -25,6 +26,7 @@
     "nano-banana-3-ai-image-generation",
     "ai-builder-burnout-playbook",
     "lenovo-thinkstation-pgx-hackathon",
-    "anthropic-ceo-libgen-torrent-lawsuit"
+    "anthropic-ceo-libgen-torrent-lawsuit",
+    "internet-crypto-locks-nsa-postmortem"
   ]
 }
