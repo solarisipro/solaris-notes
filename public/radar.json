@@ -1,7 +1,22 @@
 {
-  "updatedAt": "2026-12-10T10:01:48.206Z",
-  "sourcesCount": 8,
+  "updatedAt": "2026-12-10T12:02:43.166Z",
+  "sourcesCount": 9,
   "items": [
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "industry",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yh9xmn/organized_effort_to_track_you_new_bill_to/",
+      "publishedAt": "2026-12-10T04:28:33.000Z",
+      "zh": {
+        "title": "欧洲及国际组织推动开源权重追踪与身份验证立法",
+        "summary": "欧洲正推行ID验证等结构化监管，开发者需关注开源模型合规风险。"
+      },
+      "en": {
+        "title": "New bills in Europe propose tracking and ID verification for open weights",
+        "summary": "European bodies are implementing tracking structures and ID verification, impacting open-weight AI."
+      }
+    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
@@ -9,27 +24,27 @@
       "url": "https://github.com/tiann/iDroid",
       "publishedAt": "2026-12-09T12:52:57Z",
       "zh": {
-        "title": "tiann/iDroid：开源项目实现应用内运行iOS环境",
-        "summary": "通过虚拟机技术在Android上直接运行iOS应用，适合跨平台研究。"
+        "title": "开源项目 iDroid：在 Android 上运行 iOS 环境",
+        "summary": "使用C++实现的虚拟机项目，允许用户在Android设备上直接运行iOS应用。"
       },
       "en": {
-        "title": "tiann/iDroid: Open-source project running iOS inside apps",
-        "summary": "Leverages virtual machine technology to run iOS environments inside applications."
+        "title": "tiann/iDroid: Open-source virtual machine to run iOS apps on Android",
+        "summary": "A C++ based open-source project allowing users to run iOS application environments on Android."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "model",
-      "url": "https://t.me/ai_machinelearning_big_data/11546",
-      "publishedAt": "2026-12-10T08:23:03.000Z",
+      "tag": "tool",
+      "url": "https://t.me/githubtrending/16094",
+      "publishedAt": "2026-12-10T12:00:14.000Z",
       "zh": {
-        "title": "富士通发布PHOTON架构：大模型长文本处理提速10倍",
-        "summary": "富士通推出Kozuchi PHOTON架构，在不损失准确率的前提下大幅提升推理速度。"
+        "title": "Salesforce 发布 AI 技能与插件库",
+        "summary": "提供可复用的工作流与示例应用，简化 Salesforce 的 AI 工具开发。"
       },
       "en": {
-        "title": "Fujitsu Unveils PHOTON Architecture for 10x Faster LLM Processing",
-        "summary": "Fujitsu Kozuchi PHOTON architecture accelerates long-text LLM inference by 10x without losing accuracy."
+        "title": "Salesforce releases Skills and Plugins Library for AI development",
+        "summary": "Provides reusable workflows and sample apps to build Salesforce applications with AI tools."
       }
     },
     {
@@ -39,12 +54,27 @@
       "url": "https://news.ycombinator.com/item?id=50833479",
       "publishedAt": "2026-12-10T04:24:35Z",
       "zh": {
-        "title": "美国提出前沿AI联邦监管法案",
-        "summary": "新法案旨在建立针对前沿人工智能技术的联邦层级监督机制。"
+        "title": "美国提出对前沿 AI 模型实施联邦监管法案",
+        "summary": "新法案旨在建立联邦层面针对前沿人工智能系统的监管机制。"
       },
       "en": {
-        "title": "New Bill Proposes Federal Oversight for Frontier AI",
-        "summary": "Proposed legislation introduces federal-level oversight and regulatory measures for frontier AI systems."
+        "title": "New US bill proposes federal oversight for frontier AI models",
+        "summary": "A newly introduced bill outlines a framework for federal regulatory oversight of frontier AI."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "Lobste.rs",
+      "tag": "industry",
+      "url": "https://samhenri.gold/blog/20261209-rebuild-what-exactly/",
+      "publishedAt": "2026-12-10T11:42:37.000Z",
+      "zh": {
+        "title": "Lobste.rs 社区讨论软件架构重构问题",
+        "summary": "社区热议软件开发中应当重建哪些核心架构与技术组件。"
+      },
+      "en": {
+        "title": "Lobste.rs community discussion on software rebuilding strategies",
+        "summary": "A technical discussion exploring what specific software components actually need rebuilding."
       }
     },
     {
@@ -54,12 +84,12 @@
       "url": "https://huggingface.co/blog/qvac/transcribepsy2",
       "publishedAt": "2026-12-10T09:18:08.000Z",
       "zh": {
-        "title": "QVAC发布TranscribePsy2多语言语音识别模型",
-        "summary": "提供从手机端到GPU端更高精度的多语言语音识别能力。"
+        "title": "QVAC 发布 TranscribePsy2 高精度多语种语音识别模型",
+        "summary": "该模型实现了从手机端到 GPU 端的高准确率多语言语音识别能力。"
       },
       "en": {
-        "title": "QVAC TranscribePsy2 Delivers Accurate Multilingual Speech Recognition",
-        "summary": "Provides high-accuracy multilingual speech recognition capabilities scaling from phones to GPUs."
+        "title": "QVAC launches TranscribePsy2 for accurate multilingual speech recognition",
+        "summary": "Delivers improved multilingual speech recognition accuracy across diverse hardware from phones to GPUs."
       }
     },
     {
@@ -69,12 +99,12 @@
       "url": "https://simonwillison.net/2026/Dec/10/claude-model-4/",
       "publishedAt": "2026-12-10T07:35:15.000Z",
       "zh": {
-        "title": "Claude模型推理机制引发的技术讨论",
-        "summary": "开发者关注Claude模型在内部推理过程中的行为及其对安全评估的影响。"
+        "title": "Claude 模型的推理过程与审查机制探讨",
+        "summary": "讨论分析了模型在面对评测者时隐藏其内部推理逻辑的必要性。"
       },
       "en": {
-        "title": "Discussions Emerge Around Claude Model Reasoning and Transparency",
-        "summary": "Developers analyze how Claude handles hidden internal reasoning and grader visibility during execution."
+        "title": "Discussion on Claude model reasoning and evaluation visibility",
+        "summary": "Examines how LLM reasoning steps interact with automated graders and evaluation visibility."
       }
     },
     {
@@ -84,12 +114,12 @@
       "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
       "publishedAt": "2026-12-09T22:30:00.000Z",
       "zh": {
-        "title": "谷歌AI Ultra计划支持多款主流编码智能体",
-        "summary": "用户现可在Amp、Vercel fx、Hermes等编程代理中使用Gemini 4。"
+        "title": "Google AI Ultra 计划支持多种主流编程智能体",
+        "summary": "开发者可在 Amp、Vercel fx、Hermes 等编程工具中使用 Gemini 4。"
       },
       "en": {
-        "title": "Google AI Ultra Plan Now Supported in Major Coding Agents",
-        "summary": "Google AI Ultra subscribers can now use Gemini 4 inside popular coding agents like Amp and Vercel fx."
+        "title": "Google AI Ultra plan now supports integration with coding agents",
+        "summary": "Use your Google AI Ultra plan with Gemini 4 in Vercel fx, Hermes Agent, and other tools."
       }
     },
     {
@@ -99,57 +129,27 @@
       "url": "https://openai.com/index/violence-interventions-in-chatgpt",
       "publishedAt": "2026-12-09T18:00:00.000Z",
       "zh": {
-        "title": "OpenAI与Moonshot合作推出暴力危害预防干预措施",
-        "summary": "通过聊天内警告和临时账号暂停来增强ChatGPT的安全防护。"
+        "title": "OpenAI 与 Moonshot 合作防范暴力相关风险",
+        "summary": "ChatGPT 引入站内警告与临时账号暂停机制，以加强安全防护。"
       },
       "en": {
-        "title": "OpenAI and Moonshot Partner to Prevent Violence-Related Harm",
-        "summary": "Enhances ChatGPT safety guards with in-chat warnings and temporary account pauses to prevent harm."
+        "title": "OpenAI and Moonshot partner to prevent violence-related harm",
+        "summary": "OpenAI and Moonshot are adding in-chat warnings and temporary account pauses to ChatGPT."
       }
     },
     {
-      "id": "rss-aHR0cHM6Ly93",
-      "source": "Lobste.rs",
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
       "tag": "industry",
-      "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
-      "publishedAt": "2026-12-09T03:39:36.000Z",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhasq6/concerned_about_the_antilocal_ai_bill_contact/",
+      "publishedAt": "2026-12-10T05:16:50.000Z",
       "zh": {
-        "title": "探讨限制大语言模型用于密码学研究的弊端",
-        "summary": "社区撰文分析为什么对密码学研究限制LLM使用会对行业产生负面影响。"
+        "title": "美国本地 AI 监管法案引发开发者对 KYC 的担忧",
+        "summary": "美国即将出台的法案可能将本地模型置于严格的 KYC 身份验证之下。"
       },
       "en": {
-        "title": "Discussion on Why Restricting LLM Use for Crypto Research is Harmful",
-        "summary": "Community debates the negative implications of restricting LLM usage for cryptography research."
-      }
-    },
-    {
-      "id": "github-aHR0cHM6Ly9n",
-      "source": "GitHub",
-      "tag": "oss",
-      "url": "https://github.com/51bodila/quant-trading-math",
-      "publishedAt": "2026-12-09T22:03:13Z",
-      "zh": {
-        "title": "quant-trading-math：量化交易机器人的数学原理开源库",
-        "summary": "包含10个等级、50个公式和148个经测试的Python交易函数及面试题。"
-      },
-      "en": {
-        "title": "quant-trading-math: The Math Behind Quant Trading Bots",
-        "summary": "Features 10 levels, 50 formulas, and 148 tested Python functions for algorithmic trading systems."
-      }
-    },
-    {
-      "id": "telegram-aHR0cHM6Ly90",
-      "source": "TG",
-      "tag": "industry",
-      "url": "https://t.me/ai_machinelearning_big_data/11542",
-      "publishedAt": "2026-12-10T06:36:25.000Z",
-      "zh": {
-        "title": "OpenAI公布ChatGPT单次查询的水电消耗实测数据",
-        "summary": "OpenAI发布了关于ChatGPT和Codex实际运行能耗与水资源消耗的研究。"
-      },
-      "en": {
-        "title": "OpenAI Publishes Real-World Energy and Water Consumption Data",
-        "summary": "OpenAI reveals measured energy and water consumption statistics for running ChatGPT and Codex queries."
+        "title": "Concerns grow over proposed US bill affecting local AI and KYC",
+        "summary": "American developers voice concerns over upcoming bills that may tie local models to KYC checks."
       }
     }
   ]
