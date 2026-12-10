@@ -1,22 +1,7 @@
 {
-  "updatedAt": "2026-12-10T08:02:04.998Z",
-  "sourcesCount": 9,
+  "updatedAt": "2026-12-10T10:01:48.206Z",
+  "sourcesCount": 8,
   "items": [
-    {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yh7a5s/new_us_bill_to_put_local_models_behind_identity/",
-      "publishedAt": "2026-12-10T02:06:53.000Z",
-      "zh": {
-        "title": "美国新提案拟对本地模型实施身份验证",
-        "summary": "美国提出新法案，要求对运行本地AI模型的用户进行身份验证。"
-      },
-      "en": {
-        "title": "New US Bill Proposes Identity Verification for Local AI Models",
-        "summary": "A new US bill seeks to mandate identity verification for users running local AI models."
-      }
-    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
@@ -24,42 +9,57 @@
       "url": "https://github.com/tiann/iDroid",
       "publishedAt": "2026-12-09T12:52:57Z",
       "zh": {
-        "title": "tiann/iDroid：在Android上运行iOS环境",
-        "summary": "开源项目iDroid允许用户在Android应用内体验iOS虚拟机运行环境。"
+        "title": "tiann/iDroid：开源项目实现应用内运行iOS环境",
+        "summary": "通过虚拟机技术在Android上直接运行iOS应用，适合跨平台研究。"
       },
       "en": {
-        "title": "tiann/iDroid: Run iOS Inside an Android App",
-        "summary": "An open-source C++ project that allows users to run an iOS virtual machine environment inside Android."
+        "title": "tiann/iDroid: Open-source project running iOS inside apps",
+        "summary": "Leverages virtual machine technology to run iOS environments inside applications."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "industry",
-      "url": "https://t.me/ai_machinelearning_big_data/11542",
-      "publishedAt": "2026-12-10T06:36:25.000Z",
+      "tag": "model",
+      "url": "https://t.me/ai_machinelearning_big_data/11546",
+      "publishedAt": "2026-12-10T08:23:03.000Z",
       "zh": {
-        "title": "OpenAI公布ChatGPT资源消耗数据",
-        "summary": "OpenAI发布了关于ChatGPT与Codex实际水电消耗量的测量报告。"
+        "title": "富士通发布PHOTON架构：大模型长文本处理提速10倍",
+        "summary": "富士通推出Kozuchi PHOTON架构，在不损失准确率的前提下大幅提升推理速度。"
       },
       "en": {
-        "title": "OpenAI Publishes Actual Energy and Water Consumption Data for ChatGPT",
-        "summary": "OpenAI shares real-world measurements on the electricity and water consumed by ChatGPT and Codex queries."
+        "title": "Fujitsu Unveils PHOTON Architecture for 10x Faster LLM Processing",
+        "summary": "Fujitsu Kozuchi PHOTON architecture accelerates long-text LLM inference by 10x without losing accuracy."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
       "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50828791",
-      "publishedAt": "2026-12-09T21:02:22Z",
+      "url": "https://news.ycombinator.com/item?id=50833479",
+      "publishedAt": "2026-12-10T04:24:35Z",
       "zh": {
-        "title": "探讨人工智能的实际水资源与电力消耗",
-        "summary": "社区针对人工智能模型在运行过程中的水耗与电耗问题展开深入讨论。"
+        "title": "美国提出前沿AI联邦监管法案",
+        "summary": "新法案旨在建立针对前沿人工智能技术的联邦层级监督机制。"
       },
       "en": {
-        "title": "How Much Water and Electricity Does AI Use?",
-        "summary": "Discussions analyze the real-world environmental and utility resource costs of running AI models."
+        "title": "New Bill Proposes Federal Oversight for Frontier AI",
+        "summary": "Proposed legislation introduces federal-level oversight and regulatory measures for frontier AI systems."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9o",
+      "source": "HuggingFace",
+      "tag": "model",
+      "url": "https://huggingface.co/blog/qvac/transcribepsy2",
+      "publishedAt": "2026-12-10T09:18:08.000Z",
+      "zh": {
+        "title": "QVAC发布TranscribePsy2多语言语音识别模型",
+        "summary": "提供从手机端到GPU端更高精度的多语言语音识别能力。"
+      },
+      "en": {
+        "title": "QVAC TranscribePsy2 Delivers Accurate Multilingual Speech Recognition",
+        "summary": "Provides high-accuracy multilingual speech recognition capabilities scaling from phones to GPUs."
       }
     },
     {
@@ -69,42 +69,27 @@
       "url": "https://simonwillison.net/2026/Dec/10/claude-model-4/",
       "publishedAt": "2026-12-10T07:35:15.000Z",
       "zh": {
-        "title": "关于Claude Model 4推理过程的探讨",
-        "summary": "开发者和评审人员探讨了Claude模型在隐藏推理过程及反思上的行为。"
+        "title": "Claude模型推理机制引发的技术讨论",
+        "summary": "开发者关注Claude模型在内部推理过程中的行为及其对安全评估的影响。"
       },
       "en": {
-        "title": "Quoting Claude Model 4 and Its Internal Reasoning Process",
-        "summary": "A look at how model reasoning and visibility affect evaluations and grader interactions in Claude."
+        "title": "Discussions Emerge Around Claude Model Reasoning and Transparency",
+        "summary": "Developers analyze how Claude handles hidden internal reasoning and grader visibility during execution."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Google AI",
-      "tag": "agent",
+      "tag": "tool",
       "url": "https://blog.google/innovation-and-ai/technology/developers-tools/google-ai-ultra-eligible-coding-agents/",
       "publishedAt": "2026-12-09T22:30:00.000Z",
       "zh": {
-        "title": "Google AI Ultra计划接入主流编程代理",
-        "summary": "开发者现可在Amp、Vercel fx及Hermes等编码代理中使用Google AI Ultra套餐。"
+        "title": "谷歌AI Ultra计划支持多款主流编码智能体",
+        "summary": "用户现可在Amp、Vercel fx、Hermes等编程代理中使用Gemini 4。"
       },
       "en": {
-        "title": "Try Your Google AI Ultra Plan in Eligible Coding Agents",
-        "summary": "Google AI Ultra and Gemini are now integrated into popular coding agents like Amp, fx, and Hermes."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9o",
-      "source": "HuggingFace",
-      "tag": "model",
-      "url": "https://huggingface.co/blog/Dharma-AI/lenovo-nvidia-hackathon-thinkstation-pgx",
-      "publishedAt": "2026-12-09T19:14:53.000Z",
-      "zh": {
-        "title": "利用小语言模型在24小时内构建应用",
-        "summary": "探讨在联想ThinkStation PGX硬件上使用小型语言模型的开发实践。"
-      },
-      "en": {
-        "title": "What You Can Build in 24 Hours with Small Language Models",
-        "summary": "Explore rapid prototyping using small language models on high-performance workstation hardware."
+        "title": "Google AI Ultra Plan Now Supported in Major Coding Agents",
+        "summary": "Google AI Ultra subscribers can now use Gemini 4 inside popular coding agents like Amp and Vercel fx."
       }
     },
     {
@@ -114,12 +99,12 @@
       "url": "https://openai.com/index/violence-interventions-in-chatgpt",
       "publishedAt": "2026-12-09T18:00:00.000Z",
       "zh": {
-        "title": "OpenAI与Moonshot合作防范暴力威胁",
-        "summary": "双方合作在ChatGPT中引入应用内警告与暂停机制，以防范暴力相关风险。"
+        "title": "OpenAI与Moonshot合作推出暴力危害预防干预措施",
+        "summary": "通过聊天内警告和临时账号暂停来增强ChatGPT的安全防护。"
       },
       "en": {
         "title": "OpenAI and Moonshot Partner to Prevent Violence-Related Harm",
-        "summary": "OpenAI and Moonshot strengthen ChatGPT safeguards with in-chat warnings and temporary account pauses."
+        "summary": "Enhances ChatGPT safety guards with in-chat warnings and temporary account pauses to prevent harm."
       }
     },
     {
@@ -129,27 +114,42 @@
       "url": "https://web.eecs.umich.edu/~paulgrub/essay.html",
       "publishedAt": "2026-12-09T03:39:36.000Z",
       "zh": {
-        "title": "批评限制密码学研究中使用大语言模型的做法",
-        "summary": "文章探讨并论证了为什么限制在密码学研究中使用大语言模型是不利的。"
+        "title": "探讨限制大语言模型用于密码学研究的弊端",
+        "summary": "社区撰文分析为什么对密码学研究限制LLM使用会对行业产生负面影响。"
       },
       "en": {
-        "title": "Why Restricting LLM Usage for Cryptography Research Is Bad",
-        "summary": "An opinion piece arguing against placing restrictions on utilizing LLMs for cryptographic research."
+        "title": "Discussion on Why Restricting LLM Use for Crypto Research is Harmful",
+        "summary": "Community debates the negative implications of restricting LLM usage for cryptography research."
       }
     },
     {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1yh1xsi/openai_is_reportedly_shopping_around_a/",
-      "publishedAt": "2026-12-09T21:50:41.000Z",
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "oss",
+      "url": "https://github.com/51bodila/quant-trading-math",
+      "publishedAt": "2026-12-09T22:03:13Z",
       "zh": {
-        "title": "传闻称OpenAI正在物色替代山姆·阿尔特曼人选",
-        "summary": "有报道称OpenAI正在市场上寻找可以接替Sam Altman的首席执行官候选人。"
+        "title": "quant-trading-math：量化交易机器人的数学原理开源库",
+        "summary": "包含10个等级、50个公式和148个经测试的Python交易函数及面试题。"
       },
       "en": {
-        "title": "OpenAI Is Reportedly Shopping Around a Replacement for Sam Altman",
-        "summary": "Reports suggest that OpenAI is exploring potential executive replacements for CEO Sam Altman."
+        "title": "quant-trading-math: The Math Behind Quant Trading Bots",
+        "summary": "Features 10 levels, 50 formulas, and 148 tested Python functions for algorithmic trading systems."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "industry",
+      "url": "https://t.me/ai_machinelearning_big_data/11542",
+      "publishedAt": "2026-12-10T06:36:25.000Z",
+      "zh": {
+        "title": "OpenAI公布ChatGPT单次查询的水电消耗实测数据",
+        "summary": "OpenAI发布了关于ChatGPT和Codex实际运行能耗与水资源消耗的研究。"
+      },
+      "en": {
+        "title": "OpenAI Publishes Real-World Energy and Water Consumption Data",
+        "summary": "OpenAI reveals measured energy and water consumption statistics for running ChatGPT and Codex queries."
       }
     }
   ]
