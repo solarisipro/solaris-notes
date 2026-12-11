@@ -1,7 +1,22 @@
 {
-  "updatedAt": "2026-12-11T06:02:26.774Z",
-  "sourcesCount": 8,
+  "updatedAt": "2026-12-11T08:02:18.831Z",
+  "sourcesCount": 9,
   "items": [
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yi2kql/pi_enshittification_begins/",
+      "publishedAt": "2026-12-11T04:24:44.000Z",
+      "zh": {
+        "title": "Pi enshittification begins",
+        "summary": "Pi enshittification begins"
+      },
+      "en": {
+        "title": "Pi enshittification begins",
+        "summary": "Pi enshittification begins"
+      }
+    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
@@ -9,147 +24,132 @@
       "url": "https://github.com/51bodila/all-uncensored-ai",
       "publishedAt": "2026-12-10T16:25:28Z",
       "zh": {
-        "title": "all-uncensored-ai：一键本地部署无审查AI模型",
-        "summary": "通过单条命令检测设备并自动配置Ollama运行离线模型，满足隐私与无审查需求。"
+        "title": "51bodila/all-uncensored-ai — Your own uncensored AI on your com…",
+        "summary": "Your own uncensored AI on your computer or phone. One command checks …"
       },
       "en": {
-        "title": "Run uncensored local AI on device with all-uncensored-ai",
-        "summary": "A CLI tool that checks your hardware, picks top models, and installs them via Ollama for offline use."
+        "title": "51bodila/all-uncensored-ai — Your own uncensored AI on your computer or phone. One command chec…",
+        "summary": "Your own uncensored AI on your computer or phone. One command checks your device, picks the best ranked model, ins…"
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
       "tag": "industry",
-      "url": "https://t.me/ai_machinelearning_big_data/11553",
-      "publishedAt": "2026-12-11T05:25:04.000Z",
+      "url": "https://t.me/ai_machinelearning_big_data/11554",
+      "publishedAt": "2026-12-11T07:16:14.000Z",
       "zh": {
-        "title": "Anthropic发布报告分析AI加速发展趋势",
-        "summary": "研究团队探讨了AI发展不断加速的原因及未来两年可能引发的影响。"
+        "title": "✔️ ЦРУ начало делиться разведданными с американскими ИИ-лаборат…",
+        "summary": "✔️ ЦРУ начало делиться разведданными с американскими ИИ-лабораториями…"
       },
       "en": {
-        "title": "Anthropic publishes research on AI acceleration trends",
-        "summary": "Anthropic economists released a paper analyzing why AI development is accelerating and its potential impacts."
+        "title": "✔️ ЦРУ начало делиться разведданными с американскими ИИ-лабораториями",
+        "summary": "✔️ ЦРУ начало делиться разведданными с американскими ИИ-лабораториями Ведомство передаёт секретные разведданные и …"
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50842707",
-      "publishedAt": "2026-12-10T19:11:45Z",
+      "tag": "agent",
+      "url": "https://news.ycombinator.com/item?id=50847856",
+      "publishedAt": "2026-12-11T02:39:54Z",
       "zh": {
-        "title": "传DeepSeek拟在上海IPO并寻求2500亿美元估值",
-        "summary": "市场消息称DeepSeek正寻求在上海进行首次公开募股，目标估值达2500亿美元。"
+        "title": "US govt and frontier AI labs plotting to kill off open-weight A…",
+        "summary": "US govt and frontier AI labs plotting to kill off open-weight AI mode…"
       },
       "en": {
-        "title": "DeepSeek reportedly seeks $250B valuation in Shanghai IPO",
-        "summary": "Reports indicate that DeepSeek is pursuing a public listing in Shanghai with a massive valuation target."
+        "title": "US govt and frontier AI labs plotting to kill off open-weight AI models?",
+        "summary": "US govt and frontier AI labs plotting to kill off open-weight AI models?"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "tool",
+      "tag": "agent",
       "url": "https://simonwillison.net/2026/Dec/10/sqlite-utils-migrations/",
       "publishedAt": "2026-12-10T23:29:13.000Z",
       "zh": {
-        "title": "sqlite-utils新增数据库迁移功能",
-        "summary": "为SQLite数据库提供可重复应用架构变更的迁移机制与相关CLI命令。"
+        "title": "sqlite-utils migrations, for repeatably applying schema changes…",
+        "summary": "sqlite-utils migrations, for repeatably applying schema changes to a …"
       },
       "en": {
-        "title": "sqlite-utils adds migrations for repeatably applying schema changes",
-        "summary": "Extended sqlite-utils with database migrations and CLI commands for repeatable schema updates."
+        "title": "sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Da…",
+        "summary": "sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Day 10) I added datab…"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "model",
+      "tag": "oss",
       "url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
       "publishedAt": "2026-12-10T19:15:09.000Z",
       "zh": {
-        "title": "NVIDIA开源Nemotron模型的底层训练数据",
-        "summary": "HuggingFace公开了Nemotron系列模型背后的开源数据集详情。"
+        "title": "The Open Data Behind Nemotron Models",
+        "summary": "The Open Data Behind Nemotron Models"
       },
       "en": {
-        "title": "The Open Data Behind Nemotron Models released",
-        "summary": "Details of the open dataset powering NVIDIA's Nemotron models have been made available."
+        "title": "The Open Data Behind Nemotron Models",
+        "summary": "The Open Data Behind Nemotron Models"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Google AI",
-      "tag": "tool",
+      "tag": "model",
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌更新SynthID检测器并推出Verify AI API",
-        "summary": "新版SynthID检测器支持检查C2PA内容凭证，并同步上线了Verify AI API。"
+        "title": "New updates to SynthID Detector",
+        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and…"
       },
       "en": {
-        "title": "Google updates SynthID Detector and launches Verify AI API",
-        "summary": "Google updated SynthID to check C2PA Content Credentials and introduced the Verify AI API."
+        "title": "New updates to SynthID Detector",
+        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and launches the Verify AI API. See what's new."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9v",
       "source": "OpenAI",
-      "tag": "industry",
+      "tag": "model",
       "url": "https://openai.com/index/investing-in-san-francisco-housing",
       "publishedAt": "2026-12-10T15:00:00.000Z",
       "zh": {
-        "title": "OpenAI向旧金山住房加速基金投资1亿美元贷款",
-        "summary": "OpenAI提供高达1亿美元的贷款承诺，用于帮助旧金山陷入停滞的住房项目开工。"
+        "title": "Investing in San Francisco",
+        "summary": "OpenAI is committing up to $100 million in loans to the Housing Accel…"
       },
       "en": {
-        "title": "OpenAI commits up to $100M in loans for San Francisco housing",
-        "summary": "OpenAI is investing in the Housing Accelerator Fund to help stalled housing projects in San Francisco."
+        "title": "Investing in San Francisco",
+        "summary": "OpenAI is committing up to $100 million in loans to the Housing Accelerator Fund. The goal is to help stalled hous…"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "Lobste.rs",
-      "tag": "industry",
+      "tag": "tool",
       "url": "https://samhenri.gold/blog/20261209-rebuild-what-exactly/",
       "publishedAt": "2026-12-10T11:42:37.000Z",
       "zh": {
-        "title": "Lobste.rs社区热议架构重建话题",
-        "summary": "开发者社区围绕是否应当重构系统及如何重构展开了热烈讨论。"
+        "title": "Rebuild What, Exactly?",
+        "summary": "Comments"
       },
       "en": {
-        "title": "Lobste.rs community discusses software rebuilding strategies",
-        "summary": "A discussion on technical architecture and the motivations behind rebuilding software systems."
+        "title": "Rebuild What, Exactly?",
+        "summary": "Comments"
       }
     },
     {
-      "id": "github-aHR0cHM6Ly9n",
-      "source": "GitHub",
-      "tag": "oss",
-      "url": "https://github.com/anomalyco/tear",
-      "publishedAt": "2026-12-10T17:27:35Z",
-      "zh": {
-        "title": "tear：基于模型测试的确定性模拟工具",
-        "summary": "提供确定性模拟和基于模型的测试能力，帮助开发者验证代码正确性。"
-      },
-      "en": {
-        "title": "tear: Deterministic simulation and model-based testing tool",
-        "summary": "A TypeScript tool for deterministic simulation and model-based testing to verify code correctness."
-      }
-    },
-    {
-      "id": "telegram-aHR0cHM6Ly90",
-      "source": "TG",
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
       "tag": "model",
-      "url": "https://t.me/huggingface_news/331",
-      "publishedAt": "2026-12-11T04:15:16.000Z",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhy919/you_asked_for_it_nvidia_heard_you_nvidia_is/",
+      "publishedAt": "2026-12-11T00:39:51.000Z",
       "zh": {
-        "title": "微软推出全新视觉骨干网络Moge-2-ViT-L",
-        "summary": "面向计算机视觉工程师提供基于MIT许可证的ViT-Large基础模型，用于分类与特征提取。"
+        "title": "You asked for it, Nvidia heard you. Nvidia is making more consu…",
+        "summary": "You asked for it, Nvidia heard you. Nvidia is making more consumer or…"
       },
       "en": {
-        "title": "Microsoft releases Moge-2-ViT-L vision backbone",
-        "summary": "An MIT-licensed ViT-Large foundation model designed for computer vision classification and feature tasks."
+        "title": "You asked for it, Nvidia heard you. Nvidia is making more consumer oriented GPUs.",
+        "summary": "You asked for it, Nvidia heard you. Nvidia is making more consumer oriented GPUs."
       }
     }
   ]
