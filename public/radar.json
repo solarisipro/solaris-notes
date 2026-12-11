@@ -1,65 +1,50 @@
 {
-  "updatedAt": "2026-12-11T02:02:02.587Z",
-  "sourcesCount": 9,
+  "updatedAt": "2026-12-11T04:02:04.925Z",
+  "sourcesCount": 8,
   "items": [
-    {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "oss",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhsneb/im_doing_my_part/",
-      "publishedAt": "2026-12-10T20:24:52.000Z",
-      "zh": {
-        "title": "使用固态或机械硬盘进行大模型本地冷备份",
-        "summary": "开发者使用旧硬盘离线备份大模型以防数据丢失。"
-      },
-      "en": {
-        "title": "Using SSDs and SATA Drives for Offline AI Model Backups",
-        "summary": "Developers discuss using spare drives for offline local backups of AI models."
-      }
-    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "tool",
+      "tag": "oss",
       "url": "https://github.com/51bodila/all-uncensored-ai",
       "publishedAt": "2026-12-10T16:25:28Z",
       "zh": {
-        "title": "all-uncensored-ai：一键部署本地去审查模型",
-        "summary": "通过单条命令自动检测设备并配置Ollama运行离线模型。"
+        "title": "all-uncensored-ai：本地一键运行无审查大模型",
+        "summary": "通过单一命令自动检测设备并配置Ollama，实现完全离线运行私有化大模型。"
       },
       "en": {
-        "title": "all-uncensored-ai: One-Command Local Uncensored AI Setup",
-        "summary": "A CLI tool that checks your device and sets up ranked uncensored models via Ollama."
+        "title": "all-uncensored-ai: Run Uncensored AI Locally via CLI",
+        "summary": "A command-line tool that automatically checks devices and configures top open models in Ollama."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
       "tag": "model",
-      "url": "https://t.me/ai_machinelearning_big_data/11550",
-      "publishedAt": "2026-12-10T18:02:00.000Z",
+      "url": "https://t.me/huggingface_news/329",
+      "publishedAt": "2026-12-11T04:00:13.000Z",
       "zh": {
-        "title": "谷歌发布支持长音频的Gemini语音识别模型",
-        "summary": "Google推出Gemini Transcribe系列模型支持长达8小时的音频。"
+        "title": "Moge-2-vits-normal 轻量级单图深度估计模型",
+        "summary": "专为计算机视觉工程师设计，无需高额GPU开销即可从单张图像生成高效深度图。"
       },
       "en": {
-        "title": "Google Releases Gemini Speech Recognition Models Supporting Long Audio",
-        "summary": "Google introduces Gemini Transcribe models capable of processing up to 8 hours of audio."
+        "title": "Moge-2-vits-normal Lightweight Depth Estimation Model",
+        "summary": "An MIT-licensed computer vision model providing efficient depth maps from single images."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "model",
-      "url": "https://news.ycombinator.com/item?id=50841026",
-      "publishedAt": "2026-12-10T17:17:34Z",
+      "tag": "industry",
+      "url": "https://news.ycombinator.com/item?id=50842707",
+      "publishedAt": "2026-12-10T19:11:45Z",
       "zh": {
-        "title": "Gemini Transcribe 1语音识别模型上线",
-        "summary": "开发者迎来支持超长音频转录的全新Gemini模型。"
+        "title": "传DeepSeek拟在上海IPO并寻求2500亿美元估值",
+        "summary": "据报道人工智能公司DeepSeek正计划在上海进行首次公开募股并寻求高额估值。"
       },
       "en": {
-        "title": "Gemini Transcribe 1 Launched for Speech Recognition",
-        "summary": "Gemini Transcribe 1 becomes available as a specialized speech-to-text model."
+        "title": "DeepSeek Reportedly Seeks $250B Valuation in Shanghai IPO",
+        "summary": "Reports indicate the AI company is targeting a major public offering and valuation in Shanghai."
       }
     },
     {
@@ -69,27 +54,27 @@
       "url": "https://simonwillison.net/2026/Dec/10/sqlite-utils-migrations/",
       "publishedAt": "2026-12-10T23:29:13.000Z",
       "zh": {
-        "title": "sqlite-utils引入数据库迁移与CLI管理",
-        "summary": "新版本扩展了数据库模式变更的命令行管理与迁移能力。"
+        "title": "sqlite-utils 4：引入可重复应用的数据库迁移功能",
+        "summary": "通过新增的CLI命令支持，帮助开发者在SQLite数据库中轻松管理和应用模式变更。"
       },
       "en": {
-        "title": "sqlite-utils Adds Migrations and CLI Commands for Schema Changes",
-        "summary": "Simon Willison updates sqlite-utils to support repeatable schema migrations via CLI."
+        "title": "sqlite-utils: Repeatable Schema Migrations for SQLite",
+        "summary": "New CLI commands and migration features make applying schema changes to SQLite databases easy."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "oss",
+      "tag": "model",
       "url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
       "publishedAt": "2026-12-10T19:15:09.000Z",
       "zh": {
-        "title": "Nemotron系列模型的开源训练数据公开",
-        "summary": "英伟达公开了Nemotron模型背后的开源训练数据集。"
+        "title": "Nemotron 模型背后的开源数据集公布",
+        "summary": "英伟达公开了支撑其Nemotron系列大模型的底层开放数据，助力透明化研究。"
       },
       "en": {
-        "title": "The Open Data Behind Nemotron Models Released",
-        "summary": "The open training datasets behind the Nemotron model family are now publicly available."
+        "title": "The Open Data Behind Nemotron Models",
+        "summary": "Nvidia has released the open datasets used to train and develop the Nemotron model family."
       }
     },
     {
@@ -99,12 +84,12 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌更新SynthID检测器并推出Verify AI API",
-        "summary": "更新后的SynthID检测器支持检查C2PA凭证并推出新API。"
+        "title": "谷歌 SynthID 检测器更新并推出 Verify AI API",
+        "summary": "谷歌升级了SynthID检测工具以检查C2PA内容凭证，并发布了全新的验证API。"
       },
       "en": {
         "title": "Google Updates SynthID Detector and Launches Verify AI API",
-        "summary": "Google updates its detection tool to check C2PA content credentials and launches an API."
+        "summary": "Google updated its detector to check C2PA content credentials and launched a new verification API."
       }
     },
     {
@@ -114,12 +99,12 @@
       "url": "https://openai.com/index/investing-in-san-francisco-housing",
       "publishedAt": "2026-12-10T15:00:00.000Z",
       "zh": {
-        "title": "OpenAI向旧金山住房加速基金投资1亿美元贷款",
-        "summary": "OpenAI承诺提供高达1亿美元贷款以推动旧金山停滞的住房项目。"
+        "title": "OpenAI 投资高达1亿美元支持旧金山住房建设",
+        "summary": "OpenAI向住房加速基金提供高达1亿美元贷款，旨在推动旧金山停滞的住房项目动工。"
       },
       "en": {
-        "title": "OpenAI Invests Up to $100 Million in San Francisco Housing",
-        "summary": "OpenAI commits loan funding to help stalled housing development projects break ground."
+        "title": "OpenAI Commits Up to $100M in Loans for San Francisco Housing",
+        "summary": "OpenAI is investing in the Housing Accelerator Fund to help stalled San Francisco housing projects."
       }
     },
     {
@@ -129,27 +114,42 @@
       "url": "https://samhenri.gold/blog/20261209-rebuild-what-exactly/",
       "publishedAt": "2026-12-10T11:42:37.000Z",
       "zh": {
-        "title": "社区讨论关于技术重构的本质与必要性",
-        "summary": "开发者社区针对软件和系统架构的重构展开热烈讨论。"
+        "title": "软件工程讨论：我们究竟应该重建什么？",
+        "summary": "开发者社区围绕软件重构与架构设计的必要性展开了深度讨论。"
       },
       "en": {
-        "title": "Community Discussion on the Scope and Purpose of Rebuilding",
-        "summary": "Developers discuss the philosophical and practical implications of rebuilding software."
+        "title": "Rebuild What, Exactly? A Discussion on Software Engineering",
+        "summary": "Developer community discussions explore the core motivations and pitfalls of software rebuilding."
       }
     },
     {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhtn02/just_got_my_hands_on_this_bad_boy_will_it_run_the/",
-      "publishedAt": "2026-12-10T21:07:58.000Z",
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "oss",
+      "url": "https://github.com/anomalyco/tear",
+      "publishedAt": "2026-12-10T17:27:35Z",
       "zh": {
-        "title": "硬件与新版Qwen模型运行兼容性讨论",
-        "summary": "Reddit社区讨论特定硬件配置运行新Qwen模型的可行性。"
+        "title": "anomalyco/tear：确定性模拟与基于模型的测试工具",
+        "summary": "利用TypeScript编写的确定性模拟测试库，帮助开发者提升代码验证的可靠性。"
       },
       "en": {
-        "title": "Hardware Compatibility Discussion for Running the New Qwen",
-        "summary": "Reddit users discuss whether specific hardware setups can run the latest Qwen models."
+        "title": "anomalyco/tear: Deterministic Simulation and Model-Based Testing",
+        "summary": "A TypeScript tool designed for deterministic simulation and rigorous model-based code verification."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "model",
+      "url": "https://t.me/huggingface_news/328",
+      "publishedAt": "2026-12-11T04:00:07.000Z",
+      "zh": {
+        "title": "微软发布 moge-2-vitb-normal 轻量级深度估计器",
+        "summary": "提供高效准确的单图深度估计，满足计算机视觉工程师对低硬件依赖的需求。"
+      },
+      "en": {
+        "title": "Microsoft’s Moge-2-vitb-normal Lightweight Depth Estimator",
+        "summary": "An MIT-licensed ViT-B model delivering fast depth maps from single images with low GPU overhead."
       }
     }
   ]
