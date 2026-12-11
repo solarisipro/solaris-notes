@@ -19,7 +19,10 @@ function readLimits(env) {
 }
 
 function readGatewayConfig(env) {
-  const url = String(env?.VERTEX_GATEWAY_URL || '').trim().replace(/\/+$/, '');
+  const url = String(env?.VERTEX_GATEWAY_URL || '')
+    .trim()
+    .replace(/\/+$/, '')
+    .replace(/\/v1$/i, '');
   const key = String(env?.VERTEX_GATEWAY_API_KEY || '').trim();
   const model = String(env?.VERTEX_GATEWAY_MODEL || '').trim() || DEFAULT_MODEL;
   if (!/^https?:\/\//i.test(url) || !key) return null;
