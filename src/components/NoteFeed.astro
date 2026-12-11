@@ -171,7 +171,7 @@ const clientPayload = renderedNotes.map((item) => ({
 
       <div class="timeline-track" id="timeline-track">
         {digestDayGroups.map((group) => (
-          <div class="timeline-day" data-day-group={group.date}>
+          <div class="timeline-day" data-day-group={group.date} data-count={group.items.length}>
             <div class="timeline-day-head">
               <span class="timeline-node" aria-hidden="true"></span>
               <h3 class="timeline-day-title" data-day-label={group.date}>{group.date}</h3>
@@ -449,6 +449,7 @@ const clientPayload = renderedNotes.map((item) => ({
         });
 
         group.hidden = groupVisible === 0;
+        group.setAttribute('data-visible-count', String(groupVisible));
         const countEl = group.querySelector('[data-day-count]');
         if (countEl) countEl.textContent = `${groupVisible} ${feedUi.countSuffix}`;
       });
