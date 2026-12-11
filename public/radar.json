@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T04:02:04.925Z",
+  "updatedAt": "2026-12-11T06:02:26.774Z",
   "sourcesCount": 8,
   "items": [
     {
@@ -9,27 +9,27 @@
       "url": "https://github.com/51bodila/all-uncensored-ai",
       "publishedAt": "2026-12-10T16:25:28Z",
       "zh": {
-        "title": "all-uncensored-ai：本地一键运行无审查大模型",
-        "summary": "通过单一命令自动检测设备并配置Ollama，实现完全离线运行私有化大模型。"
+        "title": "all-uncensored-ai：一键本地部署无审查AI模型",
+        "summary": "通过单条命令检测设备并自动配置Ollama运行离线模型，满足隐私与无审查需求。"
       },
       "en": {
-        "title": "all-uncensored-ai: Run Uncensored AI Locally via CLI",
-        "summary": "A command-line tool that automatically checks devices and configures top open models in Ollama."
+        "title": "Run uncensored local AI on device with all-uncensored-ai",
+        "summary": "A CLI tool that checks your hardware, picks top models, and installs them via Ollama for offline use."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "model",
-      "url": "https://t.me/huggingface_news/329",
-      "publishedAt": "2026-12-11T04:00:13.000Z",
+      "tag": "industry",
+      "url": "https://t.me/ai_machinelearning_big_data/11553",
+      "publishedAt": "2026-12-11T05:25:04.000Z",
       "zh": {
-        "title": "Moge-2-vits-normal 轻量级单图深度估计模型",
-        "summary": "专为计算机视觉工程师设计，无需高额GPU开销即可从单张图像生成高效深度图。"
+        "title": "Anthropic发布报告分析AI加速发展趋势",
+        "summary": "研究团队探讨了AI发展不断加速的原因及未来两年可能引发的影响。"
       },
       "en": {
-        "title": "Moge-2-vits-normal Lightweight Depth Estimation Model",
-        "summary": "An MIT-licensed computer vision model providing efficient depth maps from single images."
+        "title": "Anthropic publishes research on AI acceleration trends",
+        "summary": "Anthropic economists released a paper analyzing why AI development is accelerating and its potential impacts."
       }
     },
     {
@@ -40,11 +40,11 @@
       "publishedAt": "2026-12-10T19:11:45Z",
       "zh": {
         "title": "传DeepSeek拟在上海IPO并寻求2500亿美元估值",
-        "summary": "据报道人工智能公司DeepSeek正计划在上海进行首次公开募股并寻求高额估值。"
+        "summary": "市场消息称DeepSeek正寻求在上海进行首次公开募股，目标估值达2500亿美元。"
       },
       "en": {
-        "title": "DeepSeek Reportedly Seeks $250B Valuation in Shanghai IPO",
-        "summary": "Reports indicate the AI company is targeting a major public offering and valuation in Shanghai."
+        "title": "DeepSeek reportedly seeks $250B valuation in Shanghai IPO",
+        "summary": "Reports indicate that DeepSeek is pursuing a public listing in Shanghai with a massive valuation target."
       }
     },
     {
@@ -54,12 +54,12 @@
       "url": "https://simonwillison.net/2026/Dec/10/sqlite-utils-migrations/",
       "publishedAt": "2026-12-10T23:29:13.000Z",
       "zh": {
-        "title": "sqlite-utils 4：引入可重复应用的数据库迁移功能",
-        "summary": "通过新增的CLI命令支持，帮助开发者在SQLite数据库中轻松管理和应用模式变更。"
+        "title": "sqlite-utils新增数据库迁移功能",
+        "summary": "为SQLite数据库提供可重复应用架构变更的迁移机制与相关CLI命令。"
       },
       "en": {
-        "title": "sqlite-utils: Repeatable Schema Migrations for SQLite",
-        "summary": "New CLI commands and migration features make applying schema changes to SQLite databases easy."
+        "title": "sqlite-utils adds migrations for repeatably applying schema changes",
+        "summary": "Extended sqlite-utils with database migrations and CLI commands for repeatable schema updates."
       }
     },
     {
@@ -69,12 +69,12 @@
       "url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
       "publishedAt": "2026-12-10T19:15:09.000Z",
       "zh": {
-        "title": "Nemotron 模型背后的开源数据集公布",
-        "summary": "英伟达公开了支撑其Nemotron系列大模型的底层开放数据，助力透明化研究。"
+        "title": "NVIDIA开源Nemotron模型的底层训练数据",
+        "summary": "HuggingFace公开了Nemotron系列模型背后的开源数据集详情。"
       },
       "en": {
-        "title": "The Open Data Behind Nemotron Models",
-        "summary": "Nvidia has released the open datasets used to train and develop the Nemotron model family."
+        "title": "The Open Data Behind Nemotron Models released",
+        "summary": "Details of the open dataset powering NVIDIA's Nemotron models have been made available."
       }
     },
     {
@@ -84,12 +84,12 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌 SynthID 检测器更新并推出 Verify AI API",
-        "summary": "谷歌升级了SynthID检测工具以检查C2PA内容凭证，并发布了全新的验证API。"
+        "title": "谷歌更新SynthID检测器并推出Verify AI API",
+        "summary": "新版SynthID检测器支持检查C2PA内容凭证，并同步上线了Verify AI API。"
       },
       "en": {
-        "title": "Google Updates SynthID Detector and Launches Verify AI API",
-        "summary": "Google updated its detector to check C2PA content credentials and launched a new verification API."
+        "title": "Google updates SynthID Detector and launches Verify AI API",
+        "summary": "Google updated SynthID to check C2PA Content Credentials and introduced the Verify AI API."
       }
     },
     {
@@ -99,12 +99,12 @@
       "url": "https://openai.com/index/investing-in-san-francisco-housing",
       "publishedAt": "2026-12-10T15:00:00.000Z",
       "zh": {
-        "title": "OpenAI 投资高达1亿美元支持旧金山住房建设",
-        "summary": "OpenAI向住房加速基金提供高达1亿美元贷款，旨在推动旧金山停滞的住房项目动工。"
+        "title": "OpenAI向旧金山住房加速基金投资1亿美元贷款",
+        "summary": "OpenAI提供高达1亿美元的贷款承诺，用于帮助旧金山陷入停滞的住房项目开工。"
       },
       "en": {
-        "title": "OpenAI Commits Up to $100M in Loans for San Francisco Housing",
-        "summary": "OpenAI is investing in the Housing Accelerator Fund to help stalled San Francisco housing projects."
+        "title": "OpenAI commits up to $100M in loans for San Francisco housing",
+        "summary": "OpenAI is investing in the Housing Accelerator Fund to help stalled housing projects in San Francisco."
       }
     },
     {
@@ -114,12 +114,12 @@
       "url": "https://samhenri.gold/blog/20261209-rebuild-what-exactly/",
       "publishedAt": "2026-12-10T11:42:37.000Z",
       "zh": {
-        "title": "软件工程讨论：我们究竟应该重建什么？",
-        "summary": "开发者社区围绕软件重构与架构设计的必要性展开了深度讨论。"
+        "title": "Lobste.rs社区热议架构重建话题",
+        "summary": "开发者社区围绕是否应当重构系统及如何重构展开了热烈讨论。"
       },
       "en": {
-        "title": "Rebuild What, Exactly? A Discussion on Software Engineering",
-        "summary": "Developer community discussions explore the core motivations and pitfalls of software rebuilding."
+        "title": "Lobste.rs community discusses software rebuilding strategies",
+        "summary": "A discussion on technical architecture and the motivations behind rebuilding software systems."
       }
     },
     {
@@ -129,27 +129,27 @@
       "url": "https://github.com/anomalyco/tear",
       "publishedAt": "2026-12-10T17:27:35Z",
       "zh": {
-        "title": "anomalyco/tear：确定性模拟与基于模型的测试工具",
-        "summary": "利用TypeScript编写的确定性模拟测试库，帮助开发者提升代码验证的可靠性。"
+        "title": "tear：基于模型测试的确定性模拟工具",
+        "summary": "提供确定性模拟和基于模型的测试能力，帮助开发者验证代码正确性。"
       },
       "en": {
-        "title": "anomalyco/tear: Deterministic Simulation and Model-Based Testing",
-        "summary": "A TypeScript tool designed for deterministic simulation and rigorous model-based code verification."
+        "title": "tear: Deterministic simulation and model-based testing tool",
+        "summary": "A TypeScript tool for deterministic simulation and model-based testing to verify code correctness."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
       "tag": "model",
-      "url": "https://t.me/huggingface_news/328",
-      "publishedAt": "2026-12-11T04:00:07.000Z",
+      "url": "https://t.me/huggingface_news/331",
+      "publishedAt": "2026-12-11T04:15:16.000Z",
       "zh": {
-        "title": "微软发布 moge-2-vitb-normal 轻量级深度估计器",
-        "summary": "提供高效准确的单图深度估计，满足计算机视觉工程师对低硬件依赖的需求。"
+        "title": "微软推出全新视觉骨干网络Moge-2-ViT-L",
+        "summary": "面向计算机视觉工程师提供基于MIT许可证的ViT-Large基础模型，用于分类与特征提取。"
       },
       "en": {
-        "title": "Microsoft’s Moge-2-vitb-normal Lightweight Depth Estimator",
-        "summary": "An MIT-licensed ViT-B model delivering fast depth maps from single images with low GPU overhead."
+        "title": "Microsoft releases Moge-2-ViT-L vision backbone",
+        "summary": "An MIT-licensed ViT-Large foundation model designed for computer vision classification and feature tasks."
       }
     }
   ]
