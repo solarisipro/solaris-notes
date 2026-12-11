@@ -92,10 +92,10 @@ async function runDiagnosis({ config, lang, gateHint, school, errorText }) {
       body: JSON.stringify({
         model: config.model,
         temperature: 0.3,
-        max_tokens: 1024,
+        max_tokens: 4096,
         messages: buildMessages({ lang, gateHint, school, errorText }),
       }),
-      signal: AbortSignal.timeout(30000),
+      signal: AbortSignal.timeout(45000),
     });
   } catch {
     throw Object.assign(new Error('Gateway request failed'), { code: 'UPSTREAM_ERROR' });
