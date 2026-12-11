@@ -26,7 +26,8 @@
     "https://news.ycombinator.com/item?id=50844197",
     "https://news.ycombinator.com/item?id=50847856",
     "https://news.ycombinator.com/item?id=50852005",
-    "https://news.ycombinator.com/item?id=50836838"
+    "https://news.ycombinator.com/item?id=50836838",
+    "https://news.ycombinator.com/item?id=50857431"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -55,6 +56,7 @@
     "bring-back-netbooks",
     "us-govt-frontier-ai-open-weights",
     "anthropic-trace-act-open-llms",
-    "deepseek-ipo-valuation-analysis"
+    "deepseek-ipo-valuation-analysis",
+    "gpt-63-astra-community-breakdown"
   ]
 }
