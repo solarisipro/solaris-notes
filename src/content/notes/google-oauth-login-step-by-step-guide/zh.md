@@ -11,7 +11,7 @@ tags:
   - "OAuth 2.0"
   - "Cloudflare Pages"
 cover: "/notes/google-oauth-login-step-by-step-guide/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "仅申请 openid email profile 基础权限时，Google 登录完全免费（$0）、免绑卡，点发布应用即可正式对外开放，无需等待人工审核。"

@@ -13,7 +13,7 @@ tags:
   - "DNS"
   - "Networking"
 cover: "/notes/cloudflare-1-1-1-1-belgium-withdrawal/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Neutral public DNS resolvers face mounting regional legal pressures"

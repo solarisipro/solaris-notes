@@ -13,7 +13,7 @@ tags:
   - "密码学"
   - "开发者指南"
 cover: "/notes/internet-crypto-locks-nsa-postmortem/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "256位椭圆曲线算法可能存在未公开破解隐患"

@@ -13,7 +13,7 @@ tags:
   - "职业倦怠"
   - "AI时代"
 cover: "/notes/ai-builder-burnout-playbook/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "创作能力提升不等于分发变简单"

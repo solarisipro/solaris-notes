@@ -13,7 +13,7 @@ tags:
   - "Audio Processing"
   - "Developer Guide"
 cover: "/notes/gemini-transcribe-1-playbook/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Optimized for long-form audio with dramatically reduced token overhead"

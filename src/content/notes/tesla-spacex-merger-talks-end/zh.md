@@ -13,7 +13,7 @@ tags:
   - "公司治理"
   - "行业复盘"
 cover: "/notes/tesla-spacex-merger-talks-end/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "特斯拉盘前跌9%而SpaceX微涨1.4%"

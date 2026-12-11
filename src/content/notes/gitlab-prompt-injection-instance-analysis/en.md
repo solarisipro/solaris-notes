@@ -13,7 +13,7 @@ tags:
   - "GitLab"
   - "Prompt Injection"
 cover: "/notes/gitlab-prompt-injection-instance-analysis/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Default-enabled AI features on self-hosted instances can introduce hidden prompt pollution vectors."

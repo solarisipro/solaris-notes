@@ -13,7 +13,7 @@ tags:
   - "SLM"
   - "Indie Dev"
 cover: "/notes/lenovo-thinkstation-pgx-hackathon/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Focus intensely on a single core feature for 24h builds."

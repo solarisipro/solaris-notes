@@ -13,7 +13,7 @@ tags:
   - "版权争议"
   - "行业动态"
 cover: "/notes/anthropic-ceo-libgen-torrent-lawsuit/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "诉讼文件曝光Anthropic高管早期批准BT下载百万册LibGen图书"

@@ -51,6 +51,10 @@ const takeawaysTitle = lang === 'zh' ? '核心结论' : 'Key Takeaways';
 const tocTitle = lang === 'zh' ? '目录导航' : 'On This Page';
 const takeaways = entry.data.takeaways || [];
 const slug = getNoteSlug(entry);
+const issueGroup = allNotes
+  .filter((n) => n.data.lang === lang)
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
+const issueNo = String(issueGroup.findIndex((n) => getNoteSlug(n) === slug) + 1).padStart(3, '0');
 const bookmarkLabel = lang === 'zh' ? '收藏笔记' : 'Bookmark';
 const viewsSuffix = lang === 'zh' ? '阅读' : 'views';
 ---
@@ -170,6 +174,7 @@ const viewsSuffix = lang === 'zh' ? '阅读' : 'views';
       <article class="permalink-article">
         <header class="article-header">
           <div class="detail-top">
+            <span class="detail-no">NO.{issueNo}</span>
             <span class="cat-tag">{categoryLabel}</span>
             {entry.data.sourceType === 'digest' && (
               <span class="digest-pill">{entry.data.sourceLabel || copy.digestBadge}</span>

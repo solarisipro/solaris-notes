@@ -13,7 +13,7 @@ tags:
   - "企业软件"
   - "自动化缺陷"
 cover: "/notes/worst-car-rental-kafkaesque-support/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "AI客服与精简人力导致极端异常（Edge Case）处理彻底失效"

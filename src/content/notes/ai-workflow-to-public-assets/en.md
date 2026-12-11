@@ -10,7 +10,7 @@ tags:
   - Documentation
   - BuildInPublic
 cover: "/notes/ai-workflow-to-public-assets/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: redditlead
 takeaways:
   - "Mine real debugging logs and commit history instead of staring at a blank page"

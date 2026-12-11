@@ -13,7 +13,7 @@ tags:
   - "财务漏洞"
   - "独立开发者"
 cover: "/notes/github-sponsors-fee-bug-postmortem/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "支付与手续费计算逻辑绝不能硬编码或混淆"

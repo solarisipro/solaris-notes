@@ -11,7 +11,7 @@ tags:
   - "白嫖指南"
   - "Gemini CLI"
 cover: "/notes/gemini-pro-free-access-guide/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "学生优惠是力度最大的正门：美国送 12 个月 AI Pro，其他地区送 AI Plus，兑换截止 2026-12-31。"

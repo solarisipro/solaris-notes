@@ -13,7 +13,7 @@ tags:
   - "宠物医疗"
   - "行业反思"
 cover: "/notes/private-equity-pet-care-decline/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "资本垄断：高监管行业易遭PE整体收购"

@@ -13,7 +13,7 @@ tags:
   - "AI编程"
   - "计算机艺术"
 cover: "/notes/donald-knuth-claude-art-computer-programming/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "传奇大师高德纳公开探讨Claude对编程的影响。"

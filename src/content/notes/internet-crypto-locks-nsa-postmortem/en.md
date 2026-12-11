@@ -13,7 +13,7 @@ tags:
   - "Security"
   - "Indie Dev"
 cover: "/notes/internet-crypto-locks-nsa-postmortem/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Elliptic-curve encryption faces persistent community scrutiny regarding backdoor risks"

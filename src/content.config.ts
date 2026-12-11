@@ -12,7 +12,7 @@ const notes = defineCollection({
     category: z.enum(['ai-workflow', 'indie-dev', 'growth', 'postmortem']),
     tags: z.array(z.string()).default([]),
     cover: z.string(),
-    coverRatio: z.enum(['3/4', '4/3']).default('3/4'),
+    coverRatio: z.enum(['3/4', '4/3']).default('4/3'),
     slides: z
       .array(
         z.object({

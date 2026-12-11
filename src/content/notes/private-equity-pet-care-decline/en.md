@@ -13,7 +13,7 @@ tags:
   - "Pet Care"
   - "Industry Trends"
 cover: "/notes/private-equity-pet-care-decline/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Monopoly Risk: Regulated sectors are prime PE targets"

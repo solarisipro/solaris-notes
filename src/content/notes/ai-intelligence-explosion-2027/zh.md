@@ -13,7 +13,7 @@ tags:
   - "智力爆发"
   - "行业观察"
 cover: "/notes/ai-intelligence-explosion-2027/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "依赖未公开内测模型与自呈报效率，数据可信度存疑。"

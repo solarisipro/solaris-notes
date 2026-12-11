@@ -13,7 +13,7 @@ tags:
   - "Corporate Governance"
   - "Postmortem"
 cover: "/notes/tesla-spacex-merger-talks-end/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Tesla dropped 9% pre-market while SpaceX gained 1.4%"

@@ -11,7 +11,7 @@ tags:
   - "Free Tier"
   - "Gemini CLI"
 cover: "/notes/gemini-pro-free-access-guide/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "The student offer is the biggest official deal: 12 months of AI Pro in the US, AI Plus elsewhere, redeem by 2026-12-31."

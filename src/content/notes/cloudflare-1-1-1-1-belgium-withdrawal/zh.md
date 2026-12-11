@@ -13,7 +13,7 @@ tags:
   - "DNS"
   - "网络安全"
 cover: "/notes/cloudflare-1-1-1-1-belgium-withdrawal/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "开源DNS解析器正面临日益严峻的地缘监管压力"

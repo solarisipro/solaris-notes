@@ -10,7 +10,7 @@ tags:
   - 复盘沉淀
   - 内容增长
 cover: "/notes/ai-workflow-to-public-assets/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: redditlead
 takeaways:
   - "好内容不用凭空憋：直接从每天真实的排错记录和 Git 提交里提炼"

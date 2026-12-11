@@ -11,7 +11,7 @@ tags:
   - "Cloudflare Pages"
   - "Auth Guide"
 cover: "/notes/google-oauth-login-step-by-step-guide/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Requesting only openid email profile scopes costs $0, needs no billing card, and goes live immediately upon clicking Publish App without manual review."

@@ -13,7 +13,7 @@ tags:
   - "Billing Bug"
   - "Indie Dev"
 cover: "/notes/github-sponsors-fee-bug-postmortem/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Never hardcode or mix up split-payment and fee calculation logic"

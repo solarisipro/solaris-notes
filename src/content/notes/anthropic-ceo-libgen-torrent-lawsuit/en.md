@@ -13,7 +13,7 @@ tags:
   - "Copyright Law"
   - "Tech Industry"
 cover: "/notes/anthropic-ceo-libgen-torrent-lawsuit/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Lawsuit files confirm leadership approved downloading 5M LibGen books"

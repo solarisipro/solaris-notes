@@ -11,7 +11,7 @@ tags:
   - "Stanford"
   - "公开课"
 cover: "/notes/stanford-ai-agents-open-courses/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "工程落地直接学 CS329Z（RAG、MCP、DSPy、MemGPT、Coding Agents）；做推理验证与 RL 研究再看 CS329A。"

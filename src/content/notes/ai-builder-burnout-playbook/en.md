@@ -13,7 +13,7 @@ tags:
   - "Burnout"
   - "AI Workflow"
 cover: "/notes/ai-builder-burnout-playbook/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Higher coding output doesn't equal easier distribution"

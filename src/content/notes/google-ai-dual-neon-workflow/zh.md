@@ -11,7 +11,7 @@ tags:
   - "Antigravity"
   - "工作流优化"
 cover: "/notes/google-ai-dual-neon-workflow/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "同一份 Google AI Pro/Ultra 订阅下，Gemini App（网页/移动端）与 Antigravity（桌面端/CLI）是两条独立的配额池，互不挤占。"

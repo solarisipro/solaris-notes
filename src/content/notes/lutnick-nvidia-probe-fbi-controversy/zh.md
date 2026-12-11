@@ -13,7 +13,7 @@ tags:
   - "地缘政治"
   - "利益冲突"
 cover: "/notes/lutnick-nvidia-probe-fbi-controversy/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "AI芯片出口管制面临严重政治与商业利益冲突。"

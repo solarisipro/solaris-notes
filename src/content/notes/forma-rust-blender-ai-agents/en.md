@@ -13,7 +13,7 @@ tags:
   - "AI Agents"
   - "3D Modeling"
 cover: "/notes/forma-rust-blender-ai-agents/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Weighing in at just 1.2MB, built specifically for headless AI workflows."

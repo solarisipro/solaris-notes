@@ -11,7 +11,6 @@ import {
 } from '../utils/notes';
 import ProductCtaCard from './ProductCtaCard.astro';
 import SourceStrip from './SourceStrip.astro';
-import AiRadarStrip from './AiRadarStrip.astro';
 import CommentsSection from './CommentsSection.astro';
 import NoteCard from './NoteCard.astro';
 
@@ -61,6 +60,13 @@ const renderedNotes = await Promise.all(
 const digestNotes = renderedNotes.filter((item) => item.entry.data.sourceType === 'digest');
 const evergreenNotes = renderedNotes.filter((item) => item.entry.data.sourceType !== 'digest');
 
+// 刊号：按时间正序给每篇编号（NO.001 为最早），让时间可被引用与收藏
+const issueMap = new Map<string, string>();
+renderedNotes
+  .slice()
+  .sort((a, b) => a.entry.data.date.getTime() - b.entry.data.date.getTime())
+  .forEach((item, index) => issueMap.set(item.slug, String(index + 1).padStart(3, '0')));
+
 const dayGroupMap = new Map<string, typeof renderedNotes>();
 for (const item of digestNotes) {
   if (!dayGroupMap.has(item.dateStr)) dayGroupMap.set(item.dateStr, []);
@@ -75,7 +81,7 @@ const ui = lang === 'zh'
   ? {
       timelineTitle: '近 7 天 AI 动态时间轴',
       timelineSub: 'AI 信息圈变化极快，首页仅保留最近 7 天热点拆解；更早内容自动沉入归档。',
-      timelineEmpty: '近 7 天暂无更多已归档简报，上方实时雷达持续每小时更新，或查看历史归档。',
+      timelineEmpty: '近 7 天暂无新的动态拆解，更早的内容已沉入归档。',
       archiveLink: '查看全部历史归档',
       evergreenTitle: '常青实操攻略',
       evergreenSub: '验证流、出海部署与真实踩坑复盘，长期有效置顶留存。',
@@ -91,7 +97,7 @@ const ui = lang === 'zh'
   : {
       timelineTitle: 'Last 7 Days · AI Timeline',
       timelineSub: 'AI moves fast — the feed spotlights the latest 7 days of breakdowns while older posts roll into the archive.',
-      timelineEmpty: 'No fresh digests in the 7-day window right now. Check the hourly radar above or browse the full archive.',
+      timelineEmpty: 'No fresh breakdowns in the 7-day window right now. Older posts live in the archive.',
       archiveLink: 'Browse full archive',
       evergreenTitle: 'Evergreen Field Playbooks',
       evergreenSub: 'Long-lived verification guides, overseas infra teardowns, and engineering postmortems.',
@@ -121,7 +127,12 @@ const clientPayload = renderedNotes.map((item) => ({
 <main class="wrap">
   <section class="feed-toolbar" aria-label="Feed filters">
     <div class="feed-intro">
-      <h1>{lang === 'zh' ? '实操复盘与工程笔记' : 'Field Notes & Operation Playbooks'}</h1>
+      <p class="feed-kicker">{lang === 'zh' ? 'Solaris Notes · 实操复盘与工程笔记' : 'Solaris Notes · Field Notes'}</p>
+      <h1>
+        {lang === 'zh'
+          ? '独立开发与 AI 工作流的实操复盘'
+          : 'Field notes on indie engineering and AI workflows.'}
+      </h1>
       <p>
         {lang === 'zh'
           ? '记录 Solaris Labs 的独立开发、AI 工作流、出海部署与真实踩坑。'
@@ -141,7 +152,6 @@ const clientPayload = renderedNotes.map((item) => ({
     </div>
   </section>
 
-  <AiRadarStrip lang={lang} />
 
   {digestDayGroups.length > 0 && (
     <section class="feed-section" id="timeline-section" aria-label={ui.timelineTitle}>
@@ -184,6 +194,7 @@ const clientPayload = renderedNotes.map((item) => ({
                   sourceType={item.entry.data.sourceType}
                   sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
                   dateStr={item.dateStr}
+                  issueNo={issueMap.get(item.slug)}
                   lang={lang}
                 />
               ))}
@@ -232,6 +243,7 @@ const clientPayload = renderedNotes.map((item) => ({
             sourceType={item.entry.data.sourceType}
             sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
             dateStr={item.dateStr}
+            issueNo={issueMap.get(item.slug)}
             lang={lang}
           />
         ))}

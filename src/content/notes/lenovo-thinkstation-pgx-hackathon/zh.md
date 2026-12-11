@@ -13,7 +13,7 @@ tags:
   - "大模型"
   - "独立开发"
 cover: "/notes/lenovo-thinkstation-pgx-hackathon/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "24小时极限开发需要聚焦单一核心功能。"

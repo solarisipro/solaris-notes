@@ -11,7 +11,7 @@ tags:
   - "Stanford"
   - "Open Course"
 cover: "/notes/stanford-ai-agents-open-courses/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Pick CS329Z for practical agent engineering (RAG, MCP, DSPy, MemGPT, coding scaffolds); pick CS329A for test-time scaling, verifiers, and RL."

@@ -15,6 +15,7 @@ interface Props {
   sourceType: 'original' | 'digest';
   sourceLabel: string;
   dateStr: string;
+  issueNo?: string;
   lang: Lang;
   useModal?: boolean;
 }
@@ -33,6 +34,7 @@ const {
   sourceType,
   sourceLabel,
   dateStr,
+  issueNo = '',
   lang,
   useModal = true,
 } = Astro.props;
@@ -71,6 +73,7 @@ const slideBadgeText = lang === 'zh' ? `${slideCount} 图` : `${slideCount} slid
           )}
         </div>
         <div class="card-stats">
+          {issueNo && <span class="card-no">NO.{issueNo}</span>}
           <span class="card-views" data-view-count={slug} hidden></span>
           <time class="card-date" datetime={dateStr}>{dateStr}</time>
         </div>

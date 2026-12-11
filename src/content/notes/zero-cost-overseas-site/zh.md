@@ -10,7 +10,7 @@ tags:
   - CloudflarePages
   - 独立开发
 cover: "/notes/zero-cost-overseas-site/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "纯静态生成 + Cloudflare Pages：0 元不限流量，且免费层允许产品导流"

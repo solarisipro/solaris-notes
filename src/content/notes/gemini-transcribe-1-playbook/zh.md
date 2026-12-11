@@ -13,7 +13,7 @@ tags:
   - "音频处理"
   - "开发者手册"
 cover: "/notes/gemini-transcribe-1-playbook/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "针对长音频场景优化，显著降低大模型处理成本"

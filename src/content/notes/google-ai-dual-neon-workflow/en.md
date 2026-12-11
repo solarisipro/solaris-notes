@@ -11,7 +11,7 @@ tags:
   - "Antigravity"
   - "Quota Strategy"
 cover: "/notes/google-ai-dual-neon-workflow/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Under one Google AI Pro/Ultra plan, Gemini App (web/mobile) and Antigravity (IDE/CLI) use separate quota pools that do not drain each other."

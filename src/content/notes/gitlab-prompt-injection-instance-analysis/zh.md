@@ -13,7 +13,7 @@ tags:
   - "GitLab"
   - "提示词注入"
 cover: "/notes/gitlab-prompt-injection-instance-analysis/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "自建实例默认开启的 AI 功能可能存在不可控的系统提示词污染。"

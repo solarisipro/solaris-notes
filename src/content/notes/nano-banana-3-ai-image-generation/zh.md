@@ -13,7 +13,7 @@ tags:
   - "图像生成"
   - "工作流优化"
 cover: "/notes/nano-banana-3-ai-image-generation/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "理解图层分离是概率推测而非物理还原"

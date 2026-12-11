@@ -13,7 +13,7 @@ tags:
   - "SheerID"
   - "Troubleshooting"
 cover: "/notes/gemini-student-verification-guide/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Gate 1 (SheerID) needs no billing profile; Gate 2 (Google checkout) checks Family & country"

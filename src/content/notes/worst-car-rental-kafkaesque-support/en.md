@@ -13,7 +13,7 @@ tags:
   - "Automation Risk"
   - "Corporate Policy"
 cover: "/notes/worst-car-rental-kafkaesque-support/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Excessive AI automation and outsourced support fail catastrophic edge cases completely"

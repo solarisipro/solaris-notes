@@ -13,7 +13,7 @@ tags:
   - "Geopolitics"
   - "Compliance"
 cover: "/notes/lutnick-nvidia-probe-fbi-controversy/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Export controls on advanced AI chips face intense commercial and political friction."

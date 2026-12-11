@@ -13,7 +13,7 @@ tags:
   - "Intelligence Explosion"
   - "HN Discussion"
 cover: "/notes/ai-intelligence-explosion-2027/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Heavy reliance on unreleased models and self-reported metrics distorts credibility."

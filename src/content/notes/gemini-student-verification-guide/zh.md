@@ -13,7 +13,7 @@ tags:
   - "SheerID"
   - "排错手册"
 cover: "/notes/gemini-student-verification-guide/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "第一关 SheerID 学籍验证不需要付款资料；第二关 Google 领订阅才查家庭组与账单国"

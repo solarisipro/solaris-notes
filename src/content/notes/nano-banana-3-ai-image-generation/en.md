@@ -13,7 +13,7 @@ tags:
   - "Image Generation"
   - "Workflow"
 cover: "/notes/nano-banana-3-ai-image-generation/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Understand layer splitting as statistical guessing not physical recovery"

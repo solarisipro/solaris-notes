@@ -13,7 +13,7 @@ tags:
   - "AI Agent"
   - "3D建模"
 cover: "/notes/forma-rust-blender-ai-agents/cover-zh.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "1.2MB极小体积，丢掉笨重GUI让AI高效调用。"

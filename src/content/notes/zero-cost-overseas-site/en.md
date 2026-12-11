@@ -10,7 +10,7 @@ tags:
   - CloudflarePages
   - IndieDev
 cover: "/notes/zero-cost-overseas-site/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Static Astro + Cloudflare Pages: free unlimited bandwidth and commercial-friendly"

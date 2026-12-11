@@ -13,7 +13,7 @@ tags:
   - "AI Programming"
   - "Computer Science"
 cover: "/notes/donald-knuth-claude-art-computer-programming/cover-en.png"
-coverRatio: "3/4"
+coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Legendary Donald Knuth discusses Claude and programming arts."
