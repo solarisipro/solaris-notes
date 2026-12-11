@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-11T08:02:18.831Z",
+  "updatedAt": "2026-12-11T12:02:15.823Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "model",
+      "tag": "industry",
       "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yi2kql/pi_enshittification_begins/",
       "publishedAt": "2026-12-11T04:24:44.000Z",
       "zh": {
-        "title": "Pi enshittification begins",
-        "summary": "Pi enshittification begins"
+        "title": "Pi 遭遇付费化与体验劣化质疑",
+        "summary": "用户讨论表明 Pi AI 助手近期开始出现体验下滑和商业化加剧的趋势。"
       },
       "en": {
-        "title": "Pi enshittification begins",
-        "summary": "Pi enshittification begins"
+        "title": "Users Discuss Enshittification Concerns for Pi AI",
+        "summary": "Community discussions highlight rising concerns over the declining quality and monetization of Pi."
       }
     },
     {
@@ -24,132 +24,132 @@
       "url": "https://github.com/51bodila/all-uncensored-ai",
       "publishedAt": "2026-12-10T16:25:28Z",
       "zh": {
-        "title": "51bodila/all-uncensored-ai — Your own uncensored AI on your com…",
-        "summary": "Your own uncensored AI on your computer or phone. One command checks …"
+        "title": "开源项目 all-uncensored-ai 实现一键本地部署",
+        "summary": "该工具通过单条命令检测设备、选择最佳模型并在 Ollama 中完成离线配置。"
       },
       "en": {
-        "title": "51bodila/all-uncensored-ai — Your own uncensored AI on your computer or phone. One command chec…",
-        "summary": "Your own uncensored AI on your computer or phone. One command checks your device, picks the best ranked model, ins…"
+        "title": "All-Uncensored-AI Enables One-Command Local Model Setup",
+        "summary": "A new CLI tool automatically checks devices, picks ranked models, and tunes them in Ollama."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "industry",
-      "url": "https://t.me/ai_machinelearning_big_data/11554",
-      "publishedAt": "2026-12-11T07:16:14.000Z",
+      "tag": "agent",
+      "url": "https://t.me/githubtrending/16097",
+      "publishedAt": "2026-12-11T12:00:04.000Z",
       "zh": {
-        "title": "✔️ ЦРУ начало делиться разведданными с американскими ИИ-лаборат…",
-        "summary": "✔️ ЦРУ начало делиться разведданными с американскими ИИ-лабораториями…"
+        "title": "Khazix Skills 开源 AI 助手指令集发布",
+        "summary": "该项目提供七个开源指令集，帮助兼容的 AI 助手提升编码和开发技能。"
       },
       "en": {
-        "title": "✔️ ЦРУ начало делиться разведданными с американскими ИИ-лабораториями",
-        "summary": "✔️ ЦРУ начало делиться разведданными с американскими ИИ-лабораториями Ведомство передаёт секретные разведданные и …"
+        "title": "Khazix Skills Releases Open-Source Instruction Sets for AI Agents",
+        "summary": "A collection of seven open-source instructions helps AI assistants improve coding tasks."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "agent",
+      "tag": "industry",
       "url": "https://news.ycombinator.com/item?id=50847856",
       "publishedAt": "2026-12-11T02:39:54Z",
       "zh": {
-        "title": "US govt and frontier AI labs plotting to kill off open-weight A…",
-        "summary": "US govt and frontier AI labs plotting to kill off open-weight AI mode…"
+        "title": "开源权重 AI 模型面临政策与实验室压力",
+        "summary": "行业讨论美国政府与前沿 AI 实验室是否计划限制开放权重模型的生存空间。"
       },
       "en": {
-        "title": "US govt and frontier AI labs plotting to kill off open-weight AI models?",
-        "summary": "US govt and frontier AI labs plotting to kill off open-weight AI models?"
+        "title": "Discussions Arise Over Threats to Open-Weight AI Models",
+        "summary": "Community debates whether government and frontier labs might attempt to restrict open-weight AI."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9h",
+      "source": "Lobste.rs",
+      "tag": "industry",
+      "url": "https://artificialworlds.net/blog/2026/12/11/major-ai-lab-announces-cancellation-of-christmas/",
+      "publishedAt": "2026-12-11T11:08:12.000Z",
+      "zh": {
+        "title": "某主流 AI 实验室宣布取消圣诞假期",
+        "summary": "开发社区热议某大型 AI 实验室因研发进度取消假期引发的讨论。"
+      },
+      "en": {
+        "title": "Major AI Lab Announces Cancellation of Christmas Holidays",
+        "summary": "Discussions spark across developer platforms following reports of a major AI lab canceling holidays."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "agent",
-      "url": "https://simonwillison.net/2026/Dec/10/sqlite-utils-migrations/",
-      "publishedAt": "2026-12-10T23:29:13.000Z",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
+      "publishedAt": "2026-12-11T08:30:19.000Z",
       "zh": {
-        "title": "sqlite-utils migrations, for repeatably applying schema changes…",
-        "summary": "sqlite-utils migrations, for repeatably applying schema changes to a …"
+        "title": "Python JSON 库 orjson 曝出未修复漏洞",
+        "summary": "安全团队在 orjson 中发现严重漏洞，且维护者目前未能发布修复版本。"
       },
       "en": {
-        "title": "sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Da…",
-        "summary": "sqlite-utils migrations, for repeatably applying schema changes to a SQLite database (Advent Day 10) I added datab…"
+        "title": "Unpatched Critical Vulnerabilities Discovered in orjson",
+        "summary": "Trail of Bits found critical bugs in the orjson Python/C library without available patches."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "oss",
-      "url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
-      "publishedAt": "2026-12-10T19:15:09.000Z",
+      "tag": "tool",
+      "url": "https://huggingface.co/blog/hf-s3ream",
+      "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "The Open Data Behind Nemotron Models",
-        "summary": "The Open Data Behind Nemotron Models"
+        "title": "Hugging Face 支持从亚马逊 S3 进行 PB 级流式复制",
+        "summary": "该功能允许开发者直接将亚马逊 S3 的海量数据流式传输至 Hugging Face 存储桶。"
       },
       "en": {
-        "title": "The Open Data Behind Nemotron Models",
-        "summary": "The Open Data Behind Nemotron Models"
+        "title": "Petabyte-Scale Streaming Copy Now Available for S3 and Hugging Face",
+        "summary": "Developers can now perform petabyte-scale streaming data copies directly from Amazon S3 to HF Buckets."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Google AI",
-      "tag": "model",
+      "tag": "tool",
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "New updates to SynthID Detector",
-        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and…"
+        "title": "谷歌更新 SynthID 检测器并推出 Verify AI API",
+        "summary": "谷歌升级 SynthID 检测器以支持 C2PA 内容凭据并发布新的验证 API。"
       },
       "en": {
-        "title": "New updates to SynthID Detector",
-        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and launches the Verify AI API. See what's new."
+        "title": "Google Updates SynthID Detector and Launches Verify AI API",
+        "summary": "Google's update adds support for C2PA Content Credentials alongside a new verification API."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9v",
       "source": "OpenAI",
-      "tag": "model",
+      "tag": "industry",
       "url": "https://openai.com/index/investing-in-san-francisco-housing",
       "publishedAt": "2026-12-10T15:00:00.000Z",
       "zh": {
-        "title": "Investing in San Francisco",
-        "summary": "OpenAI is committing up to $100 million in loans to the Housing Accel…"
+        "title": "OpenAI 投资一亿美元支持旧金山住房项目",
+        "summary": "OpenAI 向住房加速基金提供高达 1 亿美元贷款，用于推进旧金山停滞的住房建设。"
       },
       "en": {
-        "title": "Investing in San Francisco",
-        "summary": "OpenAI is committing up to $100 million in loans to the Housing Accelerator Fund. The goal is to help stalled hous…"
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9z",
-      "source": "Lobste.rs",
-      "tag": "tool",
-      "url": "https://samhenri.gold/blog/20261209-rebuild-what-exactly/",
-      "publishedAt": "2026-12-10T11:42:37.000Z",
-      "zh": {
-        "title": "Rebuild What, Exactly?",
-        "summary": "Comments"
-      },
-      "en": {
-        "title": "Rebuild What, Exactly?",
-        "summary": "Comments"
+        "title": "OpenAI Commits Up to $100M in Loans for San Francisco Housing",
+        "summary": "OpenAI provides housing loans to help stalled construction projects break ground in San Francisco."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
       "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhy919/you_asked_for_it_nvidia_heard_you_nvidia_is/",
-      "publishedAt": "2026-12-11T00:39:51.000Z",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yi4p09/qwen4_35ba3b_situation/",
+      "publishedAt": "2026-12-11T06:26:31.000Z",
       "zh": {
-        "title": "You asked for it, Nvidia heard you. Nvidia is making more consu…",
-        "summary": "You asked for it, Nvidia heard you. Nvidia is making more consumer or…"
+        "title": "开发者探讨 Qwen4 35bA3b 模型现状",
+        "summary": "社区开发者围绕该模型的硬件适配与实际运行表现展开了技术讨论。"
       },
       "en": {
-        "title": "You asked for it, Nvidia heard you. Nvidia is making more consumer oriented GPUs.",
-        "summary": "You asked for it, Nvidia heard you. Nvidia is making more consumer oriented GPUs."
+        "title": "Developers Discuss Hardware Performance of Qwen4 Models",
+        "summary": "Community members evaluate local hardware requirements and performance for recent model releases."
       }
     }
   ]
