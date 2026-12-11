@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-11T00:02:53.862Z",
+  "updatedAt": "2026-12-11T02:02:02.587Z",
   "sourcesCount": 9,
   "items": [
     {
@@ -9,12 +9,12 @@
       "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhsneb/im_doing_my_part/",
       "publishedAt": "2026-12-10T20:24:52.000Z",
       "zh": {
-        "title": "使用固态或机械硬盘进行本地AI模型备份",
-        "summary": "开发者可利用闲置硬盘离线备份大模型，但需注意防磁防静电。."
+        "title": "使用固态或机械硬盘进行大模型本地冷备份",
+        "summary": "开发者使用旧硬盘离线备份大模型以防数据丢失。"
       },
       "en": {
-        "title": "Backing up local AI models using SSD and SATA drives",
-        "summary": "Developers can use spare drives for offline model backups while keeping hardware risks in mind."
+        "title": "Using SSDs and SATA Drives for Offline AI Model Backups",
+        "summary": "Developers discuss using spare drives for offline local backups of AI models."
       }
     },
     {
@@ -24,12 +24,12 @@
       "url": "https://github.com/51bodila/all-uncensored-ai",
       "publishedAt": "2026-12-10T16:25:28Z",
       "zh": {
-        "title": "all-uncensored-ai：一键配置本地无审查大模型",
-        "summary": "该工具通过单条命令自动检测设备并适配安装Ollama私有模型。."
+        "title": "all-uncensored-ai：一键部署本地去审查模型",
+        "summary": "通过单条命令自动检测设备并配置Ollama运行离线模型。"
       },
       "en": {
-        "title": "all-uncensored-ai: Run uncensored AI locally with one command",
-        "summary": "A CLI tool that checks your device and automatically installs and tunes models in Ollama."
+        "title": "all-uncensored-ai: One-Command Local Uncensored AI Setup",
+        "summary": "A CLI tool that checks your device and sets up ranked uncensored models via Ollama."
       }
     },
     {
@@ -39,12 +39,12 @@
       "url": "https://t.me/ai_machinelearning_big_data/11550",
       "publishedAt": "2026-12-10T18:02:00.000Z",
       "zh": {
-        "title": "谷歌发布支持8小时长音频的Gemini语音识别模型",
-        "summary": "Google推出Gemini Transcribe 1和Live 1以提供长音频转录。."
+        "title": "谷歌发布支持长音频的Gemini语音识别模型",
+        "summary": "Google推出Gemini Transcribe系列模型支持长达8小时的音频。"
       },
       "en": {
-        "title": "Google releases Gemini speech recognition models supporting 8-hour audio",
-        "summary": "Google introduces Gemini Transcribe 1 and Live 1 specialized Speech-to-Text models."
+        "title": "Google Releases Gemini Speech Recognition Models Supporting Long Audio",
+        "summary": "Google introduces Gemini Transcribe models capable of processing up to 8 hours of audio."
       }
     },
     {
@@ -55,11 +55,11 @@
       "publishedAt": "2026-12-10T17:17:34Z",
       "zh": {
         "title": "Gemini Transcribe 1语音识别模型上线",
-        "summary": "开发者可关注该语音识别模型的具体能力与集成接口。."
+        "summary": "开发者迎来支持超长音频转录的全新Gemini模型。"
       },
       "en": {
-        "title": "Gemini Transcribe 1 released for speech recognition",
-        "summary": "A new speech transcription model joins the Gemini family."
+        "title": "Gemini Transcribe 1 Launched for Speech Recognition",
+        "summary": "Gemini Transcribe 1 becomes available as a specialized speech-to-text model."
       }
     },
     {
@@ -69,27 +69,12 @@
       "url": "https://simonwillison.net/2026/Dec/10/sqlite-utils-migrations/",
       "publishedAt": "2026-12-10T23:29:13.000Z",
       "zh": {
-        "title": "sqlite-utils更新数据库迁移与CLI命令支持",
-        "summary": "开发者现在可通过sqlite-utils在SQLite中重复应用架构变更。."
+        "title": "sqlite-utils引入数据库迁移与CLI管理",
+        "summary": "新版本扩展了数据库模式变更的命令行管理与迁移能力。"
       },
       "en": {
-        "title": "sqlite-utils adds database migrations and CLI commands",
-        "summary": "Developers can now apply repeatable schema changes to SQLite databases using updated CLI tools."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly93",
-      "source": "Lobste.rs",
-      "tag": "industry",
-      "url": "https://wasp.sh/blog/2026/12/03/should-you-read-ai-code",
-      "publishedAt": "2026-12-10T23:12:51.000Z",
-      "zh": {
-        "title": "讨论：开发者是否应该仔细阅读AI生成的代码",
-        "summary": "社区讨论了在实际项目中审查大语言模型生成代码的必要性。."
-      },
-      "en": {
-        "title": "Discussion on whether developers should read AI-generated code",
-        "summary": "Community members debate the code review practices needed for LLM-generated software."
+        "title": "sqlite-utils Adds Migrations and CLI Commands for Schema Changes",
+        "summary": "Simon Willison updates sqlite-utils to support repeatable schema migrations via CLI."
       }
     },
     {
@@ -99,12 +84,12 @@
       "url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
       "publishedAt": "2026-12-10T19:15:09.000Z",
       "zh": {
-        "title": "英伟达公开Nemotron系列模型背后的开源数据集",
-        "summary": "Nemotron训练数据集的公开有助于开发者复现与研究其模型。."
+        "title": "Nemotron系列模型的开源训练数据公开",
+        "summary": "英伟达公开了Nemotron模型背后的开源训练数据集。"
       },
       "en": {
-        "title": "The open data behind Nemotron models released",
-        "summary": "Nvidia publishes the underlying open datasets used for training Nemotron models."
+        "title": "The Open Data Behind Nemotron Models Released",
+        "summary": "The open training datasets behind the Nemotron model family are now publicly available."
       }
     },
     {
@@ -114,12 +99,12 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌SynthID检测器更新并推出Verify AI API",
-        "summary": "更新后的检测器支持C2PA凭证并提供API以识别AI生成内容。."
+        "title": "谷歌更新SynthID检测器并推出Verify AI API",
+        "summary": "更新后的SynthID检测器支持检查C2PA凭证并推出新API。"
       },
       "en": {
-        "title": "Google updates SynthID Detector and launches Verify AI API",
-        "summary": "The updated tool now checks C2PA Content Credentials and provides verification APIs."
+        "title": "Google Updates SynthID Detector and Launches Verify AI API",
+        "summary": "Google updates its detection tool to check C2PA content credentials and launches an API."
       }
     },
     {
@@ -129,27 +114,42 @@
       "url": "https://openai.com/index/investing-in-san-francisco-housing",
       "publishedAt": "2026-12-10T15:00:00.000Z",
       "zh": {
-        "title": "OpenAI向旧金山住房加速基金投资一亿美元贷款",
-        "summary": "OpenAI承诺提供资金以帮助旧金山停滞的住房项目破土动工。."
+        "title": "OpenAI向旧金山住房加速基金投资1亿美元贷款",
+        "summary": "OpenAI承诺提供高达1亿美元贷款以推动旧金山停滞的住房项目。"
       },
       "en": {
-        "title": "OpenAI invests up to $100 million in San Francisco housing",
-        "summary": "OpenAI commits loan funding to the Housing Accelerator Fund to help stalled local housing projects."
+        "title": "OpenAI Invests Up to $100 Million in San Francisco Housing",
+        "summary": "OpenAI commits loan funding to help stalled housing development projects break ground."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "Lobste.rs",
+      "tag": "industry",
+      "url": "https://samhenri.gold/blog/20261209-rebuild-what-exactly/",
+      "publishedAt": "2026-12-10T11:42:37.000Z",
+      "zh": {
+        "title": "社区讨论关于技术重构的本质与必要性",
+        "summary": "开发者社区针对软件和系统架构的重构展开热烈讨论。"
+      },
+      "en": {
+        "title": "Community Discussion on the Scope and Purpose of Rebuilding",
+        "summary": "Developers discuss the philosophical and practical implications of rebuilding software."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhshnw/crackdown_on_open_models_with_kyc/",
-      "publishedAt": "2026-12-10T20:18:12.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhtn02/just_got_my_hands_on_this_bad_boy_will_it_run_the/",
+      "publishedAt": "2026-12-10T21:07:58.000Z",
       "zh": {
-        "title": "关于对开源模型实施KYC审查的讨论",
-        "summary": "社区关注开源大模型分发和访问合规性的监管趋严动态。."
+        "title": "硬件与新版Qwen模型运行兼容性讨论",
+        "summary": "Reddit社区讨论特定硬件配置运行新Qwen模型的可行性。"
       },
       "en": {
-        "title": "Discussion on proposed KYC restrictions for open models",
-        "summary": "Community tracks discussions regarding regulatory crackdowns and KYC requirements for open models."
+        "title": "Hardware Compatibility Discussion for Running the New Qwen",
+        "summary": "Reddit users discuss whether specific hardware setups can run the latest Qwen models."
       }
     }
   ]
