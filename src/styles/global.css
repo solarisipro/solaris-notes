@@ -3474,3 +3474,147 @@ a {
     gap: 36px;
   }
 }
+
+/* ============================================================
+   Gemini checker — AI diagnosis panel
+   ============================================================ */
+.ai-quota {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  letter-spacing: 0.04em;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+
+.ai-quota.is-on {
+  color: var(--success);
+  border-color: var(--success);
+}
+
+.ai-quota.is-off {
+  color: var(--text-tertiary);
+}
+
+.ai-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.ai-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.ai-textarea {
+  height: auto;
+  min-height: 150px;
+  padding: 12px;
+  line-height: 1.65;
+  resize: vertical;
+}
+
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.ai-note {
+  flex: 1;
+  min-width: 200px;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--text-tertiary);
+}
+
+.ai-status {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--r-control);
+  background: var(--warning-soft);
+  font-size: 12.5px;
+  line-height: 1.55;
+  color: var(--text-secondary);
+}
+
+.ai-status.is-error {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.ai-result {
+  padding: 18px;
+  border: 1px solid var(--border);
+  border-radius: var(--r-control);
+  background: var(--bg-subtle);
+}
+
+.ai-label {
+  display: block;
+  margin-bottom: 6px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+
+.ai-diagnosis {
+  margin: 0 0 16px;
+  font-size: 14px;
+  line-height: 1.7;
+  color: var(--text);
+}
+
+.ai-steps {
+  font-size: 13px;
+}
+
+.ai-ticket {
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.ai-ticket-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.ai-ticket-head .ai-label {
+  margin-bottom: 0;
+}
+
+.ai-ticket-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.ai-subject {
+  margin: 8px 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.ai-ticket-body {
+  min-height: 200px;
+  background: var(--surface);
+}
+
+@media (max-width: 900px) {
+  .ai-grid {
+    grid-template-columns: 1fr;
+  }
+}

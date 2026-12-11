@@ -18,11 +18,12 @@ const ui = isZh
       homeLink: '全部笔记',
       title: 'Gemini 学生认证 · 3 步排错向导',
       subtitle: '不堆术语、不乱跳转：先自检 5 项条件，卡住了按报错点开对应解法，需要人工申诉直接生成英文邮件。',
-      privacy: '纯浏览器本地运行，不上传任何账号信息；凡标有「需先登录 Google」的入口，打开前请先登录你的个人 Gmail。',
+      privacy: '清单自检、报错解法与邮件模板都在浏览器本地完成；只有你主动点击「AI 免费诊断」时，才会把那段报错文本（以及可选的学校名）发送到本站的 AI 网关，不包含任何账号凭据。',
       tabs: [
         { id: 'preflight', num: '1', label: '两关条件自检（5 项）' },
         { id: 'errors', num: '2', label: '卡住了按报错找解法' },
         { id: 'ticket', num: '3', label: '生成 SheerID 申诉邮件' },
+        { id: 'ai', num: '4', label: 'AI 免费诊断' },
       ],
       stage1Title: '第一关 · 过 SheerID 学籍验证（不需要绑卡或付款资料）',
       stage1Note: '只要网络在支持地区、能刷出验证弹窗，这步只核对学生身份，不看你有没有付款资料。',
@@ -162,17 +163,52 @@ const ui = isZh
       copiedTicket: '已复制全文',
       openSheerId: '打开 SheerID 帮助中心',
       sheerIdUrl: 'https://support.sheerid.com/en-US/help-center',
+      ai: {
+        panelTitle: 'AI 免费诊断 & 个性化英文申诉信',
+        panelHint: '粘贴完整报错（10–2000 字），AI 会判断卡点、给出 3–5 步解法，并生成可直接发送的 SheerID / Google One 英文工单。每日有免费额度，需先用 Google 登录。',
+        quotaLoading: '查询额度…',
+        quotaGuest: '登录后可用 · 每日 {limit} 次',
+        quotaFmt: '今日剩余 {remaining}/{limit} 次',
+        quotaOff: 'AI 诊断未配置',
+        errorLabel: '完整报错文本（必填）',
+        errorPh: '把弹窗原文、SheerID 提示或 Google 结算报错整段粘贴进来…',
+        gateLabel: '你觉得卡在哪一步（可选）',
+        gates: [
+          { value: 'unknown', text: '不确定 / 让 AI 判断' },
+          { value: 'gate1_sheerid', text: '第一关：SheerID 学籍验证' },
+          { value: 'gate2_google_billing', text: '第二关：Google 激活 / 地区 / 付款' },
+          { value: 'account_conflict', text: '账号冲突：家庭组 / 绑错 Gmail' },
+        ],
+        schoolLabel: '学校英文名（可选，写进工单更自然）',
+        schoolPh: '如 University of ...',
+        run: '开始免费诊断',
+        running: 'AI 诊断中…',
+        note: '仅发送这段报错文本与可选学校名，不发送账号凭据；AI 生成内容请自行核对。',
+        resultDiagnosis: '诊断结论',
+        resultSteps: '建议操作',
+        resultTicket: '英文申诉信（可直接复制发送）',
+        copySubject: '复制标题',
+        copyBody: '复制正文',
+        copiedShort: '已复制',
+        statusLogin: '请先登录 Google 再使用 AI 诊断（已为你打开登录窗口）。',
+        statusUnconfigured: 'AI 诊断暂未开通：管理员还未配置网关地址或密钥。',
+        statusUserLimit: '今天的免费额度已用完，明天再来；也可以直接用第 3 步模板发工单。',
+        statusGlobalLimit: '今日全站免费额度已用完，请明天再试。',
+        statusFailed: '诊断失败，请稍后重试；第 2、3 步工具不受影响。',
+        statusShort: '请至少粘贴 10 个字符的报错文本。',
+      },
     }
   : {
       back: 'Back to Playbook',
       homeLink: 'All Notes',
       title: 'Gemini Student Offer · 3-Step Troubleshooter',
       subtitle: 'Zero jargon and only verified official URLs: check the 5 prerequisites, pick your exact error for a step-by-step fix, or generate a SheerID ticket.',
-      privacy: 'Runs 100% locally in your browser. Links marked "Google sign-in required" open Google account settings after you sign into your personal Gmail.',
+      privacy: 'Checklists, fixes, and ticket templates run locally in your browser. Only when you explicitly run AI Diagnosis will the pasted error text (plus an optional school name) be sent to this site’s AI gateway — never any account credentials.',
       tabs: [
         { id: 'preflight', num: '1', label: 'Two-Gate Check (5)' },
         { id: 'errors', num: '2', label: 'Fix by Error' },
         { id: 'ticket', num: '3', label: 'SheerID Ticket' },
+        { id: 'ai', num: '4', label: 'AI Diagnosis' },
       ],
       stage1Title: 'Gate 1 · Pass SheerID Student Check (No card or Payments profile needed)',
       stage1Note: 'As long as the verification form loads in an eligible region, SheerID only checks enrollment — not your billing profile.',
@@ -312,6 +348,40 @@ const ui = isZh
       copiedTicket: 'Copied',
       openSheerId: 'Open SheerID Help Center',
       sheerIdUrl: 'https://support.sheerid.com/en-US/help-center',
+      ai: {
+        panelTitle: 'Free AI Diagnosis & Personalized Appeal Letter',
+        panelHint: 'Paste the full error (10–2000 chars). The AI identifies your blocker, returns 3–5 concrete steps, and drafts a ready-to-send SheerID / Google One English ticket. Daily free quota, Google sign-in required.',
+        quotaLoading: 'Checking quota…',
+        quotaGuest: 'Sign in to use · {limit}/day free',
+        quotaFmt: '{remaining}/{limit} left today',
+        quotaOff: 'AI diagnosis not configured',
+        errorLabel: 'Full error text (required)',
+        errorPh: 'Paste the exact popup, SheerID message, or Google checkout error here…',
+        gateLabel: 'Where do you think it broke? (optional)',
+        gates: [
+          { value: 'unknown', text: 'Not sure / let the AI decide' },
+          { value: 'gate1_sheerid', text: 'Gate 1: SheerID enrollment check' },
+          { value: 'gate2_google_billing', text: 'Gate 2: Google activation / region / billing' },
+          { value: 'account_conflict', text: 'Account conflict: family group / wrong Gmail' },
+        ],
+        schoolLabel: 'University name (optional, makes the ticket natural)',
+        schoolPh: 'e.g. University of ...',
+        run: 'Run free diagnosis',
+        running: 'Diagnosing…',
+        note: 'Only this error text and the optional school name are sent — never account credentials. Review AI output before sending.',
+        resultDiagnosis: 'Diagnosis',
+        resultSteps: 'Recommended steps',
+        resultTicket: 'English appeal letter (copy & send)',
+        copySubject: 'Copy subject',
+        copyBody: 'Copy body',
+        copiedShort: 'Copied',
+        statusLogin: 'Please sign in with Google to use AI diagnosis (login window opened).',
+        statusUnconfigured: 'AI diagnosis is not enabled yet: the gateway URL or key has not been configured.',
+        statusUserLimit: 'Daily free quota used up. Come back tomorrow, or use the Step 3 template to send a ticket.',
+        statusGlobalLimit: 'The site-wide daily free quota is exhausted. Please try again tomorrow.',
+        statusFailed: 'Diagnosis failed. Please retry later; Steps 2 and 3 still work.',
+        statusShort: 'Please paste at least 10 characters of the error text.',
+      },
     };
 ---
 
@@ -535,9 +605,71 @@ const ui = isZh
       </div>
     </div>
   </section>
+
+  <!-- Step 4: AI diagnosis + personalized SheerID appeal -->
+  <section class="tool-panel" data-tool-pane="ai" hidden>
+    <div class="tool-ticket-head">
+      <div>
+        <h2>{ui.ai.panelTitle}</h2>
+        <p class="tool-panel-hint">{ui.ai.panelHint}</p>
+      </div>
+      <span class="ai-quota" id="ai-quota-badge">{ui.ai.quotaLoading}</span>
+    </div>
+
+    <div class="ai-grid">
+      <div class="ai-form">
+        <div class="field-group">
+          <label class="field-label" for="ai-error">{ui.ai.errorLabel}</label>
+          <textarea
+            class="tool-input ai-textarea"
+            id="ai-error"
+            rows={6}
+            maxlength={2000}
+            placeholder={ui.ai.errorPh}></textarea>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ai-gate">{ui.ai.gateLabel}</label>
+          <select class="tool-select" id="ai-gate">
+            {ui.ai.gates.map((g) => (
+              <option value={g.value}>{g.text}</option>
+            ))}
+          </select>
+        </div>
+        <div class="field-group">
+          <label class="field-label" for="ai-school">{ui.ai.schoolLabel}</label>
+          <input class="tool-input" id="ai-school" type="text" maxlength={100} placeholder={ui.ai.schoolPh} />
+        </div>
+        <div class="ai-actions">
+          <button type="button" class="btn btn-primary" id="ai-run-btn">
+            <span id="ai-run-label">{ui.ai.run}</span>
+          </button>
+          <span class="ai-note">{ui.ai.note}</span>
+        </div>
+        <p class="ai-status" id="ai-status" hidden></p>
+      </div>
+
+      <div class="ai-result" id="ai-result" hidden>
+        <span class="ai-label">{ui.ai.resultDiagnosis}</span>
+        <p class="ai-diagnosis" id="ai-diagnosis"></p>
+        <span class="ai-label">{ui.ai.resultSteps}</span>
+        <ol class="solution-steps ai-steps" id="ai-steps"></ol>
+        <div class="ai-ticket">
+          <div class="ai-ticket-head">
+            <span class="ai-label">{ui.ai.resultTicket}</span>
+            <div class="ai-ticket-actions">
+              <button type="button" class="btn btn-secondary btn-sm" id="ai-copy-subject">{ui.ai.copySubject}</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="ai-copy-body">{ui.ai.copyBody}</button>
+            </div>
+          </div>
+          <p class="ai-subject" id="ai-subject"></p>
+          <textarea class="ticket-output ai-ticket-body" id="ai-ticket-body" readonly rows={12}></textarea>
+        </div>
+      </div>
+    </div>
+  </section>
 </main>
 
-<script define:vars={{ readyOkText: ui.readyOk, readyStage1Text: ui.readyStage1Only, readyWarnText: ui.readyWarn, copyBtnText: ui.copyTicket, copiedBtnText: ui.copiedTicket, saveBtnText: ui.saveRecordBtn, savingBtnText: ui.savingRecordBtn, savedBtnText: ui.savedRecordBtn, checkerLang: lang }}>
+<script define:vars={{ readyOkText: ui.readyOk, readyStage1Text: ui.readyStage1Only, readyWarnText: ui.readyWarn, copyBtnText: ui.copyTicket, copiedBtnText: ui.copiedTicket, saveBtnText: ui.saveRecordBtn, savingBtnText: ui.savingRecordBtn, savedBtnText: ui.savedRecordBtn, checkerLang: lang, aiCopy: ui.ai }}>
   (() => {
     const tabBtns = Array.from(document.querySelectorAll('[data-tool-tab]'));
     const tabPanes = Array.from(document.querySelectorAll('[data-tool-pane]'));
@@ -718,5 +850,165 @@ const ui = isZh
         }
       });
     });
+
+    // ---- Step 4: AI diagnosis + personalized appeal letter ----
+    const aiQuotaBadge = document.getElementById('ai-quota-badge');
+    const aiErrorInput = document.getElementById('ai-error');
+    const aiGateSelect = document.getElementById('ai-gate');
+    const aiSchoolInput = document.getElementById('ai-school');
+    const aiRunBtn = document.getElementById('ai-run-btn');
+    const aiRunLabel = document.getElementById('ai-run-label');
+    const aiStatus = document.getElementById('ai-status');
+    const aiResult = document.getElementById('ai-result');
+    const aiDiagnosis = document.getElementById('ai-diagnosis');
+    const aiSteps = document.getElementById('ai-steps');
+    const aiSubject = document.getElementById('ai-subject');
+    const aiTicketBody = document.getElementById('ai-ticket-body');
+
+    function setAiStatus(message, tone) {
+      if (!aiStatus) return;
+      aiStatus.textContent = message || '';
+      aiStatus.hidden = !message;
+      aiStatus.classList.toggle('is-error', tone === 'error');
+    }
+
+    function updateAiQuota(quota) {
+      if (!aiQuotaBadge || !quota) return;
+      if (!quota.configured) {
+        aiQuotaBadge.textContent = aiCopy.quotaOff;
+        aiQuotaBadge.className = 'ai-quota is-off';
+        return;
+      }
+      if (!quota.loggedIn) {
+        aiQuotaBadge.textContent = aiCopy.quotaGuest.replace('{limit}', String(quota.limit ?? ''));
+        aiQuotaBadge.className = 'ai-quota';
+        return;
+      }
+      aiQuotaBadge.textContent = aiCopy.quotaFmt
+        .replace('{remaining}', String(quota.remaining ?? 0))
+        .replace('{limit}', String(quota.limit ?? 0));
+      aiQuotaBadge.className = `ai-quota${Number(quota.remaining) > 0 ? ' is-on' : ' is-off'}`;
+    }
+
+    async function loadAiQuota() {
+      try {
+        const res = await fetch('/api/tools/gemini-diagnose', { cache: 'no-store' });
+        if (!res.ok) return;
+        updateAiQuota(await res.json());
+      } catch {
+        /* quota badge is non-critical */
+      }
+    }
+
+    function renderAiResult(result) {
+      if (!aiResult) return;
+      if (aiDiagnosis) aiDiagnosis.textContent = result.diagnosis || '';
+      if (aiSteps) {
+        aiSteps.textContent = '';
+        (result.actionSteps || []).forEach((step) => {
+          const li = document.createElement('li');
+          li.textContent = step;
+          aiSteps.appendChild(li);
+        });
+      }
+      if (aiSubject) aiSubject.textContent = result.ticketSubject || '';
+      if (aiTicketBody) aiTicketBody.value = result.ticketBody || '';
+      aiResult.hidden = false;
+    }
+
+    async function copyWithFeedback(btn, text) {
+      if (!btn) return;
+      const label = btn.textContent;
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        const helper = document.createElement('textarea');
+        helper.value = text;
+        document.body.appendChild(helper);
+        helper.select();
+        document.execCommand('copy');
+        helper.remove();
+      }
+      btn.textContent = aiCopy.copiedShort;
+      setTimeout(() => {
+        btn.textContent = label;
+      }, 1600);
+    }
+
+    document.getElementById('ai-copy-subject')?.addEventListener('click', (e) => {
+      copyWithFeedback(e.currentTarget, aiSubject?.textContent || '');
+    });
+    document.getElementById('ai-copy-body')?.addEventListener('click', (e) => {
+      copyWithFeedback(e.currentTarget, aiTicketBody?.value || '');
+    });
+
+    aiRunBtn?.addEventListener('click', async () => {
+      const errorText = (aiErrorInput?.value || '').trim();
+      if (errorText.length < 10) {
+        setAiStatus(aiCopy.statusShort, 'error');
+        aiErrorInput?.focus();
+        return;
+      }
+
+      const auth = window.SolarisAuth?.getState?.();
+      if (auth?.loaded && !auth.user) {
+        setAiStatus(aiCopy.statusLogin, 'error');
+        window.SolarisAuth?.openLogin?.(aiCopy.statusLogin);
+        return;
+      }
+
+      aiRunBtn.disabled = true;
+      if (aiRunLabel) aiRunLabel.textContent = aiCopy.running;
+      setAiStatus('');
+
+      try {
+        const school =
+          (aiSchoolInput?.value || '').trim() || (document.getElementById('tk-school')?.value || '').trim();
+        const res = await fetch('/api/tools/gemini-diagnose', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            errorText,
+            gateHint: aiGateSelect?.value || 'unknown',
+            school,
+            lang: checkerLang,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+
+        if (res.status === 401) {
+          setAiStatus(aiCopy.statusLogin, 'error');
+          window.SolarisAuth?.openLogin?.(aiCopy.statusLogin);
+          return;
+        }
+        if (res.status === 503) {
+          setAiStatus(aiCopy.statusUnconfigured, 'error');
+          return;
+        }
+        if (res.status === 429) {
+          setAiStatus(
+            data.error === 'GLOBAL_DAILY_LIMIT' ? aiCopy.statusGlobalLimit : aiCopy.statusUserLimit,
+            'error',
+          );
+          loadAiQuota();
+          return;
+        }
+        if (!res.ok || !data.ok || !data.result) {
+          setAiStatus(aiCopy.statusFailed, 'error');
+          return;
+        }
+
+        renderAiResult(data.result);
+        updateAiQuota({ configured: true, loggedIn: true, ...(data.quota || {}) });
+      } catch {
+        setAiStatus(aiCopy.statusFailed, 'error');
+      } finally {
+        aiRunBtn.disabled = false;
+        if (aiRunLabel) aiRunLabel.textContent = aiCopy.run;
+      }
+    });
+
+    window.addEventListener('solaris:auth-change', loadAiQuota);
+    loadAiQuota();
   })();
 </script>
