@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-11T12:02:15.823Z",
+  "updatedAt": "2026-12-11T18:02:22.024Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yi2kql/pi_enshittification_begins/",
-      "publishedAt": "2026-12-11T04:24:44.000Z",
+      "tag": "tool",
+      "url": "https://www.reddit.com/r/SideProject/comments/1yii0xv/my_radio_app_now_does_podcasts_and_music_on_every/",
+      "publishedAt": "2026-12-11T18:01:24.000Z",
       "zh": {
-        "title": "Pi 遭遇付费化与体验劣化质疑",
-        "summary": "用户讨论表明 Pi AI 助手近期开始出现体验下滑和商业化加剧的趋势。"
+        "title": "Radio Vault全平台更新，赠送600枚Pro激活码",
+        "summary": "跨平台收音机应用完成功能同步并推出节日限免活动。"
       },
       "en": {
-        "title": "Users Discuss Enshittification Concerns for Pi AI",
-        "summary": "Community discussions highlight rising concerns over the declining quality and monetization of Pi."
+        "title": "Radio Vault updates across platforms with 600 free Pro codes",
+        "summary": "The radio app adds podcasts and music support across all platforms, offering 600 lifetime Pro codes for the holidays."
       }
     },
     {
@@ -24,87 +24,102 @@
       "url": "https://github.com/51bodila/all-uncensored-ai",
       "publishedAt": "2026-12-10T16:25:28Z",
       "zh": {
-        "title": "开源项目 all-uncensored-ai 实现一键本地部署",
-        "summary": "该工具通过单条命令检测设备、选择最佳模型并在 Ollama 中完成离线配置。"
+        "title": "开源项目 all-uncensored-ai 实现本地一键部署",
+        "summary": "通过单条命令即可在本地设备检测并配置性能最佳的开源大模型。"
       },
       "en": {
-        "title": "All-Uncensored-AI Enables One-Command Local Model Setup",
-        "summary": "A new CLI tool automatically checks devices, picks ranked models, and tunes them in Ollama."
+        "title": "all-uncensored-ai lets you run local uncensored AI with one command",
+        "summary": "A new CLI tool automatically checks your device, selects, installs, and tunes the best ranked model in Ollama offline."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "agent",
-      "url": "https://t.me/githubtrending/16097",
-      "publishedAt": "2026-12-11T12:00:04.000Z",
+      "tag": "model",
+      "url": "https://t.me/ai_machinelearning_big_data/11556",
+      "publishedAt": "2026-12-11T15:01:04.000Z",
       "zh": {
-        "title": "Khazix Skills 开源 AI 助手指令集发布",
-        "summary": "该项目提供七个开源指令集，帮助兼容的 AI 助手提升编码和开发技能。"
+        "title": "Ideogram 4.6 Dev 图像生成模型发布",
+        "summary": "该93亿参数模型主打局部精准编辑与复杂的文字排版渲染能力。"
       },
       "en": {
-        "title": "Khazix Skills Releases Open-Source Instruction Sets for AI Agents",
-        "summary": "A collection of seven open-source instructions helps AI assistants improve coding tasks."
+        "title": "Ideogram releases 4.6 Dev model for precise editing and typography",
+        "summary": "The 9.3-billion parameter image generator focuses on step-by-step editing and rendering complex text within images."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
       "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50847856",
-      "publishedAt": "2026-12-11T02:39:54Z",
+      "url": "https://news.ycombinator.com/item?id=50852005",
+      "publishedAt": "2026-12-11T12:28:05Z",
       "zh": {
-        "title": "开源权重 AI 模型面临政策与实验室压力",
-        "summary": "行业讨论美国政府与前沿 AI 实验室是否计划限制开放权重模型的生存空间。"
+        "title": "关于 Dario Amodei 与 TRACE 法案的讨论",
+        "summary": "社区对开源大模型的监管政策走向及其潜在影响展开激烈辩论。"
       },
       "en": {
-        "title": "Discussions Arise Over Threats to Open-Weight AI Models",
-        "summary": "Community debates whether government and frontier labs might attempt to restrict open-weight AI."
+        "title": "Discussion emerges on Dario Amodei and the TRACE Act regarding open LLMs",
+        "summary": "Hacker News discussions focus on proposed regulatory impacts targeting the future viability of open-source language models."
       }
     },
     {
-      "id": "rss-aHR0cHM6Ly9h",
+      "id": "rss-aHR0cHM6Ly9j",
       "source": "Lobste.rs",
       "tag": "industry",
-      "url": "https://artificialworlds.net/blog/2026/12/11/major-ai-lab-announces-cancellation-of-christmas/",
-      "publishedAt": "2026-12-11T11:08:12.000Z",
+      "url": "https://cryptography-letter.ai/",
+      "publishedAt": "2026-12-11T17:05:35.000Z",
       "zh": {
-        "title": "某主流 AI 实验室宣布取消圣诞假期",
-        "summary": "开发社区热议某大型 AI 实验室因研发进度取消假期引发的讨论。"
+        "title": "密码学研究人员发表联合声明",
+        "summary": "密码学领域的专家学者就当前行业热点问题发表了官方观点。"
       },
       "en": {
-        "title": "Major AI Lab Announces Cancellation of Christmas Holidays",
-        "summary": "Discussions spark across developer platforms following reports of a major AI lab canceling holidays."
+        "title": "Cryptography researchers release an official statement",
+        "summary": "A collective statement from cryptography researchers surfaces on technical discussion boards."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "tool",
+      "tag": "oss",
       "url": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
       "publishedAt": "2026-12-11T08:30:19.000Z",
       "zh": {
-        "title": "Python JSON 库 orjson 曝出未修复漏洞",
-        "summary": "安全团队在 orjson 中发现严重漏洞，且维护者目前未能发布修复版本。"
+        "title": "Python JSON 库 orjson 被爆存在未修补漏洞",
+        "summary": "安全团队在 orjson 中发现严重漏洞，且目前维护者尚未发布修复版。"
       },
       "en": {
-        "title": "Unpatched Critical Vulnerabilities Discovered in orjson",
-        "summary": "Trail of Bits found critical bugs in the orjson Python/C library without available patches."
+        "title": "Unpatched critical vulnerabilities discovered in orjson JSON library",
+        "summary": "Trail of Bits found critical security issues in the orjson Python/C library without a patched release from the maintainer."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "tool",
-      "url": "https://huggingface.co/blog/hf-s3ream",
+      "tag": "agent",
+      "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "Hugging Face 支持从亚马逊 S3 进行 PB 级流式复制",
-        "summary": "该功能允许开发者直接将亚马逊 S3 的海量数据流式传输至 Hugging Face 存储桶。"
+        "title": "研究多智能体协作与通信的最佳实践",
+        "summary": "探讨在何种场景下允许智能体群体互相交流能够提升整体效能。"
       },
       "en": {
-        "title": "Petabyte-Scale Streaming Copy Now Available for S3 and Hugging Face",
-        "summary": "Developers can now perform petabyte-scale streaming data copies directly from Amazon S3 to HF Buckets."
+        "title": "Evaluating when swarm communication helps multi-agent systems",
+        "summary": "An analysis explores the performance benefits of enabling conversational swarms, messageboards, and artifacts in agent workflows."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9v",
+      "source": "OpenAI",
+      "tag": "model",
+      "url": "https://openai.com/business/customer-stories/mozilla-firefox-security",
+      "publishedAt": "2026-12-11T00:00:00.000Z",
+      "zh": {
+        "title": "Mozilla 利用 GPT-6 Cyber 发现 146 个 Firefox 漏洞",
+        "summary": "Mozilla 在三周内借助 AI 模型自动化排查出大量浏览器安全缺陷。"
+      },
+      "en": {
+        "title": "Mozilla finds 146 Firefox bugs using GPT-6 Cyber",
+        "summary": "Engineers reviewed and verified 146 browser bugs discovered during a three-week testing period with specialized AI."
       }
     },
     {
@@ -114,42 +129,27 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌更新 SynthID 检测器并推出 Verify AI API",
-        "summary": "谷歌升级 SynthID 检测器以支持 C2PA 内容凭据并发布新的验证 API。"
+        "title": "谷歌更新 SynthID 探测器并推出 Verify AI API",
+        "summary": "谷歌升级内容凭证检测工具，并开放全新的 AI 内容验证接口。"
       },
       "en": {
-        "title": "Google Updates SynthID Detector and Launches Verify AI API",
-        "summary": "Google's update adds support for C2PA Content Credentials alongside a new verification API."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9v",
-      "source": "OpenAI",
-      "tag": "industry",
-      "url": "https://openai.com/index/investing-in-san-francisco-housing",
-      "publishedAt": "2026-12-10T15:00:00.000Z",
-      "zh": {
-        "title": "OpenAI 投资一亿美元支持旧金山住房项目",
-        "summary": "OpenAI 向住房加速基金提供高达 1 亿美元贷款，用于推进旧金山停滞的住房建设。"
-      },
-      "en": {
-        "title": "OpenAI Commits Up to $100M in Loans for San Francisco Housing",
-        "summary": "OpenAI provides housing loans to help stalled construction projects break ground in San Francisco."
+        "title": "Google updates SynthID Detector and launches Verify AI API",
+        "summary": "The updates add support for C2PA Content Credentials checking and provide developers with a new verification API."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yi4p09/qwen4_35ba3b_situation/",
-      "publishedAt": "2026-12-11T06:26:31.000Z",
+      "tag": "tool",
+      "url": "https://www.reddit.com/r/SideProject/comments/1yihz8z/clearledger_my_side_project_for_dealing_with_late/",
+      "publishedAt": "2026-12-11T17:59:47.000Z",
       "zh": {
-        "title": "开发者探讨 Qwen4 35bA3b 模型现状",
-        "summary": "社区开发者围绕该模型的硬件适配与实际运行表现展开了技术讨论。"
+        "title": "开发者利用 AI 工具构建清账催收平台 ClearLedger",
+        "summary": "非开发背景的创始人借助 AI 快速搭建了解决小微企业账款拖欠的工具。"
       },
       "en": {
-        "title": "Developers Discuss Hardware Performance of Qwen4 Models",
-        "summary": "Community members evaluate local hardware requirements and performance for recent model releases."
+        "title": "ClearLedger built with AI tools to help businesses handle late payments",
+        "summary": "A non-developer founder used AI tools to launch a service addressing cash flow issues caused by delayed customer payments."
       }
     }
   ]

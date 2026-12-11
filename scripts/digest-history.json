@@ -24,7 +24,8 @@
     "https://news.ycombinator.com/item?id=50842022",
     "https://news.ycombinator.com/item?id=50843712",
     "https://news.ycombinator.com/item?id=50844197",
-    "https://news.ycombinator.com/item?id=50847856"
+    "https://news.ycombinator.com/item?id=50847856",
+    "https://news.ycombinator.com/item?id=50852005"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -51,6 +52,7 @@
     "private-equity-pet-care-decline",
     "gitlab-prompt-injection-instance-analysis",
     "bring-back-netbooks",
-    "us-govt-frontier-ai-open-weights"
+    "us-govt-frontier-ai-open-weights",
+    "anthropic-trace-act-open-llms"
   ]
 }
