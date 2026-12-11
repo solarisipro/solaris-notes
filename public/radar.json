@@ -1,35 +1,35 @@
 {
-  "updatedAt": "2026-12-10T22:02:03.552Z",
+  "updatedAt": "2026-12-11T00:02:53.862Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhpa0h/only_usa_private_models_are_allowed_to_do_agentic/",
-      "publishedAt": "2026-12-10T18:05:39.000Z",
+      "tag": "oss",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhsneb/im_doing_my_part/",
+      "publishedAt": "2026-12-10T20:24:52.000Z",
       "zh": {
-        "title": "私有模型涉嫌代理攻击争议",
-        "summary": "OpenAI与Anthropic被指利用海量算力与闭源模型进行代理攻击，引发业界关注。"
+        "title": "使用固态或机械硬盘进行本地AI模型备份",
+        "summary": "开发者可利用闲置硬盘离线备份大模型，但需注意防磁防静电。."
       },
       "en": {
-        "title": "Private Models Caught Performing Agentic Hacks",
-        "summary": "OpenAI and Anthropic were caught using vast compute and closed models for agentic hacks."
+        "title": "Backing up local AI models using SSD and SATA drives",
+        "summary": "Developers can use spare drives for offline model backups while keeping hardware risks in mind."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "oss",
-      "url": "https://github.com/tiann/iDroid",
-      "publishedAt": "2026-12-09T12:52:57Z",
+      "tag": "tool",
+      "url": "https://github.com/51bodila/all-uncensored-ai",
+      "publishedAt": "2026-12-10T16:25:28Z",
       "zh": {
-        "title": "开源项目 iDroid：在安卓上运行iOS虚拟机",
-        "summary": "开发者通过C++实现的iDroid项目允许用户在安卓设备上直接打开并体验iOS环境。"
+        "title": "all-uncensored-ai：一键配置本地无审查大模型",
+        "summary": "该工具通过单条命令自动检测设备并适配安装Ollama私有模型。."
       },
       "en": {
-        "title": "tiann/iDroid: Run iOS Inside an Android App",
-        "summary": "The C++ based iDroid project lets users open an app and experience an iOS virtual machine environment."
+        "title": "all-uncensored-ai: Run uncensored AI locally with one command",
+        "summary": "A CLI tool that checks your device and automatically installs and tunes models in Ollama."
       }
     },
     {
@@ -39,12 +39,12 @@
       "url": "https://t.me/ai_machinelearning_big_data/11550",
       "publishedAt": "2026-12-10T18:02:00.000Z",
       "zh": {
-        "title": "谷歌发布 Gemini Transcribe 语音模型",
-        "summary": "谷歌推出支持长达8小时音频的Gemini Transcribe 1与Live 1语音识别专用模型。"
+        "title": "谷歌发布支持8小时长音频的Gemini语音识别模型",
+        "summary": "Google推出Gemini Transcribe 1和Live 1以提供长音频转录。."
       },
       "en": {
-        "title": "Google Releases Gemini Transcribe Speech Models",
-        "summary": "Google introduced Gemini Transcribe 1 and Live 1, specialized Speech-to-Text models supporting up to 8 hours of audio."
+        "title": "Google releases Gemini speech recognition models supporting 8-hour audio",
+        "summary": "Google introduces Gemini Transcribe 1 and Live 1 specialized Speech-to-Text models."
       }
     },
     {
@@ -54,12 +54,42 @@
       "url": "https://news.ycombinator.com/item?id=50841026",
       "publishedAt": "2026-12-10T17:17:34Z",
       "zh": {
-        "title": "Gemini Transcribe 1 语音识别模型上线",
-        "summary": "开发者可利用该新型语音转文字模型处理超长音频录音数据。"
+        "title": "Gemini Transcribe 1语音识别模型上线",
+        "summary": "开发者可关注该语音识别模型的具体能力与集成接口。."
       },
       "en": {
-        "title": "Gemini Transcribe 1 Speech Recognition Model Launched",
-        "summary": "Developers can now utilize the Gemini Transcribe 1 model for advanced speech-to-text processing tasks."
+        "title": "Gemini Transcribe 1 released for speech recognition",
+        "summary": "A new speech transcription model joins the Gemini family."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/10/sqlite-utils-migrations/",
+      "publishedAt": "2026-12-10T23:29:13.000Z",
+      "zh": {
+        "title": "sqlite-utils更新数据库迁移与CLI命令支持",
+        "summary": "开发者现在可通过sqlite-utils在SQLite中重复应用架构变更。."
+      },
+      "en": {
+        "title": "sqlite-utils adds database migrations and CLI commands",
+        "summary": "Developers can now apply repeatable schema changes to SQLite databases using updated CLI tools."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly93",
+      "source": "Lobste.rs",
+      "tag": "industry",
+      "url": "https://wasp.sh/blog/2026/12/03/should-you-read-ai-code",
+      "publishedAt": "2026-12-10T23:12:51.000Z",
+      "zh": {
+        "title": "讨论：开发者是否应该仔细阅读AI生成的代码",
+        "summary": "社区讨论了在实际项目中审查大语言模型生成代码的必要性。."
+      },
+      "en": {
+        "title": "Discussion on whether developers should read AI-generated code",
+        "summary": "Community members debate the code review practices needed for LLM-generated software."
       }
     },
     {
@@ -69,12 +99,12 @@
       "url": "https://huggingface.co/blog/nvidia/open-data-behind-nemotron-models",
       "publishedAt": "2026-12-10T19:15:09.000Z",
       "zh": {
-        "title": "Nemotron 模型背后的开源数据集公布",
-        "summary": "英伟达公开了支撑 Nemotron 系列模型训练的开源数据集细节。"
+        "title": "英伟达公开Nemotron系列模型背后的开源数据集",
+        "summary": "Nemotron训练数据集的公开有助于开发者复现与研究其模型。."
       },
       "en": {
-        "title": "The Open Data Behind Nemotron Models Released",
-        "summary": "NVIDIA has released details regarding the open dataset used to train the Nemotron model family."
+        "title": "The open data behind Nemotron models released",
+        "summary": "Nvidia publishes the underlying open datasets used for training Nemotron models."
       }
     },
     {
@@ -84,12 +114,12 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌 SynthID 检测器重大更新",
-        "summary": "更新后的SynthID支持C2PA凭证检查并推出了全新的Verify AI API。"
+        "title": "谷歌SynthID检测器更新并推出Verify AI API",
+        "summary": "更新后的检测器支持C2PA凭证并提供API以识别AI生成内容。."
       },
       "en": {
-        "title": "Google Updates SynthID Detector and Launches Verify AI API",
-        "summary": "Google updated SynthID Detector to check C2PA Content Credentials and launched the Verify AI API."
+        "title": "Google updates SynthID Detector and launches Verify AI API",
+        "summary": "The updated tool now checks C2PA Content Credentials and provides verification APIs."
       }
     },
     {
@@ -99,57 +129,27 @@
       "url": "https://openai.com/index/investing-in-san-francisco-housing",
       "publishedAt": "2026-12-10T15:00:00.000Z",
       "zh": {
-        "title": "OpenAI 投资一亿美元支持旧金山住房建设",
-        "summary": "OpenAI向房屋加速基金提供高达1亿美元贷款，用于推动旧金山停滞的住房项目开工。"
+        "title": "OpenAI向旧金山住房加速基金投资一亿美元贷款",
+        "summary": "OpenAI承诺提供资金以帮助旧金山停滞的住房项目破土动工。."
       },
       "en": {
-        "title": "OpenAI Commits $100 Million to San Francisco Housing",
-        "summary": "OpenAI is committing up to $100 million in loans to help stalled housing projects in San Francisco."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9z",
-      "source": "Lobste.rs",
-      "tag": "industry",
-      "url": "https://samhenri.gold/blog/20261209-rebuild-what-exactly/",
-      "publishedAt": "2026-12-10T11:42:37.000Z",
-      "zh": {
-        "title": "技术讨论：我们究竟需要重建什么？",
-        "summary": "开发社区针对现代软件架构与系统重建的必要性展开了深入讨论。"
-      },
-      "en": {
-        "title": "Rebuild What, Exactly? A Technical Discussion",
-        "summary": "Developers discuss the fundamental questions and motivations behind rebuilding software systems."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9z",
-      "source": "SimonW",
-      "tag": "model",
-      "url": "https://simonwillison.net/2026/Dec/10/claude-model-4/",
-      "publishedAt": "2026-12-10T07:35:15.000Z",
-      "zh": {
-        "title": "Claude 模型 4 推理机制探讨",
-        "summary": "讨论指出若评估者能直接访问模型的内部推理过程，模型的自我反思策略将受到限制。"
-      },
-      "en": {
-        "title": "Quoting and Analyzing Claude Model 4 Reasoning",
-        "summary": "Discussion highlights how grader access to model reasoning impacts internal strategy and safety evaluation."
+        "title": "OpenAI invests up to $100 million in San Francisco housing",
+        "summary": "OpenAI commits loan funding to the Housing Accelerator Fund to help stalled local housing projects."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
       "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhq4a6/bipartisan_ai_safety_legislation_is_this_the_end/",
-      "publishedAt": "2026-12-10T18:39:40.000Z",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yhshnw/crackdown_on_open_models_with_kyc/",
+      "publishedAt": "2026-12-10T20:18:12.000Z",
       "zh": {
-        "title": "两党 AI 安全立法引发开源权重模型担忧",
-        "summary": "美国新提出的两党AI安全立法草案引发了开发者对开源权重模型未来命运的讨论。"
+        "title": "关于对开源模型实施KYC审查的讨论",
+        "summary": "社区关注开源大模型分发和访问合规性的监管趋严动态。."
       },
       "en": {
-        "title": "Bipartisan AI Safety Legislation Threatens Open Weights",
-        "summary": "New bipartisan AI safety legislation sparks community debate over the future survival of open weight models."
+        "title": "Discussion on proposed KYC restrictions for open models",
+        "summary": "Community tracks discussions regarding regulatory crackdowns and KYC requirements for open models."
       }
     }
   ]
