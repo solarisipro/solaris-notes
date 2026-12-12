@@ -1,35 +1,20 @@
 {
-  "updatedAt": "2026-12-12T10:01:50.502Z",
-  "sourcesCount": 9,
+  "updatedAt": "2026-12-12T12:01:57.350Z",
+  "sourcesCount": 8,
   "items": [
-    {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yiui63/dommymommy12b_gemma_4_12b_that_gives_orders/",
-      "publishedAt": "2026-12-12T03:47:10.000Z",
-      "zh": {
-        "title": "DommyMommy-12B - Gemma 4 12B that gives orders",
-        "summary": "**Presenting:** [**DommyMommy-12B**](https://huggingface.co/UltimateI…"
-      },
-      "en": {
-        "title": "DommyMommy-12B - Gemma 4 12B that gives orders",
-        "summary": "**Presenting:** [**DommyMommy-12B**](https://huggingface.co/UltimateIntent/DommyMommy-12B), an experimental traini…"
-      }
-    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "oss",
+      "tag": "tool",
       "url": "https://github.com/MeshInfiltratorGuide/Lossless-Scaling-Desktop",
       "publishedAt": "2026-12-12T01:20:05Z",
       "zh": {
-        "title": "MeshInfiltratorGuide/Lossless-Scaling-Desktop — Lossless Scalin…",
-        "summary": "Lossless Scaling is a versatile application for resizing images and v…"
+        "title": "Lossless Scaling桌面端实现无损图像和视频缩放",
+        "summary": "提供多格式与多算法支持，确保跨平台高分辨率下的清晰度。"
       },
       "en": {
-        "title": "MeshInfiltratorGuide/Lossless-Scaling-Desktop — Lossless Scaling is a versatile application for…",
-        "summary": "Lossless Scaling is a versatile application for resizing images and videos without quality loss, supporting multip…"
+        "title": "Lossless Scaling Desktop for Resizing Images and Videos Without Quality Loss",
+        "summary": "A versatile application for resizing media across platforms while maintaining clarity."
       }
     },
     {
@@ -39,57 +24,57 @@
       "url": "https://t.me/ai_machinelearning_big_data/11558",
       "publishedAt": "2026-12-12T07:56:35.000Z",
       "zh": {
-        "title": "✔️ Техдир Anthropic отдаст 20 миллионов акций компании детям",
-        "summary": "✔️ Техдир Anthropic отдаст 20 миллионов акций компании детям Сооснова…"
+        "title": "Anthropic CTO将2000万股公司股票捐赠给儿童慈善",
+        "summary": "Anthropic联合创始人兼CTO汤姆·布朗宣布捐赠近2000万股股票。"
       },
       "en": {
-        "title": "✔️ Техдир Anthropic отдаст 20 миллионов акций компании детям",
-        "summary": "✔️ Техдир Anthropic отдаст 20 миллионов акций компании детям Сооснователь и технический директор Anthropic Том Бра…"
+        "title": "Anthropic CTO to Donate 20 Million Company Shares to Children",
+        "summary": "Anthropic co-founder and CTO Tom Brown announced the donation of nearly 20 million shares."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "agent",
+      "tag": "model",
       "url": "https://news.ycombinator.com/item?id=50857431",
       "publishedAt": "2026-12-11T18:57:48Z",
       "zh": {
-        "title": "GPT-6.3 Astra",
-        "summary": "GPT-6.3 Astra"
+        "title": "OpenAI发布GPT-6.3 Astra旗舰模型",
+        "summary": "OpenAI推出用于处理最复杂工作负载的全新旗舰模型GPT-6.3 Astra。"
       },
       "en": {
-        "title": "GPT-6.3 Astra",
-        "summary": "GPT-6.3 Astra"
+        "title": "Introducing GPT-6.3 Astra",
+        "summary": "OpenAI introduces GPT-6.3 Astra as its new flagship model for the hardest workloads."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9y",
       "source": "Lobste.rs",
-      "tag": "tool",
+      "tag": "industry",
       "url": "https://research.google/pubs/why-agentic-coding-feels-more-draining-than-manual-coding/",
       "publishedAt": "2026-12-12T00:53:08.000Z",
       "zh": {
-        "title": "Why Agentic Coding Feels More Draining Than Manual Coding",
-        "summary": "Comments"
+        "title": "探讨为什么智能体编码比手动编码更让人感到疲惫",
+        "summary": "社区讨论分析了开发者在使用AI智能体编程时产生额外心智负担的原因。"
       },
       "en": {
         "title": "Why Agentic Coding Feels More Draining Than Manual Coding",
-        "summary": "Comments"
+        "summary": "Community discussions analyze why programming with AI agents creates mental fatigue."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "agent",
+      "tag": "tool",
       "url": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
       "publishedAt": "2026-12-11T23:52:35.000Z",
       "zh": {
-        "title": "Adding GraphQL support to Datasette, and assembling queries wit…",
-        "summary": "Adding GraphQL support to Datasette, and assembling queries with Data…"
+        "title": "Datasette新增GraphQL支持并集成智能体查询",
+        "summary": "通过datasette-graphql插件为Datasette增加GraphQL端点支持。"
       },
       "en": {
-        "title": "Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11)",
-        "summary": "Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11) The datasette-gra…"
+        "title": "Adding GraphQL Support to Datasette and Assembling Queries with Datasette Agent",
+        "summary": "The new plugin adds a GraphQL endpoint to run queries against SQL data in Datasette."
       }
     },
     {
@@ -99,57 +84,72 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "Introducing GPT‑6.3 Astra",
-        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hard…"
+        "title": "OpenAI正式推出全新旗舰模型GPT-6.3 Astra",
+        "summary": "OpenAI官方推出专为复杂困难任务设计的新一代旗舰模型。"
       },
       "en": {
-        "title": "Introducing GPT‑6.3 Astra",
-        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work."
+        "title": "Introducing GPT-6.3 Astra Flagship Model",
+        "summary": "OpenAI formally releases GPT-6.3 Astra as its new flagship model for demanding tasks."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "oss",
+      "tag": "agent",
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it hel…",
-        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to l…"
+        "title": "探讨多智能体群聊在何时能真正提供有效帮助",
+        "summary": "研究群聊、单兵作战、消息板和构件库等不同多智能体协作模式的有效性。"
       },
       "en": {
-        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
-        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?"
+        "title": "When Does It Help to Let a Swarm Talk?",
+        "summary": "Exploring swarms, solos, messageboards, and when multi-agent collaboration provides value."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Google AI",
-      "tag": "model",
+      "tag": "tool",
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "New updates to SynthID Detector",
-        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and…"
+        "title": "谷歌SynthID Detector更新并推出Verify AI API",
+        "summary": "谷歌更新SynthID检测器以检查C2PA内容凭证并发布API接口。"
       },
       "en": {
-        "title": "New updates to SynthID Detector",
-        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and launches the Verify AI API. See what's new."
+        "title": "New Updates to SynthID Detector and Verify AI API",
+        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and launches an API."
       }
     },
     {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
       "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yioxl3/thinkingmachinesinkling2minibase_hugging_face/",
-      "publishedAt": "2026-12-11T23:00:01.000Z",
+      "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
+      "publishedAt": "2026-12-11T04:21:45Z",
       "zh": {
-        "title": "thinkingmachines/Inkling-2-Mini-Base · Hugging Face",
-        "summary": "thinkingmachines/Inkling-2-Mini-Base · Hugging Face"
+        "title": "ACE Music V1 Flash实现本地极速音乐生成",
+        "summary": "基于语言模型和DiT架构，在本地以超实时流式生成整首歌曲。"
       },
       "en": {
-        "title": "thinkingmachines/Inkling-2-Mini-Base · Hugging Face",
-        "summary": "thinkingmachines/Inkling-2-Mini-Base · Hugging Face"
+        "title": "ACE Music V1 Flash: Text to Whole Songs on Your Computer",
+        "summary": "A 2B language model and DiT decoder that streams full songs faster than they play locally."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "model",
+      "url": "https://t.me/ai_machinelearning_big_data/11557",
+      "publishedAt": "2026-12-12T04:48:01.000Z",
+      "zh": {
+        "title": "OpenAI发布具备原生音视频处理能力的GPT-6.3 Astra",
+        "summary": "全新旗舰模型Astra支持直接处理音频和视频，面向复杂编程与分析任务。"
+      },
+      "en": {
+        "title": "Release of GPT-6.3 Astra with Native Audio and Video Processing",
+        "summary": "OpenAI unveils GPT-6.3 Astra for complex engineering tasks with native media processing."
       }
     }
   ]

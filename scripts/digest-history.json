@@ -33,7 +33,8 @@
     "https://news.ycombinator.com/item?id=50856761",
     "https://news.ycombinator.com/item?id=50855390",
     "https://news.ycombinator.com/item?id=50859326",
-    "https://research.google/pubs/why-agentic-coding-feels-more-draining-than-manual-coding/"
+    "https://research.google/pubs/why-agentic-coding-feels-more-draining-than-manual-coding/",
+    "https://arxiv.org/abs/2509.24372"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -69,6 +70,7 @@
     "msnightmare-security-researcher-passing",
     "claude-drm-refusal-agent-sandboxing",
     "gpt-63-astra-cost-efficiency-breakdown",
-    "why-agentic-coding-feels-draining"
+    "why-agentic-coding-feels-draining",
+    "evolution-strategies-llm-finetuning"
   ]
 }
