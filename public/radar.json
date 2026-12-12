@@ -1,35 +1,35 @@
 {
-  "updatedAt": "2026-12-11T22:02:06.820Z",
+  "updatedAt": "2026-12-12T00:01:52.742Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
       "tag": "model",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1yijkgk/introducing_gpt63_astra/",
-      "publishedAt": "2026-12-11T19:04:36.000Z",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yii4zv/ukisaiswiftqwen435ba3b_hugging_face/",
+      "publishedAt": "2026-12-11T18:05:53.000Z",
       "zh": {
-        "title": "OpenAI发布GPT-6.3 Astra",
-        "summary": "OpenAI推出了全新的旗舰级大语言模型GPT-6.3 Astra。"
+        "title": "Swift-Qwen4-35B-A3B模型发布",
+        "summary": "该模型大幅减少思考令牌，并在多项基准测试中超越基础模型。"
       },
       "en": {
-        "title": "Introducing GPT-6.3 Astra",
-        "summary": "OpenAI has introduced GPT-6.3 Astra as its new flagship model."
+        "title": "Swift-Qwen4-35B-A3B Model Released",
+        "summary": "This model reduces thinking tokens significantly while outperforming the base model across key benchmarks."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "oss",
-      "url": "https://github.com/51bodila/all-uncensored-ai",
-      "publishedAt": "2026-12-10T16:25:28Z",
+      "tag": "tool",
+      "url": "https://github.com/CustodianSpire/Lossless-Scaling-2026",
+      "publishedAt": "2026-12-11T09:21:52Z",
       "zh": {
-        "title": "all-uncensored-ai项目：本地部署无审查大模型",
-        "summary": "通过单条命令即可在本地设备上自动检测、安装并配置开源无审查AI模型。"
+        "title": "Lossless-Scaling-2026发布",
+        "summary": "支持多种格式与算法的跨平台图像视频无损缩放应用程序。"
       },
       "en": {
-        "title": "all-uncensored-ai: Run Uncensored AI Locally via CLI",
-        "summary": "A single command checks your device and sets up top-ranked uncensored AI models locally in Ollama."
+        "title": "Lossless-Scaling-2026 Tool Released",
+        "summary": "A versatile cross-platform application for resizing images and videos without quality loss."
       }
     },
     {
@@ -39,27 +39,27 @@
       "url": "https://t.me/ai_machinelearning_big_data/11556",
       "publishedAt": "2026-12-11T15:01:04.000Z",
       "zh": {
-        "title": "Ideogram发布4.6 Dev图像生成模型",
-        "summary": "Ideogram推出93亿参数的图像模型，专注局部精准编辑与复杂文字排版。"
+        "title": "Ideogram推出4.6 Dev模型",
+        "summary": "具备93亿参数的图像生成模型，支持局部精确编辑与复杂排版。"
       },
       "en": {
-        "title": "Ideogram Releases 4.6 Dev Image Generation Model",
-        "summary": "Ideogram 4.6 Dev is a 9.3B parameter image generator focused on step-by-step editing and typography."
+        "title": "Ideogram Releases 4.6 Dev Model",
+        "summary": "A 9.3-billion parameter image generation model focusing on step-by-step editing and complex typography."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50852005",
-      "publishedAt": "2026-12-11T12:28:05Z",
+      "tag": "model",
+      "url": "https://news.ycombinator.com/item?id=50857431",
+      "publishedAt": "2026-12-11T18:57:48Z",
       "zh": {
-        "title": "讨论：Dario Amodei与TRACE法案对开源大模型的影响",
-        "summary": "社区正密切关注有关TRACE法案可能对开源大模型生态带来的潜在冲击。"
+        "title": "GPT-6.3 Astra讨论",
+        "summary": "社区对GPT-6.3 Astra模型的发布与相关应用展开讨论。"
       },
       "en": {
-        "title": "Discussion on Dario Amodei and the TRACE Act Impact",
-        "summary": "Developers discuss the implications of the TRACE Act and its potential threat to open-source LLMs."
+        "title": "Discussion on GPT-6.3 Astra",
+        "summary": "Community discussions following the introduction of the GPT-6.3 Astra model."
       }
     },
     {
@@ -69,12 +69,12 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI正式推出GPT-6.3 Astra旗舰模型",
-        "summary": "OpenAI发布旨在处理复杂核心任务的全新旗舰模型GPT-6.3 Astra。"
+        "title": "OpenAI发布GPT-6.3 Astra",
+        "summary": "OpenAI推出用于处理高难度复杂任务的全新旗舰模型。"
       },
       "en": {
-        "title": "OpenAI Introduces GPT-6.3 Astra Flagship Model",
-        "summary": "OpenAI is rolling out GPT-6.3 Astra, designed to tackle your hardest work with enhanced capabilities."
+        "title": "OpenAI Introduces GPT-6.3 Astra",
+        "summary": "OpenAI introduces its new flagship model designed for handling the most challenging workloads."
       }
     },
     {
@@ -84,27 +84,27 @@
       "url": "https://cryptography-letter.ai/",
       "publishedAt": "2026-12-11T17:05:35.000Z",
       "zh": {
-        "title": "密码学研究人员联合发布声明",
-        "summary": "密码学领域的专业研究人员近期公开发表了一项行业声明。"
+        "title": "密码学研究员联合声明",
+        "summary": "密码学研究领域专家发布了一项关于安全与研究的正式声明。"
       },
       "en": {
         "title": "A Statement from Cryptography Researchers",
-        "summary": "Cryptography researchers have released a joint statement regarding ongoing industry developments."
+        "summary": "Cryptography researchers have released a formal statement addressing ongoing industry concerns."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "tool",
+      "tag": "oss",
       "url": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
       "publishedAt": "2026-12-11T08:30:19.000Z",
       "zh": {
-        "title": "orjson库曝出未修复的关键安全漏洞",
-        "summary": "安全团队在Python/C JSON解析库orjson中发现未修复漏洞，且维护者暂未发布补丁。"
+        "title": "orjson库存在未修复漏洞",
+        "summary": "安全团队发现orjson解析库存在关键漏洞且维护者暂未发布修复版本。"
       },
       "en": {
-        "title": "Unpatched Critical Vulnerabilities Discovered in orjson",
-        "summary": "Trail of Bits found critical unpatched vulnerabilities in the orjson JSON parsing library."
+        "title": "Unpatched Critical Vulnerabilities in orjson",
+        "summary": "Trail of Bits discovered critical unpatched vulnerabilities in the orjson Python/C JSON parsing library."
       }
     },
     {
@@ -114,12 +114,12 @@
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "探究多智能体协作中对话机制的有效性",
-        "summary": "研究探讨了在智能体群组、独处及各类交互架构下通信何时能带来实际提升。"
+        "title": "多智能体协作与通信探讨",
+        "summary": "探讨在不同架构下允许智能体之间进行对话的有效应用场景。"
       },
       "en": {
-        "title": "When Does It Help to Let an Agent Swarm Talk?",
-        "summary": "An analysis explores the effectiveness and ideal conditions for communication within multi-agent swarms."
+        "title": "Exploring Multi-Agent Swarm Communication",
+        "summary": "An analysis of when allowing a swarm of agents to communicate actually improves performance."
       }
     },
     {
@@ -129,27 +129,27 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌SynthID Detector迎来功能更新",
-        "summary": "谷歌更新SynthID检测器以支持C2PA凭证，并正式推出Verify AI API。"
+        "title": "Google更新SynthID检测器",
+        "summary": "谷歌更新SynthID检测器以支持C2PA凭证并推出Verify AI API。"
       },
       "en": {
-        "title": "Google Updates SynthID Detector and Launches Verify AI API",
-        "summary": "Google's updated SynthID Detector now checks C2PA Content Credentials alongside a new verification API."
+        "title": "Google Updates SynthID Detector",
+        "summary": "Google updates SynthID to support C2PA Content Credentials and launches the new Verify AI API."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
       "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yii4zv/ukisaiswiftqwen435ba3b_hugging_face/",
-      "publishedAt": "2026-12-11T18:05:53.000Z",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yiikme/swiftqwen435ba3b_looks_pretty_legit_scores_better/",
+      "publishedAt": "2026-12-11T18:23:19.000Z",
       "zh": {
-        "title": "Hugging Face开源Swift-Qwen4-35B-A3B模型",
-        "summary": "社区开发者在Hugging Face平台上分享了Swift-Qwen4-35B-A3B模型权重。"
+        "title": "Swift-Qwen4-35B-A3B基准测试表现",
+        "summary": "该模型以一半的令牌开销在Terminal-Bench和LiveCodeBench等测试中取得优势。"
       },
       "en": {
-        "title": "ukisai/Swift-Qwen4-35B-A3B Available on Hugging Face",
-        "summary": "A new Qwen variant model, Swift-Qwen4-35B-A3B, has been published on Hugging Face by the community."
+        "title": "Swift-Qwen4-35B-A3B Benchmark Performance",
+        "summary": "It scores higher than the base model across multiple benchmarks while using half the tokens."
       }
     }
   ]
