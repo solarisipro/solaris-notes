@@ -1,35 +1,20 @@
 {
-  "updatedAt": "2026-12-12T00:01:52.742Z",
-  "sourcesCount": 9,
+  "updatedAt": "2026-12-12T02:02:30.393Z",
+  "sourcesCount": 8,
   "items": [
-    {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yii4zv/ukisaiswiftqwen435ba3b_hugging_face/",
-      "publishedAt": "2026-12-11T18:05:53.000Z",
-      "zh": {
-        "title": "Swift-Qwen4-35B-A3B模型发布",
-        "summary": "该模型大幅减少思考令牌，并在多项基准测试中超越基础模型。"
-      },
-      "en": {
-        "title": "Swift-Qwen4-35B-A3B Model Released",
-        "summary": "This model reduces thinking tokens significantly while outperforming the base model across key benchmarks."
-      }
-    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
       "tag": "tool",
-      "url": "https://github.com/CustodianSpire/Lossless-Scaling-2026",
-      "publishedAt": "2026-12-11T09:21:52Z",
+      "url": "https://github.com/MeshInfiltratorGuide/Lossless-Scaling-Desktop",
+      "publishedAt": "2026-12-12T01:20:05Z",
       "zh": {
-        "title": "Lossless-Scaling-2026发布",
-        "summary": "支持多种格式与算法的跨平台图像视频无损缩放应用程序。"
+        "title": "Lossless-Scaling-Desktop 无损缩放工具",
+        "summary": "提供多格式图像与视频无损缩放算法，确保跨平台高清分辨率。"
       },
       "en": {
-        "title": "Lossless-Scaling-2026 Tool Released",
-        "summary": "A versatile cross-platform application for resizing images and videos without quality loss."
+        "title": "Lossless-Scaling-Desktop for Lossless Image and Video Resizing",
+        "summary": "A versatile application for resizing images and videos without quality loss across platforms."
       }
     },
     {
@@ -39,12 +24,12 @@
       "url": "https://t.me/ai_machinelearning_big_data/11556",
       "publishedAt": "2026-12-11T15:01:04.000Z",
       "zh": {
-        "title": "Ideogram推出4.6 Dev模型",
-        "summary": "具备93亿参数的图像生成模型，支持局部精确编辑与复杂排版。"
+        "title": "Ideogram 4.6 Dev 图像生成模型发布",
+        "summary": "推出 93 亿参数图像生成模型，专注局部点状编辑与复杂排版文字生成。"
       },
       "en": {
-        "title": "Ideogram Releases 4.6 Dev Model",
-        "summary": "A 9.3-billion parameter image generation model focusing on step-by-step editing and complex typography."
+        "title": "Ideogram Releases 4.6 Dev Image Generation Model",
+        "summary": "A 9.3B parameter image generator focused on step-by-step editing and typography."
       }
     },
     {
@@ -54,12 +39,42 @@
       "url": "https://news.ycombinator.com/item?id=50857431",
       "publishedAt": "2026-12-11T18:57:48Z",
       "zh": {
-        "title": "GPT-6.3 Astra讨论",
-        "summary": "社区对GPT-6.3 Astra模型的发布与相关应用展开讨论。"
+        "title": "GPT-6.3 Astra 模型动态",
+        "summary": "OpenAI 推出全新旗舰模型 GPT-6.3 Astra，旨在处理复杂高难度工作。"
       },
       "en": {
-        "title": "Discussion on GPT-6.3 Astra",
-        "summary": "Community discussions following the introduction of the GPT-6.3 Astra model."
+        "title": "GPT-6.3 Astra Model Announced",
+        "summary": "A new flagship model designed for handling the most demanding tasks."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9y",
+      "source": "Lobste.rs",
+      "tag": "industry",
+      "url": "https://research.google/pubs/why-agentic-coding-feels-more-draining-than-manual-coding/",
+      "publishedAt": "2026-12-12T00:53:08.000Z",
+      "zh": {
+        "title": "为什么智能体编程比手动编程更累",
+        "summary": "探讨智能体编码工作流给开发者带来的额外心理与认知负担。"
+      },
+      "en": {
+        "title": "Why Agentic Coding Feels More Draining Than Manual Coding",
+        "summary": "An analysis discussing why managing AI coding agents can feel more mentally fatiguing than writing code manually."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
+      "publishedAt": "2026-12-11T23:52:35.000Z",
+      "zh": {
+        "title": "Datasette 增加 GraphQL 支持",
+        "summary": "通过 datasette-graphql 插件支持对 SQL 数据运行 GraphQL 查询。"
+      },
+      "en": {
+        "title": "Adding GraphQL Support and Datasette Agent",
+        "summary": "The datasette-graphql plugin enables querying SQL data via GraphQL endpoints in Datasette."
       }
     },
     {
@@ -69,42 +84,12 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI发布GPT-6.3 Astra",
-        "summary": "OpenAI推出用于处理高难度复杂任务的全新旗舰模型。"
+        "title": "OpenAI 推出 GPT-6.3 Astra 旗舰模型",
+        "summary": "官方发布全新旗舰大模型 GPT-6.3 Astra，面向最复杂的工作负载。"
       },
       "en": {
-        "title": "OpenAI Introduces GPT-6.3 Astra",
-        "summary": "OpenAI introduces its new flagship model designed for handling the most challenging workloads."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9j",
-      "source": "Lobste.rs",
-      "tag": "industry",
-      "url": "https://cryptography-letter.ai/",
-      "publishedAt": "2026-12-11T17:05:35.000Z",
-      "zh": {
-        "title": "密码学研究员联合声明",
-        "summary": "密码学研究领域专家发布了一项关于安全与研究的正式声明。"
-      },
-      "en": {
-        "title": "A Statement from Cryptography Researchers",
-        "summary": "Cryptography researchers have released a formal statement addressing ongoing industry concerns."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9z",
-      "source": "SimonW",
-      "tag": "oss",
-      "url": "https://simonwillison.net/2026/Dec/11/unpatched-critical-vulnerabilities-in-orjson/",
-      "publishedAt": "2026-12-11T08:30:19.000Z",
-      "zh": {
-        "title": "orjson库存在未修复漏洞",
-        "summary": "安全团队发现orjson解析库存在关键漏洞且维护者暂未发布修复版本。"
-      },
-      "en": {
-        "title": "Unpatched Critical Vulnerabilities in orjson",
-        "summary": "Trail of Bits discovered critical unpatched vulnerabilities in the orjson Python/C JSON parsing library."
+        "title": "Introducing GPT-6.3 Astra Flagship Model",
+        "summary": "OpenAI introduces its new flagship model designed for your hardest enterprise and developer work."
       }
     },
     {
@@ -114,12 +99,12 @@
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "多智能体协作与通信探讨",
-        "summary": "探讨在不同架构下允许智能体之间进行对话的有效应用场景。"
+        "title": "多智能体协作架构与群聊机制探讨",
+        "summary": "分析不同智能体集群与通信架构在协作任务中的实际效益与应用场景。"
       },
       "en": {
-        "title": "Exploring Multi-Agent Swarm Communication",
-        "summary": "An analysis of when allowing a swarm of agents to communicate actually improves performance."
+        "title": "When Does It Help to Let an AI Swarm Talk?",
+        "summary": "An exploration of swarms, solos, and messageboards to determine when multi-agent communication is beneficial."
       }
     },
     {
@@ -129,27 +114,42 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "Google更新SynthID检测器",
-        "summary": "谷歌更新SynthID检测器以支持C2PA凭证并推出Verify AI API。"
+        "title": "Google SynthID Detector 更新",
+        "summary": "更新 SynthID 检测器以检查 C2PA 内容凭证并推出 Verify AI API。"
       },
       "en": {
-        "title": "Google Updates SynthID Detector",
-        "summary": "Google updates SynthID to support C2PA Content Credentials and launches the new Verify AI API."
+        "title": "Google Updates SynthID Detector and Launches Verify AI API",
+        "summary": "Google updates SynthID to check C2PA Content Credentials and releases a new verification API."
       }
     },
     {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yiikme/swiftqwen435ba3b_looks_pretty_legit_scores_better/",
-      "publishedAt": "2026-12-11T18:23:19.000Z",
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "tool",
+      "url": "https://github.com/CustodianSpire/Lossless-Scaling-2026",
+      "publishedAt": "2026-12-11T09:21:52Z",
       "zh": {
-        "title": "Swift-Qwen4-35B-A3B基准测试表现",
-        "summary": "该模型以一半的令牌开销在Terminal-Bench和LiveCodeBench等测试中取得优势。"
+        "title": "Lossless-Scaling-2026 跨平台无损缩放",
+        "summary": "更新的无损缩放工具支持多种算法，保障各分辨率下的图像清晰度。"
       },
       "en": {
-        "title": "Swift-Qwen4-35B-A3B Benchmark Performance",
-        "summary": "It scores higher than the base model across multiple benchmarks while using half the tokens."
+        "title": "Lossless-Scaling-2026 for Cross-Platform Resizing",
+        "summary": "A versatile application for scaling images and videos across platforms while preserving clarity."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "oss",
+      "url": "https://t.me/githubtrending/16097",
+      "publishedAt": "2026-12-11T12:00:04.000Z",
+      "zh": {
+        "title": "Khazix Skills AI 助手指令集开源",
+        "summary": "包含七组开源指令集，帮助兼容的 AI 助手更好地完成编码和开发任务。"
+      },
+      "en": {
+        "title": "Khazix Skills Open-Source AI Assistant Instruction Sets",
+        "summary": "A collection of open-source instruction sets designed to improve compatible AI coding assistants."
       }
     }
   ]
