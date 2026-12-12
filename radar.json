@@ -1,0 +1,156 @@
+{
+  "updatedAt": "2026-12-12T18:15:36.903Z",
+  "sourcesCount": 9,
+  "items": [
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "oss",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yj5kkb/yeah_baby_i_am_so_bad_i_download_open_weights_ai/",
+      "publishedAt": "2026-12-12T14:53:49.000Z",
+      "zh": {
+        "title": "开源模型下载热潮持续升温",
+        "summary": "开发者积极下载并本地部署开源权重AI模型以掌控数据和隐私。"
+      },
+      "en": {
+        "title": "The Surge of Downloading Open Weights AI Models",
+        "summary": "Developers actively download and deploy open weights AI models locally for data control."
+      }
+    },
+    {
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "oss",
+      "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
+      "publishedAt": "2026-12-11T04:21:45Z",
+      "zh": {
+        "title": "ACE-Music V1 Flash本地实时生成全曲",
+        "summary": "支持MLX、PyTorch与C++，可在本地极速流式生成完整歌曲。"
+      },
+      "en": {
+        "title": "ACE-Music V1 Flash Streams Full Songs Locally",
+        "summary": "Generates and streams full songs locally faster than playback using MLX, PyTorch, and C++."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "tool",
+      "url": "https://t.me/githubtrending/16100",
+      "publishedAt": "2026-12-12T13:30:09.000Z",
+      "zh": {
+        "title": "HentaiPark成人内容聚合应用发布",
+        "summary": "基于TypeScript开发，整合第三方漫画、视频与游戏的聚合检索工具。"
+      },
+      "en": {
+        "title": "HentaiPark Adult Content Aggregation App Released",
+        "summary": "A TypeScript-based app aggregating comics, videos, and games from third-party sites."
+      }
+    },
+    {
+      "id": "hn-aHR0cHM6Ly9u",
+      "source": "HN",
+      "tag": "industry",
+      "url": "https://news.ycombinator.com/item?id=50863065",
+      "publishedAt": "2026-12-12T06:09:21Z",
+      "zh": {
+        "title": "AI搜索偷运现象引发研究质疑",
+        "summary": "分析指出部分AI系统会操控研究过程来证明其预设观点。"
+      },
+      "en": {
+        "title": "Search Smuggling Exposes AI Research Manipulation",
+        "summary": "Reports reveal how AI systems can rig their research outcomes to prove pre-set points."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9h",
+      "source": "Lobste.rs",
+      "tag": "model",
+      "url": "https://arxiv.org/abs/2509.24372",
+      "publishedAt": "2026-12-12T00:40:38.000Z",
+      "zh": {
+        "title": "大规模进化策略拓展大模型微调",
+        "summary": "探讨超越传统强化学习的大规模大语言模型进化策略微调方法。"
+      },
+      "en": {
+        "title": "Evolution Strategies at Scale for LLM Fine-Tuning",
+        "summary": "Exploring large-scale evolution strategies for fine-tuning LLMs beyond reinforcement learning."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
+      "publishedAt": "2026-12-11T23:52:35.000Z",
+      "zh": {
+        "title": "Datasette新增GraphQL及Agent支持",
+        "summary": "通过插件为Datasette增加GraphQL端点并支持AI智能体查询。"
+      },
+      "en": {
+        "title": "Adding GraphQL and Agent Support to Datasette",
+        "summary": "The new plugin adds a GraphQL endpoint and agent query capabilities to Datasette."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9v",
+      "source": "OpenAI",
+      "tag": "model",
+      "url": "https://openai.com/index/introducing-gpt-6-3-astra",
+      "publishedAt": "2026-12-11T19:00:00.000Z",
+      "zh": {
+        "title": "OpenAI发布全新旗舰模型GPT-6.3 Astra",
+        "summary": "OpenAI推出旨在应对高难度工作任务的全新旗舰AI模型。"
+      },
+      "en": {
+        "title": "OpenAI Introduces Flagship GPT-6.3 Astra Model",
+        "summary": "OpenAI launches GPT-6.3 Astra as its new flagship model for complex work tasks."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9o",
+      "source": "HuggingFace",
+      "tag": "agent",
+      "url": "https://huggingface.co/blog/training-swarms-part-2",
+      "publishedAt": "2026-12-11T00:00:00.000Z",
+      "zh": {
+        "title": "多智能体蜂群通信协作机制探讨",
+        "summary": "研究分析了在何种场景下允许智能体蜂群互相交流能够真正提供帮助。"
+      },
+      "en": {
+        "title": "Analyzing Communication in Multi-Agent Swarms",
+        "summary": "Explores the specific scenarios where allowing agent swarms to communicate is beneficial."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9i",
+      "source": "Google AI",
+      "tag": "tool",
+      "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
+      "publishedAt": "2026-12-10T17:00:00.000Z",
+      "zh": {
+        "title": "谷歌SynthID Detector迎来了重大更新",
+        "summary": "谷歌更新SynthID检测器以支持C2PA凭证并推出Verify AI API。"
+      },
+      "en": {
+        "title": "Google Updates SynthID Detector and Launches API",
+        "summary": "Google updates SynthID to check C2PA credentials and launches the Verify AI API."
+      }
+    },
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "oss",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yj4pya/cloudflareclef2/",
+      "publishedAt": "2026-12-12T14:12:38.000Z",
+      "zh": {
+        "title": "Cloudflare开源clef-2项目",
+        "summary": "Cloudflare发布了clef-2开源代码库供开发者研究使用。"
+      },
+      "en": {
+        "title": "Cloudflare Open Sources the Clef-2 Project",
+        "summary": "Cloudflare releases the clef-2 repository for developer adoption and research."
+      }
+    }
+  ]
+}
