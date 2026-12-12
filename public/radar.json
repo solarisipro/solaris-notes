@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-12T06:02:19.692Z",
+  "updatedAt": "2026-12-12T08:02:17.770Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/ClaudeAI/comments/1yit6at/astra_62_vs_fable_52_phone_use/",
-      "publishedAt": "2026-12-12T02:34:04.000Z",
+      "tag": "oss",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yin14v/openface_the_permanent_archive_for_opensource_ai/",
+      "publishedAt": "2026-12-11T21:32:02.000Z",
       "zh": {
-        "title": "Astra 6.2 与 Fable 5.2 手机端画图表现测试",
-        "summary": "测试表明两款模型在处理自由画图任务时展现出不同的策略与工具调用偏好。"
+        "title": "OpenFace：开源人工智能永久档案馆上线",
+        "summary": "OpenFace 旨在为开源人工智能领域提供一个持久的数字资产归档与存储库。"
       },
       "en": {
-        "title": "Astra 6.2 vs Fable 5.2 Phone Use Test",
-        "summary": "Tests show different strategies and tool-calling behaviors when models attempt freeform drawing tasks."
+        "title": "OpenFace: The Permanent Archive for Open-Source AI",
+        "summary": "OpenFace launches as a dedicated permanent repository and archive for open-source artificial intelligence assets."
       }
     },
     {
@@ -24,27 +24,27 @@
       "url": "https://github.com/MeshInfiltratorGuide/Lossless-Scaling-Desktop",
       "publishedAt": "2026-12-12T01:20:05Z",
       "zh": {
-        "title": "Lossless Scaling 桌面端无损缩放工具",
-        "summary": "该工具支持多种格式与算法，可在各平台实现图像与视频的无损高清缩放。"
+        "title": "Lossless Scaling Desktop：无损图像与视频缩放工具",
+        "summary": "该工具支持多种格式与算法，确保跨平台在任意分辨率下的清晰无损缩放。"
       },
       "en": {
-        "title": "Lossless Scaling Desktop App Released",
-        "summary": "A versatile application for resizing images and videos without quality loss across multiple platforms."
+        "title": "Lossless Scaling Desktop for Resolution-Independent Quality",
+        "summary": "A versatile application for resizing images and videos across formats without losing visual clarity at any resolution."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "model",
-      "url": "https://t.me/ai_machinelearning_big_data/11557",
-      "publishedAt": "2026-12-12T04:48:01.000Z",
+      "tag": "industry",
+      "url": "https://t.me/ai_machinelearning_big_data/11558",
+      "publishedAt": "2026-12-12T07:56:35.000Z",
       "zh": {
-        "title": "OpenAI 发布 GPT-6.3 Astra 旗舰模型",
-        "summary": "该模型支持原生音视频处理，专为编程、工程与数据分析等复杂任务设计。"
+        "title": "Anthropic CTO 宣布捐赠 2000 万股公司股票",
+        "summary": "Anthropic 联合创始人兼技术总监汤姆·布朗与其妻子决定将大量公司股票捐赠出去。"
       },
       "en": {
-        "title": "OpenAI Releases GPT-6.3 Astra Flagship Model",
-        "summary": "The new flagship model supports native audio and video processing for complex engineering and analysis tasks."
+        "title": "Anthropic CTO Tom Brown to Donate 20 Million Company Shares",
+        "summary": "Anthropic co-founder and CTO Tom Brown and his wife have announced plans to donate nearly 20 million shares."
       }
     },
     {
@@ -54,42 +54,42 @@
       "url": "https://news.ycombinator.com/item?id=50857431",
       "publishedAt": "2026-12-11T18:57:48Z",
       "zh": {
-        "title": "GPT-6.3 Astra 模型发布讨论",
-        "summary": "社区围绕 OpenAI 最新旗舰模型的架构与性能展开广泛讨论。"
+        "title": "OpenAI 发布全新旗舰模型 GPT-6.3 Astra",
+        "summary": "GPT-6.3 Astra 作为 OpenAI 的最新旗舰大模型正式亮相，旨在应对复杂工作挑战。"
       },
       "en": {
-        "title": "Discussion on GPT-6.3 Astra Model",
-        "summary": "Community discussions focus on the capabilities and architecture of OpenAI's new flagship model."
+        "title": "Introducing GPT-6.3 Astra as a New Flagship Model",
+        "summary": "OpenAI introduces GPT-6.3 Astra, establishing a new flagship model designed for tackling the hardest workloads."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9y",
       "source": "Lobste.rs",
-      "tag": "industry",
+      "tag": "agent",
       "url": "https://research.google/pubs/why-agentic-coding-feels-more-draining-than-manual-coding/",
       "publishedAt": "2026-12-12T00:53:08.000Z",
       "zh": {
-        "title": "为什么 Agent 编码比手动编码更累",
-        "summary": "探讨了开发者在使用 AI 智能体辅助编程时面临的新型认知负担与管理成本。"
+        "title": "探讨：为什么智能体编程比手动编码更累人？",
+        "summary": "文章和社区讨论深入分析了开发者在使用智能体编程时感到身心疲惫的原因。"
       },
       "en": {
         "title": "Why Agentic Coding Feels More Draining Than Manual Coding",
-        "summary": "An exploration of the new cognitive burdens and management overhead developers face with agentic coding."
+        "summary": "A community discussion explores the psychological and cognitive friction developers face when using agentic coding tools."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "oss",
+      "tag": "tool",
       "url": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
       "publishedAt": "2026-12-11T23:52:35.000Z",
       "zh": {
         "title": "Datasette 增加 GraphQL 支持与智能体查询",
-        "summary": "新插件允许用户直接对 SQL 数据运行 GraphQL 查询，并通过 Datasette Agent 组装查询。"
+        "summary": "datasette-graphql 插件为 Datasette 引入了 GraphQL 端点，并配合智能体构建 SQL 查询。"
       },
       "en": {
-        "title": "Adding GraphQL Support and Datasette Agent",
-        "summary": "New plugin adds a GraphQL endpoint to Datasette to run queries against SQL data using AI agents."
+        "title": "Adding GraphQL Support to Datasette and Datasette Agent",
+        "summary": "The new datasette-graphql plugin enables GraphQL endpoints and query assembly via Datasette Agent."
       }
     },
     {
@@ -99,12 +99,12 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI 推出 GPT-6.3 Astra 旗舰大模型",
-        "summary": "OpenAI 官方正式推出用于处理高难度专业任务的新一代旗舰模型。"
+        "title": "OpenAI 推出 GPT-6.3 Astra 旗舰模型",
+        "summary": "官方正式发布 GPT-6.3 Astra，作为面向高难度核心任务的全新旗舰模型。"
       },
       "en": {
-        "title": "Introducing GPT-6.3 Astra by OpenAI",
-        "summary": "OpenAI introduces its new flagship model designed for the most demanding professional workflows."
+        "title": "OpenAI Releases GPT-6.3 Astra for Hardest Workloads",
+        "summary": "OpenAI rolls out GPT-6.3 Astra as its latest flagship model specifically built to handle demanding work tasks."
       }
     },
     {
@@ -114,12 +114,12 @@
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "多智能体协作与交流机制探究",
-        "summary": "分析了在不同架构和通信模式下，智能体群体协作对任务解决效率的影响。"
+        "title": "分析：多智能体协作网络在何时真正有效？",
+        "summary": "探讨了集群、单兵、消息板与工件系统在让智能体相互交流时所带来的实际效用。"
       },
       "en": {
-        "title": "Swarms, Solos, Messageboards, and Artifactory in Agent Comm",
-        "summary": "Examining when and how allowing multi-agent swarms to communicate improves problem-solving efficiency."
+        "title": "When Does It Help to Let an AI Swarm Talk?",
+        "summary": "An exploration into multi-agent swarms, messageboards, and when collaborative communication actually benefits AI workflows."
       }
     },
     {
@@ -129,27 +129,27 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "Google SynthID Detector 迎来更新",
-        "summary": "更新支持检查 C2PA 内容凭据并推出全新的 Verify AI API 接口。"
+        "title": "谷歌 SynthID 检测器更新并推出 Verify AI API",
+        "summary": "谷歌更新了 SynthID 检测器以支持 C2PA 内容凭据，并同步发布了 Verify AI API。"
       },
       "en": {
-        "title": "Google Updates SynthID Detector and API",
-        "summary": "Google updates SynthID Detector to support C2PA Content Credentials and launches the Verify AI API."
+        "title": "Google Updates SynthID Detector and Launches Verify AI API",
+        "summary": "Google updates its SynthID Detector to check C2PA Content Credentials while introducing the new Verify AI API."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "oss",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yin14v/openface_the_permanent_archive_for_opensource_ai/",
-      "publishedAt": "2026-12-11T21:32:02.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yiui63/dommymommy12b_gemma_4_12b_that_gives_orders/",
+      "publishedAt": "2026-12-12T03:47:10.000Z",
       "zh": {
-        "title": "OpenFace：开源 AI 的永久归档库",
-        "summary": "该项目旨在为开源人工智能生态系统提供长期且稳定的永久存储与归档支持。"
+        "title": "DommyMommy-12B：基于 Gemma 4 12B 的微调模型",
+        "summary": "这是一个无需重新训练的实验性微调模型，基于 Gemma 4 12B QAT 进行构建。"
       },
       "en": {
-        "title": "OpenFace: The Permanent Archive for Open-Source AI",
-        "summary": "A project dedicated to providing a permanent archive and repository for the open-source AI ecosystem."
+        "title": "DommyMommy-12B: Experimental Finetune Based on Gemma 4",
+        "summary": "DommyMommy-12B is introduced as an experimental training-free finetune derived from Gemma 4 12B QAT."
       }
     }
   ]
