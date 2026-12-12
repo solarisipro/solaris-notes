@@ -30,7 +30,8 @@
     "https://news.ycombinator.com/item?id=50857431",
     "https://openai.com/index/introducing-gpt-6-3-astra",
     "https://news.ycombinator.com/item?id=50850418",
-    "https://news.ycombinator.com/item?id=50856761"
+    "https://news.ycombinator.com/item?id=50856761",
+    "https://news.ycombinator.com/item?id=50855390"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -63,6 +64,7 @@
     "gpt-63-astra-community-breakdown",
     "introducing-gpt-6-3-astra",
     "openface-ai-model-archive",
-    "msnightmare-security-researcher-passing"
+    "msnightmare-security-researcher-passing",
+    "claude-drm-refusal-agent-sandboxing"
   ]
 }
