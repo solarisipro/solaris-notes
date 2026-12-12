@@ -1,35 +1,50 @@
 {
-  "updatedAt": "2026-12-12T12:01:57.350Z",
-  "sourcesCount": 8,
+  "updatedAt": "2026-12-12T14:02:07.646Z",
+  "sourcesCount": 9,
   "items": [
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "tool",
+      "url": "https://www.reddit.com/r/SideProject/comments/1yj4g0p/i_plow_driveways_in_wisconsin_and_got_tired_of/",
+      "publishedAt": "2026-12-12T13:59:30.000Z",
+      "zh": {
+        "title": "威斯康星州除雪工自建路线管理应用",
+        "summary": "威斯康星州除雪工因厌倦纸质笔记本，自研路线追踪与计费应用提升效率。"
+      },
+      "en": {
+        "title": "Wisconsin snowplow operator builds custom route management app",
+        "summary": "A small business owner in Wisconsin built a custom app to streamline driveway routes and billing."
+      }
+    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "tool",
-      "url": "https://github.com/MeshInfiltratorGuide/Lossless-Scaling-Desktop",
-      "publishedAt": "2026-12-12T01:20:05Z",
+      "tag": "oss",
+      "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
+      "publishedAt": "2026-12-11T04:21:45Z",
       "zh": {
-        "title": "Lossless Scaling桌面端实现无损图像和视频缩放",
-        "summary": "提供多格式与多算法支持，确保跨平台高分辨率下的清晰度。"
+        "title": "ACE-Music V1 Flash 开源文本生成整首歌曲",
+        "summary": "支持在本地运行的文本生成音乐模型，流式传输速度超越实时播放。"
       },
       "en": {
-        "title": "Lossless Scaling Desktop for Resizing Images and Videos Without Quality Loss",
-        "summary": "A versatile application for resizing media across platforms while maintaining clarity."
+        "title": "ACE-Music V1 Flash enables local text-to-song generation",
+        "summary": "An open-source music generation model streams whole songs faster than playback on local hardware."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "industry",
-      "url": "https://t.me/ai_machinelearning_big_data/11558",
-      "publishedAt": "2026-12-12T07:56:35.000Z",
+      "tag": "tool",
+      "url": "https://t.me/githubtrending/16100",
+      "publishedAt": "2026-12-12T13:30:09.000Z",
       "zh": {
-        "title": "Anthropic CTO将2000万股公司股票捐赠给儿童慈善",
-        "summary": "Anthropic联合创始人兼CTO汤姆·布朗宣布捐赠近2000万股股票。"
+        "title": "HentaiPark 聚合多源成人内容应用",
+        "summary": "整合多方漫画、视频与游戏的TypeScript成人内容聚合及检索应用。"
       },
       "en": {
-        "title": "Anthropic CTO to Donate 20 Million Company Shares to Children",
-        "summary": "Anthropic co-founder and CTO Tom Brown announced the donation of nearly 20 million shares."
+        "title": "HentaiPark aggregates multi-source adult content",
+        "summary": "A TypeScript adult content app aggregates and searches media across third-party sites."
       }
     },
     {
@@ -39,12 +54,12 @@
       "url": "https://news.ycombinator.com/item?id=50857431",
       "publishedAt": "2026-12-11T18:57:48Z",
       "zh": {
-        "title": "OpenAI发布GPT-6.3 Astra旗舰模型",
-        "summary": "OpenAI推出用于处理最复杂工作负载的全新旗舰模型GPT-6.3 Astra。"
+        "title": "OpenAI 发布 GPT-6.3 Astra 模型",
+        "summary": "OpenAI 推出的全新旗舰模型 GPT-6.3 Astra 面向高难度复杂工作。"
       },
       "en": {
-        "title": "Introducing GPT-6.3 Astra",
-        "summary": "OpenAI introduces GPT-6.3 Astra as its new flagship model for the hardest workloads."
+        "title": "OpenAI introduces GPT-6.3 Astra flagship model",
+        "summary": "OpenAI announced GPT-6.3 Astra as its new flagship model designed for complex workloads."
       }
     },
     {
@@ -54,12 +69,12 @@
       "url": "https://research.google/pubs/why-agentic-coding-feels-more-draining-than-manual-coding/",
       "publishedAt": "2026-12-12T00:53:08.000Z",
       "zh": {
-        "title": "探讨为什么智能体编码比手动编码更让人感到疲惫",
-        "summary": "社区讨论分析了开发者在使用AI智能体编程时产生额外心智负担的原因。"
+        "title": "探讨为什么代理式编码比手写代码更累",
+        "summary": "社区讨论分析了开发者在面对代理式AI编码时产生疲劳感的原因。"
       },
       "en": {
-        "title": "Why Agentic Coding Feels More Draining Than Manual Coding",
-        "summary": "Community discussions analyze why programming with AI agents creates mental fatigue."
+        "title": "Exploring why agentic coding feels more draining than manual coding",
+        "summary": "Developers discuss the mental fatigue and unique challenges introduced by agentic coding workflows."
       }
     },
     {
@@ -69,12 +84,12 @@
       "url": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
       "publishedAt": "2026-12-11T23:52:35.000Z",
       "zh": {
-        "title": "Datasette新增GraphQL支持并集成智能体查询",
-        "summary": "通过datasette-graphql插件为Datasette增加GraphQL端点支持。"
+        "title": "Datasette 增加 GraphQL 支持与代理查询",
+        "summary": "datasette-graphql 插件为 Datasette 添加端点并支持代理查询。"
       },
       "en": {
-        "title": "Adding GraphQL Support to Datasette and Assembling Queries with Datasette Agent",
-        "summary": "The new plugin adds a GraphQL endpoint to run queries against SQL data in Datasette."
+        "title": "Datasette gains GraphQL support and agentic querying",
+        "summary": "The datasette-graphql plugin adds GraphQL endpoints and query building capabilities to Datasette."
       }
     },
     {
@@ -84,12 +99,12 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI正式推出全新旗舰模型GPT-6.3 Astra",
-        "summary": "OpenAI官方推出专为复杂困难任务设计的新一代旗舰模型。"
+        "title": "OpenAI 推出全新旗舰模型 GPT-6.3 Astra",
+        "summary": "OpenAI 官方正式推出用于处理复杂任务的全新旗舰模型 GPT-6.3 Astra。"
       },
       "en": {
-        "title": "Introducing GPT-6.3 Astra Flagship Model",
-        "summary": "OpenAI formally releases GPT-6.3 Astra as its new flagship model for demanding tasks."
+        "title": "OpenAI launches GPT-6.3 Astra for complex workloads",
+        "summary": "OpenAI introduced GPT-6.3 Astra as its new flagship model built for the most difficult work."
       }
     },
     {
@@ -99,12 +114,12 @@
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "探讨多智能体群聊在何时能真正提供有效帮助",
-        "summary": "研究群聊、单兵作战、消息板和构件库等不同多智能体协作模式的有效性。"
+        "title": "探讨智能体群体协作与通信机制的有效性",
+        "summary": "研究不同群体通信机制在多智能体协作与艺术工件生成中的帮助场景。"
       },
       "en": {
-        "title": "When Does It Help to Let a Swarm Talk?",
-        "summary": "Exploring swarms, solos, messageboards, and when multi-agent collaboration provides value."
+        "title": "When does it help to let an AI swarm talk?",
+        "summary": "An analysis explores the effectiveness and collaboration benefits of swarms and messaging in AI."
       }
     },
     {
@@ -114,42 +129,27 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌SynthID Detector更新并推出Verify AI API",
-        "summary": "谷歌更新SynthID检测器以检查C2PA内容凭证并发布API接口。"
+        "title": "谷歌 SynthID 检测器更新并推出 API",
+        "summary": "谷歌更新 SynthID 检测器以支持 C2PA 凭证，并正式推出验证 AI 的 API。"
       },
       "en": {
-        "title": "New Updates to SynthID Detector and Verify AI API",
-        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and launches an API."
+        "title": "Google updates SynthID Detector and launches Verify AI API",
+        "summary": "Google updated its SynthID Detector to check C2PA credentials and launched the Verify AI API."
       }
     },
     {
-      "id": "github-aHR0cHM6Ly9n",
-      "source": "GitHub",
-      "tag": "model",
-      "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
-      "publishedAt": "2026-12-11T04:21:45Z",
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "oss",
+      "url": "https://www.reddit.com/r/SideProject/comments/1yj4bc8/i_built_a_free_civic_technology_platform_for_the/",
+      "publishedAt": "2026-12-12T13:52:43.000Z",
       "zh": {
-        "title": "ACE Music V1 Flash实现本地极速音乐生成",
-        "summary": "基于语言模型和DiT架构，在本地以超实时流式生成整首歌曲。"
+        "title": "开发者为中东构建免费公民科技平台",
+        "summary": "个人开源项目 Matlaa 旨在为中东北非地区提供数字安全与调查工具支持。"
       },
       "en": {
-        "title": "ACE Music V1 Flash: Text to Whole Songs on Your Computer",
-        "summary": "A 2B language model and DiT decoder that streams full songs faster than they play locally."
-      }
-    },
-    {
-      "id": "telegram-aHR0cHM6Ly90",
-      "source": "TG",
-      "tag": "model",
-      "url": "https://t.me/ai_machinelearning_big_data/11557",
-      "publishedAt": "2026-12-12T04:48:01.000Z",
-      "zh": {
-        "title": "OpenAI发布具备原生音视频处理能力的GPT-6.3 Astra",
-        "summary": "全新旗舰模型Astra支持直接处理音频和视频，面向复杂编程与分析任务。"
-      },
-      "en": {
-        "title": "Release of GPT-6.3 Astra with Native Audio and Video Processing",
-        "summary": "OpenAI unveils GPT-6.3 Astra for complex engineering tasks with native media processing."
+        "title": "Developer builds free civic tech platform for the Middle East",
+        "summary": "A personal project named Matlaa aims to make digital safety and investigative tools accessible in MENA."
       }
     }
   ]
