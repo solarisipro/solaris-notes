@@ -1,22 +1,7 @@
 {
-  "updatedAt": "2026-12-12T14:02:07.646Z",
-  "sourcesCount": 9,
+  "updatedAt": "2026-12-12T16:01:57.603Z",
+  "sourcesCount": 8,
   "items": [
-    {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "tool",
-      "url": "https://www.reddit.com/r/SideProject/comments/1yj4g0p/i_plow_driveways_in_wisconsin_and_got_tired_of/",
-      "publishedAt": "2026-12-12T13:59:30.000Z",
-      "zh": {
-        "title": "威斯康星州除雪工自建路线管理应用",
-        "summary": "威斯康星州除雪工因厌倦纸质笔记本，自研路线追踪与计费应用提升效率。"
-      },
-      "en": {
-        "title": "Wisconsin snowplow operator builds custom route management app",
-        "summary": "A small business owner in Wisconsin built a custom app to streamline driveway routes and billing."
-      }
-    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
@@ -24,12 +9,12 @@
       "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
       "publishedAt": "2026-12-11T04:21:45Z",
       "zh": {
-        "title": "ACE-Music V1 Flash 开源文本生成整首歌曲",
-        "summary": "支持在本地运行的文本生成音乐模型，流式传输速度超越实时播放。"
+        "title": "开源音乐生成模型 ACE Music V1 Flash 发布",
+        "summary": "支持在本地通过MLX、PyTorch和C++运行文本生成整首歌曲，流式传输速度超播放速度。"
       },
       "en": {
-        "title": "ACE-Music V1 Flash enables local text-to-song generation",
-        "summary": "An open-source music generation model streams whole songs faster than playback on local hardware."
+        "title": "ACE Music V1 Flash Released for Local Song Generation",
+        "summary": "An open-source text-to-song model featuring faster-than-realtime streaming for MLX, PyTorch, and C++."
       }
     },
     {
@@ -39,12 +24,12 @@
       "url": "https://t.me/githubtrending/16100",
       "publishedAt": "2026-12-12T13:30:09.000Z",
       "zh": {
-        "title": "HentaiPark 聚合多源成人内容应用",
-        "summary": "整合多方漫画、视频与游戏的TypeScript成人内容聚合及检索应用。"
+        "title": "HentaiPark 聚合类成人内容应用",
+        "summary": "该TypeScript应用整合第三方站点的漫画、视频与游戏，支持跨站搜索与收藏管理。"
       },
       "en": {
-        "title": "HentaiPark aggregates multi-source adult content",
-        "summary": "A TypeScript adult content app aggregates and searches media across third-party sites."
+        "title": "HentaiPark Aggregates Adult Comics, Videos, and Games",
+        "summary": "A TypeScript app that unifies adult content from third-party sites for search, viewing, and tracking."
       }
     },
     {
@@ -54,42 +39,42 @@
       "url": "https://news.ycombinator.com/item?id=50857431",
       "publishedAt": "2026-12-11T18:57:48Z",
       "zh": {
-        "title": "OpenAI 发布 GPT-6.3 Astra 模型",
-        "summary": "OpenAI 推出的全新旗舰模型 GPT-6.3 Astra 面向高难度复杂工作。"
+        "title": "OpenAI 推出 GPT-6.3 Astra 模型",
+        "summary": "OpenAI 推出的全新旗舰级大语言模型，旨在处理复杂的工作任务。"
       },
       "en": {
-        "title": "OpenAI introduces GPT-6.3 Astra flagship model",
-        "summary": "OpenAI announced GPT-6.3 Astra as its new flagship model designed for complex workloads."
+        "title": "OpenAI Introduces GPT-6.3 Astra Model",
+        "summary": "OpenAI announces GPT-6.3 Astra as its new flagship model designed for demanding enterprise workflows."
       }
     },
     {
-      "id": "rss-aHR0cHM6Ly9y",
+      "id": "rss-aHR0cHM6Ly9i",
       "source": "Lobste.rs",
-      "tag": "industry",
-      "url": "https://research.google/pubs/why-agentic-coding-feels-more-draining-than-manual-coding/",
-      "publishedAt": "2026-12-12T00:53:08.000Z",
+      "tag": "tool",
+      "url": "https://bonsai.io/blog/optimi-search-relevance-judge/",
+      "publishedAt": "2026-12-12T15:14:42.000Z",
       "zh": {
-        "title": "探讨为什么代理式编码比手写代码更累",
-        "summary": "社区讨论分析了开发者在面对代理式AI编码时产生疲劳感的原因。"
+        "title": "Optimi：用于搜索相关性的评判模型",
+        "summary": "讨论并介绍了旨在评估和优化搜索结果相关性的专用评判模型 Optimi。"
       },
       "en": {
-        "title": "Exploring why agentic coding feels more draining than manual coding",
-        "summary": "Developers discuss the mental fatigue and unique challenges introduced by agentic coding workflows."
+        "title": "Optimi: A Judge Model for Search Relevance",
+        "summary": "An exploration of using a specialized judge model to improve and evaluate search relevance."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "tool",
+      "tag": "oss",
       "url": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
       "publishedAt": "2026-12-11T23:52:35.000Z",
       "zh": {
-        "title": "Datasette 增加 GraphQL 支持与代理查询",
-        "summary": "datasette-graphql 插件为 Datasette 添加端点并支持代理查询。"
+        "title": "Datasette 增加 GraphQL 支持与智能代理",
+        "summary": "通过datasette-graphql插件为Datasette添加GraphQL端点，并配合Datasette Agent组装查询。"
       },
       "en": {
-        "title": "Datasette gains GraphQL support and agentic querying",
-        "summary": "The datasette-graphql plugin adds GraphQL endpoints and query building capabilities to Datasette."
+        "title": "Datasette Gains GraphQL Support and Datasette Agent Queries",
+        "summary": "The new datasette-graphql plugin adds a GraphQL endpoint, enabling query assembly via Datasette Agent."
       }
     },
     {
@@ -99,12 +84,12 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI 推出全新旗舰模型 GPT-6.3 Astra",
-        "summary": "OpenAI 官方正式推出用于处理复杂任务的全新旗舰模型 GPT-6.3 Astra。"
+        "title": "OpenAI 发布全新旗舰模型 GPT‑6.3 Astra",
+        "summary": "OpenAI 官方正式推出用于最高难度工作任务的全新旗舰模型 GPT-6.3 Astra。"
       },
       "en": {
-        "title": "OpenAI launches GPT-6.3 Astra for complex workloads",
-        "summary": "OpenAI introduced GPT-6.3 Astra as its new flagship model built for the most difficult work."
+        "title": "OpenAI Launches Flagship GPT‑6.3 Astra Model",
+        "summary": "OpenAI officially rolls out GPT-6.3 Astra as the company's new flagship model for complex tasks."
       }
     },
     {
@@ -114,12 +99,12 @@
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "探讨智能体群体协作与通信机制的有效性",
-        "summary": "研究不同群体通信机制在多智能体协作与艺术工件生成中的帮助场景。"
+        "title": "探讨多智能体集群的协作通信机制",
+        "summary": "分析在Swarm、Solo、消息板及Artifactory架构下，让AI智能体集群自由对话的有效场景。"
       },
       "en": {
-        "title": "When does it help to let an AI swarm talk?",
-        "summary": "An analysis explores the effectiveness and collaboration benefits of swarms and messaging in AI."
+        "title": "Analyzing Communication Dynamics in AI Swarms",
+        "summary": "A look into swarms, solos, messageboards, and when it is beneficial to let AI agent swarms communicate."
       }
     },
     {
@@ -129,27 +114,42 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌 SynthID 检测器更新并推出 API",
-        "summary": "谷歌更新 SynthID 检测器以支持 C2PA 凭证，并正式推出验证 AI 的 API。"
+        "title": "Google 更新 SynthID 检测器与验证 API",
+        "summary": "Google 更新 SynthID 检测器以检查 C2PA 内容凭据，并正式推出 Verify AI API。"
       },
       "en": {
-        "title": "Google updates SynthID Detector and launches Verify AI API",
-        "summary": "Google updated its SynthID Detector to check C2PA credentials and launched the Verify AI API."
+        "title": "Google Updates SynthID Detector and Launches Verify AI API",
+        "summary": "Google updates its SynthID Detector to check C2PA Content Credentials and launches the Verify AI API."
       }
     },
     {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
       "tag": "oss",
-      "url": "https://www.reddit.com/r/SideProject/comments/1yj4bc8/i_built_a_free_civic_technology_platform_for_the/",
-      "publishedAt": "2026-12-12T13:52:43.000Z",
+      "url": "https://github.com/51bodila/awesome-chatgpt-trading",
+      "publishedAt": "2026-12-11T21:31:11Z",
       "zh": {
-        "title": "开发者为中东构建免费公民科技平台",
-        "summary": "个人开源项目 Matlaa 旨在为中东北非地区提供数字安全与调查工具支持。"
+        "title": "awesome-chatgpt-trading 量化交易开源库",
+        "summary": "结合量化交易零基础学习与多智能体实盘交易，以 GPT-6.3 Astra 作为核心大脑。"
       },
       "en": {
-        "title": "Developer builds free civic tech platform for the Middle East",
-        "summary": "A personal project named Matlaa aims to make digital safety and investigative tools accessible in MENA."
+        "title": "awesome-chatgpt-trading Offers Quant Trading and AI Agents",
+        "summary": "A repository combining quant learning paths and multi-agent automated trading using GPT-6.3 Astra."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "tool",
+      "url": "https://t.me/githubtrending/16099",
+      "publishedAt": "2026-12-12T13:00:03.000Z",
+      "zh": {
+        "title": "ARTEX 安全自动化与渗透测试平台",
+        "summary": "基于 Go、Docker 和大语言模型的安全自动化与漏洞赏金渗透测试工具。"
+      },
+      "en": {
+        "title": "ARTEX Security Automation and Penetration Testing Tool",
+        "summary": "ARTEX is a security automation and penetration testing platform built with Go, Docker, and LLMs."
       }
     }
   ]

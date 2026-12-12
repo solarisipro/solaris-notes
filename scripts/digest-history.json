@@ -35,7 +35,8 @@
     "https://news.ycombinator.com/item?id=50859326",
     "https://research.google/pubs/why-agentic-coding-feels-more-draining-than-manual-coding/",
     "https://arxiv.org/abs/2509.24372",
-    "https://news.ycombinator.com/item?id=50859578"
+    "https://news.ycombinator.com/item?id=50859578",
+    "https://news.ycombinator.com/item?id=50788801"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -73,6 +74,7 @@
     "gpt-63-astra-cost-efficiency-breakdown",
     "why-agentic-coding-feels-draining",
     "evolution-strategies-llm-finetuning",
-    "portable-markdown-pdf-alternative"
+    "portable-markdown-pdf-alternative",
+    "stolen-bike-tracking-recovery-playbook"
   ]
 }
