@@ -37,7 +37,8 @@
     "https://arxiv.org/abs/2509.24372",
     "https://news.ycombinator.com/item?id=50859578",
     "https://news.ycombinator.com/item?id=50788801",
-    "https://news.ycombinator.com/item?id=50863065"
+    "https://news.ycombinator.com/item?id=50863065",
+    "https://news.ycombinator.com/item?id=50867875"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -77,6 +78,7 @@
     "evolution-strategies-llm-finetuning",
     "portable-markdown-pdf-alternative",
     "stolen-bike-tracking-recovery-playbook",
-    "ai-search-smuggling-confirmation-bias"
+    "ai-search-smuggling-confirmation-bias",
+    "openai-abc-conjecture-math-paper"
   ]
 }

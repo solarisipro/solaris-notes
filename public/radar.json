@@ -1,65 +1,65 @@
 {
-  "updatedAt": "2026-12-12T18:02:08.661Z",
+  "updatedAt": "2026-12-12T22:01:59.101Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "oss",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yj5kkb/yeah_baby_i_am_so_bad_i_download_open_weights_ai/",
-      "publishedAt": "2026-12-12T14:53:49.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yjbkpv/qwen4_you_can_use_a_higher_quant_engram_table/",
+      "publishedAt": "2026-12-12T19:23:35.000Z",
       "zh": {
-        "title": "开源大模型本地下载热潮",
-        "summary": "开发者热议在本地环境下载并运行开源权重AI模型的趋势。"
+        "title": "Qwen4量化模型可提升engram表配置",
+        "summary": "开发者在使用Qwen4量化模型时可调高engram表配置以优化性能。"
       },
       "en": {
-        "title": "The Trend of Downloading Open Weights AI Models Locally",
-        "summary": "Developers discuss the growing trend of downloading and running open weights AI models locally."
+        "title": "Qwen4: Using higher quantization engram table configuration",
+        "summary": "Developers can use higher quantization engram tables for Qwen4 models to improve performance."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "model",
-      "url": "https://github.com/ACE-Music/ACE-Music-V1-Flash",
-      "publishedAt": "2026-12-11T04:21:45Z",
+      "tag": "tool",
+      "url": "https://github.com/MeshInfiltratorGuide/Lossless-Scaling-2026",
+      "publishedAt": "2026-12-12T16:01:55Z",
       "zh": {
-        "title": "ACE Music V1 Flash 开源发布",
-        "summary": "该模型支持在本地电脑由文本实时生成整首歌曲，流式传输速度超播放速度。"
+        "title": "Lossless-Scaling跨平台无损缩放工具",
+        "summary": "该工具支持多种格式与算法，实现图像与视频在任意分辨率下的无损缩放。"
       },
       "en": {
-        "title": "ACE Music V1 Flash Released for Local Song Generation",
-        "summary": "Generates whole songs from text locally, streaming faster than playback via MLX, PyTorch, and C++."
+        "title": "Lossless-Scaling for lossless image and video resizing",
+        "summary": "A versatile application that resizes images and videos without quality loss across multiple formats."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "tool",
+      "tag": "oss",
       "url": "https://t.me/githubtrending/16100",
       "publishedAt": "2026-12-12T13:30:09.000Z",
       "zh": {
-        "title": "HentaiPark 聚合内容应用",
-        "summary": "一个基于TypeScript的聚合应用，整合第三方站点的漫画、视频与小说等内容。"
+        "title": "HentaiPark成人内容聚合TypeScript应用",
+        "summary": "该开源项目聚合第三方漫画、视频与游戏，支持跨站搜索与收藏管理。"
       },
       "en": {
-        "title": "HentaiPark Aggregated Content Application",
-        "summary": "A TypeScript app integrating comics, videos, and novels from third-party sites for unified browsing."
+        "title": "HentaiPark adult content aggregator app in TypeScript",
+        "summary": "An adult content application that aggregates media from third-party sites with search and tracking."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "model",
-      "url": "https://news.ycombinator.com/item?id=50859326",
-      "publishedAt": "2026-12-11T21:12:51Z",
+      "tag": "industry",
+      "url": "https://news.ycombinator.com/item?id=50867875",
+      "publishedAt": "2026-12-12T18:11:14Z",
       "zh": {
-        "title": "GPT-6.3 Astra 性能与成本对比",
-        "summary": "GPT-6.3 Astra 跑分仅落后 Claude Fable 5.2 一分，但单任务成本低约四倍。"
+        "title": "数论中的abc猜想论文发布",
+        "summary": "Hacker News讨论了关于数学中著名abc猜想的最新PDF论文。"
       },
       "en": {
-        "title": "GPT-6.3 Astra Performance and Cost Comparison",
-        "summary": "GPT-6.3 Astra trails Claude Fable 5.2 by 1 point while operating at roughly 4x lower cost per task."
+        "title": "Discussion on the abc conjecture paper",
+        "summary": "Hacker News shares a mathematical paper concerning the famous abc conjecture."
       }
     },
     {
@@ -69,12 +69,12 @@
       "url": "https://arxiv.org/abs/2509.24372",
       "publishedAt": "2026-12-12T00:40:38.000Z",
       "zh": {
-        "title": "大规模演化策略与大模型微调",
-        "summary": "探讨超越传统强化学习的大规模演化策略在LLM微调中的应用。"
+        "title": "大规模演化策略用于大模型微调",
+        "summary": "探讨了超越传统强化学习的规模化演化策略在大模型微调中的应用。"
       },
       "en": {
         "title": "Evolution Strategies at Scale for LLM Fine-Tuning",
-        "summary": "Explores how evolution strategies can be applied to LLM fine-tuning beyond reinforcement learning."
+        "summary": "Exploring scalable evolution strategies as an alternative to reinforcement learning for LLMs."
       }
     },
     {
@@ -84,12 +84,12 @@
       "url": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
       "publishedAt": "2026-12-11T23:52:35.000Z",
       "zh": {
-        "title": "Datasette 增加 GraphQL 支持",
-        "summary": "通过新插件为 Datasette 添加 GraphQL 端点，并支持通过 Datasette Agent 组装查询。"
+        "title": "Datasette新增GraphQL支持与智能代理",
+        "summary": "通过datasette-graphql插件可为数据库添加GraphQL端点并由代理组装查询。"
       },
       "en": {
-        "title": "Adding GraphQL Support to Datasette",
-        "summary": "The new plugin adds GraphQL endpoints to Datasette and enables query assembly via Datasette Agent."
+        "title": "Adding GraphQL support and Datasette Agent",
+        "summary": "The new plugin adds a GraphQL endpoint to Datasette for querying SQLite data via SQL and Agent."
       }
     },
     {
@@ -99,12 +99,12 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI 发布 GPT-6.3 Astra",
-        "summary": "OpenAI 推出全新旗舰大模型 GPT-6.3 Astra，旨在处理最复杂的工作任务。"
+        "title": "OpenAI发布全新旗舰模型GPT-6.3 Astra",
+        "summary": "OpenAI推出了用于处理高难度复杂任务的全新旗舰模型GPT-6.3 Astra。"
       },
       "en": {
-        "title": "OpenAI Introduces GPT-6.3 Astra",
-        "summary": "OpenAI launches GPT-6.3 Astra as its new flagship model designed for handling the hardest work tasks."
+        "title": "Introducing GPT-6.3 Astra flagship model",
+        "summary": "OpenAI introduces GPT-6.3 Astra as its new flagship model designed for complex workloads."
       }
     },
     {
@@ -114,12 +114,12 @@
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "多智能体群组通信机制研究",
-        "summary": "探讨在群集智能、单兵、留言板和制品库中，允许智能体交流的实际益处。"
+        "title": "多智能体集群协作时机研究",
+        "summary": "研究探讨了在不同任务场景下，允许智能体集群进行交流的实际帮助效果。"
       },
       "en": {
-        "title": "Analyzing Swarm Communication in Multi-Agent Systems",
-        "summary": "Investigates when allowing an agent swarm to communicate provides tangible benefits over isolated setups."
+        "title": "When does it help to let an agent swarm talk?",
+        "summary": "Analyzing the conditions under which agent swarms benefit from inter-agent communication."
       }
     },
     {
@@ -129,27 +129,27 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "Google SynthID 检测器更新",
-        "summary": "Google 更新了 SynthID 检测器以检查 C2PA 内容凭据并推出了 Verify AI API。"
+        "title": "谷歌更新SynthID检测器与Verify AI API",
+        "summary": "谷歌更新SynthID检测器以检查C2PA凭证并推出Verify AI API。"
       },
       "en": {
-        "title": "Google Updates SynthID Detector and Launches Verify AI API",
-        "summary": "Google updates SynthID Detector to verify C2PA content credentials and launches the new Verify AI API."
+        "title": "Google updates SynthID Detector and Verify AI API",
+        "summary": "Google updates SynthID Detector for C2PA Content Credentials and launches Verify AI API."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "oss",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yj4pya/cloudflareclef2/",
-      "publishedAt": "2026-12-12T14:12:38.000Z",
+      "tag": "industry",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yj7voc/2026_model_of_the_year_awards/",
+      "publishedAt": "2026-12-12T16:38:42.000Z",
       "zh": {
-        "title": "Cloudflare/clef-2 开源项目",
-        "summary": "Cloudflare 开源的 clef-2 项目动态及代码更新。"
+        "title": "Reddit社区发起2026年度模型评选",
+        "summary": "Reddit社区用户自发组织并开始投票评选2026年度AI模型奖项。"
       },
       "en": {
-        "title": "Cloudflare Clef-2 Repository Update",
-        "summary": "Tracks the latest development and codebase updates for Cloudflare's clef-2 project."
+        "title": "Reddit community launches 2026 model of the year awards",
+        "summary": "Community members kick off voting for their own user-voted AI model of the year awards."
       }
     }
   ]
