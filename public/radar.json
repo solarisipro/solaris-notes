@@ -1,95 +1,95 @@
 {
-  "updatedAt": "2026-12-12T22:01:59.101Z",
+  "updatedAt": "2026-12-13T00:02:56.723Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
       "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yjbkpv/qwen4_you_can_use_a_higher_quant_engram_table/",
-      "publishedAt": "2026-12-12T19:23:35.000Z",
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1yjeaii/claude_desktop_cowork_on_windows_without/",
+      "publishedAt": "2026-12-12T21:29:43.000Z",
       "zh": {
-        "title": "Qwen4量化模型可提升engram表配置",
-        "summary": "开发者在使用Qwen4量化模型时可调高engram表配置以优化性能。"
+        "title": "Claude Desktop + Cowork on Windows without administrator privil…",
+        "summary": "**Has anyone managed to install Claude Desktop on Windows and get Cow…"
       },
       "en": {
-        "title": "Qwen4: Using higher quantization engram table configuration",
-        "summary": "Developers can use higher quantization engram tables for Qwen4 models to improve performance."
+        "title": "Claude Desktop + Cowork on Windows without administrator privileges — is it possible?",
+        "summary": "**Has anyone managed to install Claude Desktop on Windows and get Cowork working without administrator privileges?…"
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "tool",
+      "tag": "oss",
       "url": "https://github.com/MeshInfiltratorGuide/Lossless-Scaling-2026",
       "publishedAt": "2026-12-12T16:01:55Z",
       "zh": {
-        "title": "Lossless-Scaling跨平台无损缩放工具",
-        "summary": "该工具支持多种格式与算法，实现图像与视频在任意分辨率下的无损缩放。"
+        "title": "MeshInfiltratorGuide/Lossless-Scaling-2026 — Lossless Scaling i…",
+        "summary": "Lossless Scaling is a versatile application for resizing images and v…"
       },
       "en": {
-        "title": "Lossless-Scaling for lossless image and video resizing",
-        "summary": "A versatile application that resizes images and videos without quality loss across multiple formats."
+        "title": "MeshInfiltratorGuide/Lossless-Scaling-2026 — Lossless Scaling is a versatile application for re…",
+        "summary": "Lossless Scaling is a versatile application for resizing images and videos without quality loss, supporting multip…"
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "oss",
+      "tag": "industry",
       "url": "https://t.me/githubtrending/16100",
       "publishedAt": "2026-12-12T13:30:09.000Z",
       "zh": {
-        "title": "HentaiPark成人内容聚合TypeScript应用",
-        "summary": "该开源项目聚合第三方漫画、视频与游戏，支持跨站搜索与收藏管理。"
+        "title": "HentaiPark is an adult content app that brings together comics,…",
+        "summary": "#typescript HentaiPark is an adult content app that brings together c…"
       },
       "en": {
-        "title": "HentaiPark adult content aggregator app in TypeScript",
-        "summary": "An adult content application that aggregates media from third-party sites with search and tracking."
+        "title": "HentaiPark is an adult content app that brings together comics, videos, novels, games, and oth…",
+        "summary": "#typescript HentaiPark is an adult content app that brings together comics, videos, novels, games, and other mater…"
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "industry",
+      "tag": "agent",
       "url": "https://news.ycombinator.com/item?id=50867875",
       "publishedAt": "2026-12-12T18:11:14Z",
       "zh": {
-        "title": "数论中的abc猜想论文发布",
-        "summary": "Hacker News讨论了关于数学中著名abc猜想的最新PDF论文。"
+        "title": "The abc conjecture [pdf]",
+        "summary": "The abc conjecture [pdf]"
       },
       "en": {
-        "title": "Discussion on the abc conjecture paper",
-        "summary": "Hacker News shares a mathematical paper concerning the famous abc conjecture."
+        "title": "The abc conjecture [pdf]",
+        "summary": "The abc conjecture [pdf]"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9h",
       "source": "Lobste.rs",
-      "tag": "model",
+      "tag": "tool",
       "url": "https://arxiv.org/abs/2509.24372",
       "publishedAt": "2026-12-12T00:40:38.000Z",
       "zh": {
-        "title": "大规模演化策略用于大模型微调",
-        "summary": "探讨了超越传统强化学习的规模化演化策略在大模型微调中的应用。"
+        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforce…",
+        "summary": "Comments"
       },
       "en": {
-        "title": "Evolution Strategies at Scale for LLM Fine-Tuning",
-        "summary": "Exploring scalable evolution strategies as an alternative to reinforcement learning for LLMs."
+        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforcement Learning",
+        "summary": "Comments"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "tool",
+      "tag": "agent",
       "url": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
       "publishedAt": "2026-12-11T23:52:35.000Z",
       "zh": {
-        "title": "Datasette新增GraphQL支持与智能代理",
-        "summary": "通过datasette-graphql插件可为数据库添加GraphQL端点并由代理组装查询。"
+        "title": "Adding GraphQL support to Datasette, and assembling queries wit…",
+        "summary": "Adding GraphQL support to Datasette, and assembling queries with Data…"
       },
       "en": {
-        "title": "Adding GraphQL support and Datasette Agent",
-        "summary": "The new plugin adds a GraphQL endpoint to Datasette for querying SQLite data via SQL and Agent."
+        "title": "Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11)",
+        "summary": "Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11) The datasette-gra…"
       }
     },
     {
@@ -99,57 +99,57 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI发布全新旗舰模型GPT-6.3 Astra",
-        "summary": "OpenAI推出了用于处理高难度复杂任务的全新旗舰模型GPT-6.3 Astra。"
+        "title": "Introducing GPT‑6.3 Astra",
+        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hard…"
       },
       "en": {
-        "title": "Introducing GPT-6.3 Astra flagship model",
-        "summary": "OpenAI introduces GPT-6.3 Astra as its new flagship model designed for complex workloads."
+        "title": "Introducing GPT‑6.3 Astra",
+        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "agent",
+      "tag": "oss",
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "多智能体集群协作时机研究",
-        "summary": "研究探讨了在不同任务场景下，允许智能体集群进行交流的实际帮助效果。"
+        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it hel…",
+        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to l…"
       },
       "en": {
-        "title": "When does it help to let an agent swarm talk?",
-        "summary": "Analyzing the conditions under which agent swarms benefit from inter-agent communication."
+        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
+        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Google AI",
-      "tag": "tool",
+      "tag": "model",
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌更新SynthID检测器与Verify AI API",
-        "summary": "谷歌更新SynthID检测器以检查C2PA凭证并推出Verify AI API。"
+        "title": "New updates to SynthID Detector",
+        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and…"
       },
       "en": {
-        "title": "Google updates SynthID Detector and Verify AI API",
-        "summary": "Google updates SynthID Detector for C2PA Content Credentials and launches Verify AI API."
+        "title": "New updates to SynthID Detector",
+        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and launches the Verify AI API. See what's new."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yj7voc/2026_model_of_the_year_awards/",
-      "publishedAt": "2026-12-12T16:38:42.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1yjfmlq/i_built_a_3d_office_to_visualize_my_claude_agents/",
+      "publishedAt": "2026-12-12T22:34:56.000Z",
       "zh": {
-        "title": "Reddit社区发起2026年度模型评选",
-        "summary": "Reddit社区用户自发组织并开始投票评选2026年度AI模型奖项。"
+        "title": "I built a 3D office to visualize my Claude agents while they wo…",
+        "summary": "I've got a bunch of Claude agents running all day doing development, …"
       },
       "en": {
-        "title": "Reddit community launches 2026 model of the year awards",
-        "summary": "Community members kick off voting for their own user-voted AI model of the year awards."
+        "title": "I built a 3D office to visualize my Claude agents while they work",
+        "summary": "I've got a bunch of Claude agents running all day doing development, ops, emails, support and marketing, and I cou…"
       }
     }
   ]
