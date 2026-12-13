@@ -1,7 +1,22 @@
 {
-  "updatedAt": "2026-12-13T20:02:28.848Z",
+  "updatedAt": "2026-12-13T22:01:55.553Z",
   "sourcesCount": 7,
   "items": [
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yjwm9z/current_state_of_things/",
+      "publishedAt": "2026-12-13T14:49:02.000Z",
+      "zh": {
+        "title": "Current state of things",
+        "summary": "Current state of things"
+      },
+      "en": {
+        "title": "Current state of things",
+        "summary": "Current state of things"
+      }
+    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
@@ -9,72 +24,57 @@
       "url": "https://github.com/anomalyco/blood",
       "publishedAt": "2026-12-12T01:26:58Z",
       "zh": {
-        "title": "Blood：零 unsafe 的新型安全系统编程语言",
-        "summary": "提供类型化效果、值语义和自托管编译器，适合追求极致安全的系统开发。"
+        "title": "anomalyco/blood — A safe systems programming language with zero…",
+        "summary": "A safe systems programming language with zero unsafe, typed effects, …"
       },
       "en": {
-        "title": "Blood: A Safe Systems Programming Language with Zero Unsafe Code",
-        "summary": "Features typed effects, value semantics, and a self-hosting compiler for systems programming."
+        "title": "anomalyco/blood — A safe systems programming language with zero unsafe, typed effects, value se…",
+        "summary": "A safe systems programming language with zero unsafe, typed effects, value semantics, and a self-hosting compiler.…"
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "model",
+      "tag": "industry",
       "url": "https://t.me/ai_machinelearning_big_data/11563",
       "publishedAt": "2026-12-13T12:03:54.000Z",
       "zh": {
-        "title": "GPT-6.3 Astra 成功复原手写文字",
-        "summary": "在无任何纸张与笔迹视觉输入的情况下，模型通过动作视频成功还原了手写内容。"
+        "title": "✏️ GPT-6.3 Astra смогла восстановить рукописный текст",
+        "summary": "✏️ GPT-6.3 Astra смогла восстановить рукописный текст Пользователь пр…"
       },
       "en": {
-        "title": "GPT-6.3 Astra Successfully Reconstructs Handwritten Text",
-        "summary": "Demonstrates the ability to reconstruct handwritten text from video without seeing the paper or pen."
-      }
-    },
-    {
-      "id": "hn-aHR0cHM6Ly9u",
-      "source": "HN",
-      "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50879862",
-      "publishedAt": "2026-12-13T19:06:06Z",
-      "zh": {
-        "title": "AI 每 15 天产出相当于公开互联网规模的文本",
-        "summary": "生成式 AI 正在以惊人的速度膨胀网络数据总量，对现有数据生态产生深远影响。"
-      },
-      "en": {
-        "title": "AI is Writing the Equivalent of the Public Internet Every 15 Days",
-        "summary": "Highlighting the massive scale of AI-generated content flooding the digital ecosystem."
+        "title": "✏️ GPT-6.3 Astra смогла восстановить рукописный текст",
+        "summary": "✏️ GPT-6.3 Astra смогла восстановить рукописный текст Пользователь провёл необычный эксперимент: записал на видео,…"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "tool",
+      "tag": "agent",
       "url": "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
       "publishedAt": "2026-12-12T23:54:53.000Z",
       "zh": {
-        "title": "Datasette 推出 Bluesky 登录插件",
-        "summary": "Datasette 迎来了 AT Protocol 认证插件，并引入了全新的权限管理机制。"
+        "title": "Sign in with Bluesky for Datasette, plus an introduction to Dat…",
+        "summary": "Sign in with Bluesky for Datasette, plus an introduction to Datasette…"
       },
       "en": {
-        "title": "Sign in with Bluesky Added to Datasette via New Plugin",
-        "summary": "Introduces the datasette-auth-atproto plugin alongside a comprehensive guide to permissions."
+        "title": "Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 1…",
+        "summary": "Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 12) This video intro…"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9h",
       "source": "Lobste.rs",
-      "tag": "model",
+      "tag": "tool",
       "url": "https://arxiv.org/abs/2509.24372",
       "publishedAt": "2026-12-12T00:40:38.000Z",
       "zh": {
-        "title": "大规模演化策略：超越强化学习的 LLM 微调方法",
-        "summary": "探讨了利用演化策略在大规模场景下进行大模型微调的最新研究方向。"
+        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforce…",
+        "summary": "Comments"
       },
       "en": {
         "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforcement Learning",
-        "summary": "Explores scaling evolution strategies as an alternative approach for fine-tuning LLMs."
+        "summary": "Comments"
       }
     },
     {
@@ -84,72 +84,72 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI 正式发布全新旗舰模型 GPT-6.3 Astra",
-        "summary": "OpenAI 推出了面向高难度复杂工作任务的最新旗舰级大模型。"
+        "title": "Introducing GPT‑6.3 Astra",
+        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hard…"
       },
       "en": {
-        "title": "OpenAI Introduces GPT-6.3 Astra as its New Flagship Model",
-        "summary": "OpenAI launches GPT-6.3 Astra, designed to tackle the most demanding professional workloads."
+        "title": "Introducing GPT‑6.3 Astra",
+        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "agent",
+      "tag": "oss",
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "探讨多智能体交互与通信的最佳协作时机",
-        "summary": "分析了在群集、独立、消息板和构件模式下，智能体之间多大程度的对话最有效。"
+        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it hel…",
+        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to l…"
       },
       "en": {
-        "title": "When Does It Help to Let an Agent Swarm Talk?",
-        "summary": "Examining collaboration paradigms across swarms, solos, messageboards, and artifactory."
+        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
+        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?"
+      }
+    },
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yjxrwr/qwen435ba3bunbound_v14_is_out_improved_tool/",
+      "publishedAt": "2026-12-13T15:41:03.000Z",
+      "zh": {
+        "title": "Qwen4-35B-A3B-Unbound v1.4 is out: improved tool calling (87% -…",
+        "summary": "hi all -- we're back -- we went through the v1.3 thread and the bigge…"
+      },
+      "en": {
+        "title": "Qwen4-35B-A3B-Unbound v1.4 is out: improved tool calling (87% -> 91.7%), asks before acting on …",
+        "summary": "hi all -- we're back -- we went through the v1.3 thread and the biggest complaint was tools (someone even went bac…"
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "tool",
+      "tag": "oss",
       "url": "https://github.com/hejingzhouai/geminidock",
       "publishedAt": "2026-12-12T03:51:51Z",
       "zh": {
-        "title": "GeminiDock：将 macOS Gemini.app 转为后台子代理",
-        "summary": "通过 CLI 与 MCP 接口将桌面端 Gemini 转为零弹窗后台服务，供各大主流编辑器调用。"
+        "title": "hejingzhouai/geminidock — GeminiDock：把 macOS 本机 Gemini.app（任务模式…",
+        "summary": "GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Anti…"
       },
       "en": {
-        "title": "GeminiDock: Turn macOS Gemini.app into a Zero-Popup Background Subagent",
-        "summary": "Exposes macOS Gemini as a background CLI and MCP subagent for coding assistants."
+        "title": "hejingzhouai/geminidock — GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Anti…",
+        "summary": "GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Antigravity / Codex / Claude Code / Cursor 直接调用 |…"
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "oss",
+      "tag": "industry",
       "url": "https://t.me/githubtrending/16102",
       "publishedAt": "2026-12-13T12:02:01.000Z",
       "zh": {
-        "title": "开源 Go 语言 AI 客服智能体与工单系统",
-        "summary": "基于 Go 语言构建的自托管全渠道客户支持与聊天小组件系统。"
+        "title": "#go #ai_agent #chat_widget #customer_service #customer_success …",
+        "summary": "#go #ai_agent #chat_widget #customer_service #customer_success #custo…"
       },
       "en": {
-        "title": "Open-Source Go-Based AI Agent and Customer Support Widget",
-        "summary": "A self-hosted, omnichannel customer support and helpdesk automation system written in Go."
-      }
-    },
-    {
-      "id": "hn-aHR0cHM6Ly9u",
-      "source": "HN",
-      "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50876719",
-      "publishedAt": "2026-12-13T14:22:07Z",
-      "zh": {
-        "title": "开发者探讨：谁用 Claude 编写过复杂的软件系统？",
-        "summary": "社区针对使用 Claude 独立构建复杂代码架构的实际经验展开了广泛讨论。"
-      },
-      "en": {
-        "title": "Ask HN: Has Anyone Written a Complex Software System with Claude?",
-        "summary": "Developers discuss real-world experiences and challenges of building complex systems with Claude."
+        "title": "#go #ai_agent #chat_widget #customer_service #customer_success #customer_support #customer_sup…",
+        "summary": "#go #ai_agent #chat_widget #customer_service #customer_success #customer_support #customer_support_automation #gol…"
       }
     }
   ]
