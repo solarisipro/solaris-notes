@@ -1,80 +1,80 @@
 {
-  "updatedAt": "2026-12-13T08:02:19.522Z",
+  "updatedAt": "2026-12-13T12:02:38.887Z",
   "sourcesCount": 8,
   "items": [
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "tool",
-      "url": "https://github.com/MeshInfiltratorGuide/Lossless-Scaling-2026",
-      "publishedAt": "2026-12-12T16:01:55Z",
+      "tag": "oss",
+      "url": "https://github.com/anomalyco/blood",
+      "publishedAt": "2026-12-12T01:26:58Z",
       "zh": {
-        "title": "Lossless Scaling图像视频无损缩放工具",
-        "summary": "跨平台无损缩放工具，支持多种格式与算法确保任意分辨率下的清晰度。"
+        "title": "anomalyco/blood — A safe systems programming language with zero…",
+        "summary": "A safe systems programming language with zero unsafe, typed effects, …"
       },
       "en": {
-        "title": "Lossless Scaling for Images and Videos",
-        "summary": "A versatile application for resizing images and videos across platforms without quality loss."
+        "title": "anomalyco/blood — A safe systems programming language with zero unsafe, typed effects, value se…",
+        "summary": "A safe systems programming language with zero unsafe, typed effects, value semantics, and a self-hosting compiler.…"
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
       "tag": "industry",
-      "url": "https://t.me/ai_machinelearning_big_data/11560",
-      "publishedAt": "2026-12-13T05:21:32.000Z",
+      "url": "https://t.me/huggingface_news/333",
+      "publishedAt": "2026-12-13T11:30:16.000Z",
       "zh": {
-        "title": "OpenAI发布12篇数学论文挑战黎曼猜想",
-        "summary": "OpenAI更新数学库发布12篇新论文，涉及黎曼猜想与尚尤尔猜想等证明。"
+        "title": "🧠 ZAYA1.5-8B-Diffusion — lossless diffusion decoding for agents",
+        "summary": "13 December 🧠 ZAYA1.5-8B-Diffusion — lossless diffusion decoding for…"
       },
       "en": {
-        "title": "OpenAI Publishes 12 New Math Papers Claiming Proofs",
-        "summary": "OpenAI updated its math repository with papers targeting the Riemann hypothesis and others."
+        "title": "🧠 ZAYA1.5-8B-Diffusion — lossless diffusion decoding for agents",
+        "summary": "13 December 🧠 ZAYA1.5-8B-Diffusion — lossless diffusion decoding for agents 🎯 For: developers who want high-thro…"
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50867875",
-      "publishedAt": "2026-12-12T18:11:14Z",
+      "tag": "agent",
+      "url": "https://news.ycombinator.com/item?id=50869544",
+      "publishedAt": "2026-12-12T21:00:02Z",
       "zh": {
-        "title": "探讨abc猜想的最新数学论文",
-        "summary": "发布了关于数论中核心未解问题abc猜想的最新学术PDF文档。"
+        "title": "OpenAI reportedly sees major revenue slowdown",
+        "summary": "OpenAI reportedly sees major revenue slowdown"
       },
       "en": {
-        "title": "The abc Conjecture Research Paper",
-        "summary": "An academic PDF discussing the fundamental abc conjecture in number theory."
+        "title": "OpenAI reportedly sees major revenue slowdown",
+        "summary": "OpenAI reportedly sees major revenue slowdown"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "tool",
+      "tag": "agent",
       "url": "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
       "publishedAt": "2026-12-12T23:54:53.000Z",
       "zh": {
-        "title": "Datasette新增Bluesky登录与权限系统",
-        "summary": "推出datasette-auth-atproto插件，为Datasette增加Bluesky联合身份验证功能。"
+        "title": "Sign in with Bluesky for Datasette, plus an introduction to Dat…",
+        "summary": "Sign in with Bluesky for Datasette, plus an introduction to Datasette…"
       },
       "en": {
-        "title": "Sign in with Bluesky for Datasette",
-        "summary": "Introduces the datasette-auth-atproto plugin adding Bluesky authentication to Datasette."
+        "title": "Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 1…",
+        "summary": "Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 12) This video intro…"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9h",
       "source": "Lobste.rs",
-      "tag": "model",
+      "tag": "tool",
       "url": "https://arxiv.org/abs/2509.24372",
       "publishedAt": "2026-12-12T00:40:38.000Z",
       "zh": {
-        "title": "大规模演化策略用于大模型微调",
-        "summary": "探讨超越传统强化学习的大规模演化策略在LLM微调中的应用。"
+        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforce…",
+        "summary": "Comments"
       },
       "en": {
-        "title": "Evolution Strategies for LLM Fine-Tuning",
-        "summary": "Exploring large-scale evolution strategies as an alternative to RL for fine-tuning LLMs."
+        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforcement Learning",
+        "summary": "Comments"
       }
     },
     {
@@ -84,72 +84,72 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI正式推出旗舰模型GPT-6.3 Astra",
-        "summary": "OpenAI发布全新旗舰大模型GPT-6.3 Astra，旨在应对最困难的工作任务。"
+        "title": "Introducing GPT‑6.3 Astra",
+        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hard…"
       },
       "en": {
-        "title": "Introducing GPT-6.3 Astra Flagship Model",
-        "summary": "OpenAI introduces GPT-6.3 Astra as its new flagship model designed for hardest work."
+        "title": "Introducing GPT‑6.3 Astra",
+        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "agent",
+      "tag": "oss",
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "探讨多智能体集群通信的有效性场景",
-        "summary": "分析在何种条件下让智能体群组进行互相通信能够带来实际效果与提升。"
+        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it hel…",
+        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to l…"
       },
       "en": {
-        "title": "When Does It Help to Let a Swarm Talk?",
-        "summary": "Examining the specific conditions where agent swarms benefit from communicating."
+        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
+        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Google AI",
-      "tag": "tool",
+      "tag": "model",
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "Google SynthID Detector更新支持C2PA",
-        "summary": "谷歌更新SynthID检测器以检查C2PA内容凭证并推出Verify AI API。"
+        "title": "New updates to SynthID Detector",
+        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and…"
       },
       "en": {
-        "title": "New Updates to Google SynthID Detector",
-        "summary": "Google updates SynthID to check C2PA Content Credentials and launches Verify AI API."
+        "title": "New updates to SynthID Detector",
+        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and launches the Verify AI API. See what's new."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
       "tag": "oss",
-      "url": "https://github.com/anomalyco/blood",
-      "publishedAt": "2026-12-12T01:26:58Z",
+      "url": "https://github.com/hejingzhouai/geminidock",
+      "publishedAt": "2026-12-12T03:51:51Z",
       "zh": {
-        "title": "Blood安全系统编程语言开源发布",
-        "summary": "无unsafe代码、具类型效应与值语义并自带自举编译器的系统编程语言。"
+        "title": "hejingzhouai/geminidock — GeminiDock：把 macOS 本机 Gemini.app（任务模式…",
+        "summary": "GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Anti…"
       },
       "en": {
-        "title": "Blood Safe Systems Programming Language",
-        "summary": "A safe systems language featuring zero unsafe code, typed effects, and a self-hosting compiler."
+        "title": "hejingzhouai/geminidock — GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Anti…",
+        "summary": "GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Antigravity / Codex / Claude Code / Cursor 直接调用 |…"
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "tool",
-      "url": "https://t.me/githubtrending/16100",
-      "publishedAt": "2026-12-12T13:30:09.000Z",
+      "tag": "industry",
+      "url": "https://t.me/githubtrending/16101",
+      "publishedAt": "2026-12-13T11:30:08.000Z",
       "zh": {
-        "title": "HentaiPark成人内容聚合应用开源",
-        "summary": "集成第三方漫画、视频及游戏的TypeScript聚合类内容应用。"
+        "title": "#cplusplus #atmosphere #bluetooth #cfw #controller #gamepad #ga…",
+        "summary": "#cplusplus #atmosphere #bluetooth #cfw #controller #gamepad #gaming #…"
       },
       "en": {
-        "title": "HentaiPark Adult Content Aggregator App",
-        "summary": "An app aggregating comics, videos, and games from third-party sites using TypeScript."
+        "title": "#cplusplus #atmosphere #bluetooth #cfw #controller #gamepad #gaming #nintendo_switch #sysmodule",
+        "summary": "#cplusplus #atmosphere #bluetooth #cfw #controller #gamepad #gaming #nintendo_switch #sysmodule Mission Control le…"
       }
     }
   ]
