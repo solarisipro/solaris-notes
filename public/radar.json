@@ -1,22 +1,7 @@
 {
-  "updatedAt": "2026-12-13T14:02:01.216Z",
-  "sourcesCount": 9,
+  "updatedAt": "2026-12-13T16:02:19.952Z",
+  "sourcesCount": 8,
   "items": [
-    {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "tool",
-      "url": "https://www.reddit.com/r/ClaudeAI/comments/1yju9tw/how_to_archive_your_claude_design_conversations/",
-      "publishedAt": "2026-12-13T12:52:18.000Z",
-      "zh": {
-        "title": "Claude Design 独立版即将关闭，开发者分享聊天归档提示词",
-        "summary": "独立版 Claude Design 将于 12 月 14 日关闭，开发者分享了备份聊天记录与项目文件的提示词。"
-      },
-      "en": {
-        "title": "How to archive your Claude Design conversations before standalone closes",
-        "summary": "Standalone Claude Design closes tomorrow; developers share prompts to archive chats and project files."
-      }
-    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
@@ -24,12 +9,12 @@
       "url": "https://github.com/anomalyco/blood",
       "publishedAt": "2026-12-12T01:26:58Z",
       "zh": {
-        "title": "blood：一个具备零不安全特性的安全系统编程语言",
-        "summary": "blood 是一个具备零 unsafe、类型化效果、值语义和自托管编译器的安全系统编程语言。"
+        "title": "Blood：零不安全代码的全新系统级编程语言",
+        "summary": "该语言主打零unsafe、类型化效果、值语义与自举编译器，适合追求极致安全的系统开发。"
       },
       "en": {
-        "title": "anomalyco/blood: A safe systems programming language with zero unsafe",
-        "summary": "A safe systems programming language featuring zero unsafe code, typed effects, and self-hosting."
+        "title": "Blood: A Safe Systems Programming Language with Zero Unsafe Code",
+        "summary": "Blood is a new systems programming language featuring zero unsafe code, typed effects, and self-hosting capabilities."
       }
     },
     {
@@ -39,27 +24,27 @@
       "url": "https://t.me/ai_machinelearning_big_data/11563",
       "publishedAt": "2026-12-13T12:03:54.000Z",
       "zh": {
-        "title": "GPT-6.3 Astra 成功通过视频恢复手写文本",
-        "summary": "用户测试显示，GPT-6.3 Astra 仅凭书写动作视频就能成功恢复手写文本内容。"
+        "title": "GPT-6.3 Astra 成功复原并识别手写文本",
+        "summary": "在用户未展示纸张或笔迹的情况下，GPT-6.3 Astra 成功根据书写动作视频恢复了手写内容。"
       },
       "en": {
-        "title": "GPT-6.3 Astra successfully recovers handwritten text from video",
-        "summary": "A user experiment shows GPT-6.3 Astra can reconstruct handwritten text from writing motion videos."
+        "title": "GPT-6.3 Astra Successfully Reconstructs Handwritten Text",
+        "summary": "A user demonstrated GPT-6.3 Astra recovering handwritten text solely from a video of the writing action without seeing the page."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
       "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50869920",
-      "publishedAt": "2026-12-12T21:35:37Z",
+      "url": "https://news.ycombinator.com/item?id=50870425",
+      "publishedAt": "2026-12-12T22:26:36Z",
       "zh": {
-        "title": "OpenAI 宣称已完成对向农猜想的证明",
-        "summary": "OpenAI 发布论文宣称实现了对数学中向农猜想（Schanuel's conjecture）的证明。"
+        "title": "奇数 Zeta 值的代数独立性研究",
+        "summary": "探讨奇数 Zeta 值代数独立性的数学论文，适合数学与数论研究者参考。"
       },
       "en": {
-        "title": "OpenAI claims a proof of Schanuel's conjecture",
-        "summary": "OpenAI has released a paper claiming a formal proof for Schanuel's conjecture in mathematics."
+        "title": "Research Paper on the Algebraic Independence of Odd Zeta Values",
+        "summary": "An academic PDF discussing the algebraic independence of odd zeta values for advanced mathematics research."
       }
     },
     {
@@ -69,12 +54,12 @@
       "url": "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
       "publishedAt": "2026-12-12T23:54:53.000Z",
       "zh": {
-        "title": "Datasette 推出 Bluesky 登录插件与权限系统介绍",
-        "summary": "Datasette 推出新的 datasette-auth-atproto 插件，支持通过 Bluesky 账号登录。"
+        "title": "Datasette 推出 Bluesky 登录及权限系统插件",
+        "summary": "Datasette 发布 datasette-auth-atproto 插件，为平台带来 Bluesky 登录及精细化权限控制功能。"
       },
       "en": {
-        "title": "Sign in with Bluesky for Datasette and new permissions intro",
-        "summary": "Datasette introduces the datasette-auth-atproto plugin, adding Bluesky sign-in and permissions."
+        "title": "Sign in with Bluesky and Permissions Added to Datasette",
+        "summary": "Datasette introduces the datasette-auth-atproto plugin, enabling Bluesky sign-in and updated permission handling."
       }
     },
     {
@@ -84,12 +69,12 @@
       "url": "https://arxiv.org/abs/2509.24372",
       "publishedAt": "2026-12-12T00:40:38.000Z",
       "zh": {
-        "title": "大规模演化策略：超越强化学习的大模型微调方法",
-        "summary": "社区讨论了在大模型微调中超越传统强化学习的大规模演化策略技术。"
+        "title": "大规模进化策略：超越强化学习的大模型微调方法",
+        "summary": "探讨如何利用大规模进化策略进行大语言模型微调，探索强化学习之外的新路线。"
       },
       "en": {
         "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond RL",
-        "summary": "Discussion explores large-scale evolution strategies as an alternative LLM fine-tuning approach."
+        "summary": "Exploring how evolution strategies at scale can be applied to fine-tune LLMs beyond traditional reinforcement learning."
       }
     },
     {
@@ -99,12 +84,12 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI 发布全新旗舰模型 GPT‑6.3 Astra",
-        "summary": "OpenAI 正式推出全新的旗舰大模型 GPT‑6.3 Astra，旨在应对最复杂的工作任务。"
+        "title": "OpenAI 正式发布全新旗舰模型 GPT-6.3 Astra",
+        "summary": "OpenAI 推出面向高难度复杂工作任务的全新旗舰模型 GPT-6.3 Astra。"
       },
       "en": {
-        "title": "Introducing GPT‑6.3 Astra: OpenAI's new flagship model",
-        "summary": "OpenAI officially introduces GPT‑6.3 Astra as its new flagship model designed for complex workloads."
+        "title": "OpenAI Introduces Flagship GPT-6.3 Astra Model",
+        "summary": "OpenAI launches GPT-6.3 Astra as its new flagship model designed for handling the most demanding tasks."
       }
     },
     {
@@ -114,12 +99,12 @@
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "探讨智能体群聊机制：何时群组交流真正有效？",
-        "summary": "研究探讨了多智能体群聊、独立运作、消息板及制品库在不同场景下的效用。"
+        "title": "智能体群聊研究：多智能体协作的沟通时机分析",
+        "summary": "分析在不同架构下，何时让智能体群组展开对话能够真正提升任务解决效率。"
       },
       "en": {
-        "title": "When does it help to let an AI swarm talk?",
-        "summary": "An analysis into multi-agent swarms, messageboards, and when collaborative chatting is beneficial."
+        "title": "When Does It Help to Let an Agent Swarm Communicate?",
+        "summary": "An investigation into swarms, solos, messageboards, and when allowing agent communication provides actual benefits."
       }
     },
     {
@@ -129,27 +114,42 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌 SynthID 检测器更新并推出 Verify AI API",
-        "summary": "谷歌更新 SynthID 检测器以支持 C2PA 内容凭证，并正式上线 Verify AI API。"
+        "title": "Google 升级 SynthID 检测器并推出 Verify AI API",
+        "summary": "Google SynthID 现支持检查 C2PA 内容凭据，并同步上线了 Verify AI API。"
       },
       "en": {
-        "title": "Google updates SynthID Detector and launches Verify AI API",
-        "summary": "Google updates SynthID to check C2PA Content Credentials and launches the Verify AI API."
+        "title": "Google Updates SynthID Detector and Launches Verify AI API",
+        "summary": "Google updates SynthID to check C2PA Content Credentials and releases the new Verify AI API."
       }
     },
     {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
       "tag": "tool",
-      "url": "https://www.reddit.com/r/ClaudeAI/comments/1yjvd7z/i_got_tired_of_claudemade_apps_dying_at_the/",
-      "publishedAt": "2026-12-13T13:49:08.000Z",
+      "url": "https://github.com/hejingzhouai/geminidock",
+      "publishedAt": "2026-12-12T03:51:51Z",
       "zh": {
-        "title": "Bendstack 连接器：解决 Claude 应用生成后的部署痛点",
-        "summary": "开发者构建了 Bendstack MCP 连接器，解决 Claude 生成应用后缺少部署与后端支持的问题。"
+        "title": "GeminiDock：将 macOS 端 Gemini 转为零弹窗后台子代理",
+        "summary": "通过 CLI 与 MCP 将本地 Gemini.app 变成纯后台子代理，供主流开发工具直接调用。"
       },
       "en": {
-        "title": "Bendstack MCP connector solves Claude's app deployment hurdle",
-        "summary": "A newly built MCP connector helps developers seamlessly deploy and host Claude-generated apps."
+        "title": "GeminiDock: Turn macOS Gemini into a Zero-Popup Background Subagent",
+        "summary": "GeminiDock turns the native macOS Gemini app into a background CLI and MCP subagent for developer tools."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "oss",
+      "url": "https://t.me/githubtrending/16102",
+      "publishedAt": "2026-12-13T12:02:01.000Z",
+      "zh": {
+        "title": "基于 Go 语言的自托管开源 AI 客服与对话智能体",
+        "summary": "使用 Go 语言实现的自托管全渠道客户支持、工单及知识库 AI 智能体解决方案。"
+      },
+      "en": {
+        "title": "Self-Hosted Go-Based AI Agent and Customer Support Chat Widget",
+        "summary": "A self-hosted omnichannel customer support and helpdesk solution powered by Go and AI agents."
       }
     }
   ]
