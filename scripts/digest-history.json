@@ -47,7 +47,8 @@
     "https://news.ycombinator.com/item?id=50872798",
     "https://news.ycombinator.com/item?id=50870672",
     "https://news.ycombinator.com/item?id=50875995",
-    "https://news.ycombinator.com/item?id=50870982"
+    "https://news.ycombinator.com/item?id=50870982",
+    "https://news.ycombinator.com/item?id=50873078"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -97,6 +98,7 @@
     "hn-optimism-indie-dev-trends",
     "extended-riemann-hypothesis-ai-math",
     "us-healthcare-ceo-pay-analysis",
-    "tolkien-longevity-and-modern-critique"
+    "tolkien-longevity-and-modern-critique",
+    "memory-safe-c-and-c-plus-plus-compile-time"
   ]
 }
