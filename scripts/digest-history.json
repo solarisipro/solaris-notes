@@ -41,7 +41,8 @@
     "https://news.ycombinator.com/item?id=50867875",
     "https://news.ycombinator.com/item?id=50854703",
     "https://news.ycombinator.com/item?id=50865757",
-    "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/"
+    "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
+    "https://news.ycombinator.com/item?id=50861500"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -85,6 +86,7 @@
     "openai-abc-conjecture-math-paper",
     "stop-the-stop-csam-act-analysis",
     "hn-favorite-niche-books-playbook",
-    "datasette-sign-in-with-bluesky"
+    "datasette-sign-in-with-bluesky",
+    "how-diplomats-see-the-world-analysis"
   ]
 }
