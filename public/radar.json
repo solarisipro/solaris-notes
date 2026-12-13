@@ -1,95 +1,95 @@
 {
-  "updatedAt": "2026-12-13T00:02:56.723Z",
+  "updatedAt": "2026-12-13T02:02:04.142Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
       "tag": "model",
-      "url": "https://www.reddit.com/r/ClaudeAI/comments/1yjeaii/claude_desktop_cowork_on_windows_without/",
-      "publishedAt": "2026-12-12T21:29:43.000Z",
+      "url": "https://www.reddit.com/r/OpenAI/comments/1yjeb6m/why_is_62_and_63_soooo_different/",
+      "publishedAt": "2026-12-12T21:30:36.000Z",
       "zh": {
-        "title": "Claude Desktop + Cowork on Windows without administrator privil…",
-        "summary": "**Has anyone managed to install Claude Desktop on Windows and get Cow…"
+        "title": "探讨 GPT-6.2 与 6.3 版本架构差异",
+        "summary": "开发者和社区正深入研究 GPT-6.3 版本相较于前一版在能力上的巨大跨越与技术细节。"
       },
       "en": {
-        "title": "Claude Desktop + Cowork on Windows without administrator privileges — is it possible?",
-        "summary": "**Has anyone managed to install Claude Desktop on Windows and get Cowork working without administrator privileges?…"
+        "title": "Analyzing the Architecture Differences Between GPT-6.2 and 6.3",
+        "summary": "Community developers are analyzing what architectural changes enabled the massive capability leap in version 6.3."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "oss",
+      "tag": "tool",
       "url": "https://github.com/MeshInfiltratorGuide/Lossless-Scaling-2026",
       "publishedAt": "2026-12-12T16:01:55Z",
       "zh": {
-        "title": "MeshInfiltratorGuide/Lossless-Scaling-2026 — Lossless Scaling i…",
-        "summary": "Lossless Scaling is a versatile application for resizing images and v…"
+        "title": "Lossless-Scaling-2026：无损音视频缩放工具",
+        "summary": "该工具支持跨平台多种格式和算法的无损图像与视频缩放，确保全分辨率下的清晰度。"
       },
       "en": {
-        "title": "MeshInfiltratorGuide/Lossless-Scaling-2026 — Lossless Scaling is a versatile application for re…",
-        "summary": "Lossless Scaling is a versatile application for resizing images and videos without quality loss, supporting multip…"
+        "title": "Lossless-Scaling-2026: Versatile Lossless Scaling Utility",
+        "summary": "A versatile application for resizing media without quality loss, supporting multiple algorithms across platforms."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "industry",
+      "tag": "oss",
       "url": "https://t.me/githubtrending/16100",
       "publishedAt": "2026-12-12T13:30:09.000Z",
       "zh": {
-        "title": "HentaiPark is an adult content app that brings together comics,…",
-        "summary": "#typescript HentaiPark is an adult content app that brings together c…"
+        "title": "HentaiPark 开源成人内容聚合应用",
+        "summary": "基于 TypeScript 开发的聚合应用，允许用户跨第三方站点搜索、阅读和收藏漫画与视频。"
       },
       "en": {
-        "title": "HentaiPark is an adult content app that brings together comics, videos, novels, games, and oth…",
-        "summary": "#typescript HentaiPark is an adult content app that brings together comics, videos, novels, games, and other mater…"
+        "title": "HentaiPark: Open-Source Adult Content Aggregation App",
+        "summary": "A TypeScript app aggregating comics, videos, and novels from third-party sites for unified searching and saving."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "agent",
+      "tag": "industry",
       "url": "https://news.ycombinator.com/item?id=50867875",
       "publishedAt": "2026-12-12T18:11:14Z",
       "zh": {
-        "title": "The abc conjecture [pdf]",
-        "summary": "The abc conjecture [pdf]"
+        "title": "深入探讨数学中的 ABC 猜想",
+        "summary": "数学领域的 ABC 猜想最新 PDF 文档引发研究人员对数论核心问题的讨论。"
       },
       "en": {
-        "title": "The abc conjecture [pdf]",
-        "summary": "The abc conjecture [pdf]"
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9h",
-      "source": "Lobste.rs",
-      "tag": "tool",
-      "url": "https://arxiv.org/abs/2509.24372",
-      "publishedAt": "2026-12-12T00:40:38.000Z",
-      "zh": {
-        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforce…",
-        "summary": "Comments"
-      },
-      "en": {
-        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforcement Learning",
-        "summary": "Comments"
+        "title": "Deep Dive into the ABC Conjecture PDF Paper",
+        "summary": "A detailed mathematical paper exploring the ABC conjecture continues to attract attention from researchers."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "agent",
-      "url": "https://simonwillison.net/2026/Dec/11/adding-graphql-support-to-datasette/",
-      "publishedAt": "2026-12-11T23:52:35.000Z",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
+      "publishedAt": "2026-12-12T23:54:53.000Z",
       "zh": {
-        "title": "Adding GraphQL support to Datasette, and assembling queries wit…",
-        "summary": "Adding GraphQL support to Datasette, and assembling queries with Data…"
+        "title": "Datasette 推出 Bluesky 登录及权限插件",
+        "summary": "Datasette 引入 datasette-auth-atproto 插件，新增通过 Bluesky 登录及精细化权限控制功能。"
       },
       "en": {
-        "title": "Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11)",
-        "summary": "Adding GraphQL support to Datasette, and assembling queries with Datasette Agent (Advent Day 11) The datasette-gra…"
+        "title": "Datasette Adds Bluesky Sign-In and Permissions Plugin",
+        "summary": "Datasette introduces the new datasette-auth-atproto plugin, enabling AT Protocol sign-in and permission controls."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9h",
+      "source": "Lobste.rs",
+      "tag": "model",
+      "url": "https://arxiv.org/abs/2509.24372",
+      "publishedAt": "2026-12-12T00:40:38.000Z",
+      "zh": {
+        "title": "大规模进化策略：超越强化学习的大模型微调",
+        "summary": "探讨利用进化策略在大规模场景下进行大语言模型微调的新技术路线。"
+      },
+      "en": {
+        "title": "Evolution Strategies at Scale for LLM Fine-Tuning",
+        "summary": "Exploring how evolutionary strategies offer an alternative to reinforcement learning for fine-tuning large models."
       }
     },
     {
@@ -99,57 +99,57 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "Introducing GPT‑6.3 Astra",
-        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hard…"
+        "title": "OpenAI 正式发布 GPT-6.3 Astra 旗舰模型",
+        "summary": "OpenAI 推出的全新旗舰模型 GPT-6.3 Astra 旨在应对最复杂的计算与工作任务。"
       },
       "en": {
-        "title": "Introducing GPT‑6.3 Astra",
-        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work."
+        "title": "OpenAI Introduces GPT-6.3 Astra Flagship Model",
+        "summary": "OpenAI has announced GPT-6.3 Astra as its new flagship model built for tackling the most demanding workloads."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "oss",
+      "tag": "agent",
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it hel…",
-        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to l…"
+        "title": "探讨多智能体群组通信的有效性与架构",
+        "summary": "分析在 swarm、solos 和 artifactory 等架构中，多智能体交流何时能真正提升性能。"
       },
       "en": {
-        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
-        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?"
+        "title": "When Does Swarm Communication Help Multi-Agent Systems?",
+        "summary": "Evaluating when and how communication helps agent swarms, messageboards, and artifacts perform better."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Google AI",
-      "tag": "model",
+      "tag": "tool",
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "New updates to SynthID Detector",
-        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and…"
+        "title": "谷歌更新 SynthID 检测器并发布 Verify AI API",
+        "summary": "谷歌升级 SynthID 检测器以检查 C2PA 内容凭据，并正式上线 Verify AI API。"
       },
       "en": {
-        "title": "New updates to SynthID Detector",
-        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and launches the Verify AI API. See what's new."
+        "title": "Google Updates SynthID Detector and Launches Verify AI API",
+        "summary": "Google updates its SynthID Detector for C2PA content credentials and rolls out the new Verify AI API."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
       "tag": "model",
-      "url": "https://www.reddit.com/r/ClaudeAI/comments/1yjfmlq/i_built_a_3d_office_to_visualize_my_claude_agents/",
-      "publishedAt": "2026-12-12T22:34:56.000Z",
+      "url": "https://www.reddit.com/r/OpenAI/comments/1yjefos/can_we_please_get_an_option_to_disable_the/",
+      "publishedAt": "2026-12-12T21:36:44.000Z",
       "zh": {
-        "title": "I built a 3D office to visualize my Claude agents while they wo…",
-        "summary": "I've got a bunch of Claude agents running all day doing development, …"
+        "title": "用户呼吁在实时语音中禁用应答词",
+        "summary": "用户在社交平台反馈实时语音功能中频繁的“hmm”和“mhm”回话干扰体验，呼吁增加关闭选项。"
       },
       "en": {
-        "title": "I built a 3D office to visualize my Claude agents while they work",
-        "summary": "I've got a bunch of Claude agents running all day doing development, ops, emails, support and marketing, and I cou…"
+        "title": "Users Request Option to Disable Backchanneling in Live Voice",
+        "summary": "Community feedback asks for an option to disable constant backchanneling sounds like 'hmm' during Live Voice chats."
       }
     }
   ]
