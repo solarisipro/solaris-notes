@@ -1,7 +1,22 @@
 {
-  "updatedAt": "2026-12-13T12:02:38.887Z",
-  "sourcesCount": 8,
+  "updatedAt": "2026-12-13T14:02:01.216Z",
+  "sourcesCount": 9,
   "items": [
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "tool",
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1yju9tw/how_to_archive_your_claude_design_conversations/",
+      "publishedAt": "2026-12-13T12:52:18.000Z",
+      "zh": {
+        "title": "Claude Design 独立版即将关闭，开发者分享聊天归档提示词",
+        "summary": "独立版 Claude Design 将于 12 月 14 日关闭，开发者分享了备份聊天记录与项目文件的提示词。"
+      },
+      "en": {
+        "title": "How to archive your Claude Design conversations before standalone closes",
+        "summary": "Standalone Claude Design closes tomorrow; developers share prompts to archive chats and project files."
+      }
+    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
@@ -9,72 +24,72 @@
       "url": "https://github.com/anomalyco/blood",
       "publishedAt": "2026-12-12T01:26:58Z",
       "zh": {
-        "title": "anomalyco/blood — A safe systems programming language with zero…",
-        "summary": "A safe systems programming language with zero unsafe, typed effects, …"
+        "title": "blood：一个具备零不安全特性的安全系统编程语言",
+        "summary": "blood 是一个具备零 unsafe、类型化效果、值语义和自托管编译器的安全系统编程语言。"
       },
       "en": {
-        "title": "anomalyco/blood — A safe systems programming language with zero unsafe, typed effects, value se…",
-        "summary": "A safe systems programming language with zero unsafe, typed effects, value semantics, and a self-hosting compiler.…"
+        "title": "anomalyco/blood: A safe systems programming language with zero unsafe",
+        "summary": "A safe systems programming language featuring zero unsafe code, typed effects, and self-hosting."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "industry",
-      "url": "https://t.me/huggingface_news/333",
-      "publishedAt": "2026-12-13T11:30:16.000Z",
+      "tag": "model",
+      "url": "https://t.me/ai_machinelearning_big_data/11563",
+      "publishedAt": "2026-12-13T12:03:54.000Z",
       "zh": {
-        "title": "🧠 ZAYA1.5-8B-Diffusion — lossless diffusion decoding for agents",
-        "summary": "13 December 🧠 ZAYA1.5-8B-Diffusion — lossless diffusion decoding for…"
+        "title": "GPT-6.3 Astra 成功通过视频恢复手写文本",
+        "summary": "用户测试显示，GPT-6.3 Astra 仅凭书写动作视频就能成功恢复手写文本内容。"
       },
       "en": {
-        "title": "🧠 ZAYA1.5-8B-Diffusion — lossless diffusion decoding for agents",
-        "summary": "13 December 🧠 ZAYA1.5-8B-Diffusion — lossless diffusion decoding for agents 🎯 For: developers who want high-thro…"
+        "title": "GPT-6.3 Astra successfully recovers handwritten text from video",
+        "summary": "A user experiment shows GPT-6.3 Astra can reconstruct handwritten text from writing motion videos."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "agent",
-      "url": "https://news.ycombinator.com/item?id=50869544",
-      "publishedAt": "2026-12-12T21:00:02Z",
+      "tag": "industry",
+      "url": "https://news.ycombinator.com/item?id=50869920",
+      "publishedAt": "2026-12-12T21:35:37Z",
       "zh": {
-        "title": "OpenAI reportedly sees major revenue slowdown",
-        "summary": "OpenAI reportedly sees major revenue slowdown"
+        "title": "OpenAI 宣称已完成对向农猜想的证明",
+        "summary": "OpenAI 发布论文宣称实现了对数学中向农猜想（Schanuel's conjecture）的证明。"
       },
       "en": {
-        "title": "OpenAI reportedly sees major revenue slowdown",
-        "summary": "OpenAI reportedly sees major revenue slowdown"
+        "title": "OpenAI claims a proof of Schanuel's conjecture",
+        "summary": "OpenAI has released a paper claiming a formal proof for Schanuel's conjecture in mathematics."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "agent",
+      "tag": "tool",
       "url": "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
       "publishedAt": "2026-12-12T23:54:53.000Z",
       "zh": {
-        "title": "Sign in with Bluesky for Datasette, plus an introduction to Dat…",
-        "summary": "Sign in with Bluesky for Datasette, plus an introduction to Datasette…"
+        "title": "Datasette 推出 Bluesky 登录插件与权限系统介绍",
+        "summary": "Datasette 推出新的 datasette-auth-atproto 插件，支持通过 Bluesky 账号登录。"
       },
       "en": {
-        "title": "Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 1…",
-        "summary": "Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 12) This video intro…"
+        "title": "Sign in with Bluesky for Datasette and new permissions intro",
+        "summary": "Datasette introduces the datasette-auth-atproto plugin, adding Bluesky sign-in and permissions."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9h",
       "source": "Lobste.rs",
-      "tag": "tool",
+      "tag": "model",
       "url": "https://arxiv.org/abs/2509.24372",
       "publishedAt": "2026-12-12T00:40:38.000Z",
       "zh": {
-        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforce…",
-        "summary": "Comments"
+        "title": "大规模演化策略：超越强化学习的大模型微调方法",
+        "summary": "社区讨论了在大模型微调中超越传统强化学习的大规模演化策略技术。"
       },
       "en": {
-        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforcement Learning",
-        "summary": "Comments"
+        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond RL",
+        "summary": "Discussion explores large-scale evolution strategies as an alternative LLM fine-tuning approach."
       }
     },
     {
@@ -84,72 +99,57 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "Introducing GPT‑6.3 Astra",
-        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hard…"
+        "title": "OpenAI 发布全新旗舰模型 GPT‑6.3 Astra",
+        "summary": "OpenAI 正式推出全新的旗舰大模型 GPT‑6.3 Astra，旨在应对最复杂的工作任务。"
       },
       "en": {
-        "title": "Introducing GPT‑6.3 Astra",
-        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work."
+        "title": "Introducing GPT‑6.3 Astra: OpenAI's new flagship model",
+        "summary": "OpenAI officially introduces GPT‑6.3 Astra as its new flagship model designed for complex workloads."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "oss",
+      "tag": "agent",
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it hel…",
-        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to l…"
+        "title": "探讨智能体群聊机制：何时群组交流真正有效？",
+        "summary": "研究探讨了多智能体群聊、独立运作、消息板及制品库在不同场景下的效用。"
       },
       "en": {
-        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
-        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?"
+        "title": "When does it help to let an AI swarm talk?",
+        "summary": "An analysis into multi-agent swarms, messageboards, and when collaborative chatting is beneficial."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Google AI",
-      "tag": "model",
+      "tag": "tool",
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "New updates to SynthID Detector",
-        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and…"
+        "title": "谷歌 SynthID 检测器更新并推出 Verify AI API",
+        "summary": "谷歌更新 SynthID 检测器以支持 C2PA 内容凭证，并正式上线 Verify AI API。"
       },
       "en": {
-        "title": "New updates to SynthID Detector",
-        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and launches the Verify AI API. See what's new."
+        "title": "Google updates SynthID Detector and launches Verify AI API",
+        "summary": "Google updates SynthID to check C2PA Content Credentials and launches the Verify AI API."
       }
     },
     {
-      "id": "github-aHR0cHM6Ly9n",
-      "source": "GitHub",
-      "tag": "oss",
-      "url": "https://github.com/hejingzhouai/geminidock",
-      "publishedAt": "2026-12-12T03:51:51Z",
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "tool",
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1yjvd7z/i_got_tired_of_claudemade_apps_dying_at_the/",
+      "publishedAt": "2026-12-13T13:49:08.000Z",
       "zh": {
-        "title": "hejingzhouai/geminidock — GeminiDock：把 macOS 本机 Gemini.app（任务模式…",
-        "summary": "GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Anti…"
+        "title": "Bendstack 连接器：解决 Claude 应用生成后的部署痛点",
+        "summary": "开发者构建了 Bendstack MCP 连接器，解决 Claude 生成应用后缺少部署与后端支持的问题。"
       },
       "en": {
-        "title": "hejingzhouai/geminidock — GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Anti…",
-        "summary": "GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Antigravity / Codex / Claude Code / Cursor 直接调用 |…"
-      }
-    },
-    {
-      "id": "telegram-aHR0cHM6Ly90",
-      "source": "TG",
-      "tag": "industry",
-      "url": "https://t.me/githubtrending/16101",
-      "publishedAt": "2026-12-13T11:30:08.000Z",
-      "zh": {
-        "title": "#cplusplus #atmosphere #bluetooth #cfw #controller #gamepad #ga…",
-        "summary": "#cplusplus #atmosphere #bluetooth #cfw #controller #gamepad #gaming #…"
-      },
-      "en": {
-        "title": "#cplusplus #atmosphere #bluetooth #cfw #controller #gamepad #gaming #nintendo_switch #sysmodule",
-        "summary": "#cplusplus #atmosphere #bluetooth #cfw #controller #gamepad #gaming #nintendo_switch #sysmodule Mission Control le…"
+        "title": "Bendstack MCP connector solves Claude's app deployment hurdle",
+        "summary": "A newly built MCP connector helps developers seamlessly deploy and host Claude-generated apps."
       }
     }
   ]
