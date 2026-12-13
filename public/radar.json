@@ -1,22 +1,7 @@
 {
-  "updatedAt": "2026-12-13T02:02:04.142Z",
-  "sourcesCount": 9,
+  "updatedAt": "2026-12-13T04:01:59.421Z",
+  "sourcesCount": 8,
   "items": [
-    {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1yjeb6m/why_is_62_and_63_soooo_different/",
-      "publishedAt": "2026-12-12T21:30:36.000Z",
-      "zh": {
-        "title": "探讨 GPT-6.2 与 6.3 版本架构差异",
-        "summary": "开发者和社区正深入研究 GPT-6.3 版本相较于前一版在能力上的巨大跨越与技术细节。"
-      },
-      "en": {
-        "title": "Analyzing the Architecture Differences Between GPT-6.2 and 6.3",
-        "summary": "Community developers are analyzing what architectural changes enabled the massive capability leap in version 6.3."
-      }
-    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
@@ -24,27 +9,27 @@
       "url": "https://github.com/MeshInfiltratorGuide/Lossless-Scaling-2026",
       "publishedAt": "2026-12-12T16:01:55Z",
       "zh": {
-        "title": "Lossless-Scaling-2026：无损音视频缩放工具",
-        "summary": "该工具支持跨平台多种格式和算法的无损图像与视频缩放，确保全分辨率下的清晰度。"
+        "title": "Lossless Scaling无损缩放工具",
+        "summary": "支持多格式与算法的高效图像视频无损缩放跨平台应用。"
       },
       "en": {
-        "title": "Lossless-Scaling-2026: Versatile Lossless Scaling Utility",
-        "summary": "A versatile application for resizing media without quality loss, supporting multiple algorithms across platforms."
+        "title": "Lossless Scaling Image and Video Utility",
+        "summary": "A versatile application for resizing images and videos across platforms without quality loss."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "oss",
+      "tag": "tool",
       "url": "https://t.me/githubtrending/16100",
       "publishedAt": "2026-12-12T13:30:09.000Z",
       "zh": {
-        "title": "HentaiPark 开源成人内容聚合应用",
-        "summary": "基于 TypeScript 开发的聚合应用，允许用户跨第三方站点搜索、阅读和收藏漫画与视频。"
+        "title": "HentaiPark聚合内容应用",
+        "summary": "整合多站点漫画、视频与游戏的聚合型内容检索客户端。"
       },
       "en": {
-        "title": "HentaiPark: Open-Source Adult Content Aggregation App",
-        "summary": "A TypeScript app aggregating comics, videos, and novels from third-party sites for unified searching and saving."
+        "title": "HentaiPark Aggregated Content Application",
+        "summary": "An adult content app that aggregates comics, videos, novels, and games from third-party sites."
       }
     },
     {
@@ -54,12 +39,12 @@
       "url": "https://news.ycombinator.com/item?id=50867875",
       "publishedAt": "2026-12-12T18:11:14Z",
       "zh": {
-        "title": "深入探讨数学中的 ABC 猜想",
-        "summary": "数学领域的 ABC 猜想最新 PDF 文档引发研究人员对数论核心问题的讨论。"
+        "title": "ABC猜想研究论文发布",
+        "summary": "探讨数论中核心ABC猜想的最新数学研究文档。"
       },
       "en": {
-        "title": "Deep Dive into the ABC Conjecture PDF Paper",
-        "summary": "A detailed mathematical paper exploring the ABC conjecture continues to attract attention from researchers."
+        "title": "The ABC Conjecture Research Paper",
+        "summary": "A specialized mathematical document exploring the complexities of the ABC conjecture."
       }
     },
     {
@@ -69,12 +54,12 @@
       "url": "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
       "publishedAt": "2026-12-12T23:54:53.000Z",
       "zh": {
-        "title": "Datasette 推出 Bluesky 登录及权限插件",
-        "summary": "Datasette 引入 datasette-auth-atproto 插件，新增通过 Bluesky 登录及精细化权限控制功能。"
+        "title": "Datasette新增Bluesky登录插件",
+        "summary": "引入支持Bluesky身份验证及权限管理的Datasette扩展插件。"
       },
       "en": {
-        "title": "Datasette Adds Bluesky Sign-In and Permissions Plugin",
-        "summary": "Datasette introduces the new datasette-auth-atproto plugin, enabling AT Protocol sign-in and permission controls."
+        "title": "Sign in with Bluesky for Datasette Plugin",
+        "summary": "Introduces the datasette-auth-atproto plugin adding Bluesky sign-in and permission features."
       }
     },
     {
@@ -84,12 +69,12 @@
       "url": "https://arxiv.org/abs/2509.24372",
       "publishedAt": "2026-12-12T00:40:38.000Z",
       "zh": {
-        "title": "大规模进化策略：超越强化学习的大模型微调",
-        "summary": "探讨利用进化策略在大规模场景下进行大语言模型微调的新技术路线。"
+        "title": "大规模演化策略：超越强化学习的LLM微调",
+        "summary": "探讨利用大规模演化策略进行大语言模型微调的新方法。"
       },
       "en": {
         "title": "Evolution Strategies at Scale for LLM Fine-Tuning",
-        "summary": "Exploring how evolutionary strategies offer an alternative to reinforcement learning for fine-tuning large models."
+        "summary": "Explores large-scale evolution strategies as an alternative approach for fine-tuning LLMs."
       }
     },
     {
@@ -99,12 +84,12 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI 正式发布 GPT-6.3 Astra 旗舰模型",
-        "summary": "OpenAI 推出的全新旗舰模型 GPT-6.3 Astra 旨在应对最复杂的计算与工作任务。"
+        "title": "OpenAI发布GPT-6.3 Astra旗舰模型",
+        "summary": "OpenAI推出专为复杂工作任务打造的全新旗舰AI模型。"
       },
       "en": {
-        "title": "OpenAI Introduces GPT-6.3 Astra Flagship Model",
-        "summary": "OpenAI has announced GPT-6.3 Astra as its new flagship model built for tackling the most demanding workloads."
+        "title": "Introducing GPT-6.3 Astra by OpenAI",
+        "summary": "OpenAI introduces GPT-6.3 Astra as its new flagship model designed for complex workloads."
       }
     },
     {
@@ -114,12 +99,12 @@
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "探讨多智能体群组通信的有效性与架构",
-        "summary": "分析在 swarm、solos 和 artifactory 等架构中，多智能体交流何时能真正提升性能。"
+        "title": "探讨多智能体集群通信的协作效益",
+        "summary": "分析在何种场景下允许AI智能体集群互相交流能够带来实质帮助。"
       },
       "en": {
-        "title": "When Does Swarm Communication Help Multi-Agent Systems?",
-        "summary": "Evaluating when and how communication helps agent swarms, messageboards, and artifacts perform better."
+        "title": "Swarms, Solos, and Agent Communication",
+        "summary": "Analyzes the scenarios and conditions where letting AI swarms communicate improves performance."
       }
     },
     {
@@ -129,27 +114,42 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌更新 SynthID 检测器并发布 Verify AI API",
-        "summary": "谷歌升级 SynthID 检测器以检查 C2PA 内容凭据，并正式上线 Verify AI API。"
+        "title": "谷歌SynthID检测器重大更新",
+        "summary": "谷歌更新SynthID检测器以检查C2PA凭证并推出Verify AI API。"
       },
       "en": {
-        "title": "Google Updates SynthID Detector and Launches Verify AI API",
-        "summary": "Google updates its SynthID Detector for C2PA content credentials and rolls out the new Verify AI API."
+        "title": "Google Updates SynthID Detector and API",
+        "summary": "Google updates SynthID Detector to check C2PA Content Credentials and launches Verify AI API."
       }
     },
     {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1yjefos/can_we_please_get_an_option_to_disable_the/",
-      "publishedAt": "2026-12-12T21:36:44.000Z",
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "oss",
+      "url": "https://github.com/anomalyco/blood",
+      "publishedAt": "2026-12-12T01:26:58Z",
       "zh": {
-        "title": "用户呼吁在实时语音中禁用应答词",
-        "summary": "用户在社交平台反馈实时语音功能中频繁的“hmm”和“mhm”回话干扰体验，呼吁增加关闭选项。"
+        "title": "Blood安全系统编程语言开源项目",
+        "summary": "具有零不安全代码、类型化效果及自托管编译器的安全系统编程语言。"
       },
       "en": {
-        "title": "Users Request Option to Disable Backchanneling in Live Voice",
-        "summary": "Community feedback asks for an option to disable constant backchanneling sounds like 'hmm' during Live Voice chats."
+        "title": "Blood Safe Systems Programming Language",
+        "summary": "A safe systems programming language featuring zero unsafe code, typed effects, and self-hosting."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "agent",
+      "url": "https://t.me/githubtrending/16099",
+      "publishedAt": "2026-12-12T13:00:03.000Z",
+      "zh": {
+        "title": "ARTEX自动化安全与渗透测试平台",
+        "summary": "面向红队安全与自动化渗透测试的开源智能体辅助工具。"
+      },
+      "en": {
+        "title": "ARTEX Autonomous Security and Pentest Tool",
+        "summary": "An autonomous security and penetration testing tool equipped with automated security features."
       }
     }
   ]
