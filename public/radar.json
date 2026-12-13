@@ -1,50 +1,35 @@
 {
-  "updatedAt": "2026-12-13T06:02:41.075Z",
-  "sourcesCount": 9,
+  "updatedAt": "2026-12-13T08:02:19.522Z",
+  "sourcesCount": 8,
   "items": [
-    {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "tool",
-      "url": "https://www.reddit.com/r/SideProject/comments/1yjnrl7/testers_needed_stand_up_the_alarm_that_only_stops/",
-      "publishedAt": "2026-12-13T05:58:23.000Z",
-      "zh": {
-        "title": "Stand Up：强制扫描浴室贴纸才能关闭的Android无休眠闹钟",
-        "summary": "独立开发者推出强制起床的Android闹钟应用，通过物理移动和扫描贴纸防赖床。"
-      },
-      "en": {
-        "title": "Stand Up: Android Alarm That Stops Only After Scanning a Bathroom Sticker",
-        "summary": "An indie developer released an Android alarm app that stops only when users physically scan a bathroom sticker."
-      }
-    },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "oss",
+      "tag": "tool",
       "url": "https://github.com/MeshInfiltratorGuide/Lossless-Scaling-2026",
       "publishedAt": "2026-12-12T16:01:55Z",
       "zh": {
-        "title": "Lossless Scaling：跨平台无损音视频缩放与处理工具",
-        "summary": "该工具支持多种格式与算法，可在任意分辨率下实现高质量的多媒体缩放。"
+        "title": "Lossless Scaling图像视频无损缩放工具",
+        "summary": "跨平台无损缩放工具，支持多种格式与算法确保任意分辨率下的清晰度。"
       },
       "en": {
-        "title": "Lossless Scaling: Cross-Platform Tool for Lossless Media Resizing",
-        "summary": "A versatile application that supports multiple formats and algorithms for high-clarity media scaling."
+        "title": "Lossless Scaling for Images and Videos",
+        "summary": "A versatile application for resizing images and videos across platforms without quality loss."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "model",
+      "tag": "industry",
       "url": "https://t.me/ai_machinelearning_big_data/11560",
       "publishedAt": "2026-12-13T05:21:32.000Z",
       "zh": {
-        "title": "OpenAI发布12篇数学论文：AI宣称攻克黎曼猜想等难题",
-        "summary": "OpenAI数学仓库更新12篇论文，引发外界关于大模型挑战数学难题的关注。"
+        "title": "OpenAI发布12篇数学论文挑战黎曼猜想",
+        "summary": "OpenAI更新数学库发布12篇新论文，涉及黎曼猜想与尚尤尔猜想等证明。"
       },
       "en": {
-        "title": "OpenAI Publishes 12 Math Papers Claiming Progress on Major Conjectures",
-        "summary": "OpenAI updated its math repository with 12 new papers targeting fundamental problems like the Riemann hypothesis."
+        "title": "OpenAI Publishes 12 New Math Papers Claiming Proofs",
+        "summary": "OpenAI updated its math repository with papers targeting the Riemann hypothesis and others."
       }
     },
     {
@@ -54,12 +39,12 @@
       "url": "https://news.ycombinator.com/item?id=50867875",
       "publishedAt": "2026-12-12T18:11:14Z",
       "zh": {
-        "title": "深入探讨ABC猜想的数学论文与解析",
-        "summary": "开发者和数学研究者可通过该PDF探讨数论中的核心ABC猜想进展。"
+        "title": "探讨abc猜想的最新数学论文",
+        "summary": "发布了关于数论中核心未解问题abc猜想的最新学术PDF文档。"
       },
       "en": {
-        "title": "The ABC Conjecture PDF Research Paper",
-        "summary": "A technical PDF document focusing on the mathematical formulation and analysis of the abc conjecture."
+        "title": "The abc Conjecture Research Paper",
+        "summary": "An academic PDF discussing the fundamental abc conjecture in number theory."
       }
     },
     {
@@ -69,12 +54,12 @@
       "url": "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
       "publishedAt": "2026-12-12T23:54:53.000Z",
       "zh": {
-        "title": "Datasette新增Bluesky登录插件及权限系统介绍",
-        "summary": "Datasette发布datasette-auth-atproto插件，支持使用Bluesky账户登录与权限控制。"
+        "title": "Datasette新增Bluesky登录与权限系统",
+        "summary": "推出datasette-auth-atproto插件，为Datasette增加Bluesky联合身份验证功能。"
       },
       "en": {
-        "title": "Sign in with Bluesky for Datasette and Permissions Introduction",
-        "summary": "A new datasette-auth-atproto plugin introduces Bluesky sign-in capabilities alongside permission guides."
+        "title": "Sign in with Bluesky for Datasette",
+        "summary": "Introduces the datasette-auth-atproto plugin adding Bluesky authentication to Datasette."
       }
     },
     {
@@ -84,12 +69,12 @@
       "url": "https://arxiv.org/abs/2509.24372",
       "publishedAt": "2026-12-12T00:40:38.000Z",
       "zh": {
-        "title": "大规模演化策略：超越强化学习的大语言模型微调方法",
-        "summary": "讨论超越传统强化学习路线的大语言模型微调策略及其规模化应用。"
+        "title": "大规模演化策略用于大模型微调",
+        "summary": "探讨超越传统强化学习的大规模演化策略在LLM微调中的应用。"
       },
       "en": {
-        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond RL",
-        "summary": "An exploration of scale-ready evolution strategies for fine-tuning large language models beyond reinforcement learning."
+        "title": "Evolution Strategies for LLM Fine-Tuning",
+        "summary": "Exploring large-scale evolution strategies as an alternative to RL for fine-tuning LLMs."
       }
     },
     {
@@ -99,12 +84,12 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI发布全新旗舰模型GPT-6.3 Astra",
-        "summary": "OpenAI推出面向高难度复杂任务的全新旗舰模型GPT-6.3 Astra。"
+        "title": "OpenAI正式推出旗舰模型GPT-6.3 Astra",
+        "summary": "OpenAI发布全新旗舰大模型GPT-6.3 Astra，旨在应对最困难的工作任务。"
       },
       "en": {
-        "title": "Introducing GPT-6.3 Astra: OpenAI's New Flagship Model",
-        "summary": "OpenAI introduces GPT-6.3 Astra as its new flagship model designed for tackling complex and demanding workloads."
+        "title": "Introducing GPT-6.3 Astra Flagship Model",
+        "summary": "OpenAI introduces GPT-6.3 Astra as its new flagship model designed for hardest work."
       }
     },
     {
@@ -114,12 +99,12 @@
       "url": "https://huggingface.co/blog/training-swarms-part-2",
       "publishedAt": "2026-12-11T00:00:00.000Z",
       "zh": {
-        "title": "群集、独奏与留言板：何时多智能体对话真正有效",
-        "summary": "研究不同多智能体架构下交互机制对实际效能的影响与协作边界。"
+        "title": "探讨多智能体集群通信的有效性场景",
+        "summary": "分析在何种条件下让智能体群组进行互相通信能够带来实际效果与提升。"
       },
       "en": {
-        "title": "Swarms, Solos, Messageboards: When Does Agent Swarm Talk Help?",
-        "summary": "An analysis examining the specific structural conditions under which multi-agent swarms benefit from communication."
+        "title": "When Does It Help to Let a Swarm Talk?",
+        "summary": "Examining the specific conditions where agent swarms benefit from communicating."
       }
     },
     {
@@ -129,27 +114,42 @@
       "url": "https://blog.google/innovation-and-ai/technology/ai/new-updates-to-synthid-detector/",
       "publishedAt": "2026-12-10T17:00:00.000Z",
       "zh": {
-        "title": "谷歌SynthID检测器更新：支持C2PA凭证与Verify AI API",
-        "summary": "谷歌升级SynthID检测器，新增C2PA内容凭证校验并推出Verify AI API接口。"
+        "title": "Google SynthID Detector更新支持C2PA",
+        "summary": "谷歌更新SynthID检测器以检查C2PA内容凭证并推出Verify AI API。"
       },
       "en": {
-        "title": "Google Updates SynthID Detector with C2PA and Verify AI API",
-        "summary": "Google upgrades SynthID Detector to support C2PA Content Credentials alongside the new Verify AI API launch."
+        "title": "New Updates to Google SynthID Detector",
+        "summary": "Google updates SynthID to check C2PA Content Credentials and launches Verify AI API."
       }
     },
     {
-      "id": "reddit-aHR0cHM6Ly93",
-      "source": "Reddit",
-      "tag": "tool",
-      "url": "https://www.reddit.com/r/SideProject/comments/1yjnpzf/week_3_into_my_side_project_of_a_11_scale_sandbox/",
-      "publishedAt": "2026-12-13T05:55:36.000Z",
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "oss",
+      "url": "https://github.com/anomalyco/blood",
+      "publishedAt": "2026-12-12T01:26:58Z",
       "zh": {
-        "title": "佛罗里达州1:1比例沙盒世界副项目开发进展",
-        "summary": "开发者利用GeoJSON数据成功构建可运行的州尺度地理生活模拟框架。"
+        "title": "Blood安全系统编程语言开源发布",
+        "summary": "无unsafe代码、具类型效应与值语义并自带自举编译器的系统编程语言。"
       },
       "en": {
-        "title": "Week 3 of Building a 1:1 Scale Sandbox of Florida",
-        "summary": "An indie project successfully integrates geo-JSON data into a functional frame to simulate a 1:1 scale sandbox."
+        "title": "Blood Safe Systems Programming Language",
+        "summary": "A safe systems language featuring zero unsafe code, typed effects, and a self-hosting compiler."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "tool",
+      "url": "https://t.me/githubtrending/16100",
+      "publishedAt": "2026-12-12T13:30:09.000Z",
+      "zh": {
+        "title": "HentaiPark成人内容聚合应用开源",
+        "summary": "集成第三方漫画、视频及游戏的TypeScript聚合类内容应用。"
+      },
+      "en": {
+        "title": "HentaiPark Adult Content Aggregator App",
+        "summary": "An app aggregating comics, videos, and games from third-party sites using TypeScript."
       }
     }
   ]
