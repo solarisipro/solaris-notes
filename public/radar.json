@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-14T02:02:39.414Z",
+  "updatedAt": "2026-12-14T04:02:12.408Z",
   "sourcesCount": 6,
   "items": [
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "agent",
+      "tag": "oss",
       "url": "https://github.com/cayden970207/nb3-pixel-character-craft",
       "publishedAt": "2026-12-13T03:00:55Z",
       "zh": {
-        "title": "开源 Nano Banana 3 智能体技能：生成像素风 2D 游戏角色",
-        "summary": "提供 12 种画风与骨骼绑定素材，支持无损网格提取和自动镜像精灵图生成。"
+        "title": "开源 Nano Banana 3 像素游戏角色技能包发布",
+        "summary": "提供像素风 2D 游戏角色的自动化生成、骨骼绑定与无损网格提取工具。"
       },
       "en": {
-        "title": "Open-source Nano Banana 3 Agent Skill for Pixel 2D Character Sprites",
-        "summary": "An open-source agent skill for generating true-pixel 2D game characters with studio style starters and mannequins."
+        "title": "Open-source Nano Banana 3 Agent Skill for Pixel Sprites",
+        "summary": "An open-source skill for generating true-pixel 2D game characters with automated rigging and grid tools."
       }
     },
     {
@@ -24,12 +24,12 @@
       "url": "https://t.me/ai_machinelearning_big_data/11563",
       "publishedAt": "2026-12-13T12:03:54.000Z",
       "zh": {
-        "title": "GPT-6.3 Astra 成功从视频中恢复手写文本",
-        "summary": "在用户仅拍摄书写动作、未露出纸张和笔迹的情况下，模型成功还原了手写内容。"
+        "title": "GPT-6.3 Astra 成功恢复手写文本内容",
+        "summary": "用户测试显示该模型仅凭书写动作视频便能准确恢复未直接暴露的手写文本。"
       },
       "en": {
-        "title": "GPT-6.3 Astra Successfully Restores Handwritten Text from Video",
-        "summary": "In a unique experiment, GPT-6.3 Astra successfully reconstructed handwritten text based solely on writing motion video."
+        "title": "GPT-6.3 Astra Successfully Reconstructs Handwritten Text",
+        "summary": "A user experiment shows GPT-6.3 Astra can reconstruct handwritten text from video action without seeing the paper."
       }
     },
     {
@@ -39,12 +39,12 @@
       "url": "https://news.ycombinator.com/item?id=50879862",
       "publishedAt": "2026-12-13T19:06:06Z",
       "zh": {
-        "title": "研究称 AI 每 15 天生成的文本量相当于整个公共互联网",
-        "summary": "生成式人工智能模型在全球范围内扩展，其文本产量正以惊人速度赶超互联网总量。"
+        "title": "AI 每 15 天生成相当于公共互联网规模的数据",
+        "summary": "行业数据显示人工智能生成内容的增长速度已经达到每半个月相当于整个公共互联网的体量。"
       },
       "en": {
-        "title": "AI is Writing the Equivalent of the Public Internet Every 15 Days",
-        "summary": "Generative AI models are producing text at an unprecedented scale, matching the entire public internet every fortnight."
+        "title": "AI Generates Volume Equivalent to Public Internet Every 15 Days",
+        "summary": "Current trends indicate that AI is generating a volume of content equal to the public internet every 15 days."
       }
     },
     {
@@ -54,12 +54,12 @@
       "url": "https://simonwillison.net/2026/Dec/13/shot-scraper-video/",
       "publishedAt": "2026-12-13T23:45:15.000Z",
       "zh": {
-        "title": "shot-scraper 新增视频录制命令，助力智能体展示工作流",
-        "summary": "Simon Willison 的 shot-scraper 工具新增视频录制指令，方便智能体记录和展示网页交互过程。"
+        "title": "shot-scraper 新增视频录制功能协助 AI 代理记录工作",
+        "summary": "通过扩展 shot-scraper 命令行工具的视频录制命令，帮助 AI 代理直观记录其网络交互过程。"
       },
       "en": {
-        "title": "shot-scraper Adds Video Command to Help Agents Record Their Workflows",
-        "summary": "A new video recording command in the shot-scraper CLI helps autonomous agents document and showcase web interactions."
+        "title": "Shot-Scraper Gains Video Feature to Help Agents Record Work",
+        "summary": "The shot-scraper CLI tool adds a video command to help AI agents record their web interaction workflows."
       }
     },
     {
@@ -69,12 +69,12 @@
       "url": "https://arxiv.org/abs/2509.24372",
       "publishedAt": "2026-12-12T00:40:38.000Z",
       "zh": {
-        "title": "大规模进化策略：超越强化学习的大模型微调方法",
-        "summary": "探索利用进化策略在大规模场景下进行大语言模型微调的新途径，突破传统强化学习限制。"
+        "title": "大规模进化策略：超越强化学习的大模型微调",
+        "summary": "探讨在强化学习之外，如何利用大规模进化策略进行高效的大语言模型微调方法。"
       },
       "en": {
-        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforcement Learning",
-        "summary": "Exploring large-scale evolution strategies as an alternative approach for fine-tuning large language models beyond RL."
+        "title": "Evolution Strategies at Scale for LLM Fine-Tuning",
+        "summary": "Exploring scalable evolution strategies as an alternative to reinforcement learning for fine-tuning LLMs."
       }
     },
     {
@@ -85,56 +85,56 @@
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
         "title": "OpenAI 正式发布全新旗舰模型 GPT-6.3 Astra",
-        "summary": "OpenAI 推出的全新旗舰模型 GPT-6.3 Astra 专为处理最高难度的复杂任务而设计。"
+        "summary": "OpenAI 推出面向复杂工作任务的全新旗舰大模型 GPT-6.3 Astra。"
       },
       "en": {
-        "title": "Introducing GPT-6.3 Astra, OpenAI's New Flagship Model",
-        "summary": "OpenAI has officially introduced GPT-6.3 Astra as its new flagship model designed for the most demanding workloads."
+        "title": "OpenAI Introduces Flagship Model GPT-6.3 Astra",
+        "summary": "OpenAI introduces GPT-6.3 Astra as its new flagship model designed for complex workloads."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
       "tag": "oss",
-      "url": "https://github.com/MemoryRookTunnel/Lossless-Scaling-Desktop",
-      "publishedAt": "2026-12-13T18:32:35Z",
+      "url": "https://github.com/waterdolphinkiller/sao-100-floors",
+      "publishedAt": "2026-12-13T07:32:11Z",
       "zh": {
-        "title": "Lossless-Scaling-Desktop 桌面端无损缩放工具开源",
-        "summary": "支持多格式与多算法的跨平台图像和视频无损缩放应用，确保任意分辨率下的清晰度。"
+        "title": "刀剑神域 100 层开源共创世界项目启动",
+        "summary": "基于 Python 的开源共创项目，旨在构建包含 3D 演示与 BOSS 设定的艾恩葛朗特 100 层世界。"
       },
       "en": {
-        "title": "Lossless-Scaling-Desktop Open-Source App for Resolution Scaling",
-        "summary": "A versatile desktop tool for resizing images and videos across platforms without losing quality or clarity."
+        "title": "Open-Source Aincrad 100-Floor World Collaboration Project",
+        "summary": "An open-source Python project to co-create the 100-floor world of Aincrad with 3D demos and lore."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "tool",
+      "tag": "agent",
       "url": "https://t.me/githubtrending/16102",
       "publishedAt": "2026-12-13T12:02:01.000Z",
       "zh": {
-        "title": "基于 Go 语言的开源全渠道客服与 AI 智能体聊天小部件",
-        "summary": "面向帮助台和客户支持场景的自托管全渠道聊天解决方案，集成 AI 智能体自动化功能。"
+        "title": "基于 Go 语言的开源全渠道 AI 客服代理工具",
+        "summary": "面向客服自动化与帮助中心场景的自托管 Go 语言聊天小部件和 AI 代理解决方案。"
       },
       "en": {
-        "title": "Self-Hosted Go-Based Omnichannel Customer Support and AI Chat Widget",
-        "summary": "An open-source self-hosted helpdesk and live chat solution built in Go with integrated AI support automation."
+        "title": "Self-Hosted Go-Based AI Agent Chat Widget for Customer Support",
+        "summary": "A self-hosted omnichannel customer support chat widget and AI agent solution built in Golang."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "agent",
-      "url": "https://news.ycombinator.com/item?id=50879674",
-      "publishedAt": "2026-12-13T18:47:49Z",
+      "tag": "industry",
+      "url": "https://news.ycombinator.com/item?id=50883914",
+      "publishedAt": "2026-12-14T01:37:28Z",
       "zh": {
-        "title": "警惕名为 AI Hulud 的针对 AI 智能体的新型恶意攻击活动",
-        "summary": "安全界发现一个正在传播的活跃恶意攻击活动，专门针对并试图破坏 AI 智能体系统。"
+        "title": "年轻观众对 AI 生成内容的兴趣正在减弱",
+        "summary": "市场反馈表明年轻群体对纯 AI 生成内容的关注度和新鲜感正在逐渐下降。"
       },
       "en": {
-        "title": "AI Hulud: A Live Malicious Campaign Targeting AI Agents Is Spreading",
-        "summary": "Security researchers have detected an active, malicious campaign in the wild specifically targeting and exploiting AI agents."
+        "title": "Young Viewers Are Losing Interest in AI-Made Content",
+        "summary": "Observations indicate that younger audiences are beginning to show declining interest in AI-generated content."
       }
     },
     {
@@ -144,12 +144,12 @@
       "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
       "publishedAt": "2026-12-13T22:16:51.000Z",
       "zh": {
-        "title": "GPT-6.3 Astra 在视频创作与 3D 建模领域表现亮眼",
-        "summary": "发布仅两天，GPT-6.3 Astra 便展现出在 2D、3D 动画与建模以及视频生成方面的惊人天赋。"
+        "title": "GPT-6.3 Astra 在视频创作与 3D 建模上表现强劲",
+        "summary": "发布仅两天后，其在 2D 和 3D 动画及建模方面的强大潜力便受到开发者的广泛关注。"
       },
       "en": {
-        "title": "GPT-6.3 Astra Shows Powerful Capabilities in Video Creation and 3D Modeling",
-        "summary": "OpenAI's GPT-6.3 Astra is rapidly gaining acclaim for its exceptional talent in 2D and 3D animation, modeling, and video."
+        "title": "GPT-6.3 Astra Excels at Video Creation and 3D Modeling",
+        "summary": "Early general availability reveals that GPT-6.3 Astra possesses impressive capabilities for animation and 3D modeling."
       }
     }
   ]
