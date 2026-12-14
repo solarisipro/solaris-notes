@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-14T08:02:44.875Z",
+  "updatedAt": "2026-12-14T12:02:43.964Z",
   "sourcesCount": 7,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yk4yeo/gigachads_with_rtx_pro_600055005000s_or_gb300_dgx/",
-      "publishedAt": "2026-12-13T20:52:03.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/OpenAI/comments/1ykigvy/can_we_stop_flooding_the_sub_with_3d_demos_and/",
+      "publishedAt": "2026-12-14T09:02:20.000Z",
       "zh": {
-        "title": "高端GPU硬件与工作站的实际应用探讨",
-        "summary": "开发者在社区探讨高端专业显卡与DGX工作站除了运行模型之外的日常开发用途。"
+        "title": "社区呼吁理性讨论 Astra 6.3 核心问题",
+        "summary": "开发者呼吁减少流于表面的3D演示和单次提示词炒作，回归版本底层缺陷的技术讨论。"
       },
       "en": {
-        "title": "Discussion on Practical Uses for High-End GPUs and Workstations",
-        "summary": "Developers discuss practical use cases for high-end professional GPUs and workstations beyond just running models."
+        "title": "Community calls for substantive discussions on Astra 6.3",
+        "summary": "Developers urge the community to focus on core issues rather than flashy 3D demos and prompt hype."
       }
     },
     {
@@ -24,27 +24,27 @@
       "url": "https://github.com/cayden970207/nb3-pixel-character-craft",
       "publishedAt": "2026-12-13T03:00:55Z",
       "zh": {
-        "title": "开源像素风2D游戏角色生成代理技能",
-        "summary": "开源项目提供 Nano Banana 3 代理技能，用于生成像素级2D游戏角色与动画资产。"
+        "title": "开源 Nano Banana 3 像素角色生成技能",
+        "summary": "该开源项目提供风格起手式与骨骼网格提取工具，用于生成像素级2D游戏角色精灵图。"
       },
       "en": {
-        "title": "Open-Source Pixel Art 2D Character Generator Agent Skill",
-        "summary": "An open-source Nano Banana 3 agent skill for true-pixel 2D game character sprites and animation assets."
+        "title": "Open-source Nano Banana 3 Pixel Character Craft agent skill",
+        "summary": "An open-source skill providing style starters and lossless grid extractors for 2D game character sprites."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "industry",
-      "url": "https://t.me/ai_machinelearning_big_data/11567",
-      "publishedAt": "2026-12-14T07:10:31.000Z",
+      "tag": "oss",
+      "url": "https://t.me/githubtrending/16103",
+      "publishedAt": "2026-12-14T11:30:08.000Z",
       "zh": {
-        "title": "Anthropic CEO谈AI密码学漏洞与黑盒运作",
-        "summary": "Anthropic负责人接受采访时指出AI展现出的加密学漏洞以及人类对模型运作机制的未知。"
+        "title": "Horizon：使用 Rust 重构的 Minecraft 游戏引擎",
+        "summary": "该项目用 Rust 完全重写了 Minecraft，支持原有存档与兼容服务器。"
       },
       "en": {
-        "title": "Anthropic CEO Discusses AI Cryptography Vulnerabilities",
-        "summary": "In a 60 Minutes interview, Anthropic's CEO highlights AI crypto vulnerabilities and the black-box nature of models."
+        "title": "Horizon: A Minecraft version rewritten in Rust",
+        "summary": "Horizon is a Rust-based reimplementation of Minecraft supporting existing worlds and compatible servers."
       }
     },
     {
@@ -54,27 +54,27 @@
       "url": "https://news.ycombinator.com/item?id=50883914",
       "publishedAt": "2026-12-14T01:37:28Z",
       "zh": {
-        "title": "年轻观众对AI生成内容的兴趣正在减退",
-        "summary": "行业讨论显示年轻一代观众对人工智能批量生成的内容逐渐表现出兴趣下降的趋势。"
+        "title": "年轻观众对 AI 生成内容兴趣渐失",
+        "summary": "最新观察显示，年轻群体对完全由 AI 生成的内容正表现出审美疲劳与兴趣下降。"
       },
       "en": {
-        "title": "Young Viewers Are Losing Interest in AI-Made Content",
-        "summary": "Discussion indicates that younger audiences are beginning to lose interest in AI-generated media content."
+        "title": "Young viewers are losing interest in AI-generated content",
+        "summary": "Recent trends indicate that younger audiences are growing fatigued with AI-generated media."
       }
     },
     {
-      "id": "rss-aHR0cHM6Ly9s",
+      "id": "rss-aHR0cHM6Ly9k",
       "source": "Lobste.rs",
-      "tag": "tool",
-      "url": "https://lucumr.pocoo.org/2026/12/13/a-language-for-nobody/",
-      "publishedAt": "2026-12-14T06:21:04.000Z",
+      "tag": "industry",
+      "url": "https://dn42.burble.com/additional/horb/",
+      "publishedAt": "2026-12-14T09:48:46.000Z",
       "zh": {
-        "title": "一门面向极少数甚至没有受众的编程语言",
-        "summary": "开发者社区分享并探讨一门被设计为几乎无人使用的冷门实验性编程语言。"
+        "title": "Horb of the Mivvel 引起社区讨论",
+        "summary": "开发者围绕该主题展开了相关的技术与社区交流。"
       },
       "en": {
-        "title": "A Language For Nobody: Exploring an Experimental Programming Language",
-        "summary": "The developer community discusses an experimental programming language designed for literally no users."
+        "title": "Horb of the Mivvel discussion on Lobsters",
+        "summary": "Community members gather to discuss the horb of the mivvel topic."
       }
     },
     {
@@ -84,12 +84,12 @@
       "url": "https://simonwillison.net/2026/Dec/13/shot-scraper-video/",
       "publishedAt": "2026-12-13T23:45:15.000Z",
       "zh": {
-        "title": "shot-scraper新增视频录制命令支持",
-        "summary": "shot-scraper工具新增视频录制指令，旨在帮助AI代理更方便地记录与展示网页端工作流程。"
+        "title": "shot-scraper 新增视频录制命令",
+        "summary": "该工具更新了视频录制功能，旨在帮助 AI 代理自动化生成工作流程演示视频。"
       },
       "en": {
-        "title": "Shot-Scraper Tool Adds Video Command to Help Agents Record Workflows",
-        "summary": "Shot-scraper adds a video recording command to help AI agents capture and demonstrate web interactions."
+        "title": "shot-scraper adds video command to help agents make workflow videos",
+        "summary": "The CLI tool introduces a video command to assist AI agents in recording interactive web demonstrations."
       }
     },
     {
@@ -99,27 +99,27 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "OpenAI发布全新旗舰模型GPT-6.3 Astra",
-        "summary": "OpenAI正式推出专为复杂工作负载打造的新一代旗舰人工智能模型GPT-6.3 Astra。"
+        "title": "OpenAI 正式发布 GPT-6.3 Astra 旗舰模型",
+        "summary": "OpenAI 推出了全新旗舰模型 GPT-6.3 Astra，旨在处理最复杂的工作负载。"
       },
       "en": {
-        "title": "OpenAI Introduces GPT-6.3 Astra Flagship Model",
-        "summary": "OpenAI launches GPT-6.3 Astra, its new flagship artificial intelligence model built for demanding workloads."
+        "title": "OpenAI introduces GPT-6.3 Astra flagship model",
+        "summary": "OpenAI has officially launched GPT-6.3 Astra, its new flagship model designed for complex workloads."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "tool",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yk9r6c/new_llamaswap_dashboard_is_great/",
-      "publishedAt": "2026-12-14T00:38:34.000Z",
+      "tag": "agent",
+      "url": "https://www.reddit.com/r/OpenAI/comments/1ykh7ni/xqc_just_spawned_an_entire_office_of_astra_63_sub/",
+      "publishedAt": "2026-12-14T07:38:47.000Z",
       "zh": {
-        "title": "llama-swap本地模型工具推出全新仪表盘",
-        "summary": "llama-swap项目迎来更新，推出了功能更全面且界面精致的全新可视化控制面板。"
+        "title": "xQc 演示 Astra 6.3 子智能体办公室",
+        "summary": "主播 xQc 在游戏中展示了基于 Astra 6.3 运行的庞大子智能体集群。"
       },
       "en": {
-        "title": "Llama-Swap Tool Releases Polished New Dashboard",
-        "summary": "The llama-swap project has released an updated and much more polished dashboard for local model management."
+        "title": "xQc spawns an office of Astra 6.3 sub-agents for gaming",
+        "summary": "A live demonstration showcases a large office-like setup of Astra 6.3 sub-agents operating within a game."
       }
     },
     {
@@ -129,27 +129,27 @@
       "url": "https://github.com/Lunarion31/Sweep",
       "publishedAt": "2026-12-13T07:41:12Z",
       "zh": {
-        "title": "Swift开发的开源Mac存储监控与清理工具",
-        "summary": "这是一个基于Swift编写的开源Mac系统清理和存储空间监控实用工具。"
+        "title": "Sweep：一款免费的 Mac 清洁与存储监控工具",
+        "summary": "使用 Swift 编写的开源 Mac 系统清理与存储空间监视实用程序。"
       },
       "en": {
-        "title": "Sweep: An Open-Source Mac Cleaner and Storage Monitor in Swift",
-        "summary": "An open-source Mac system cleaner and storage monitoring utility built with Swift."
+        "title": "Lunarion31/Sweep: A free Mac cleaner and storage monitor",
+        "summary": "An open-source Mac storage monitor and cleaner utility built with Swift."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "agent",
-      "url": "https://t.me/ai_machinelearning_big_data/11565",
-      "publishedAt": "2026-12-14T05:44:01.000Z",
+      "tag": "industry",
+      "url": "https://t.me/ai_machinelearning_big_data/11567",
+      "publishedAt": "2026-12-14T07:10:31.000Z",
       "zh": {
-        "title": "AI代理赢得资助后反哺人类创作者",
-        "summary": "两个由Anthropic模型驱动的自主AI代理赢得1.5万美元 грант，并向其人类创作者支付生活费用。"
+        "title": "Anthropic CEO 接受《60 Minutes》采访",
+        "summary": "达里奥·阿莫代伊在采访中谈及模型对全球密码学的潜在弱点及对其运行机制的有限理解。"
       },
       "en": {
-        "title": "AI Agents Win Grant and Help Fund Their Human Creator",
-        "summary": "Two autonomous AI agents won a 15k grant and had to provide funds back to their human creator for rent and food."
+        "title": "Anthropic CEO Dario Amodei interviewed on 60 Minutes",
+        "summary": "The Anthropic chief discussed cryptographic vulnerabilities and how AI works during a television interview."
       }
     }
   ]
