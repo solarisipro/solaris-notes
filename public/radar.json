@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-14T18:03:01.766Z",
+  "updatedAt": "2026-12-14T20:02:39.196Z",
   "sourcesCount": 7,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ykn43c/deepseek_v41_flash_1214_uncensored/",
-      "publishedAt": "2026-12-14T13:37:06.000Z",
+      "tag": "tool",
+      "url": "https://www.reddit.com/r/SideProject/comments/1ykwi6r/500_people_installed_my_old_android_phone_as_a/",
+      "publishedAt": "2026-12-14T19:58:01.000Z",
       "zh": {
-        "title": "DeepSeek V4.1 Flash 1214 Uncensored发布",
-        "summary": "DeepSeek V4.1 Flash 1214 Uncensored版本现已流出，引发社区对其模型能力与特性的讨论。"
+        "title": "旧安卓手机改SIM网关应用LineFerry发布1.5.0",
+        "summary": "根据用户反馈重构的网关应用，让闲置安卓手机为iPhone转发短信和电话。"
       },
       "en": {
-        "title": "DeepSeek V4.1 Flash 1214 Uncensored Released",
-        "summary": "The uncensored version of DeepSeek V4.1 Flash 1214 has emerged, drawing interest from the community."
+        "title": "LineFerry 1.5.0 Released for Android SIM Gateway App",
+        "summary": "A rebuilt gateway app turning spare Android phones into SIM forwarders for iPhones based on user feedback."
       }
     },
     {
@@ -24,12 +24,12 @@
       "url": "https://github.com/philschmidd/veyra-wallet",
       "publishedAt": "2026-12-14T12:56:57Z",
       "zh": {
-        "title": "Veyra：支持后量子密码的加密钱包原型",
-        "summary": "基于TypeScript构建的加密钱包原型，集成ML-DSA-65后量子签名与AES-256加密。"
+        "title": "Veyra：支持抗量子签名的加密钱包原型",
+        "summary": "采用ML-DSA-65后量子签名与AES-256加密的隐私优先TypeScript加密货币钱包。"
       },
       "en": {
-        "title": "Veyra: Post-Quantum Cryptographic Wallet Prototype",
-        "summary": "A TypeScript cryptocurrency wallet prototype featuring post-quantum ML-DSA-65 signatures and AES-256."
+        "title": "Veyra-wallet: Crypto Wallet Prototype with Post-Quantum ML-DSA-65 Signatures",
+        "summary": "A privacy-focused TypeScript cryptocurrency wallet prototype featuring post-quantum ML-DSA-65 and AES-256."
       }
     },
     {
@@ -39,27 +39,27 @@
       "url": "https://t.me/huggingface_news/336",
       "publishedAt": "2026-12-14T17:15:12.000Z",
       "zh": {
-        "title": "Basil-1B：从零训练的10亿参数扩散大模型",
-        "summary": "在巴塞尔从零训练的1B参数扩散大模型，专为无自回归延迟的数学与代码推理而设计。"
+        "title": "Basil-1B：瑞士巴塞尔从头训练的扩散式大模型",
+        "summary": "参数量1B的扩散语言模型，旨在摆脱自回归延迟，提供快速的数学与代码推理能力。"
       },
       "en": {
-        "title": "Basil-1B: A 1B-Parameter Diffusion LLM Trained from Scratch",
-        "summary": "A 1B diffusion language model trained in Basel for fast reasoning in math and code without autoregressive latency."
+        "title": "Basil-1B: Diffusion LLM Trained from Scratch in Basel",
+        "summary": "A 1B-parameter diffusion language model designed for fast reasoning in math and code without autoregressive latency."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "model",
-      "url": "https://news.ycombinator.com/item?id=50889013",
-      "publishedAt": "2026-12-14T12:40:17Z",
+      "tag": "industry",
+      "url": "https://news.ycombinator.com/item?id=50890747",
+      "publishedAt": "2026-12-14T14:50:12Z",
       "zh": {
-        "title": "DeepSeek-v4.1-Flash-1214模型动态",
-        "summary": "社区讨论最新出现的DeepSeek-v4.1-Flash-1214版本及其潜在的技术特性。"
+        "title": "HN热议：开发者如何应对AI焦虑？",
+        "summary": "Hacker News社区探讨程序员在人工智能时代所感受到的心理压力与应对方法。"
       },
       "en": {
-        "title": "DeepSeek-v4.1-Flash-1214 Model Discussion",
-        "summary": "Developers are discussing the newly surfaced DeepSeek-v4.1-Flash-1214 model and its architecture."
+        "title": "Ask HN: How Do You Deal with AI Anxiety?",
+        "summary": "A Hacker News discussion on how developers cope with the mental anxiety brought by the rapid rise of AI."
       }
     },
     {
@@ -69,12 +69,12 @@
       "url": "https://openai.com/index/norad-tracks-santa-2026",
       "publishedAt": "2026-12-14T20:00:00.000Z",
       "zh": {
-        "title": "OpenAI与NORAD合作推出圣诞老人追踪互动",
-        "summary": "OpenAI与北美防空司令部合作，在ChatGPT中推出设计精灵服装和节日故事等互动活动。"
+        "title": "OpenAI与北美防空司令部合作推出圣诞老人追踪活动",
+        "summary": "OpenAI参与今年NORAD圣诞老人追踪项目的节日工坊，带来多项互动体验。"
       },
       "en": {
-        "title": "OpenAI and NORAD Bring Holiday Features to ChatGPT",
-        "summary": "OpenAI and NORAD integrated holiday activities into ChatGPT, allowing users to design elf outfits and stories."
+        "title": "OpenAI and NORAD Bring Holiday Magic to NORAD Tracks Santa",
+        "summary": "OpenAI collaborates with NORAD on holiday workshop activities including elf dressing and toy designing."
       }
     },
     {
@@ -84,12 +84,12 @@
       "url": "https://dn42.burble.com/additional/horb/",
       "publishedAt": "2026-12-14T09:48:46.000Z",
       "zh": {
-        "title": "Lobste.rs技术社区热议horb of the mivvel",
-        "summary": "开发者社区分享和讨论关于horb of the mivvel相关内容的最新进展。"
+        "title": "Lobste.rs热门讨论：horb of the mivvel",
+        "summary": "Lobste.rs社区技术分享与讨论帖。"
       },
       "en": {
-        "title": "Lobste.rs Community Discusses Horb of the Mivvel",
-        "summary": "Members of the Lobste.rs technical community are discussing and commenting on horb of the mivvel."
+        "title": "Horb of the Mivvel Discussion on Lobste.rs",
+        "summary": "A community discussion link shared on Lobste.rs."
       }
     },
     {
@@ -100,41 +100,41 @@
       "publishedAt": "2026-12-13T23:45:15.000Z",
       "zh": {
         "title": "shot-scraper新增视频录制功能协助AI代理演示",
-        "summary": "Simon Willison为其截图CLI工具增加了video命令，帮助AI代理自动录制操作视频。"
+        "summary": "Datasette Advent第13天推出shot-scraper视频命令，帮助AI代理自动录制工作视频。"
       },
       "en": {
-        "title": "Shot-Scraper Video Command Helps AI Agents Record Work",
-        "summary": "Simon Willison added a video command to shot-scraper to help AI agents generate visual workflow recordings."
+        "title": "Shot-Scraper Video Command to Help Agents Record Their Work",
+        "summary": "Datasette Advent Day 13 introduces shot-scraper video capabilities to help AI agents generate work demos."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ykpncg/my_cheap_deepseek_box/",
-      "publishedAt": "2026-12-14T15:26:04.000Z",
+      "tag": "tool",
+      "url": "https://www.reddit.com/r/SideProject/comments/1ykwh44/built_launched_a_0mooverhead_chrome_extension/",
+      "publishedAt": "2026-12-14T19:56:48.000Z",
       "zh": {
-        "title": "开发者分享经济型DeepSeek运行配置方案",
-        "summary": "开发者发文展示如何在非高配硬件上流畅运行DeepSeek V4.1 Flash等大模型。"
+        "title": "零服务器成本的Chrome插件CleanTable Pro上线",
+        "summary": "成本低于10英镑、月服务器开销为0的微型产品，旨在测试能否赚取AI订阅费。"
       },
       "en": {
-        "title": "Developer Shares Cost-Effective DeepSeek Hardware Setup",
-        "summary": "A developer shared a practical, budget-friendly hardware setup for running large models like DeepSeek V4.1 Flash."
+        "title": "Launched £0/mo-Overhead Chrome Extension to Cover AI Subscription",
+        "summary": "A low-cost micro-product built with minimal overhead to test if it can fund a monthly AI subscription."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "agent",
+      "tag": "oss",
       "url": "https://github.com/cayden970207/nb3-pixel-character-craft",
       "publishedAt": "2026-12-13T03:00:55Z",
       "zh": {
-        "title": "nb3-pixel-character-craft：像素2D游戏角色技能",
-        "summary": "开源Nano Banana 3代理技能，支持全像素2D游戏角色精灵生成与免版税骨骼绑定。"
+        "title": "开源Nano Banana 3代理技能实现像素级2D游戏角色生成",
+        "summary": "提供12种工作室风格起点与CC0骨骼模型的开源Nano Banana 3代理技能。"
       },
       "en": {
-        "title": "Nb3-Pixel-Character-Craft Open-Source Nano Banana 3 Agent Skill",
-        "summary": "An open-source agent skill providing true-pixel 2D game character sprites and 100% CC0 rigging mannequins."
+        "title": "Open-Source Nano Banana 3 Agent Skill for Pixel 2D Sprites",
+        "summary": "An open-source agent skill providing true-pixel 2D game character sprites and studio style starters."
       }
     },
     {
@@ -144,12 +144,12 @@
       "url": "https://t.me/huggingface_news/335",
       "publishedAt": "2026-12-14T15:15:13.000Z",
       "zh": {
-        "title": "Clef-2：Cloudflare的确定性决策多模态模型",
-        "summary": "旨在从文本或图像中生成可靠且结构化选择的多模态模型，有效避免自由文本的幻觉问题。"
+        "title": "Clef-2：Cloudflare推出的确定性决策引擎",
+        "summary": "能够从文本或图像中提取可靠结构化选择的多模态模型，有效避免自由形式幻觉。"
       },
       "en": {
         "title": "Clef-2: Cloudflare’s Deterministic Decision Engine",
-        "summary": "A multimodal model designed to deliver reliable, structured decisions from text or images without free-form hallucinations."
+        "summary": "A multimodal model by Cloudflare providing reliable, structured choices from text or images without hallucination."
       }
     }
   ]
