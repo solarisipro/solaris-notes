@@ -1,65 +1,80 @@
 {
-  "updatedAt": "2026-12-14T12:02:43.964Z",
+  "updatedAt": "2026-12-14T18:03:01.766Z",
   "sourcesCount": 7,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
       "tag": "model",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1ykigvy/can_we_stop_flooding_the_sub_with_3d_demos_and/",
-      "publishedAt": "2026-12-14T09:02:20.000Z",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ykn43c/deepseek_v41_flash_1214_uncensored/",
+      "publishedAt": "2026-12-14T13:37:06.000Z",
       "zh": {
-        "title": "社区呼吁理性讨论 Astra 6.3 核心问题",
-        "summary": "开发者呼吁减少流于表面的3D演示和单次提示词炒作，回归版本底层缺陷的技术讨论。"
+        "title": "DeepSeek V4.1 Flash 1214 Uncensored发布",
+        "summary": "DeepSeek V4.1 Flash 1214 Uncensored版本现已流出，引发社区对其模型能力与特性的讨论。"
       },
       "en": {
-        "title": "Community calls for substantive discussions on Astra 6.3",
-        "summary": "Developers urge the community to focus on core issues rather than flashy 3D demos and prompt hype."
+        "title": "DeepSeek V4.1 Flash 1214 Uncensored Released",
+        "summary": "The uncensored version of DeepSeek V4.1 Flash 1214 has emerged, drawing interest from the community."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
       "tag": "oss",
-      "url": "https://github.com/cayden970207/nb3-pixel-character-craft",
-      "publishedAt": "2026-12-13T03:00:55Z",
+      "url": "https://github.com/philschmidd/veyra-wallet",
+      "publishedAt": "2026-12-14T12:56:57Z",
       "zh": {
-        "title": "开源 Nano Banana 3 像素角色生成技能",
-        "summary": "该开源项目提供风格起手式与骨骼网格提取工具，用于生成像素级2D游戏角色精灵图。"
+        "title": "Veyra：支持后量子密码的加密钱包原型",
+        "summary": "基于TypeScript构建的加密钱包原型，集成ML-DSA-65后量子签名与AES-256加密。"
       },
       "en": {
-        "title": "Open-source Nano Banana 3 Pixel Character Craft agent skill",
-        "summary": "An open-source skill providing style starters and lossless grid extractors for 2D game character sprites."
+        "title": "Veyra: Post-Quantum Cryptographic Wallet Prototype",
+        "summary": "A TypeScript cryptocurrency wallet prototype featuring post-quantum ML-DSA-65 signatures and AES-256."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "oss",
-      "url": "https://t.me/githubtrending/16103",
-      "publishedAt": "2026-12-14T11:30:08.000Z",
+      "tag": "model",
+      "url": "https://t.me/huggingface_news/336",
+      "publishedAt": "2026-12-14T17:15:12.000Z",
       "zh": {
-        "title": "Horizon：使用 Rust 重构的 Minecraft 游戏引擎",
-        "summary": "该项目用 Rust 完全重写了 Minecraft，支持原有存档与兼容服务器。"
+        "title": "Basil-1B：从零训练的10亿参数扩散大模型",
+        "summary": "在巴塞尔从零训练的1B参数扩散大模型，专为无自回归延迟的数学与代码推理而设计。"
       },
       "en": {
-        "title": "Horizon: A Minecraft version rewritten in Rust",
-        "summary": "Horizon is a Rust-based reimplementation of Minecraft supporting existing worlds and compatible servers."
+        "title": "Basil-1B: A 1B-Parameter Diffusion LLM Trained from Scratch",
+        "summary": "A 1B diffusion language model trained in Basel for fast reasoning in math and code without autoregressive latency."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50883914",
-      "publishedAt": "2026-12-14T01:37:28Z",
+      "tag": "model",
+      "url": "https://news.ycombinator.com/item?id=50889013",
+      "publishedAt": "2026-12-14T12:40:17Z",
       "zh": {
-        "title": "年轻观众对 AI 生成内容兴趣渐失",
-        "summary": "最新观察显示，年轻群体对完全由 AI 生成的内容正表现出审美疲劳与兴趣下降。"
+        "title": "DeepSeek-v4.1-Flash-1214模型动态",
+        "summary": "社区讨论最新出现的DeepSeek-v4.1-Flash-1214版本及其潜在的技术特性。"
       },
       "en": {
-        "title": "Young viewers are losing interest in AI-generated content",
-        "summary": "Recent trends indicate that younger audiences are growing fatigued with AI-generated media."
+        "title": "DeepSeek-v4.1-Flash-1214 Model Discussion",
+        "summary": "Developers are discussing the newly surfaced DeepSeek-v4.1-Flash-1214 model and its architecture."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9v",
+      "source": "OpenAI",
+      "tag": "industry",
+      "url": "https://openai.com/index/norad-tracks-santa-2026",
+      "publishedAt": "2026-12-14T20:00:00.000Z",
+      "zh": {
+        "title": "OpenAI与NORAD合作推出圣诞老人追踪互动",
+        "summary": "OpenAI与北美防空司令部合作，在ChatGPT中推出设计精灵服装和节日故事等互动活动。"
+      },
+      "en": {
+        "title": "OpenAI and NORAD Bring Holiday Features to ChatGPT",
+        "summary": "OpenAI and NORAD integrated holiday activities into ChatGPT, allowing users to design elf outfits and stories."
       }
     },
     {
@@ -69,12 +84,12 @@
       "url": "https://dn42.burble.com/additional/horb/",
       "publishedAt": "2026-12-14T09:48:46.000Z",
       "zh": {
-        "title": "Horb of the Mivvel 引起社区讨论",
-        "summary": "开发者围绕该主题展开了相关的技术与社区交流。"
+        "title": "Lobste.rs技术社区热议horb of the mivvel",
+        "summary": "开发者社区分享和讨论关于horb of the mivvel相关内容的最新进展。"
       },
       "en": {
-        "title": "Horb of the Mivvel discussion on Lobsters",
-        "summary": "Community members gather to discuss the horb of the mivvel topic."
+        "title": "Lobste.rs Community Discusses Horb of the Mivvel",
+        "summary": "Members of the Lobste.rs technical community are discussing and commenting on horb of the mivvel."
       }
     },
     {
@@ -84,72 +99,57 @@
       "url": "https://simonwillison.net/2026/Dec/13/shot-scraper-video/",
       "publishedAt": "2026-12-13T23:45:15.000Z",
       "zh": {
-        "title": "shot-scraper 新增视频录制命令",
-        "summary": "该工具更新了视频录制功能，旨在帮助 AI 代理自动化生成工作流程演示视频。"
+        "title": "shot-scraper新增视频录制功能协助AI代理演示",
+        "summary": "Simon Willison为其截图CLI工具增加了video命令，帮助AI代理自动录制操作视频。"
       },
       "en": {
-        "title": "shot-scraper adds video command to help agents make workflow videos",
-        "summary": "The CLI tool introduces a video command to assist AI agents in recording interactive web demonstrations."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9v",
-      "source": "OpenAI",
-      "tag": "model",
-      "url": "https://openai.com/index/introducing-gpt-6-3-astra",
-      "publishedAt": "2026-12-11T19:00:00.000Z",
-      "zh": {
-        "title": "OpenAI 正式发布 GPT-6.3 Astra 旗舰模型",
-        "summary": "OpenAI 推出了全新旗舰模型 GPT-6.3 Astra，旨在处理最复杂的工作负载。"
-      },
-      "en": {
-        "title": "OpenAI introduces GPT-6.3 Astra flagship model",
-        "summary": "OpenAI has officially launched GPT-6.3 Astra, its new flagship model designed for complex workloads."
+        "title": "Shot-Scraper Video Command Helps AI Agents Record Work",
+        "summary": "Simon Willison added a video command to shot-scraper to help AI agents generate visual workflow recordings."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "agent",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1ykh7ni/xqc_just_spawned_an_entire_office_of_astra_63_sub/",
-      "publishedAt": "2026-12-14T07:38:47.000Z",
+      "tag": "industry",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ykpncg/my_cheap_deepseek_box/",
+      "publishedAt": "2026-12-14T15:26:04.000Z",
       "zh": {
-        "title": "xQc 演示 Astra 6.3 子智能体办公室",
-        "summary": "主播 xQc 在游戏中展示了基于 Astra 6.3 运行的庞大子智能体集群。"
+        "title": "开发者分享经济型DeepSeek运行配置方案",
+        "summary": "开发者发文展示如何在非高配硬件上流畅运行DeepSeek V4.1 Flash等大模型。"
       },
       "en": {
-        "title": "xQc spawns an office of Astra 6.3 sub-agents for gaming",
-        "summary": "A live demonstration showcases a large office-like setup of Astra 6.3 sub-agents operating within a game."
+        "title": "Developer Shares Cost-Effective DeepSeek Hardware Setup",
+        "summary": "A developer shared a practical, budget-friendly hardware setup for running large models like DeepSeek V4.1 Flash."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "oss",
-      "url": "https://github.com/Lunarion31/Sweep",
-      "publishedAt": "2026-12-13T07:41:12Z",
+      "tag": "agent",
+      "url": "https://github.com/cayden970207/nb3-pixel-character-craft",
+      "publishedAt": "2026-12-13T03:00:55Z",
       "zh": {
-        "title": "Sweep：一款免费的 Mac 清洁与存储监控工具",
-        "summary": "使用 Swift 编写的开源 Mac 系统清理与存储空间监视实用程序。"
+        "title": "nb3-pixel-character-craft：像素2D游戏角色技能",
+        "summary": "开源Nano Banana 3代理技能，支持全像素2D游戏角色精灵生成与免版税骨骼绑定。"
       },
       "en": {
-        "title": "Lunarion31/Sweep: A free Mac cleaner and storage monitor",
-        "summary": "An open-source Mac storage monitor and cleaner utility built with Swift."
+        "title": "Nb3-Pixel-Character-Craft Open-Source Nano Banana 3 Agent Skill",
+        "summary": "An open-source agent skill providing true-pixel 2D game character sprites and 100% CC0 rigging mannequins."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "industry",
-      "url": "https://t.me/ai_machinelearning_big_data/11567",
-      "publishedAt": "2026-12-14T07:10:31.000Z",
+      "tag": "model",
+      "url": "https://t.me/huggingface_news/335",
+      "publishedAt": "2026-12-14T15:15:13.000Z",
       "zh": {
-        "title": "Anthropic CEO 接受《60 Minutes》采访",
-        "summary": "达里奥·阿莫代伊在采访中谈及模型对全球密码学的潜在弱点及对其运行机制的有限理解。"
+        "title": "Clef-2：Cloudflare的确定性决策多模态模型",
+        "summary": "旨在从文本或图像中生成可靠且结构化选择的多模态模型，有效避免自由文本的幻觉问题。"
       },
       "en": {
-        "title": "Anthropic CEO Dario Amodei interviewed on 60 Minutes",
-        "summary": "The Anthropic chief discussed cryptographic vulnerabilities and how AI works during a television interview."
+        "title": "Clef-2: Cloudflare’s Deterministic Decision Engine",
+        "summary": "A multimodal model designed to deliver reliable, structured decisions from text or images without free-form hallucinations."
       }
     }
   ]
