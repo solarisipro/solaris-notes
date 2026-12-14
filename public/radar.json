@@ -1,80 +1,95 @@
 {
-  "updatedAt": "2026-12-13T22:01:55.553Z",
+  "updatedAt": "2026-12-14T00:03:21.592Z",
   "sourcesCount": 7,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yjwm9z/current_state_of_things/",
-      "publishedAt": "2026-12-13T14:49:02.000Z",
+      "tag": "agent",
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1yk5rkd/i_built_an_adhd_support_system_out_of_ai/",
+      "publishedAt": "2026-12-13T21:28:36.000Z",
       "zh": {
-        "title": "Current state of things",
-        "summary": "Current state of things"
+        "title": "开发者基于AI构建个人ADHD支持系统",
+        "summary": "通过语音输入和持久化规则文件，开发者打造了个性化AI工作流以应对ADHD。"
       },
       "en": {
-        "title": "Current state of things",
-        "summary": "Current state of things"
+        "title": "Developer Builds Personalized AI Support System for ADHD",
+        "summary": "A developer created a multi-part AI system using dictation and persistent rules to manage ADHD patterns."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
       "tag": "oss",
-      "url": "https://github.com/anomalyco/blood",
-      "publishedAt": "2026-12-12T01:26:58Z",
+      "url": "https://github.com/cayden970207/nb3-pixel-character-craft",
+      "publishedAt": "2026-12-13T03:00:55Z",
       "zh": {
-        "title": "anomalyco/blood — A safe systems programming language with zero…",
-        "summary": "A safe systems programming language with zero unsafe, typed effects, …"
+        "title": "开源Nano Banana 3像素游戏角色技能库",
+        "summary": "提供12种工作室风格与CC0骨骼动画人偶，支持无损网格提取和自动镜像生成。"
       },
       "en": {
-        "title": "anomalyco/blood — A safe systems programming language with zero unsafe, typed effects, value se…",
-        "summary": "A safe systems programming language with zero unsafe, typed effects, value semantics, and a self-hosting compiler.…"
+        "title": "Open-Source Pixel Character Craft Skill for Nano Banana 3",
+        "summary": "An open-source agent skill for generating true-pixel 2D game characters with CC0 manikins and style starters."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "industry",
+      "tag": "model",
       "url": "https://t.me/ai_machinelearning_big_data/11563",
       "publishedAt": "2026-12-13T12:03:54.000Z",
       "zh": {
-        "title": "✏️ GPT-6.3 Astra смогла восстановить рукописный текст",
-        "summary": "✏️ GPT-6.3 Astra смогла восстановить рукописный текст Пользователь пр…"
+        "title": "GPT-6.3 Astra成功复原手写文本",
+        "summary": "在未展示纸张和笔尖的情况下，该模型通过视频动作成功恢复了手写文本内容。"
       },
       "en": {
-        "title": "✏️ GPT-6.3 Astra смогла восстановить рукописный текст",
-        "summary": "✏️ GPT-6.3 Astra смогла восстановить рукописный текст Пользователь провёл необычный эксперимент: записал на видео,…"
+        "title": "GPT-6.3 Astra Successfully Reconstructs Handwritten Text",
+        "summary": "A user demonstrated GPT-6.3 Astra recovering handwritten text from video without seeing the paper or pen."
+      }
+    },
+    {
+      "id": "hn-aHR0cHM6Ly9u",
+      "source": "HN",
+      "tag": "industry",
+      "url": "https://news.ycombinator.com/item?id=50879862",
+      "publishedAt": "2026-12-13T19:06:06Z",
+      "zh": {
+        "title": "AI每15天生成等同于公共互联网的内容量",
+        "summary": "展示了当前人工智能生成文本的惊人扩张速度与规模。"
+      },
+      "en": {
+        "title": "AI Generates the Equivalent of the Public Internet Every 15 Days",
+        "summary": "Data highlights the massive scale and velocity at which artificial intelligence generates content."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "agent",
-      "url": "https://simonwillison.net/2026/Dec/12/sign-in-with-bluesky/",
-      "publishedAt": "2026-12-12T23:54:53.000Z",
+      "tag": "model",
+      "url": "https://simonwillison.net/2026/Dec/13/astra-is-a-beast/",
+      "publishedAt": "2026-12-13T22:16:51.000Z",
       "zh": {
-        "title": "Sign in with Bluesky for Datasette, plus an introduction to Dat…",
-        "summary": "Sign in with Bluesky for Datasette, plus an introduction to Datasette…"
+        "title": "GPT-6.3 Astra展现强大视频与3D建模能力",
+        "summary": "发布仅两天后，其在2D与3D动画及建模领域的卓越天赋便引发广泛关注。"
       },
       "en": {
-        "title": "Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 1…",
-        "summary": "Sign in with Bluesky for Datasette, plus an introduction to Datasette permissions (Advent Day 12) This video intro…"
+        "title": "GPT-6.3 Astra Excels at Video Creation and 3D Modeling",
+        "summary": "Early usage shows OpenAI's new flagship model possesses impressive capabilities for 2D and 3D animation."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9h",
       "source": "Lobste.rs",
-      "tag": "tool",
+      "tag": "model",
       "url": "https://arxiv.org/abs/2509.24372",
       "publishedAt": "2026-12-12T00:40:38.000Z",
       "zh": {
-        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforce…",
-        "summary": "Comments"
+        "title": "大规模演化策略：超越强化学习的大模型微调",
+        "summary": "探讨了利用演化策略进行大语言模型微调的替代方案与技术进展。"
       },
       "en": {
-        "title": "Evolution Strategies at Scale: LLM Fine-Tuning Beyond Reinforcement Learning",
-        "summary": "Comments"
+        "title": "Evolution Strategies at Scale for LLM Fine-Tuning",
+        "summary": "Discussions explore large-scale evolution strategies as an alternative to reinforcement learning for LLM fine-tuning."
       }
     },
     {
@@ -84,72 +99,57 @@
       "url": "https://openai.com/index/introducing-gpt-6-3-astra",
       "publishedAt": "2026-12-11T19:00:00.000Z",
       "zh": {
-        "title": "Introducing GPT‑6.3 Astra",
-        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hard…"
+        "title": "OpenAI正式发布全新旗舰模型GPT-6.3 Astra",
+        "summary": "OpenAI推出了面向高难度复杂工作任务的全新旗舰大模型。"
       },
       "en": {
-        "title": "Introducing GPT‑6.3 Astra",
-        "summary": "We’re introducing GPT‑6.3 Astra, our new flagship model for your hardest work."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9o",
-      "source": "HuggingFace",
-      "tag": "oss",
-      "url": "https://huggingface.co/blog/training-swarms-part-2",
-      "publishedAt": "2026-12-11T00:00:00.000Z",
-      "zh": {
-        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it hel…",
-        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to l…"
-      },
-      "en": {
-        "title": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?",
-        "summary": "Swarms, Solos, Messageboards, and Artifactory: When does it help to let a swarm talk?"
+        "title": "OpenAI Introduces New Flagship Model GPT-6.3 Astra",
+        "summary": "OpenAI has officially launched GPT-6.3 Astra as its new flagship model designed for complex workloads."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yjxrwr/qwen435ba3bunbound_v14_is_out_improved_tool/",
-      "publishedAt": "2026-12-13T15:41:03.000Z",
+      "tag": "tool",
+      "url": "https://www.reddit.com/r/ClaudeAI/comments/1yk4w95/should_i_use_ponytail_if_i_want_claude_to_be/",
+      "publishedAt": "2026-12-13T20:49:13.000Z",
       "zh": {
-        "title": "Qwen4-35B-A3B-Unbound v1.4 is out: improved tool calling (87% -…",
-        "summary": "hi all -- we're back -- we went through the v1.3 thread and the bigge…"
+        "title": "探讨使用Ponytail优化Claude代码生成效率",
+        "summary": "通过特定的技能配置减少Claude Code的Token消耗并提升创造力。"
       },
       "en": {
-        "title": "Qwen4-35B-A3B-Unbound v1.4 is out: improved tool calling (87% -> 91.7%), asks before acting on …",
-        "summary": "hi all -- we're back -- we went through the v1.3 thread and the biggest complaint was tools (someone even went bac…"
+        "title": "Using Ponytail Skill to Optimize Claude Code Generation",
+        "summary": "Developers discuss using the ponytail skill to help Claude Code operate with fewer tokens."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
       "tag": "oss",
-      "url": "https://github.com/hejingzhouai/geminidock",
-      "publishedAt": "2026-12-12T03:51:51Z",
+      "url": "https://github.com/MemoryRookTunnel/Lossless-Scaling-Desktop",
+      "publishedAt": "2026-12-13T18:32:35Z",
       "zh": {
-        "title": "hejingzhouai/geminidock — GeminiDock：把 macOS 本机 Gemini.app（任务模式…",
-        "summary": "GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Anti…"
+        "title": "开源无损图像与视频缩放桌面应用程序",
+        "summary": "支持多种格式与算法，在各种分辨率下实现跨平台的无损缩放。"
       },
       "en": {
-        "title": "hejingzhouai/geminidock — GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Anti…",
-        "summary": "GeminiDock：把 macOS 本机 Gemini.app（任务模式）变成纯后台、零弹窗的 CLI 与 MCP 子代理，供 Antigravity / Codex / Claude Code / Cursor 直接调用 |…"
+        "title": "Open-Source Lossless Scaling Desktop Application",
+        "summary": "A versatile desktop application for resizing images and videos across formats without quality loss."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "industry",
+      "tag": "tool",
       "url": "https://t.me/githubtrending/16102",
       "publishedAt": "2026-12-13T12:02:01.000Z",
       "zh": {
-        "title": "#go #ai_agent #chat_widget #customer_service #customer_success …",
-        "summary": "#go #ai_agent #chat_widget #customer_service #customer_success #custo…"
+        "title": "基于Golang的开源AI客服与聊天小部件",
+        "summary": "提供自托管的客户支持自动化、知识库和全渠道实时聊天解决方案。"
       },
       "en": {
-        "title": "#go #ai_agent #chat_widget #customer_service #customer_success #customer_support #customer_sup…",
-        "summary": "#go #ai_agent #chat_widget #customer_service #customer_success #customer_support #customer_support_automation #gol…"
+        "title": "Self-Hosted Go-Based AI Agent and Chat Widget for Support",
+        "summary": "An open-source omnichannel customer support and chat automation tool built with Golang."
       }
     }
   ]
