@@ -50,7 +50,8 @@
     "https://news.ycombinator.com/item?id=50870982",
     "https://news.ycombinator.com/item?id=50873078",
     "https://simonwillison.net/2026/Dec/12/datasette-auth-atproto/",
-    "https://news.ycombinator.com/item?id=50880426"
+    "https://news.ycombinator.com/item?id=50880426",
+    "https://news.ycombinator.com/item?id=50879862"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -103,6 +104,7 @@
     "tolkien-longevity-and-modern-critique",
     "memory-safe-c-and-c-plus-plus-compile-time",
     "datasette-auth-atproto-plugin",
-    "ask-hn-december-2026-indie-trends"
+    "ask-hn-december-2026-indie-trends",
+    "ai-token-volume-vs-human-internet"
   ]
 }
