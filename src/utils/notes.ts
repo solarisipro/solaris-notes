@@ -41,5 +41,8 @@ export function getSlidesForNote(entry: NoteEntry) {
   if (entry.data.slides.length > 0) {
     return entry.data.slides;
   }
-  return [{ src: entry.data.cover, caption: entry.data.title }];
+  if (entry.data.cover) {
+    return [{ src: entry.data.cover, caption: entry.data.title }];
+  }
+  return [];
 }

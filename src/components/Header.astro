@@ -10,8 +10,10 @@ interface Props {
 const { lang, switchLangHref, showSearch = false } = Astro.props;
 const copy = SITE.copy[lang];
 const homeHref = lang === 'en' ? '/en/' : '/';
+const directoryHref = lang === 'en' ? '/en/tools/free-ai-directory/' : '/tools/free-ai-directory/';
 const checkerHref = lang === 'en' ? '/en/tools/gemini-student-check/' : '/tools/gemini-student-check/';
 const meHref = lang === 'en' ? '/en/me/' : '/me/';
+const directoryLabel = lang === 'en' ? 'Free Tiers' : '白嫖总榜';
 const checkerLabel = lang === 'en' ? 'Checker' : '自检工具';
 const switchLabel = lang === 'zh' ? 'EN' : '中文';
 const signInLabel = lang === 'zh' ? '登录' : 'Sign in';
@@ -45,6 +47,12 @@ const signInLabel = lang === 'zh' ? '登录' : 'Sign in';
     )}
 
     <div class="header-actions">
+      <a class="nav-btn" href={directoryHref}>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+        </svg>
+        <span>{directoryLabel}</span>
+      </a>
       <a class="nav-btn" href={checkerHref}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M9 11l3 3L22 4" />

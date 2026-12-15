@@ -4,7 +4,7 @@ summary: "DeepSeek 发布 v4.1 Flash-1214 更新，主打高吞吐、低延迟�
 date: 2026-12-15
 lang: zh
 translationKey: deepseek-v4-1-flash-api-breakdown
-category: ai-workflow
+category: free-ai
 sourceType: digest
 sourceUrl: "https://news.ycombinator.com/item?id=50889013"
 sourceLabel: "社区热议 · HN"
@@ -12,20 +12,16 @@ tags:
   - "AI工作流"
   - "DeepSeek"
   - "大模型接口"
-cover: "/notes/deepseek-v4-1-flash-api-breakdown/cover-zh.png"
-coverRatio: "3/4"
 productCta: solaris-hub
 takeaways:
   - "速率限制宽松，适合高频调用场景。"
   - "推理延迟显著下降，提升实时交互体验。"
   - "迁移成本极低，完全兼容 OpenAI 接口规范。"
-slides:
-  - src: "/notes/deepseek-v4-1-flash-api-breakdown/cover-zh.png"
-    caption: "DeepSeek v4.1 Flash 核心更新速览"
-  - src: "/notes/deepseek-v4-1-flash-api-breakdown/slide-2-zh.png"
-    caption: "API 性能核心参数与场景对照表"
-  - src: "/notes/deepseek-v4-1-flash-api-breakdown/slide-3-zh.png"
-    caption: "生产环境平滑迁移与降本实施清单"
+cover: "/notes/deepseek-v4-1-flash-api-breakdown/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: no
+benefitHighlight: "超低价高并发 API 替代方案实测"
 ---
 
 ## 场景与性能对照表

@@ -4,25 +4,21 @@ summary: "不买服务器、不搭数据库，用 Astro 静态生成 + 自动大
 date: 2026-12-07
 lang: zh
 translationKey: zero-cost-overseas-site
-category: indie-dev
+category: free-cloud
 tags:
   - Astro
   - CloudflarePages
   - 独立开发
-cover: "/notes/zero-cost-overseas-site/cover-zh.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "纯静态生成 + Cloudflare Pages：0 元不限流量，且免费层允许产品导流"
   - "本地 Markdown + Python 自动封面脚本：每篇 3 分钟出图上线"
   - "Giscus 依托 GitHub Discussions，公开库即可白嫖安全评论区"
-slides:
-  - src: "/notes/zero-cost-overseas-site/cover-zh.png"
-    caption: "为什么选 Astro + Cloudflare Pages 而不是动态博客"
-  - src: "/notes/zero-cost-overseas-site/slide-2-zh.png"
-    caption: "三大零成本核心组件拆解"
-  - src: "/notes/zero-cost-overseas-site/slide-3-zh.png"
-    caption: "从建库到绑域名的完整上线步骤"
+cover: "/notes/zero-cost-overseas-site/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: no
+benefitHighlight: "0 元托管 + 全球免费 CDN + 自动构建"
 ---
 
 很多独立开发者想把日常踩坑和产品实操沉淀下来，但一上来就容易陷入两个极端：要么选重型 CMS 还要维护数据库，要么全靠手写 HTML 更新两篇就弃坑。

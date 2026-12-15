@@ -1,17 +1,11 @@
 ---
-import { render } from 'astro:content';
 import { CATEGORIES, SITE, type CategoryKey, type Lang } from '../config/site';
 import {
-  findTranslation,
   formatNoteDate,
   getNotePermalink,
   getNoteSlug,
-  getSlidesForNote,
   type NoteEntry,
 } from '../utils/notes';
-import ProductCtaCard from './ProductCtaCard.astro';
-import SourceStrip from './SourceStrip.astro';
-import CommentsSection from './CommentsSection.astro';
 import NoteCard from './NoteCard.astro';
 
 interface Props {
@@ -20,124 +14,110 @@ interface Props {
   lang: Lang;
 }
 
-const { notes, allNotes, lang } = Astro.props;
+const { notes, lang } = Astro.props;
 const copy = SITE.copy[lang];
 const categoryKeys = Object.keys(CATEGORIES) as CategoryKey[];
 const archiveHref = lang === 'zh' ? '/archive/' : '/en/archive/';
+const directoryHref = lang === 'zh' ? '/tools/free-ai-directory/' : '/en/tools/free-ai-directory/';
+const checkerHref = lang === 'zh' ? '/tools/gemini-student-check/' : '/en/tools/gemini-student-check/';
 
-const renderedNotes = await Promise.all(
-  notes.map(async (entry) => {
-    const { Content } = await render(entry);
-    const slug = getNoteSlug(entry);
-    const permalink = getNotePermalink(entry);
-    const translation = findTranslation(allNotes, entry);
-    const slides = getSlidesForNote(entry);
-    const dateStr = formatNoteDate(entry.data.date);
-    const categoryLabel = CATEGORIES[entry.data.category][lang];
-    const searchIndex = [
-      entry.data.title,
-      entry.data.summary,
-      categoryLabel,
-      ...entry.data.tags,
-    ]
-      .join(' ')
-      .toLowerCase();
+const preparedNotes = notes.map((entry) => {
+  const slug = getNoteSlug(entry);
+  const permalink = getNotePermalink(entry);
+  const dateStr = formatNoteDate(entry.data.date);
+  const categoryLabel = CATEGORIES[entry.data.category][lang];
+  const searchIndex = [
+    entry.data.title,
+    entry.data.summary,
+    entry.data.benefitHighlight || '',
+    categoryLabel,
+    ...entry.data.tags,
+  ]
+    .join(' ')
+    .toLowerCase();
 
-    return {
-      entry,
-      Content,
-      slug,
-      permalink,
-      translationHref: translation ? getNotePermalink(translation) : null,
-      slides,
-      dateStr,
-      categoryLabel,
-      searchIndex,
-    };
-  }),
-);
+  return {
+    entry,
+    slug,
+    permalink,
+    dateStr,
+    categoryLabel,
+    searchIndex,
+  };
+});
 
-const digestNotes = renderedNotes.filter((item) => item.entry.data.sourceType === 'digest');
-const evergreenNotes = renderedNotes.filter((item) => item.entry.data.sourceType !== 'digest');
-
-// 刊号：按时间正序给每篇编号（NO.001 为最早），让时间可被引用与收藏
+// 刊号：按时间正序给每篇编号（NO.001 为最早）
 const issueMap = new Map<string, string>();
-renderedNotes
+preparedNotes
   .slice()
   .sort((a, b) => a.entry.data.date.getTime() - b.entry.data.date.getTime())
   .forEach((item, index) => issueMap.set(item.slug, String(index + 1).padStart(3, '0')));
 
-const dayGroupMap = new Map<string, typeof renderedNotes>();
-for (const item of digestNotes) {
-  if (!dayGroupMap.has(item.dateStr)) dayGroupMap.set(item.dateStr, []);
-  dayGroupMap.get(item.dateStr)!.push(item);
-}
-const digestDayGroups = Array.from(dayGroupMap.entries()).map(([date, items]) => ({
-  date,
-  items,
-}));
+const evergreenNotes = preparedNotes.filter((item) => item.entry.data.sourceType !== 'digest');
+const digestNotes = preparedNotes.filter((item) => item.entry.data.sourceType === 'digest');
 
 const ui = lang === 'zh'
   ? {
-      timelineTitle: '近 7 天 AI 动态时间轴',
-      timelineSub: 'AI 信息圈变化极快，首页仅保留最近 7 天热点拆解；更早内容自动沉入归档。',
-      timelineEmpty: '近 7 天暂无新的动态拆解，更早的内容已沉入归档。',
-      archiveLink: '查看全部历史归档',
-      evergreenTitle: '常青实操攻略',
-      evergreenSub: '验证流、出海部署与真实踩坑复盘，长期有效置顶留存。',
-      todayLabel: '今天',
-      yesterdayLabel: '昨天',
-      daysAgoSuffix: '天前',
-      archivedBadge: '历史归档',
-      countSuffix: '篇',
+      kicker: 'Solaris Notes · AI & 开发者白嫖情报站',
+      heroTitle: '只发能白嫖、能省钱的 AI 与开发者实操情报',
+      heroSub: '精选免费 AI 模型与 API 额度、学生教育优惠、永久免费云服务与开源平替攻略。不灌水、不发无关杂闻，只保留真能上车的干货。',
+      dirBadge: '18 项官方资源 · 持续更新',
+      dirTitle: '免费 AI 额度 & 开发者白嫖总榜',
+      dirDesc: '按「免绑卡 / 学生专属 / 需绑卡」一键筛选，直达 Google AI Studio、GitHub 学生包、Cloudflare 免费全栈等入口。',
+      dirBtn: '打开白嫖总榜 →',
+      chkBadge: '纯前端自检 · 附英文工单',
+      chkTitle: 'Gemini 学生认证 3 步排错工具',
+      chkDesc: '针对 SheerID 审核卡死、Play 国家冲突与家庭组锁区，快速诊断并生成英文申诉邮件。',
+      chkBtn: '开始排错自检 →',
+      evergreenTitle: '置顶必薅 · 长期有效攻略',
+      evergreenSub: '实操验证过的省钱路线与零元架构，长期更新维护。',
+      digestTitle: '最新免费额度与开源平替速递',
+      digestSub: '每日 AI 价值门禁筛选，只保留真正值得白嫖或降本的情报。',
+      archiveLink: '全部历史归档',
       viewsSuffix: '阅读',
-      allArchivePrefix: '查看 7 天前的历史归档（',
-      allArchiveSuffix: ' 篇）',
     }
   : {
-      timelineTitle: 'Last 7 Days · AI Timeline',
-      timelineSub: 'AI moves fast — the feed spotlights the latest 7 days of breakdowns while older posts roll into the archive.',
-      timelineEmpty: 'No fresh breakdowns in the 7-day window right now. Older posts live in the archive.',
-      archiveLink: 'Browse full archive',
-      evergreenTitle: 'Evergreen Field Playbooks',
-      evergreenSub: 'Long-lived verification guides, overseas infra teardowns, and engineering postmortems.',
-      todayLabel: 'Today',
-      yesterdayLabel: 'Yesterday',
-      daysAgoSuffix: 'd ago',
-      archivedBadge: 'Archived',
-      countSuffix: 'notes',
+      kicker: 'Solaris Notes · Free AI Tiers & Dev Perks',
+      heroTitle: 'Practical guides to free AI quotas, student perks & zero-cost dev tools.',
+      heroSub: 'Curated official free AI APIs, educational discounts, always-free cloud stacks, and open-source alternatives — high signal, zero filler.',
+      dirBadge: '18+ Verified Resources',
+      dirTitle: 'Free AI Tiers & Dev Perks Directory',
+      dirDesc: 'Filter by No-Card, Student-Only, or Always-Free Cloud to reach Google AI Studio, GitHub Student Pack, Cloudflare, and more.',
+      dirBtn: 'Open Directory →',
+      chkBadge: 'Interactive Tool · Appeal Builder',
+      chkTitle: 'Gemini Student Offer 3-Step Troubleshooter',
+      chkDesc: 'Diagnose SheerID loops, Google Play region mismatches, and generate a ready-to-send support ticket.',
+      chkBtn: 'Run Checker →',
+      evergreenTitle: 'Flagship Evergreen Playbooks',
+      evergreenSub: 'Step-by-step free access routes and $0 infrastructure setups.',
+      digestTitle: 'Latest Free Tiers & Cost-Saving Intel',
+      digestSub: 'Filtered daily for genuine free quotas, perks, and open-source cost breakthroughs.',
+      archiveLink: 'Full Archive',
       viewsSuffix: 'views',
-      allArchivePrefix: 'Browse older archive (',
-      allArchiveSuffix: ' notes)',
     };
-
-const clientPayload = renderedNotes.map((item) => ({
-  id: item.slug,
-  title: item.entry.data.title,
-  date: item.dateStr,
-  categoryLabel: item.categoryLabel,
-  sourceType: item.entry.data.sourceType,
-  sourceLabel: item.entry.data.sourceLabel || copy.digestBadge,
-  permalink: item.permalink,
-  translationHref: item.translationHref,
-  slides: item.slides,
-}));
 ---
 
 <main class="wrap">
   <section class="feed-toolbar" aria-label="Feed filters">
     <div class="feed-intro">
-      <p class="feed-kicker">{lang === 'zh' ? 'Solaris Notes · 实操复盘与工程笔记' : 'Solaris Notes · Field Notes'}</p>
-      <h1>
-        {lang === 'zh'
-          ? '独立开发与 AI 工作流的实操复盘'
-          : 'Field notes on indie engineering and AI workflows.'}
-      </h1>
-      <p>
-        {lang === 'zh'
-          ? '记录 Solaris Labs 的独立开发、AI 工作流、出海部署与真实踩坑。'
-          : 'Hands-on teardowns of indie engineering, AI workflows, deployments, and lessons learned.'}
-      </p>
+      <p class="feed-kicker">{ui.kicker}</p>
+      <h1>{ui.heroTitle}</h1>
+      <p>{ui.heroSub}</p>
+    </div>
+
+    <div class="pinned-tools" aria-label="Pinned tools">
+      <a class="pinned-tool-card pinned-tool-card--primary" href={directoryHref}>
+        <span class="pinned-tool-badge">{ui.dirBadge}</span>
+        <h2>{ui.dirTitle}</h2>
+        <p>{ui.dirDesc}</p>
+        <span class="pinned-tool-cta">{ui.dirBtn}</span>
+      </a>
+      <a class="pinned-tool-card" href={checkerHref}>
+        <span class="pinned-tool-badge">{ui.chkBadge}</span>
+        <h2>{ui.chkTitle}</h2>
+        <p>{ui.chkDesc}</p>
+        <span class="pinned-tool-cta">{ui.chkBtn}</span>
+      </a>
     </div>
 
     <div class="pill-bar" role="tablist" aria-label="Categories">
@@ -151,72 +131,6 @@ const clientPayload = renderedNotes.map((item) => ({
       ))}
     </div>
   </section>
-
-
-  {digestDayGroups.length > 0 && (
-    <section class="feed-section" id="timeline-section" aria-label={ui.timelineTitle}>
-      <div class="feed-section-head">
-        <div>
-          <h2>{ui.timelineTitle}</h2>
-          <p>{ui.timelineSub}</p>
-        </div>
-        <a class="btn btn-secondary btn-sm" href={archiveHref}>
-          <span>{ui.archiveLink}</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="m12 5 7 7-7 7" />
-          </svg>
-        </a>
-      </div>
-
-      <div class="timeline-track" id="timeline-track">
-        {digestDayGroups.map((group) => (
-          <div class="timeline-day" data-day-group={group.date} data-count={group.items.length}>
-            <div class="timeline-day-head">
-              <span class="timeline-node" aria-hidden="true"></span>
-              <h3 class="timeline-day-title" data-day-label={group.date}>{group.date}</h3>
-              <span class="timeline-day-badge" data-day-archived-badge hidden>{ui.archivedBadge}</span>
-              <span class="timeline-day-count" data-day-count>{group.items.length} {ui.countSuffix}</span>
-            </div>
-            <div class="timeline-cards-grid">
-              {group.items.map((item) => (
-                <NoteCard
-                  slug={item.slug}
-                  category={item.entry.data.category}
-                  searchIndex={item.searchIndex}
-                  permalink={item.permalink}
-                  ratioClass={item.entry.data.coverRatio === '4/3' ? 'ratio-4-3' : 'ratio-3-4'}
-                  slideCount={item.slides.length}
-                  cover={item.entry.data.cover}
-                  title={item.entry.data.title}
-                  summary={item.entry.data.summary}
-                  categoryLabel={item.categoryLabel}
-                  sourceType={item.entry.data.sourceType}
-                  sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
-                  dateStr={item.dateStr}
-                  issueNo={issueMap.get(item.slug)}
-                  lang={lang}
-                />
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <p class="timeline-empty-note" id="timeline-empty" hidden>{ui.timelineEmpty}</p>
-
-      <div class="archive-banner" id="timeline-archive-banner" hidden>
-        <span id="timeline-archive-text"></span>
-        <a class="btn btn-secondary btn-sm" href={archiveHref}>
-          <span>{ui.archiveLink}</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="m12 5 7 7-7 7" />
-          </svg>
-        </a>
-      </div>
-    </section>
-  )}
 
   {evergreenNotes.length > 0 && (
     <section class="feed-section" id="evergreen-section" aria-label={ui.evergreenTitle}>
@@ -234,12 +148,56 @@ const clientPayload = renderedNotes.map((item) => ({
             category={item.entry.data.category}
             searchIndex={item.searchIndex}
             permalink={item.permalink}
-            ratioClass={item.entry.data.coverRatio === '4/3' ? 'ratio-4-3' : 'ratio-3-4'}
-            slideCount={item.slides.length}
             cover={item.entry.data.cover}
             title={item.entry.data.title}
             summary={item.entry.data.summary}
             categoryLabel={item.categoryLabel}
+            dealStatus={item.entry.data.dealStatus}
+            cardRequired={item.entry.data.cardRequired}
+            benefitHighlight={item.entry.data.benefitHighlight}
+            deadline={item.entry.data.deadline}
+            sourceType={item.entry.data.sourceType}
+            sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
+            dateStr={item.dateStr}
+            issueNo={issueMap.get(item.slug)}
+            lang={lang}
+          />
+        ))}
+      </div>
+    </section>
+  )}
+
+  {digestNotes.length > 0 && (
+    <section class="feed-section" id="digest-section" aria-label={ui.digestTitle}>
+      <div class="feed-section-head">
+        <div>
+          <h2>{ui.digestTitle}</h2>
+          <p>{ui.digestSub}</p>
+        </div>
+        <a class="btn btn-secondary btn-sm" href={archiveHref}>
+          <span>{ui.archiveLink}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
+      </div>
+
+      <div class="timeline-cards-grid" id="digest-grid">
+        {digestNotes.map((item) => (
+          <NoteCard
+            slug={item.slug}
+            category={item.entry.data.category}
+            searchIndex={item.searchIndex}
+            permalink={item.permalink}
+            cover={item.entry.data.cover}
+            title={item.entry.data.title}
+            summary={item.entry.data.summary}
+            categoryLabel={item.categoryLabel}
+            dealStatus={item.entry.data.dealStatus}
+            cardRequired={item.entry.data.cardRequired}
+            benefitHighlight={item.entry.data.benefitHighlight}
+            deadline={item.entry.data.deadline}
             sourceType={item.entry.data.sourceType}
             sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
             dateStr={item.dateStr}
@@ -257,283 +215,42 @@ const clientPayload = renderedNotes.map((item) => ({
   </div>
 </main>
 
-{renderedNotes.map((item) => (
-  <template data-note-template={item.slug}>
-    <SourceStrip
-      sourceUrl={item.entry.data.sourceUrl}
-      sourceLabel={item.entry.data.sourceLabel}
-      lang={lang}
-    />
-    <div class="prose">
-      <item.Content />
-    </div>
-    {item.entry.data.tags.length > 0 && (
-      <div class="tag-row">
-        {item.entry.data.tags.map((tag) => (
-          <span class="hash-tag">#{tag}</span>
-        ))}
-      </div>
-    )}
-    <ProductCtaCard ctaKey={item.entry.data.productCta} lang={lang} />
-  </template>
-))}
-
-<div class="note-modal-backdrop" id="note-modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
-  <div class="note-modal">
-    <button type="button" class="modal-close-btn" id="modal-close-btn" aria-label={copy.close} title={copy.close}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="M18 6 6 18" />
-        <path d="m6 6 12 12" />
-      </svg>
-    </button>
-
-    <div class="carousel-pane">
-      <div class="carousel-stage">
-        <img id="modal-slide-img" src="" alt="" />
-        <button type="button" class="carousel-nav prev" id="modal-prev-btn" aria-label="Previous slide">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m15 18-6-6 6-6" />
-          </svg>
-        </button>
-        <button type="button" class="carousel-nav next" id="modal-next-btn" aria-label="Next slide">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m9 18 6-6-6-6" />
-          </svg>
-        </button>
-      </div>
-      <div class="carousel-footer">
-        <span class="carousel-caption" id="modal-slide-caption"></span>
-        <div class="carousel-dots" id="modal-slide-dots"></div>
-      </div>
-      <div class="modal-thumbs" id="modal-slide-thumbs" hidden></div>
-    </div>
-
-    <div class="detail-pane" id="modal-detail-pane">
-      <div class="detail-top">
-        <span class="cat-tag" id="modal-category"></span>
-        <span class="digest-pill" id="modal-digest-pill" hidden></span>
-        <span class="detail-date" id="modal-date"></span>
-        <span class="detail-date" id="modal-views" hidden></span>
-      </div>
-      <h2 class="detail-title" id="modal-title"></h2>
-      <div class="detail-actions">
-        <button
-          type="button"
-          class="btn btn-secondary"
-          id="modal-bookmark-btn"
-          data-bookmark-btn
-          data-bookmark-slug=""
-          aria-pressed="false"
-        >
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-          </svg>
-          <span data-bookmark-label>{lang === 'zh' ? '收藏笔记' : 'Bookmark'}</span>
-        </button>
-        <a class="btn btn-secondary" id="modal-permalink-btn" href="#">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
-            <polyline points="15 3 21 3 21 9" />
-            <line x1="10" y1="14" x2="21" y2="3" />
-          </svg>
-          <span>{copy.openPermalink}</span>
-        </a>
-        <button type="button" class="btn btn-secondary" id="modal-copy-btn">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-          </svg>
-          <span id="modal-copy-label">{copy.copyLink}</span>
-        </button>
-        <a class="btn btn-secondary" id="modal-lang-btn" href="#" hidden>
-          <span>{copy.switchTranslation}</span>
-        </a>
-      </div>
-
-      <div id="modal-body-mount"></div>
-
-      <CommentsSection mountId="modal-comments-root" lang={lang} />
-    </div>
-  </div>
-</div>
-
-<script id="notes-payload" type="application/json" set:html={JSON.stringify(clientPayload)}></script>
-
-<script define:vars={{ copyText: copy, feedUi: ui, feedLang: lang }}>
+<script is:inline define:vars={{ viewsSuffix: ui.viewsSuffix }}>
   (() => {
-    const payloadEl = document.getElementById('notes-payload');
-    if (!payloadEl) return;
-    const notesList = JSON.parse(payloadEl.textContent || '[]');
-    const noteMap = new Map(notesList.map((n) => [n.id, n]));
-
     const cards = Array.from(document.querySelectorAll('[data-note-card]'));
-    const dayGroups = Array.from(document.querySelectorAll('[data-day-group]'));
-    const timelineSection = document.getElementById('timeline-section');
-    const timelineEmpty = document.getElementById('timeline-empty');
-    const archiveBanner = document.getElementById('timeline-archive-banner');
-    const archiveText = document.getElementById('timeline-archive-text');
     const evergreenSection = document.getElementById('evergreen-section');
-    const pills = Array.from(document.querySelectorAll('.filter-pill'));
+    const digestSection = document.getElementById('digest-section');
+    const pills = Array.from(document.querySelectorAll('.filter-pill[data-cat]'));
     const searchInput = document.getElementById('note-search-input');
     const emptyEl = document.getElementById('notes-empty');
 
     let activeCategory = 'all';
     let searchTerm = '';
-    const viewCounts = {};
-
-    function parseUtcMidnight(isoDate) {
-      const m = String(isoDate || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
-      if (!m) return null;
-      return Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-    }
-
-    const now = new Date();
-    const todayMidnightUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
-    let archivedDigestCount = 0;
-
-    dayGroups.forEach((group) => {
-      const dayStr = group.getAttribute('data-day-group') || '';
-      const dayMs = parseUtcMidnight(dayStr);
-      const diffDays = dayMs !== null ? Math.floor((todayMidnightUtc - dayMs) / 86400000) : 0;
-      const isArchived = diffDays > 7;
-      group.setAttribute('data-is-archived', isArchived ? 'true' : 'false');
-      if (diffDays === 0) group.setAttribute('data-is-today', 'true');
-
-      if (isArchived) {
-        archivedDigestCount += group.querySelectorAll('[data-note-card]').length;
-      }
-
-      const labelEl = group.querySelector('[data-day-label]');
-      const badgeEl = group.querySelector('[data-day-archived-badge]');
-      if (badgeEl) badgeEl.hidden = !isArchived;
-      if (labelEl && dayStr.length === 10) {
-        const shortDay = dayStr.slice(5);
-        if (diffDays === 0) {
-          labelEl.textContent = `${feedUi.todayLabel} · ${shortDay}`;
-        } else if (diffDays === 1) {
-          labelEl.textContent = `${feedUi.yesterdayLabel} · ${shortDay}`;
-        } else if (diffDays > 1 && diffDays <= 7) {
-          labelEl.textContent =
-            feedLang === 'zh'
-              ? `${diffDays} ${feedUi.daysAgoSuffix} · ${shortDay}`
-              : `${diffDays}${feedUi.daysAgoSuffix} · ${shortDay}`;
-        } else {
-          labelEl.textContent = dayStr;
-        }
-      }
-    });
 
     function applyFilters() {
       let totalVisible = 0;
-      let timelineVisible = 0;
-      const includeArchived = Boolean(searchTerm);
+      let evergreenVisible = 0;
+      let digestVisible = 0;
 
-      dayGroups.forEach((group) => {
-        const isArchived = group.getAttribute('data-is-archived') === 'true';
-        const groupCards = Array.from(group.querySelectorAll('[data-note-card]'));
-        let groupVisible = 0;
-
-        groupCards.forEach((card) => {
-          const cat = card.getAttribute('data-category') || '';
-          const text = card.getAttribute('data-search') || '';
-          const matchCat = activeCategory === 'all' || cat === activeCategory;
-          const matchSearch = !searchTerm || text.includes(searchTerm);
-          const matchFreshness = includeArchived || !isArchived;
-          const show = matchCat && matchSearch && matchFreshness;
-          card.classList.toggle('is-hidden', !show);
-          if (show) {
-            groupVisible += 1;
-            timelineVisible += 1;
-            totalVisible += 1;
-          }
-        });
-
-        group.hidden = groupVisible === 0;
-        group.setAttribute('data-visible-count', String(groupVisible));
-        const countEl = group.querySelector('[data-day-count]');
-        if (countEl) countEl.textContent = `${groupVisible} ${feedUi.countSuffix}`;
+      cards.forEach((card) => {
+        const cat = card.getAttribute('data-category') || '';
+        const text = card.getAttribute('data-search') || '';
+        const type = card.getAttribute('data-note-type') || 'evergreen';
+        const show =
+          (activeCategory === 'all' || cat === activeCategory) &&
+          (!searchTerm || text.includes(searchTerm));
+        card.classList.toggle('is-hidden', !show);
+        if (show) {
+          totalVisible += 1;
+          if (type === 'digest') digestVisible += 1;
+          else evergreenVisible += 1;
+        }
       });
 
-      if (timelineEmpty) {
-        timelineEmpty.hidden = timelineVisible > 0 || includeArchived;
-      }
-      if (timelineSection && includeArchived) {
-        timelineSection.hidden = timelineVisible === 0;
-      } else if (timelineSection) {
-        timelineSection.hidden = false;
-      }
-
-      if (archiveBanner && archiveText) {
-        const showBanner = archivedDigestCount > 0 && !includeArchived;
-        archiveBanner.hidden = !showBanner;
-        if (showBanner) {
-          archiveText.textContent = `${feedUi.allArchivePrefix}${archivedDigestCount}${feedUi.allArchiveSuffix}`;
-        }
-      }
-
-      let evergreenVisible = 0;
-      cards
-        .filter((card) => card.getAttribute('data-note-type') !== 'digest')
-        .forEach((card) => {
-          const cat = card.getAttribute('data-category') || '';
-          const text = card.getAttribute('data-search') || '';
-          const show = (activeCategory === 'all' || cat === activeCategory) && (!searchTerm || text.includes(searchTerm));
-          card.classList.toggle('is-hidden', !show);
-          if (show) {
-            evergreenVisible += 1;
-            totalVisible += 1;
-          }
-        });
-
-      if (evergreenSection) {
-        evergreenSection.hidden = evergreenVisible === 0;
-      }
-
+      if (evergreenSection) evergreenSection.hidden = evergreenVisible === 0;
+      if (digestSection) digestSection.hidden = digestVisible === 0;
       if (emptyEl) emptyEl.classList.toggle('is-visible', totalVisible === 0);
     }
-
-    function updateViewLabels() {
-      document.querySelectorAll('[data-view-count]').forEach((el) => {
-        const slug = el.getAttribute('data-view-count') || '';
-        const val = Number(viewCounts[slug] || 0);
-        el.textContent = `${val} ${feedUi.viewsSuffix}`;
-        el.hidden = false;
-      });
-    }
-
-    function loadViewCounts() {
-      fetch('/api/views', { cache: 'no-store' })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (!data?.counts) return;
-          Object.assign(viewCounts, data.counts);
-          updateViewLabels();
-        })
-        .catch(() => {});
-    }
-
-    function recordView(slug) {
-      fetch('/api/views', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ slug }),
-      })
-        .then((res) => (res.ok ? res.json() : null))
-        .then((data) => {
-          if (data && typeof data.views === 'number') {
-            viewCounts[slug] = data.views;
-            updateViewLabels();
-            if (currentNote?.id === slug && modalViews) {
-              modalViews.textContent = `· ${data.views} ${feedUi.viewsSuffix}`;
-              modalViews.hidden = false;
-            }
-          }
-        })
-        .catch(() => {});
-    }
-
-    applyFilters();
-    loadViewCounts();
 
     pills.forEach((pill) => {
       pill.addEventListener('click', () => {
@@ -554,212 +271,17 @@ const clientPayload = renderedNotes.map((item) => ({
       });
     }
 
-    const backdrop = document.getElementById('note-modal-backdrop');
-    const closeBtn = document.getElementById('modal-close-btn');
-    const slideImg = document.getElementById('modal-slide-img');
-    const slideCaption = document.getElementById('modal-slide-caption');
-    const slideDots = document.getElementById('modal-slide-dots');
-    const slideThumbs = document.getElementById('modal-slide-thumbs');
-    const prevBtn = document.getElementById('modal-prev-btn');
-    const nextBtn = document.getElementById('modal-next-btn');
-    const modalCategory = document.getElementById('modal-category');
-    const modalDigestPill = document.getElementById('modal-digest-pill');
-    const modalDate = document.getElementById('modal-date');
-    const modalViews = document.getElementById('modal-views');
-    const modalTitle = document.getElementById('modal-title');
-    const permalinkBtn = document.getElementById('modal-permalink-btn');
-    const copyBtn = document.getElementById('modal-copy-btn');
-    const copyLabel = document.getElementById('modal-copy-label');
-    const langBtn = document.getElementById('modal-lang-btn');
-    const bodyMount = document.getElementById('modal-body-mount');
-    const commentsMount = document.getElementById('modal-comments-root');
-    const modalBookmarkBtn = document.getElementById('modal-bookmark-btn');
-    const detailPane = document.getElementById('modal-detail-pane');
-
-    let currentNote = null;
-    let currentSlideIdx = 0;
-
-    function renderSlide() {
-      if (!currentNote) return;
-      const slides = currentNote.slides || [];
-      if (slides.length === 0) return;
-      const slide = slides[currentSlideIdx] || slides[0];
-      slideImg.src = slide.src;
-      slideImg.alt = slide.caption || currentNote.title;
-      slideCaption.textContent = `${currentSlideIdx + 1}/${slides.length} · ${slide.caption || ''}`;
-
-      const multi = slides.length > 1;
-      prevBtn.hidden = !multi;
-      nextBtn.hidden = !multi;
-
-      slideDots.innerHTML = '';
-      if (slideThumbs) slideThumbs.textContent = '';
-      if (multi) {
-        slides.forEach((s, idx) => {
-          const dot = document.createElement('button');
-          dot.type = 'button';
-          dot.className = `carousel-dot${idx === currentSlideIdx ? ' is-active' : ''}`;
-          dot.setAttribute('aria-label', `Slide ${idx + 1}`);
-          dot.addEventListener('click', () => {
-            currentSlideIdx = idx;
-            renderSlide();
-          });
-          slideDots.appendChild(dot);
-
-          if (slideThumbs) {
-            const thumbBtn = document.createElement('button');
-            thumbBtn.type = 'button';
-            thumbBtn.className = `modal-thumb${idx === currentSlideIdx ? ' is-active' : ''}`;
-            thumbBtn.setAttribute('aria-label', s.caption || `Slide ${idx + 1}`);
-            const thumbImg = document.createElement('img');
-            thumbImg.src = s.src;
-            thumbImg.alt = '';
-            thumbBtn.appendChild(thumbImg);
-            thumbBtn.addEventListener('click', () => {
-              currentSlideIdx = idx;
-              renderSlide();
-            });
-            slideThumbs.appendChild(thumbBtn);
-          }
+    fetch('/api/views', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data) => {
+        const counts = data?.counts || {};
+        document.querySelectorAll('[data-view-count]').forEach((el) => {
+          const slug = el.getAttribute('data-view-count') || '';
+          const val = Number(counts[slug] || 0);
+          el.textContent = `${val} ${viewsSuffix}`;
+          el.hidden = false;
         });
-      }
-      if (slideThumbs) {
-        slideThumbs.hidden = !multi;
-      }
-    }
-
-    function openModal(id, updateQuery = true) {
-      const note = noteMap.get(id);
-      const tpl = document.querySelector(`template[data-note-template="${id}"]`);
-      if (!note || !tpl || !backdrop) return;
-
-      currentNote = note;
-      currentSlideIdx = 0;
-
-      modalCategory.textContent = note.categoryLabel;
-      if (modalDigestPill) {
-        if (note.sourceType === 'digest') {
-          modalDigestPill.textContent = note.sourceLabel;
-          modalDigestPill.hidden = false;
-        } else {
-          modalDigestPill.hidden = true;
-        }
-      }
-      modalDate.textContent = note.date;
-      if (modalViews) {
-        if (typeof viewCounts[note.id] === 'number') {
-          modalViews.textContent = `· ${viewCounts[note.id]} ${feedUi.viewsSuffix}`;
-          modalViews.hidden = false;
-        } else {
-          modalViews.hidden = true;
-        }
-      }
-      modalTitle.textContent = note.title;
-      permalinkBtn.href = note.permalink;
-      copyLabel.textContent = copyText.copyLink;
-
-      if (note.translationHref) {
-        langBtn.href = note.translationHref;
-        langBtn.hidden = false;
-      } else {
-        langBtn.hidden = true;
-      }
-
-      bodyMount.innerHTML = '';
-      bodyMount.appendChild(tpl.content.cloneNode(true));
-      detailPane.scrollTop = 0;
-
-      if (modalBookmarkBtn) {
-        modalBookmarkBtn.setAttribute('data-bookmark-slug', note.id);
-        window.SolarisAuth?.syncBookmarks?.();
-      }
-      renderSlide();
-      window.SolarisComments?.mount?.(commentsMount, note.id);
-      recordView(note.id);
-
-      backdrop.hidden = false;
-      backdrop.classList.add('is-open');
-      document.body.style.overflow = 'hidden';
-
-      if (updateQuery) {
-        const url = new URL(window.location.href);
-        url.searchParams.set('note', id);
-        history.replaceState(null, '', url.toString());
-      }
-    }
-
-    function closeModal() {
-      if (!backdrop) return;
-      backdrop.classList.remove('is-open');
-      backdrop.hidden = true;
-      document.body.style.overflow = '';
-      currentNote = null;
-
-      const url = new URL(window.location.href);
-      if (url.searchParams.has('note')) {
-        url.searchParams.delete('note');
-        history.replaceState(null, '', url.toString());
-      }
-    }
-
-    document.querySelectorAll('[data-note-open]').forEach((link) => {
-      link.addEventListener('click', (e) => {
-        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
-        e.preventDefault();
-        const id = link.getAttribute('data-note-open');
-        if (id) openModal(id);
-      });
-    });
-
-    closeBtn?.addEventListener('click', closeModal);
-    backdrop?.addEventListener('click', (e) => {
-      if (e.target === backdrop) closeModal();
-    });
-
-    prevBtn?.addEventListener('click', () => {
-      if (!currentNote) return;
-      const len = currentNote.slides.length;
-      currentSlideIdx = (currentSlideIdx - 1 + len) % len;
-      renderSlide();
-    });
-
-    nextBtn?.addEventListener('click', () => {
-      if (!currentNote) return;
-      const len = currentNote.slides.length;
-      currentSlideIdx = (currentSlideIdx + 1) % len;
-      renderSlide();
-    });
-
-    copyBtn?.addEventListener('click', async () => {
-      if (!currentNote) return;
-      const fullUrl = new URL(currentNote.permalink, window.location.origin).toString();
-      try {
-        await navigator.clipboard.writeText(fullUrl);
-        copyLabel.textContent = copyText.copied;
-        setTimeout(() => {
-          copyLabel.textContent = copyText.copyLink;
-        }, 1800);
-      } catch {
-        window.prompt(copyText.copyLink, fullUrl);
-      }
-    });
-
-    document.addEventListener('keydown', (e) => {
-      if (!backdrop?.classList.contains('is-open')) return;
-      if (e.key === 'Escape') closeModal();
-      if (e.key === 'ArrowLeft' && currentNote?.slides.length > 1) {
-        currentSlideIdx = (currentSlideIdx - 1 + currentNote.slides.length) % currentNote.slides.length;
-        renderSlide();
-      }
-      if (e.key === 'ArrowRight' && currentNote?.slides.length > 1) {
-        currentSlideIdx = (currentSlideIdx + 1) % currentNote.slides.length;
-        renderSlide();
-      }
-    });
-
-    const initialNote = new URLSearchParams(window.location.search).get('note');
-    if (initialNote && noteMap.has(initialNote)) {
-      openModal(initialNote, false);
-    }
+      })
+      .catch(() => {});
   })();
 </script>

@@ -4,26 +4,22 @@ summary: "A practical field guide to Stanford's open AI Agent courses—CS329Z (
 date: 2026-12-08
 lang: en
 translationKey: stanford-ai-agents-open-courses
-category: ai-workflow
+category: student-perks
 sourceType: original
 tags:
   - "AI Agents"
   - "Stanford"
   - "Open Course"
-cover: "/notes/stanford-ai-agents-open-courses/cover-en.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Pick CS329Z for practical agent engineering (RAG, MCP, DSPy, MemGPT, coding scaffolds); pick CS329A for test-time scaling, verifiers, and RL."
   - "Both syllabi, lecture slides, reading lists, and linked videos are publicly accessible at stanford.edu with zero paywall."
   - "Skip passive binge-watching—use Weeks 1–4 of CS329Z as a direct checklist to refactor your own agent loop."
-slides:
-  - src: "/notes/stanford-ai-agents-open-courses/cover-en.png"
-    caption: "Stanford CS329Z + CS329A Open Courses Overview"
-  - src: "/notes/stanford-ai-agents-open-courses/slide-2-en.png"
-    caption: "Course Comparison: Engineering vs Self-Improvement"
-  - src: "/notes/stanford-ai-agents-open-courses/slide-3-en.png"
-    caption: "2-Week Builder Action Checklist"
+cover: "/notes/stanford-ai-agents-open-courses/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: no
+benefitHighlight: "100% Free · Stanford CS329Z & CS329A Open Courses"
 ---
 
 Stanford has publicly posted two flagship **AI Agent** course hubs covering both hands-on system engineering (**CS329Z**) and frontier self-improvement research (**CS329A**). Full schedules, paper reading lists, and lecture links are open on `stanford.edu`, making them one of the highest-signal free references for builders and AI engineers.

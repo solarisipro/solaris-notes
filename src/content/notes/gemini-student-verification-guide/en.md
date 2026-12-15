@@ -4,7 +4,7 @@ summary: "Actionable fixes beyond symptom lists: resolving Google Family & Play 
 date: 2026-12-07
 lang: en
 translationKey: gemini-student-verification-guide
-category: ai-workflow
+category: student-perks
 sourceType: digest
 sourceUrl: "https://gemini.google/students/"
 sourceLabel: "Community · Gemini Students"
@@ -12,20 +12,16 @@ tags:
   - "Gemini"
   - "SheerID"
   - "Troubleshooting"
-cover: "/notes/gemini-student-verification-guide/cover-en.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Gate 1 (SheerID) needs no billing profile; Gate 2 (Google checkout) checks Family & country"
   - "Passing Gate 1 alone (or via third-party bypass) still fails Gate 2 and risks account lock"
   - "Isolate a single personal Gmail in an Incognito profile to stop redirect drift"
-slides:
-  - src: "/notes/gemini-student-verification-guide/cover-en.png"
-    caption: "Why retrying the form fails: two separate verification gates"
-  - src: "/notes/gemini-student-verification-guide/slide-2-en.png"
-    caption: "Four community-verified fixes with exact URLs"
-  - src: "/notes/gemini-student-verification-guide/slide-3-en.png"
-    caption: "Copy-paste SheerID reset template & post-claim checks"
+cover: "/notes/gemini-student-verification-guide/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: student
+benefitHighlight: "4 Verified Fixes for SheerID & Play Country Errors"
 ---
 
 > **Interactive Preflight Tool**: Not sure which gate is blocking you? Use our local [Gemini Student 3-Step Troubleshooter](/en/tools/gemini-student-check/) that separates SheerID enrollment checks from Google billing checks and generates a SheerID support ticket.

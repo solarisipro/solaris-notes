@@ -4,26 +4,22 @@ summary: "从新版 Google Auth Platform 4 个配置页面、发布正式版避�
 date: 2026-12-11
 lang: zh
 translationKey: google-oauth-login-step-by-step-guide
-category: indie-dev
+category: free-cloud
 sourceType: original
 tags:
   - "Google 登录"
   - "OAuth 2.0"
   - "Cloudflare Pages"
-cover: "/notes/google-oauth-login-step-by-step-guide/cover-zh.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "仅申请 openid email profile 基础权限时，Google 登录完全免费（$0）、免绑卡，点发布应用即可正式对外开放，无需等待人工审核。"
   - "新版 GCP 控制台「发布应用」按钮灰掉，99% 是因为品牌塑造页没填应用首页、隐私政策或服务条款 URL。"
   - "Cloudflare Pages 写入 GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET 后不会热更新，必须重跑一次部署；命令行写密钥务必用 printf '%s' 防末尾多出换行符。"
-slides:
-  - src: "/notes/google-oauth-login-step-by-step-guide/cover-zh.png"
-    caption: "零基础一次跑通 Google 登录全景图"
-  - src: "/notes/google-oauth-login-step-by-step-guide/slide-2-zh.png"
-    caption: "GCP 新版 4 页配置与 Cloudflare 写入要点"
-  - src: "/notes/google-oauth-login-step-by-step-guide/slide-3-zh.png"
-    caption: "上线 3 步验收与 8 个高频报错速查"
+cover: "/notes/google-oauth-login-step-by-step-guide/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: no
+benefitHighlight: "免绑卡 · 0 成本接 Google 登录 + D1 数据库"
 ---
 
 很多独立开发者卡在网站会员系统第一步：**「怎么把 Google 一键登录接到自己的站点里？」**

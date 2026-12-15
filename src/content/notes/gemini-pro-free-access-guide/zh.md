@@ -4,26 +4,23 @@ summary: "整理 2026 年 12 月仍可用的 4 条官方渠道 + 6 条“侧门�
 date: 2026-12-10
 lang: zh
 translationKey: gemini-pro-free-access-guide
-category: ai-workflow
+category: free-ai
 sourceType: original
 tags:
   - "Gemini"
   - "白嫖指南"
   - "Gemini CLI"
-cover: "/notes/gemini-pro-free-access-guide/cover-zh.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "学生优惠是力度最大的正门：美国送 12 个月 AI Pro，其他地区送 AI Plus，兑换截止 2026-12-31。"
   - "会员只是身份，真正要的是模型：Gemini CLI、AI Studio、IDE 免费层、GCP 赠金都能免费用上 Pro 级模型。"
   - "绑卡就取消自动续订并设提醒；低价代充、伪造学籍都可能直接封掉整个 Google 账号。"
-slides:
-  - src: "/notes/gemini-pro-free-access-guide/cover-zh.png"
-    caption: "时间随缘：看到就上车，别等"
-  - src: "/notes/gemini-pro-free-access-guide/slide-2-zh.png"
-    caption: "4 条正门 + 6 条侧门速查"
-  - src: "/notes/gemini-pro-free-access-guide/slide-3-zh.png"
-    caption: "避坑清单与选择路线"
+cover: "/notes/gemini-pro-free-access-guide/cover.jpg"
+coverRatio: "16/9"
+dealStatus: limited
+cardRequired: yes
+deadline: "2026-12-31"
+benefitHighlight: "省 $240/年 · 学生首年 $0 + 6 条免卡侧门"
 ---
 
 > 先说结论：Gemini Pro 不是不能白嫖，只是**每个渠道什么时候关门，全看 Google 心情**。所以副标题叫“时间随缘”——看到就上车，别等。

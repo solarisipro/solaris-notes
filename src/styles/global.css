@@ -3618,3 +3618,353 @@ a {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* ============================================================
+   Solaris Notes 2.0 — 16:9 Deal Cards, Pinned Tools & Directory
+   ============================================================ */
+.card-media.ratio-16-9,
+.article-hero-cover.ratio-16-9 {
+  aspect-ratio: 16 / 9;
+}
+
+.card-media-fallback {
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #f4f2ec 0%, #e9eef3 60%, #e4e9f0 100%);
+  color: var(--text);
+}
+
+.fallback-kicker {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  text-transform: uppercase;
+}
+
+.fallback-title {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.deal-badges {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.deal-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 2px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  line-height: 1.4;
+}
+
+.deal-badge--evergreen {
+  background: var(--success-soft);
+  color: var(--success);
+}
+
+.deal-badge--limited {
+  background: var(--warning-soft);
+  color: var(--warning);
+}
+
+.deal-badge--alert {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.deal-badge--card-no {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.deal-badge--card-student {
+  background: var(--bg-muted);
+  color: var(--text);
+}
+
+.deal-badge--card-yes {
+  background: var(--bg-subtle);
+  color: var(--text-secondary);
+}
+
+.deal-deadline {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--warning);
+}
+
+.benefit-callout {
+  margin: 0 0 8px;
+  padding: 5px 9px;
+  border-left: 2px solid var(--primary);
+  background: var(--bg-subtle);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--primary);
+}
+
+/* Pinned Tools Strip */
+.pinned-tools {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 6px;
+}
+
+.pinned-tool-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 20px 22px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  color: var(--text);
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.pinned-tool-card:hover {
+  text-decoration: none;
+  border-color: var(--primary);
+  transform: translateY(-1px);
+}
+
+.pinned-tool-card--primary {
+  background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+  border-color: var(--border-strong);
+}
+
+.pinned-tool-badge {
+  align-self: flex-start;
+  padding: 2px 8px;
+  border-radius: 2px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.pinned-tool-card h2 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--text);
+}
+
+.pinned-tool-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: var(--text-secondary);
+}
+
+.pinned-tool-cta {
+  margin-top: auto;
+  padding-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--primary);
+}
+
+/* Article Hero Cover & Deal Snapshot */
+.article-hero-cover {
+  margin: 24px 0 20px;
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  overflow: hidden;
+  background: var(--bg-subtle);
+}
+
+.article-hero-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.deal-snapshot {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  margin: 0 0 24px;
+  padding: 16px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+.deal-snapshot-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.deal-snapshot-item--wide {
+  grid-column: 1 / -1;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+
+.deal-snapshot-k {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  color: var(--text-tertiary);
+}
+
+.deal-snapshot-v {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.permalink-summary-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin: 0 0 28px;
+}
+
+/* Free Directory Page */
+.free-dir-shell {
+  padding: 28px 0 64px;
+}
+
+.free-dir-header {
+  margin-bottom: 24px;
+}
+
+.free-dir-header h1 {
+  margin: 6px 0 10px;
+  font-family: var(--font-serif);
+  font-size: clamp(26px, 3vw, 34px);
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.free-dir-sub {
+  margin: 0 0 14px;
+  max-width: 72ch;
+  font-size: 15px;
+  line-height: 1.7;
+  color: var(--text-secondary);
+}
+
+.free-dir-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+  font-size: 13px;
+  font-family: var(--font-mono);
+  color: var(--text-secondary);
+}
+
+.free-dir-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 24px;
+}
+
+.free-dir-search-wrap {
+  max-width: 520px;
+}
+
+.free-dir-search {
+  padding-left: 14px !important;
+}
+
+.free-dir-filter-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.free-dir-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.free-dir-card {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 2px;
+}
+
+.free-dir-card[hidden] {
+  display: none;
+}
+
+.free-dir-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.free-dir-title {
+  margin: 0 0 8px;
+  font-family: var(--font-serif);
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.free-dir-tips {
+  margin: 0 0 16px;
+  font-size: 13.5px;
+  line-height: 1.65;
+  color: var(--text-secondary);
+}
+
+.free-dir-actions {
+  margin-top: auto;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .pinned-tools,
+  .deal-snapshot,
+  .permalink-summary-grid,
+  .free-dir-grid {
+    grid-template-columns: 1fr;
+  }
+}

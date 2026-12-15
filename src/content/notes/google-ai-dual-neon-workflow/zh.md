@@ -4,26 +4,22 @@ summary: "拆解 Google AI Pro/Ultra 订阅下 Antigravity 与 Gemini App 独立
 date: 2026-12-09
 lang: zh
 translationKey: google-ai-dual-neon-workflow
-category: ai-workflow
+category: free-ai
 sourceType: original
 tags:
   - "Gemini 4 Neon"
   - "Antigravity"
   - "工作流优化"
-cover: "/notes/google-ai-dual-neon-workflow/cover-zh.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "同一份 Google AI Pro/Ultra 订阅下，Gemini App（网页/移动端）与 Antigravity（桌面端/CLI）是两条独立的配额池，互不挤占。"
   - "Antigravity 体感像“只有网页一半”，是因为它按算力消耗计量（5 小时滚动窗口 + 周上限），多步读文件、跑命令和深度思考会成倍耗额。"
   - "用 Gemini App 承接调研、审图和方案拆解，把 Antigravity 留给改代码与验证，并搭配 Neon + Hydrogen 分级调度可轻松拉长可用额度。"
-slides:
-  - src: "/notes/google-ai-dual-neon-workflow/cover-zh.png"
-    caption: "一条订阅两条 Neon 工作线总览"
-  - src: "/notes/google-ai-dual-neon-workflow/slide-2-zh.png"
-    caption: "配额机制对照：独立双池与算力计费真相"
-  - src: "/notes/google-ai-dual-neon-workflow/slide-3-zh.png"
-    caption: "双线协同交接模板与避坑清单"
+cover: "/notes/google-ai-dual-neon-workflow/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: yes
+benefitHighlight: "1 份订阅吃满双端独立额度池"
 ---
 
 很多开发者在订阅 **Google AI Pro（$19.99/月）** 或 **Google AI Ultra** 后都有同一个直观疑惑：**为什么同样用 Gemini 4 Neon，Antigravity 客户端感觉用一会儿就见底，额度像是只有网页版的一半甚至更少？**

@@ -4,26 +4,23 @@ summary: "4 official routes plus 6 side doors that still work in December 2026: 
 date: 2026-12-10
 lang: en
 translationKey: gemini-pro-free-access-guide
-category: ai-workflow
+category: free-ai
 sourceType: original
 tags:
   - "Gemini"
   - "Free Tier"
   - "Gemini CLI"
-cover: "/notes/gemini-pro-free-access-guide/cover-en.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "The student offer is the biggest official deal: 12 months of AI Pro in the US, AI Plus elsewhere, redeem by 2026-12-31."
   - "A membership is just a badge — what you want is the model. Gemini CLI, AI Studio, IDE free tiers and GCP credits all give you Pro-class models."
   - "Turn off auto-renew right after you claim anything; cheap resellers and fake student IDs can get your whole Google account banned."
-slides:
-  - src: "/notes/gemini-pro-free-access-guide/cover-en.png"
-    caption: "Grab it while it lasts"
-  - src: "/notes/gemini-pro-free-access-guide/slide-2-en.png"
-    caption: "4 front doors + 6 side doors"
-  - src: "/notes/gemini-pro-free-access-guide/slide-3-en.png"
-    caption: "Traps to avoid and which route to pick"
+cover: "/notes/gemini-pro-free-access-guide/cover.jpg"
+coverRatio: "16/9"
+dealStatus: limited
+cardRequired: yes
+deadline: "2026-12-31"
+benefitHighlight: "Save $240/yr · Student $0 + 6 No-Card Routes"
 ---
 
 > Bottom line: you *can* use Gemini Pro for free — but **every channel closes whenever Google feels like it**. See a deal, take it.

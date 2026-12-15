@@ -4,26 +4,22 @@ summary: "梳理斯坦福已公开的两门核心 AI Agent 课程——CS329Z（
 date: 2026-12-08
 lang: zh
 translationKey: stanford-ai-agents-open-courses
-category: ai-workflow
+category: student-perks
 sourceType: original
 tags:
   - "AI Agents"
   - "Stanford"
   - "公开课"
-cover: "/notes/stanford-ai-agents-open-courses/cover-zh.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "工程落地直接学 CS329Z（RAG、MCP、DSPy、MemGPT、Coding Agents）；做推理验证与 RL 研究再看 CS329A。"
   - "两门课官方大纲、Slides 讲义、论文阅读清单及部分录像均已公开在 stanford.edu，零门槛免费访问。"
   - "独立开发者不要从头逐集硬啃，优先对照 CS329Z 前 5 周讲义改造自己手头的 Agent 脚手架。"
-slides:
-  - src: "/notes/stanford-ai-agents-open-courses/cover-zh.png"
-    caption: "斯坦福 CS329Z + CS329A 公开课总览"
-  - src: "/notes/stanford-ai-agents-open-courses/slide-2-zh.png"
-    caption: "两门课选课对比：工程实战 vs 自进化研究"
-  - src: "/notes/stanford-ai-agents-open-courses/slide-3-zh.png"
-    caption: "独立开发者 2 周高效啃课行动清单"
+cover: "/notes/stanford-ai-agents-open-courses/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: no
+benefitHighlight: "免注册免费学 · 斯坦福 CS329Z/CS329A 公开课"
 ---
 
 斯坦福在 2025 至 2026 年连续放出了两门含金量极高的 **AI Agent 公开课**：一门偏 **工程实战与系统架构（CS329Z）**，一门偏 **自进化、验证器与推理扩展（CS329A）**。两门课的官网、每周大纲、讲义链接与论文清单全部免费公开，非常适合独立开发者与 AI 工程师当成系统查漏补缺的案头索引。

@@ -4,25 +4,21 @@ summary: "How we built a bilingual visual-card notes site with zero backend, aut
 date: 2026-12-07
 lang: en
 translationKey: zero-cost-overseas-site
-category: indie-dev
+category: free-cloud
 tags:
   - Astro
   - CloudflarePages
   - IndieDev
-cover: "/notes/zero-cost-overseas-site/cover-en.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Static Astro + Cloudflare Pages: free unlimited bandwidth and commercial-friendly"
   - "Local Markdown + Python cover script turns notes into visual cards in minutes"
   - "Giscus runs comments on GitHub Discussions with zero database upkeep"
-slides:
-  - src: "/notes/zero-cost-overseas-site/cover-en.png"
-    caption: "Why static Astro + Cloudflare Pages beats heavy CMS setups"
-  - src: "/notes/zero-cost-overseas-site/slide-2-en.png"
-    caption: "Core zero-cost building blocks"
-  - src: "/notes/zero-cost-overseas-site/slide-3-en.png"
-    caption: "Launch checklist from repo to custom subdomain"
+cover: "/notes/zero-cost-overseas-site/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: no
+benefitHighlight: "$0 Hosting · Astro + Cloudflare Pages Stack"
 ---
 
 Most indie makers want a place to document real product builds and teardowns, yet get stuck either maintaining a database-backed CMS or hand-coding static pages until they burn out.

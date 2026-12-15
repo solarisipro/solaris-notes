@@ -1,0 +1,221 @@
+---
+import { CARD_REQ_LABELS, CATEGORIES, DEAL_STATUS_LABELS, SITE, type CategoryKey, type Lang } from '../config/site';
+import { FREE_RESOURCES } from '../data/freeResources';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+const homeHref = isZh ? '/' : '/en/';
+const checkerHref = isZh ? '/tools/gemini-student-check/' : '/en/tools/gemini-student-check/';
+const categoryKeys = Object.keys(CATEGORIES) as CategoryKey[];
+
+const ui = isZh
+  ? {
+      back: '返回情报首页',
+      kicker: 'Solaris Notes · 白嫖资源索引',
+      title: '免费 AI 额度 & 开发者白嫖总榜',
+      subtitle: '人工核验的 18 个官方合规免费羊毛：涵盖免绑卡 AI API、学生教育大礼包、永久免费云主机与开源零元平替。不收录破解盗版与灰产渠道。',
+      searchPlaceholder: '搜索平台名、额度或关键词（如 Gemini / 免绑卡 / Cloudflare）…',
+      allCats: '全部分类',
+      allCards: '全部门槛',
+      noCard: '免绑卡',
+      studentOnly: '学生专属',
+      needCard: '需绑卡验资',
+      officialBtn: '直达官方',
+      guideBtn: '查看攻略',
+      checkerCta: '学生认证卡住了？去用 Gemini 3 步排错工具 →',
+      empty: '没有符合当前筛选条件的资源，试试清空关键词或切回全部门槛。',
+      countUnit: '项可用资源',
+    }
+  : {
+      back: 'Back to feed',
+      kicker: 'Solaris Notes · Curated Index',
+      title: 'Free AI Tiers & Developer Perks Directory',
+      subtitle: '18 verified, policy-compliant free resources: no-card AI APIs, student developer packs, always-free cloud infrastructure, and open-source alternatives.',
+      searchPlaceholder: 'Search provider, quota, or keyword (e.g. Gemini, no card, Cloudflare)…',
+      allCats: 'All Categories',
+      allCards: 'All Access Types',
+      noCard: 'No Card',
+      studentOnly: 'Student Only',
+      needCard: 'Card Verification',
+      officialBtn: 'Official Site',
+      guideBtn: 'Read Guide',
+      checkerCta: 'Stuck on Gemini student verification? Try our 3-step checker →',
+      empty: 'No resources match the current filters. Try clearing your search.',
+      countUnit: 'verified resources',
+    };
+---
+
+<main class="wrap free-dir-shell">
+  <a class="permalink-back" href={homeHref}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+    <span>{ui.back}</span>
+  </a>
+
+  <header class="free-dir-header">
+    <p class="feed-kicker">{ui.kicker}</p>
+    <h1>{ui.title}</h1>
+    <p class="free-dir-sub">{ui.subtitle}</p>
+    <div class="free-dir-banner">
+      <span id="dir-visible-count">{FREE_RESOURCES.length} {ui.countUnit}</span>
+      <a href={checkerHref}>{ui.checkerCta}</a>
+    </div>
+  </header>
+
+  <section class="free-dir-controls" aria-label="Directory filters">
+    <div class="free-dir-search-wrap">
+      <input
+        id="dir-search-input"
+        type="search"
+        class="search-input free-dir-search"
+        placeholder={ui.searchPlaceholder}
+        aria-label={ui.searchPlaceholder}
+      />
+    </div>
+
+    <div class="free-dir-filter-rows">
+      <div class="pill-bar" role="tablist" aria-label="Category filter">
+        <button type="button" class="filter-pill is-active" data-dir-cat="all" role="tab" aria-selected="true">
+          {ui.allCats}
+        </button>
+        {categoryKeys.map((key) => (
+          <button type="button" class="filter-pill" data-dir-cat={key} role="tab" aria-selected="false">
+            {CATEGORIES[key][lang]}
+          </button>
+        ))}
+      </div>
+
+      <div class="pill-bar" role="tablist" aria-label="Card requirement filter">
+        <button type="button" class="filter-pill is-active" data-dir-card="all" role="tab" aria-selected="true">
+          {ui.allCards}
+        </button>
+        <button type="button" class="filter-pill" data-dir-card="no" role="tab" aria-selected="false">
+          {ui.noCard}
+        </button>
+        <button type="button" class="filter-pill" data-dir-card="student" role="tab" aria-selected="false">
+          {ui.studentOnly}
+        </button>
+        <button type="button" class="filter-pill" data-dir-card="yes" role="tab" aria-selected="false">
+          {ui.needCard}
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <section class="free-dir-grid" id="free-dir-grid">
+    {FREE_RESOURCES.map((item) => {
+      const info = item[lang];
+      const catLabel = CATEGORIES[item.category][lang];
+      const statusLabel = DEAL_STATUS_LABELS[item.dealStatus][lang];
+      const cardLabel = CARD_REQ_LABELS[item.cardRequired][lang];
+      const guideHref = item.guideSlug ? `/notes/${lang}/${item.guideSlug}/` : '';
+      const searchText = [info.name, info.quota, info.tips, catLabel, cardLabel, statusLabel].join(' ').toLowerCase();
+
+      return (
+        <article
+          class="free-dir-card"
+          data-dir-item
+          data-cat={item.category}
+          data-card={item.cardRequired}
+          data-search={searchText}
+        >
+          <div class="free-dir-card-top">
+            <span class={`deal-badge deal-badge--${item.dealStatus}`}>{statusLabel}</span>
+            <span class={`deal-badge deal-badge--card-${item.cardRequired}`}>{cardLabel}</span>
+            <span class="cat-tag">{catLabel}</span>
+            {item.deadline && <span class="deal-deadline">⏳ {item.deadline}</span>}
+          </div>
+
+          <h2 class="free-dir-title">{info.name}</h2>
+          <p class="benefit-callout">{info.quota}</p>
+          <p class="free-dir-tips">{info.tips}</p>
+
+          <div class="free-dir-actions">
+            <a class="btn btn-primary btn-sm" href={item.officialUrl} target="_blank" rel="noopener noreferrer">
+              <span>{ui.officialBtn}</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </a>
+            {guideHref && (
+              <a class="btn btn-secondary btn-sm" href={guideHref}>
+                <span>{ui.guideBtn}</span>
+              </a>
+            )}
+          </div>
+        </article>
+      );
+    })}
+  </section>
+
+  <div class="empty-state" id="free-dir-empty" aria-live="polite">
+    <p>{ui.empty}</p>
+  </div>
+</main>
+
+<script is:inline define:vars={{ countUnit: ui.countUnit }}>
+  (() => {
+    const items = Array.from(document.querySelectorAll('[data-dir-item]'));
+    const catBtns = Array.from(document.querySelectorAll('[data-dir-cat]'));
+    const cardBtns = Array.from(document.querySelectorAll('[data-dir-card]'));
+    const searchInput = document.getElementById('dir-search-input');
+    const countEl = document.getElementById('dir-visible-count');
+    const emptyEl = document.getElementById('free-dir-empty');
+
+    let activeCat = 'all';
+    let activeCard = 'all';
+    let query = '';
+
+    function applyFilters() {
+      let visible = 0;
+      items.forEach((el) => {
+        const cat = el.getAttribute('data-cat') || '';
+        const card = el.getAttribute('data-card') || '';
+        const text = el.getAttribute('data-search') || '';
+        const show =
+          (activeCat === 'all' || cat === activeCat) &&
+          (activeCard === 'all' || card === activeCard) &&
+          (!query || text.includes(query));
+        el.hidden = !show;
+        if (show) visible += 1;
+      });
+      if (countEl) countEl.textContent = `${visible} ${countUnit}`;
+      if (emptyEl) emptyEl.classList.toggle('is-visible', visible === 0);
+    }
+
+    catBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCat = btn.getAttribute('data-dir-cat') || 'all';
+        catBtns.forEach((b) => {
+          const sel = b === btn;
+          b.classList.toggle('is-active', sel);
+          b.setAttribute('aria-selected', sel ? 'true' : 'false');
+        });
+        applyFilters();
+      });
+    });
+
+    cardBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeCard = btn.getAttribute('data-dir-card') || 'all';
+        cardBtns.forEach((b) => {
+          const sel = b === btn;
+          b.classList.toggle('is-active', sel);
+          b.setAttribute('aria-selected', sel ? 'true' : 'false');
+        });
+        applyFilters();
+      });
+    });
+
+    searchInput?.addEventListener('input', (e) => {
+      query = (e.target.value || '').trim().toLowerCase();
+      applyFilters();
+    });
+  })();
+</script>

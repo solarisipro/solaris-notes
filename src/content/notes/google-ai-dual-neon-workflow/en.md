@@ -4,26 +4,22 @@ summary: "How Google AI Pro & Ultra split quota pools between Gemini App and Ant
 date: 2026-12-09
 lang: en
 translationKey: google-ai-dual-neon-workflow
-category: ai-workflow
+category: free-ai
 sourceType: original
 tags:
   - "Gemini 4 Neon"
   - "Antigravity"
   - "Quota Strategy"
-cover: "/notes/google-ai-dual-neon-workflow/cover-en.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Under one Google AI Pro/Ultra plan, Gemini App (web/mobile) and Antigravity (IDE/CLI) use separate quota pools that do not drain each other."
   - "Antigravity feels smaller because it meters multi-step agent compute (file reads, terminal runs, retries) inside a 5-hour rolling window plus a weekly cap."
   - "Do research and spec drafting in Gemini App, reserve Antigravity for local edits & verification, and pair Neon with Hydrogen to stretch every 5-hour window."
-slides:
-  - src: "/notes/google-ai-dual-neon-workflow/cover-en.png"
-    caption: "One Subscription, Two Neon Workflows"
-  - src: "/notes/google-ai-dual-neon-workflow/slide-2-en.png"
-    caption: "Quota Pools & Compute Metering Explained"
-  - src: "/notes/google-ai-dual-neon-workflow/slide-3-en.png"
-    caption: "Handoff Template & Guardrail Checklist"
+cover: "/notes/google-ai-dual-neon-workflow/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: yes
+benefitHighlight: "Maximize Dual Quota Pools on One Subscription"
 ---
 
 Developers on **Google AI Pro ($19.99/mo)** or **Google AI Ultra** often notice the same pattern: **running Gemini 4 Neon inside Antigravity drains much faster than chatting with Neon on `gemini.google.com`—making it feel like Antigravity only gets half the web quota.**

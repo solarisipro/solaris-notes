@@ -4,7 +4,7 @@ summary: "Artificial Analysis 最新数据显示 GPT-6.3 Astra 仅落后 Claude 
 date: 2026-12-12
 lang: zh
 translationKey: gpt-63-astra-cost-efficiency-breakdown
-category: ai-workflow
+category: oss-deals
 sourceType: digest
 sourceUrl: "https://news.ycombinator.com/item?id=50859326"
 sourceLabel: "社区热议 · HN"
@@ -12,20 +12,16 @@ tags:
   - "AI测评"
   - "降本增效"
   - "大模型对比"
-cover: "/notes/gpt-63-astra-cost-efficiency-breakdown/cover-zh.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "基准测试与实际体验存在鸿沟，高分可能伴随过度优化。"
   - "Astra单任务成本低4倍，但高额订阅下的周额度消耗速度极快。"
   - "精确表达意图或配合Opus转译，可大幅弥补模型在复杂协作上的差距。"
-slides:
-  - src: "/notes/gpt-63-astra-cost-efficiency-breakdown/cover-zh.png"
-    caption: "封面：GPT-6.3 Astra 性能与成本平衡点解析"
-  - src: "/notes/gpt-63-astra-cost-efficiency-breakdown/slide-2-zh.png"
-    caption: "核心争议：跑分极高 vs 额度易耗尽、拒绝率偏高"
-  - src: "/notes/gpt-63-astra-cost-efficiency-breakdown/slide-3-zh.png"
-    caption: "落地指南：如何根据任务复杂度与订阅成本选择大模型"
+cover: "/notes/gpt-63-astra-cost-efficiency-breakdown/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: no
+benefitHighlight: "4 倍降本实测 · 模型选型省钱对比"
 ---
 
 ## 核心数据与场景对照

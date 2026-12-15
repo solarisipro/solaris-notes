@@ -4,8 +4,8 @@
  * digests refresh every 2 hours and AI social radar refreshes hourly.
  */
 
-const DIGEST_CRON = '0 */2 * * *';
-const RADAR_CRON = '15 * * * *';
+const DIGEST_CRON = '0 2,12 * * *';
+const RADAR_CRON = '15 */6 * * *';
 
 /**
  * Resolve which GitHub Actions workflow(s) to dispatch for a given cron expression.

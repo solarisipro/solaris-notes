@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import AdSlot from '../../../components/AdSlot.astro';
+import FreeDirectory from '../../../components/FreeDirectory.astro';
+import { ADSENSE, SITE } from '../../../config/site';
+---
+<BaseLayout
+  title={`Free AI Tiers & Developer Perks Directory — ${SITE.brand} ${SITE.subBrand}`}
+  description="Verified directory of free AI model & API quotas, student developer packs, always-free cloud infrastructure, and open-source alternatives with instant filtering."
+  lang="en"
+  canonicalPath="/en/tools/free-ai-directory/"
+  switchLangHref="/tools/free-ai-directory/"
+>
+  <FreeDirectory lang="en" />
+  <div class="wrap">
+    <AdSlot slot={ADSENSE.slots.directoryMid} lang="en" />
+    <AdSlot slot={ADSENSE.slots.toolBottom} lang="en" />
+  </div>
+</BaseLayout>

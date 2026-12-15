@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 import { CATEGORIES, SITE, type Lang } from '../config/site';
-import { formatNoteDate, getNotePermalink, getNoteSlug, getNotesByLang, getSlidesForNote } from '../utils/notes';
+import { formatNoteDate, getNotePermalink, getNoteSlug, getNotesByLang } from '../utils/notes';
 import NoteCard from './NoteCard.astro';
 
 interface Props {
@@ -28,12 +28,12 @@ const dayGroups = Array.from(grouped.entries()).map(([date, entries]) => ({
     entry,
     slug: getNoteSlug(entry),
     permalink: getNotePermalink(entry),
-    slides: getSlidesForNote(entry),
     dateStr: formatNoteDate(entry.data.date),
     categoryLabel: CATEGORIES[entry.data.category][lang],
     searchIndex: [
       entry.data.title,
       entry.data.summary,
+      entry.data.benefitHighlight || '',
       CATEGORIES[entry.data.category][lang],
       ...entry.data.tags,
     ]
@@ -45,21 +45,21 @@ const dayGroups = Array.from(grouped.entries()).map(([date, entries]) => ({
 const ui = isZh
   ? {
       back: '返回主页',
-      title: '全部历史时间轴归档',
-      subtitle: '保留全部 AI 社区速递与常青实操攻略。主页默认仅聚焦近 7 天资讯，所有历史记录在此完整留存并支持随时查阅。',
+      title: '全部历史情报归档',
+      subtitle: '保留全部 AI 免费额度情报与长期有效攻略，方便按时间线检索与回看。',
       all: '全部',
-      digestOnly: 'AI 资讯归档',
-      evergreenOnly: '常青实操攻略',
+      digestOnly: '最新情报',
+      evergreenOnly: '长期攻略',
       viewsSuffix: '阅读',
       countSuffix: '篇',
     }
   : {
       back: 'Back to feed',
-      title: 'Full Timeline Archive',
-      subtitle: 'All historical AI digests and evergreen playbooks. The main feed spotlights the latest 7 days of AI updates while keeping every article accessible here.',
+      title: 'Full Archive',
+      subtitle: 'All historical free-tier alerts and evergreen playbooks organized chronologically.',
       all: 'All',
-      digestOnly: 'AI Digests',
-      evergreenOnly: 'Evergreen Playbooks',
+      digestOnly: 'Deal Alerts',
+      evergreenOnly: 'Evergreen Guides',
       viewsSuffix: 'views',
       countSuffix: 'notes',
     };
@@ -105,17 +105,18 @@ const ui = isZh
               category={item.entry.data.category}
               searchIndex={item.searchIndex}
               permalink={item.permalink}
-              ratioClass={item.entry.data.coverRatio === '4/3' ? 'ratio-4-3' : 'ratio-3-4'}
-              slideCount={item.slides.length}
               cover={item.entry.data.cover}
               title={item.entry.data.title}
               summary={item.entry.data.summary}
               categoryLabel={item.categoryLabel}
+              dealStatus={item.entry.data.dealStatus}
+              cardRequired={item.entry.data.cardRequired}
+              benefitHighlight={item.entry.data.benefitHighlight}
+              deadline={item.entry.data.deadline}
               sourceType={item.entry.data.sourceType}
               sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
               dateStr={item.dateStr}
               lang={lang}
-              useModal={false}
             />
           ))}
         </div>

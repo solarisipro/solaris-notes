@@ -5,13 +5,19 @@ import ProductCtaCard from '../../../components/ProductCtaCard.astro';
 import AdSlot from '../../../components/AdSlot.astro';
 import CommentsSection from '../../../components/CommentsSection.astro';
 import SourceStrip from '../../../components/SourceStrip.astro';
-import { ADSENSE, CATEGORIES, SITE, type Lang } from '../../../config/site';
+import {
+  ADSENSE,
+  CARD_REQ_LABELS,
+  CATEGORIES,
+  DEAL_STATUS_LABELS,
+  SITE,
+  type Lang,
+} from '../../../config/site';
 import {
   findTranslation,
   formatNoteDate,
   getNotePermalink,
   getNoteSlug,
-  getSlidesForNote,
 } from '../../../utils/notes';
 
 export async function getStaticPaths() {
@@ -32,9 +38,11 @@ const { entry, allNotes } = Astro.props;
 const lang: Lang = entry.data.lang;
 const copy = SITE.copy[lang];
 const { Content, headings } = await render(entry);
-const slides = getSlidesForNote(entry);
 const dateStr = formatNoteDate(entry.data.date);
 const categoryLabel = CATEGORIES[entry.data.category][lang];
+const dealStatus = entry.data.dealStatus || 'evergreen';
+const statusLabel = DEAL_STATUS_LABELS[dealStatus][lang];
+const cardReqLabel = entry.data.cardRequired ? CARD_REQ_LABELS[entry.data.cardRequired][lang] : '';
 const translation = findTranslation(allNotes, entry);
 const homeHref = lang === 'en' ? '/en/' : '/';
 const switchHref = translation ? getNotePermalink(translation) : lang === 'en' ? '/' : '/en/';
@@ -55,8 +63,11 @@ const issueGroup = allNotes
   .filter((n) => n.data.lang === lang)
   .sort((a, b) => a.data.date.getTime() - b.data.date.getTime());
 const issueNo = String(issueGroup.findIndex((n) => getNoteSlug(n) === slug) + 1).padStart(3, '0');
-const bookmarkLabel = lang === 'zh' ? '收藏笔记' : 'Bookmark';
+const bookmarkLabel = lang === 'zh' ? '收藏情报' : 'Bookmark';
 const viewsSuffix = lang === 'zh' ? '阅读' : 'views';
+const snapLabels = lang === 'zh'
+  ? { status: '当前状态', card: '绑卡门槛', deadline: '截止时间', benefit: '核心福利', official: '直达官方入口' }
+  : { status: 'Status', card: 'Access', deadline: 'Deadline', benefit: 'Highlight', official: 'Official Link' };
 ---
 <BaseLayout
   title={`${entry.data.title} — ${SITE.brand} ${SITE.subBrand}`}
@@ -74,234 +85,172 @@ const viewsSuffix = lang === 'zh' ? '阅读' : 'views';
       <span>{copy.backToFeed}</span>
     </a>
 
-    <div class="permalink-layout">
-      <aside class="permalink-rail" aria-label={lang === 'zh' ? '图卡与目录侧栏' : 'Visual cards and table of contents'}>
-        <section class="rail-media-card">
-          <div class="rail-stage">
-            <img id="page-slide-img" src={slides[0].src} alt={slides[0].caption || entry.data.title} />
-            {slides.length > 1 && (
-              <>
-                <button type="button" class="carousel-nav prev" id="page-prev-btn" aria-label="Previous slide">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m15 18-6-6 6-6" />
-                  </svg>
-                </button>
-                <button type="button" class="carousel-nav next" id="page-next-btn" aria-label="Next slide">
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="m9 18 6-6-6-6" />
-                  </svg>
-                </button>
-              </>
-            )}
-          </div>
+    <article class="permalink-article">
+      <header class="article-header">
+        <div class="detail-top">
+          <span class="detail-no">NO.{issueNo}</span>
+          <span class={`deal-badge deal-badge--${dealStatus}`}>{statusLabel}</span>
+          {cardReqLabel && (
+            <span class={`deal-badge deal-badge--card-${entry.data.cardRequired}`}>{cardReqLabel}</span>
+          )}
+          <span class="cat-tag">{categoryLabel}</span>
+          {entry.data.sourceType === 'digest' && (
+            <span class="digest-pill">{entry.data.sourceLabel || copy.digestBadge}</span>
+          )}
+          <time class="detail-date" datetime={dateStr}>{dateStr}</time>
+          <span class="detail-date">· {readingLabel}</span>
+          <span class="detail-date" id="page-view-count" data-view-count={slug} hidden></span>
+        </div>
 
-          <div class="rail-caption-bar">
-            <span class="carousel-caption" id="page-slide-caption">
-              1/{slides.length} · {slides[0].caption}
-            </span>
-            <div class="carousel-dots" id="page-slide-dots">
-              {slides.length > 1 &&
-                slides.map((_, idx) => (
-                  <button
-                    type="button"
-                    class={`carousel-dot${idx === 0 ? ' is-active' : ''}`}
-                    data-slide-dot={idx}
-                    aria-label={`Slide ${idx + 1}`}
-                  />
-                ))}
+        <h1 class="article-title">{entry.data.title}</h1>
+        <p class="article-lead">{entry.data.summary}</p>
+
+        <div class="detail-actions">
+          <button
+            type="button"
+            class="btn btn-secondary"
+            data-bookmark-btn
+            data-bookmark-slug={slug}
+            aria-pressed="false"
+          >
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
+            </svg>
+            <span data-bookmark-label>{bookmarkLabel}</span>
+          </button>
+          <button type="button" class="btn btn-secondary" id="page-copy-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+              <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+            </svg>
+            <span id="page-copy-label">{copy.copyLink}</span>
+          </button>
+          {translation && (
+            <a class="btn btn-secondary" href={getNotePermalink(translation)}>
+              <span>{copy.switchTranslation}</span>
+            </a>
+          )}
+          {entry.data.sourceUrl && (
+            <a class="btn btn-primary" href={entry.data.sourceUrl} target="_blank" rel="noopener noreferrer">
+              <span>{snapLabels.official}</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M7 17 17 7" />
+                <path d="M7 7h10v10" />
+              </svg>
+            </a>
+          )}
+        </div>
+      </header>
+
+      {entry.data.cover && (
+        <figure class="article-hero-cover ratio-16-9">
+          <img src={entry.data.cover} alt={entry.data.title} />
+        </figure>
+      )}
+
+      {(entry.data.benefitHighlight || entry.data.deadline || cardReqLabel) && (
+        <section class="deal-snapshot" aria-label={snapLabels.benefit}>
+          <div class="deal-snapshot-item">
+            <span class="deal-snapshot-k">{snapLabels.status}</span>
+            <span class="deal-snapshot-v">{statusLabel}</span>
+          </div>
+          {cardReqLabel && (
+            <div class="deal-snapshot-item">
+              <span class="deal-snapshot-k">{snapLabels.card}</span>
+              <span class="deal-snapshot-v">{cardReqLabel}</span>
             </div>
-          </div>
-
-          {slides.length > 1 && (
-            <div class="rail-thumbs" id="page-slide-thumbs" aria-label={lang === 'zh' ? '切换图卡' : 'Slide thumbnails'}>
-              {slides.map((slide, idx) => (
-                <button
-                  type="button"
-                  class={`rail-thumb${idx === 0 ? ' is-active' : ''}`}
-                  data-slide-thumb={idx}
-                  aria-label={slide.caption || `Slide ${idx + 1}`}
-                >
-                  <img src={slide.src} alt="" loading="lazy" />
-                </button>
-              ))}
+          )}
+          {entry.data.deadline && (
+            <div class="deal-snapshot-item">
+              <span class="deal-snapshot-k">{snapLabels.deadline}</span>
+              <span class="deal-snapshot-v">{entry.data.deadline}</span>
+            </div>
+          )}
+          {entry.data.benefitHighlight && (
+            <div class="deal-snapshot-item deal-snapshot-item--wide">
+              <span class="deal-snapshot-k">{snapLabels.benefit}</span>
+              <span class="deal-snapshot-v">{entry.data.benefitHighlight}</span>
             </div>
           )}
         </section>
+      )}
 
-        {takeaways.length > 0 && (
-          <section class="rail-panel">
-            <h2 class="rail-panel-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <polyline points="20 6 9 17 4 12" />
-              </svg>
-              <span>{takeawaysTitle}</span>
-            </h2>
-            <ol class="rail-takeaways">
-              {takeaways.map((point, idx) => (
-                <li>
-                  <span class="rail-num">{String(idx + 1).padStart(2, '0')}</span>
-                  <span>{point}</span>
-                </li>
-              ))}
-            </ol>
-          </section>
-        )}
+      <AdSlot slot={ADSENSE.slots.noteTop} lang={lang} />
 
-        {tocHeadings.length >= 2 && (
-          <section class="rail-panel">
-            <h2 class="rail-panel-title">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <line x1="8" y1="6" x2="21" y2="6" />
-                <line x1="8" y1="12" x2="21" y2="12" />
-                <line x1="8" y1="18" x2="21" y2="18" />
-                <line x1="3" y1="6" x2="3.01" y2="6" />
-                <line x1="3" y1="12" x2="3.01" y2="12" />
-                <line x1="3" y1="18" x2="3.01" y2="18" />
-              </svg>
-              <span>{tocTitle}</span>
-            </h2>
-            <nav class="rail-toc" aria-label={tocTitle}>
-              {tocHeadings.map((h) => (
-                <a class="rail-toc-link" href={`#${h.slug}`} data-toc-link={h.slug}>
-                  {h.text}
-                </a>
-              ))}
-            </nav>
-          </section>
-        )}
-      </aside>
+      {(takeaways.length > 0 || tocHeadings.length >= 2) && (
+        <aside class="permalink-summary-grid" aria-label={lang === 'zh' ? '结论与目录' : 'Summary and TOC'}>
+          {takeaways.length > 0 && (
+            <section class="rail-panel">
+              <h2 class="rail-panel-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polyline points="20 6 9 17 4 12" />
+                </svg>
+                <span>{takeawaysTitle}</span>
+              </h2>
+              <ol class="rail-takeaways">
+                {takeaways.map((point, idx) => (
+                  <li>
+                    <span class="rail-num">{String(idx + 1).padStart(2, '0')}</span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ol>
+            </section>
+          )}
 
-      <article class="permalink-article">
-        <header class="article-header">
-          <div class="detail-top">
-            <span class="detail-no">NO.{issueNo}</span>
-            <span class="cat-tag">{categoryLabel}</span>
-            {entry.data.sourceType === 'digest' && (
-              <span class="digest-pill">{entry.data.sourceLabel || copy.digestBadge}</span>
-            )}
-            <time class="detail-date" datetime={dateStr}>{dateStr}</time>
-            <span class="detail-date">· {readingLabel}</span>
-            <span class="detail-date" id="page-view-count" data-view-count={slug} hidden></span>
-          </div>
+          {tocHeadings.length >= 2 && (
+            <section class="rail-panel">
+              <h2 class="rail-panel-title">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <line x1="8" y1="6" x2="21" y2="6" />
+                  <line x1="8" y1="12" x2="21" y2="12" />
+                  <line x1="8" y1="18" x2="21" y2="18" />
+                  <line x1="3" y1="6" x2="3.01" y2="6" />
+                  <line x1="3" y1="12" x2="3.01" y2="12" />
+                  <line x1="3" y1="18" x2="3.01" y2="18" />
+                </svg>
+                <span>{tocTitle}</span>
+              </h2>
+              <nav class="rail-toc" aria-label={tocTitle}>
+                {tocHeadings.map((h) => (
+                  <a class="rail-toc-link" href={`#${h.slug}`} data-toc-link={h.slug}>
+                    {h.text}
+                  </a>
+                ))}
+              </nav>
+            </section>
+          )}
+        </aside>
+      )}
 
-          <h1 class="article-title">{entry.data.title}</h1>
-          <p class="article-lead">{entry.data.summary}</p>
+      <SourceStrip
+        sourceUrl={entry.data.sourceUrl}
+        sourceLabel={entry.data.sourceLabel}
+        lang={lang}
+      />
 
-          <div class="detail-actions">
-            <button
-              type="button"
-              class="btn btn-secondary"
-              data-bookmark-btn
-              data-bookmark-slug={slug}
-              aria-pressed="false"
-            >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="m19 21-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16z" />
-              </svg>
-              <span data-bookmark-label>{bookmarkLabel}</span>
-            </button>
-            <button type="button" class="btn btn-secondary" id="page-copy-btn">
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
-                <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
-              </svg>
-              <span id="page-copy-label">{copy.copyLink}</span>
-            </button>
-            {translation && (
-              <a class="btn btn-secondary" href={getNotePermalink(translation)}>
-                <span>{copy.switchTranslation}</span>
-              </a>
-            )}
-          </div>
-        </header>
+      <div class="prose article-prose" id="article-prose">
+        <Content />
+      </div>
 
-        <SourceStrip
-          sourceUrl={entry.data.sourceUrl}
-          sourceLabel={entry.data.sourceLabel}
-          lang={lang}
-        />
-
-        <div class="prose article-prose" id="article-prose">
-          <Content />
+      {entry.data.tags.length > 0 && (
+        <div class="tag-row">
+          {entry.data.tags.map((tag) => (
+            <span class="hash-tag">#{tag}</span>
+          ))}
         </div>
+      )}
 
-        {entry.data.tags.length > 0 && (
-          <div class="tag-row">
-            {entry.data.tags.map((tag) => (
-              <span class="hash-tag">#{tag}</span>
-            ))}
-          </div>
-        )}
-
-        <ProductCtaCard ctaKey={entry.data.productCta} lang={lang} />
-        <AdSlot slot={ADSENSE.slots.noteBottom} lang={lang} />
-        <CommentsSection slug={slug} lang={lang} />
-      </article>
-    </div>
+      <ProductCtaCard ctaKey={entry.data.productCta} lang={lang} />
+      <AdSlot slot={ADSENSE.slots.noteBottom} lang={lang} />
+      <CommentsSection slug={slug} lang={lang} />
+    </article>
   </main>
 
-  <script define:vars={{ slides, title: entry.data.title, copyLabelText: copy.copyLink, copiedText: copy.copied, pageSlug: slug, viewsSuffix }}>
+  <script define:vars={{ copyLabelText: copy.copyLink, copiedText: copy.copied, pageSlug: slug, viewsSuffix }}>
     (() => {
-      let idx = 0;
-      const img = document.getElementById('page-slide-img');
-      const caption = document.getElementById('page-slide-caption');
-      const dots = Array.from(document.querySelectorAll('[data-slide-dot]'));
-      const thumbs = Array.from(document.querySelectorAll('[data-slide-thumb]'));
-      const prev = document.getElementById('page-prev-btn');
-      const next = document.getElementById('page-next-btn');
       const copyBtn = document.getElementById('page-copy-btn');
       const copyLabel = document.getElementById('page-copy-label');
-
-      function updateSlide() {
-        const current = slides[idx];
-        if (!current || !img || !caption) return;
-        img.src = current.src;
-        img.alt = current.caption || title;
-        caption.textContent = `${idx + 1}/${slides.length} · ${current.caption || ''}`;
-        dots.forEach((dot, dIdx) => {
-          dot.classList.toggle('is-active', dIdx === idx);
-        });
-        thumbs.forEach((thumb, tIdx) => {
-          thumb.classList.toggle('is-active', tIdx === idx);
-        });
-      }
-
-      prev?.addEventListener('click', () => {
-        idx = (idx - 1 + slides.length) % slides.length;
-        updateSlide();
-      });
-
-      next?.addEventListener('click', () => {
-        idx = (idx + 1) % slides.length;
-        updateSlide();
-      });
-
-      dots.forEach((dot) => {
-        dot.addEventListener('click', () => {
-          idx = Number(dot.getAttribute('data-slide-dot') || 0);
-          updateSlide();
-        });
-      });
-
-      thumbs.forEach((thumb) => {
-        thumb.addEventListener('click', () => {
-          idx = Number(thumb.getAttribute('data-slide-thumb') || 0);
-          updateSlide();
-        });
-      });
-
-      document.addEventListener('keydown', (e) => {
-        if (slides.length <= 1) return;
-        const tag = e.target?.tagName;
-        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
-        if (e.key === 'ArrowLeft') {
-          idx = (idx - 1 + slides.length) % slides.length;
-          updateSlide();
-        } else if (e.key === 'ArrowRight') {
-          idx = (idx + 1) % slides.length;
-          updateSlide();
-        }
-      });
 
       copyBtn?.addEventListener('click', async () => {
         try {

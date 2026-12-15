@@ -4,26 +4,22 @@ summary: "A beginner-proof walkthrough from the new Google Auth Platform 4-page 
 date: 2026-12-11
 lang: en
 translationKey: google-oauth-login-step-by-step-guide
-category: indie-dev
+category: free-cloud
 sourceType: original
 tags:
   - "Google OAuth"
   - "Cloudflare Pages"
   - "Auth Guide"
-cover: "/notes/google-oauth-login-step-by-step-guide/cover-en.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Requesting only openid email profile scopes costs $0, needs no billing card, and goes live immediately upon clicking Publish App without manual review."
   - "If Publish App stays grayed out in Google Auth Platform, 99% of the time the Branding page is missing your home page, privacy policy, or terms URL."
   - "Cloudflare Pages does not hot-reload new secrets — redeploy once after putting secrets, and always pipe values with printf '%s' to avoid trailing newlines."
-slides:
-  - src: "/notes/google-oauth-login-step-by-step-guide/cover-en.png"
-    caption: "End-to-end Google Sign-In blueprint"
-  - src: "/notes/google-oauth-login-step-by-step-guide/slide-2-en.png"
-    caption: "4 GCP Auth Platform pages & Cloudflare secrets"
-  - src: "/notes/google-oauth-login-step-by-step-guide/slide-3-en.png"
-    caption: "3-step smoke test & 8 common errors"
+cover: "/notes/google-oauth-login-step-by-step-guide/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: no
+benefitHighlight: "No Card · Free Google OAuth + Cloudflare D1"
 ---
 
 Most indie builders hit the same wall when adding user accounts: **Google Cloud Console moved everything into the new "Google Auth Platform"**, old tutorials no longer match the menus, "Publish App" stays mysteriously disabled, and Cloudflare Pages secrets silently do nothing until you redeploy.

@@ -6,12 +6,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const USER_AGENT = 'solaris-notes-digest/1.1 (https://notes.solaris-sub.xyz)';
-export const PROHIBITED_PATTERN = /vendorakit|云创|\bICP\b|yunti/i;
+export const USER_AGENT = 'solaris-notes-digest/2.0 (https://notes.solaris-sub.xyz)';
+export const PROHIBITED_PATTERN =
+  /vendorakit|云创|\bICP\b|yunti|crack(?:ed)?|keygen|pirat(?:e|ed|cy)|nulled|fake[\s-]?edu|temp[\s-]?edu|carding|binning/i;
 export const AI_TOPIC_PATTERN =
-  /\b(ai|llm|gpt|claude|gemini|openai|anthropic|deepseek|qwen|mistral|llama|ollama|agent|agents|mcp|cursor|codex|copilot|rag|diffusion|inference|model|reasoning)\b/i;
+  /\b(ai|llm|gpt|claude|gemini|openai|anthropic|deepseek|qwen|mistral|llama|ollama|agent|agents|mcp|cursor|codex|copilot|rag|diffusion|inference|model|reasoning|cloudflare|vercel|supabase|github|cloud|vps|docker|self-host(?:ed|ing)?|open[\s-]?source)\b/i;
+export const DEAL_FREE_PATTERN =
+  /\b(free|free[\s-]?tier|free[\s-]?api|quota|limit|student|education|edu|discount|credit|credits|promo|grant|trial|always[\s-]?free|zero[\s-]?cost|cost|cheaper|pricing|price|open[\s-]?source|alternative|self[\s-]?host(?:ed|ing)?|local|release|launch|open[\s-]?weights|open[\s-]?course|freebie|giveaway|perk|perks)\b/i;
 
-export const DEFAULT_REDDIT_SUBS = ['LocalLLaMA', 'ClaudeAI', 'OpenAI', 'SideProject'];
+export const DEFAULT_REDDIT_SUBS = ['LocalLLaMA', 'ClaudeAI', 'OpenAI', 'selfhosted'];
 export const DEFAULT_TG_CHANNELS = [
   'huggingface_news',
   'ai_machinelearning_big_data',
@@ -31,14 +34,14 @@ export const AI_RSS_FEEDS = [
     tag: 'model',
   },
   {
+    name: 'Cloudflare',
+    url: 'https://blog.cloudflare.com/rss/',
+    tag: 'cloud',
+  },
+  {
     name: 'HuggingFace',
     url: 'https://huggingface.co/blog/feed.xml',
     tag: 'oss',
-  },
-  {
-    name: 'Lobste.rs',
-    url: 'https://lobste.rs/t/ai.rss',
-    tag: 'tool',
   },
   {
     name: 'SimonW',
@@ -228,10 +231,10 @@ export async function fetchAiRssFeeds(seenUrls = new Set(), { maxAgeHours = 72 }
   return results.sort((a, b) => b.score - a.score);
 }
 
-export async function fetchHackerNews(seenUrls = new Set(), { aiOnly = false, fetchComments = true } = {}) {
+export async function fetchHackerNews(seenUrls = new Set(), { aiOnly = true, fetchComments = true } = {}) {
   try {
     const requests = [
-      fetchJson('https://hn.algolia.com/api/v1/search_by_date?tags=story&numericFilters=points%3E30&hitsPerPage=30'),
+      fetchJson('https://hn.algolia.com/api/v1/search_by_date?tags=story&numericFilters=points%3E25&hitsPerPage=40'),
     ];
     if (!aiOnly) {
       requests.unshift(fetchJson('https://hn.algolia.com/api/v1/search?tags=front_page&hitsPerPage=24'));
@@ -248,14 +251,18 @@ export async function fetchHackerNews(seenUrls = new Set(), { aiOnly = false, fe
         if (!h.title || !h.objectID) continue;
         const sourceUrl = `https://news.ycombinator.com/item?id=${h.objectID}`;
         if (seenUrls.has(sourceUrl) || byUrl.has(sourceUrl)) continue;
-        const isAiTopic = AI_TOPIC_PATTERN.test(`${h.title} ${h.url || ''}`);
-        if ((aiOnly || isDateStream) && !isAiTopic) continue;
-        if (!isDateStream && (h.num_comments || 0) < 20) continue;
+        const haystack = `${h.title} ${h.url || ''}`;
+        if (PROHIBITED_PATTERN.test(haystack)) continue;
+
+        const isAiTopic = AI_TOPIC_PATTERN.test(haystack);
+        const isDealTopic = DEAL_FREE_PATTERN.test(haystack);
+        if (!isAiTopic || !isDealTopic) continue;
+        if (!isDateStream && (h.num_comments || 0) < 15) continue;
 
         const createdMs = h.created_at ? Date.parse(h.created_at) : 0;
         const ageHours = createdMs ? Math.max(0, (Date.now() - createdMs) / (1000 * 60 * 60)) : 24;
         const freshnessBoost = Math.max(0, 48 - ageHours) * 2;
-        const score = (h.num_comments || 0) * 1.4 + (h.points || 0) * 0.45 + freshnessBoost + (isAiTopic ? 20 : 0);
+        const score = (h.num_comments || 0) * 1.3 + (h.points || 0) * 0.45 + freshnessBoost + 30;
 
         byUrl.set(sourceUrl, {
           source: 'hn',
@@ -314,7 +321,12 @@ export async function fetchGitHubTrending(seenUrls = new Set(), { days = 4 } = {
     )}&sort=stars&order=desc&per_page=12`;
     const data = await fetchJson(url, headers);
     return (data.items || [])
-      .filter((r) => r.description && !seenUrls.has(r.html_url))
+      .filter((r) => {
+        if (!r.description || seenUrls.has(r.html_url)) return false;
+        const haystack = `${r.full_name} ${r.description} ${(r.topics || []).join(' ')}`;
+        if (PROHIBITED_PATTERN.test(haystack)) return false;
+        return AI_TOPIC_PATTERN.test(haystack);
+      })
       .map((r) => ({
         source: 'github',
         sourceShort: 'GitHub',
@@ -366,7 +378,12 @@ export async function fetchRedditArcticShift(
 
           const sourceUrl = `https://www.reddit.com${p.permalink}`;
           if (seenUrls.has(sourceUrl)) continue;
-          if (PROHIBITED_PATTERN.test(`${p.title} ${selftext}`)) continue;
+          const haystack = `${p.title} ${selftext}`;
+          if (PROHIBITED_PATTERN.test(haystack)) continue;
+          const hasDealSignal = DEAL_FREE_PATTERN.test(haystack);
+          const hasAiSignal = AI_TOPIC_PATTERN.test(haystack);
+          if (!hasDealSignal && sub !== 'GeminiAI' && sub !== 'LocalLLaMA') continue;
+          if (!hasAiSignal && !hasDealSignal) continue;
 
           const isSelf = !p.url || p.url.includes('reddit.com/r/');
           if (isSelf && selftext.length < 40 && (p.num_comments || 0) < 2 && (p.score || 0) < 3) {
@@ -375,7 +392,11 @@ export async function fetchRedditArcticShift(
 
           const ageHours = createdMs ? Math.max(0, (Date.now() - createdMs) / 3600000) : 12;
           const freshnessBoost = Math.max(0, 48 - ageHours) * 1.4;
-          const score = (p.num_comments || 0) * 2.5 + (p.score || 0) * 0.8 + freshnessBoost;
+          const score =
+            (p.num_comments || 0) * 2.2 +
+            (p.score || 0) * 0.8 +
+            freshnessBoost +
+            (hasDealSignal ? 25 : 0);
 
           subPicked.push({
             source: 'reddit',

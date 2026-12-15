@@ -1,0 +1,19 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import AdSlot from '../../components/AdSlot.astro';
+import FreeDirectory from '../../components/FreeDirectory.astro';
+import { ADSENSE, SITE } from '../../config/site';
+---
+<BaseLayout
+  title={`免费 AI 额度 & 开发者白嫖总榜 — ${SITE.brand} ${SITE.subBrand}`}
+  description="持续核验的 18 个官方合规免费 AI 模型额度、学生教育优惠、永久免费云主机与开源平替工具速查总榜，支持按免绑卡/学生专属一键筛选。"
+  lang="zh"
+  canonicalPath="/tools/free-ai-directory/"
+  switchLangHref="/en/tools/free-ai-directory/"
+>
+  <FreeDirectory lang="zh" />
+  <div class="wrap">
+    <AdSlot slot={ADSENSE.slots.directoryMid} lang="zh" />
+    <AdSlot slot={ADSENSE.slots.toolBottom} lang="zh" />
+  </div>
+</BaseLayout>

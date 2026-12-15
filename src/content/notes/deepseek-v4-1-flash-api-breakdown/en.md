@@ -4,7 +4,7 @@ summary: "DeepSeek released v4.1 Flash-1214, focusing on high throughput, low la
 date: 2026-12-15
 lang: en
 translationKey: deepseek-v4-1-flash-api-breakdown
-category: ai-workflow
+category: free-ai
 sourceType: digest
 sourceUrl: "https://news.ycombinator.com/item?id=50889013"
 sourceLabel: "Community · HN"
@@ -12,20 +12,16 @@ tags:
   - "AI Workflow"
   - "DeepSeek"
   - "API Integration"
-cover: "/notes/deepseek-v4-1-flash-api-breakdown/cover-en.png"
-coverRatio: "3/4"
 productCta: solaris-hub
 takeaways:
   - "Generous rate limits fit high-frequency agent tasks."
   - "Noticeable latency drops improve real-time chat UX."
   - "Zero friction migration with full OpenAI spec compatibility."
-slides:
-  - src: "/notes/deepseek-v4-1-flash-api-breakdown/cover-en.png"
-    caption: "DeepSeek v4.1 Flash Release Overview"
-  - src: "/notes/deepseek-v4-1-flash-api-breakdown/slide-2-en.png"
-    caption: "Core API Performance & Scenario Matrix"
-  - src: "/notes/deepseek-v4-1-flash-api-breakdown/slide-3-en.png"
-    caption: "Production Migration & Cost Reduction Checklist"
+cover: "/notes/deepseek-v4-1-flash-api-breakdown/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: no
+benefitHighlight: "Ultra-Low-Cost API Alternative Breakdown"
 ---
 
 ## Scenario & Performance Matrix

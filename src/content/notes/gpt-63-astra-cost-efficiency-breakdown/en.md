@@ -4,7 +4,7 @@ summary: "Artificial Analysis shows GPT-6.3 Astra trails Claude Fable 5.2 by jus
 date: 2026-12-12
 lang: en
 translationKey: gpt-63-astra-cost-efficiency-breakdown
-category: ai-workflow
+category: oss-deals
 sourceType: digest
 sourceUrl: "https://news.ycombinator.com/item?id=50859326"
 sourceLabel: "Community · HN"
@@ -12,20 +12,16 @@ tags:
   - "AI Models"
   - "Cost Optimization"
   - "Benchmark Analysis"
-cover: "/notes/gpt-63-astra-cost-efficiency-breakdown/cover-en.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "Benchmarks do not always reflect daily experience; high scores can hide strict limits."
   - "Astra is 4x cheaper per task, but weekly quotas can exhaust within a single workday."
   - "Precise prompt engineering or intent translation can bridge the gap in multi-agent tasks."
-slides:
-  - src: "/notes/gpt-63-astra-cost-efficiency-breakdown/cover-en.png"
-    caption: "Cover: GPT-6.3 Astra Performance vs Cost Trade-offs"
-  - src: "/notes/gpt-63-astra-cost-efficiency-breakdown/slide-2-en.png"
-    caption: "Debate: High benchmark scores vs rapid quota depletion"
-  - src: "/notes/gpt-63-astra-cost-efficiency-breakdown/slide-3-en.png"
-    caption: "Actionable: How to optimize model selection and workflows"
+cover: "/notes/gpt-63-astra-cost-efficiency-breakdown/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: no
+benefitHighlight: "4x Cost Reduction · Practical Model Benchmarks"
 ---
 
 ## Diagnostic & Overview Table

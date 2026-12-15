@@ -4,7 +4,7 @@ summary: "不再只列问题：整理社区已验证的 4 套分步解法——�
 date: 2026-12-07
 lang: zh
 translationKey: gemini-student-verification-guide
-category: ai-workflow
+category: student-perks
 sourceType: digest
 sourceUrl: "https://gemini.google/students/"
 sourceLabel: "社区热议 · Gemini 学生认证"
@@ -12,20 +12,16 @@ tags:
   - "Gemini"
   - "SheerID"
   - "排错手册"
-cover: "/notes/gemini-student-verification-guide/cover-zh.png"
-coverRatio: "4/3"
 productCta: solaris-hub
 takeaways:
   - "第一关 SheerID 学籍验证不需要付款资料；第二关 Google 领订阅才查家庭组与账单国"
   - "只过第一关（或找人代过）仍可能被第二关拦下，且有封号锁区风险"
   - "浏览器同登多 Gmail 必串号，必须用无痕窗口单号直达"
-slides:
-  - src: "/notes/gemini-student-verification-guide/cover-zh.png"
-    caption: "为什么光重刷表单没用：两套独立风控的真实卡点"
-  - src: "/notes/gemini-student-verification-guide/slide-2-zh.png"
-    caption: "4 套社区已验证的精确排错解法"
-  - src: "/notes/gemini-student-verification-guide/slide-3-zh.png"
-    caption: "工单必填 5 要素与激活后 3 项核验"
+cover: "/notes/gemini-student-verification-guide/cover.jpg"
+coverRatio: "16/9"
+dealStatus: evergreen
+cardRequired: student
+benefitHighlight: "SheerID 卡死 & Play 区域冲突 4 步实测解法"
 ---
 
 > **在线自检工作台**：不确定自己卡在哪一关？直接打开纯本机运行的 [Gemini 学生认证 3 步排错向导](/tools/gemini-student-check/)，把 SheerID 学籍验证与 Google 账单激活拆开自检，并可一键生成英文工单。

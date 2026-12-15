@@ -22,7 +22,7 @@ const noteCatalog = Object.fromEntries(
         title: entry.data.title,
         summary: entry.data.summary,
         categoryLabel: CATEGORIES[entry.data.category][lang],
-        cover: entry.data.cover,
+        cover: entry.data.cover || '',
         permalink: getNotePermalink(entry),
         date: formatNoteDate(entry.data.date),
       },

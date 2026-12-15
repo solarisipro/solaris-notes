@@ -9,10 +9,14 @@ const notes = defineCollection({
     date: z.coerce.date(),
     lang: z.enum(['zh', 'en']),
     translationKey: z.string(),
-    category: z.enum(['ai-workflow', 'indie-dev', 'growth', 'postmortem']),
+    category: z.enum(['free-ai', 'student-perks', 'free-cloud', 'oss-deals']),
     tags: z.array(z.string()).default([]),
-    cover: z.string(),
-    coverRatio: z.enum(['3/4', '4/3']).default('4/3'),
+    cover: z.string().optional(),
+    coverRatio: z.enum(['16/9', '4/3', '3/4']).default('16/9'),
+    dealStatus: z.enum(['evergreen', 'limited', 'alert']).default('evergreen'),
+    benefitHighlight: z.string().optional(),
+    deadline: z.string().optional(),
+    cardRequired: z.enum(['no', 'yes', 'student']).optional(),
     slides: z
       .array(
         z.object({

@@ -1,13 +1,13 @@
 #!/usr/bin/env node
 /**
- * Fetch high-signal AI & indie-dev discussions (HN, AI RSS, GitHub 4-day rising)
- * or a single breaking URL (--url), synthesize bilingual Solaris Notes playbooks
- * via Gemini, and generate cover/slide PNGs.
+ * Fetch high-signal free AI tiers, student perks, free cloud infra, and open-source
+ * cost-saving deals (HN, AI/Cloud RSS, Reddit, GitHub) or a single URL (--url),
+ * filter strictly via an AI value gate, synthesize practical bilingual guides via Gemini,
+ * and generate a shared 16:9 Gemini illustration cover.
  */
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import {
   PROHIBITED_PATTERN,
@@ -19,13 +19,14 @@ import {
   fetchTelegramChannels,
   loadLocalEnv,
 } from './lib/sources.mjs';
+import { generateCoverWithGemini } from './gen-cover-gemini.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.resolve(__dirname, '..');
 const NOTES_DIR = path.join(ROOT, 'src', 'content', 'notes');
 const HISTORY_PATH = path.join(ROOT, 'scripts', 'digest-history.json');
 
-const DEFAULT_SOURCES = ['hn', 'rss', 'reddit', 'github'];
+const DEFAULT_SOURCES = ['reddit', 'rss', 'github', 'hn'];
 
 function parseArgs(argv) {
   const opts = {
@@ -120,33 +121,52 @@ function selectBalancedCandidates(buckets, count) {
 
 const GEMINI_SCHEMA = {
   type: 'OBJECT',
-  required: ['slug', 'category', 'coverRatio', 'productCta', 'zh', 'en'],
+  required: [
+    'worthPublishing',
+    'relevanceScore',
+    'rejectReason',
+    'slug',
+    'category',
+    'dealStatus',
+    'cardRequired',
+    'deadline',
+    'productCta',
+    'coverVisualPrompt',
+    'zh',
+    'en',
+  ],
   properties: {
+    worthPublishing: { type: 'BOOLEAN' },
+    relevanceScore: { type: 'INTEGER' },
+    rejectReason: { type: 'STRING' },
     slug: { type: 'STRING' },
-    category: { type: 'STRING', enum: ['ai-workflow', 'indie-dev', 'growth', 'postmortem'] },
-    coverRatio: { type: 'STRING', enum: ['3/4', '4/3'] },
+    category: { type: 'STRING', enum: ['free-ai', 'student-perks', 'free-cloud', 'oss-deals'] },
+    dealStatus: { type: 'STRING', enum: ['evergreen', 'limited', 'alert'] },
+    cardRequired: { type: 'STRING', enum: ['no', 'yes', 'student'] },
+    deadline: { type: 'STRING' },
     productCta: { type: 'STRING', enum: ['solaris-hub', 'cultucore', 'redditlead', 'mv3-kit'] },
+    coverVisualPrompt: { type: 'STRING' },
     zh: {
       type: 'OBJECT',
-      required: ['title', 'summary', 'tags', 'takeaways', 'slideCaptions', 'markdown'],
+      required: ['title', 'summary', 'benefitHighlight', 'tags', 'takeaways', 'markdown'],
       properties: {
         title: { type: 'STRING' },
         summary: { type: 'STRING' },
+        benefitHighlight: { type: 'STRING' },
         tags: { type: 'ARRAY', items: { type: 'STRING' } },
         takeaways: { type: 'ARRAY', items: { type: 'STRING' } },
-        slideCaptions: { type: 'ARRAY', items: { type: 'STRING' } },
         markdown: { type: 'STRING' },
       },
     },
     en: {
       type: 'OBJECT',
-      required: ['title', 'summary', 'tags', 'takeaways', 'slideCaptions', 'markdown'],
+      required: ['title', 'summary', 'benefitHighlight', 'tags', 'takeaways', 'markdown'],
       properties: {
         title: { type: 'STRING' },
         summary: { type: 'STRING' },
+        benefitHighlight: { type: 'STRING' },
         tags: { type: 'ARRAY', items: { type: 'STRING' } },
         takeaways: { type: 'ARRAY', items: { type: 'STRING' } },
-        slideCaptions: { type: 'ARRAY', items: { type: 'STRING' } },
         markdown: { type: 'STRING' },
       },
     },
@@ -155,28 +175,42 @@ const GEMINI_SCHEMA = {
 
 async function synthesizeWithGemini(item) {
   const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
   const baseUrl = (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com').replace(
     /\/+$/,
     '',
   );
 
   const prompt = [
-    'You are the editor of Solaris Notes (notes.solaris-sub.xyz), an indie software studio playbook site.',
-    'Turn the following REAL community discussion or AI release into a sharp, Xiaohongshu-style bilingual (Chinese + English) breakdown.',
+    'You are the chief editor of Solaris Notes (notes.solaris-sub.xyz), a high-signal site dedicated to FREE AI tiers, API quotas, student/education perks, always-free cloud infrastructure, and practical open-source cost-saving alternatives.',
     '',
-    'Requirements:',
+    'STEP 1 — STRICT VALUE GATE:',
+    'Score this candidate from 0 to 10 (`relevanceScore`) for users hunting free AI tools, free API credits, student discounts, free cloud/hosting tiers, or major open-source cost drops.',
+    '- Set `worthPublishing: false` and score <= 5 if the source is off-topic (politics, healthcare, general business drama, fiction/books, vague AI hype/opinion without an actionable free tool, quota, discount, or open-source cost-saving workflow).',
+    '- Set `worthPublishing: false` if it involves piracy, cracked software, leaked keys, fake .edu emails, or anything violating Google AdSense policies.',
+    '- Only set `worthPublishing: true` with `relevanceScore >= 7` when a reader actually gets a concrete free tier, credit, student perk, free self-hostable alternative, or step-by-step cost-saving method.',
+    '',
+    'STEP 2 — BILINGUAL GUIDE GENERATION (only matters when worthPublishing is true):',
     '- slug: lowercase kebab-case ASCII slug (3-6 words, max 48 chars).',
-    '- category: choose best fit from ai-workflow, indie-dev, growth, postmortem.',
-    '- coverRatio: vary between "3/4" and "4/3".',
-    '- productCta: pick the most relevant Solaris Labs tool: solaris-hub (general indie tools), cultucore (game/worldbuilding APIs), redditlead (Reddit/community growth), mv3-kit (Chrome extensions).',
+    '- category: free-ai | student-perks | free-cloud | oss-deals.',
+    '- dealStatus: evergreen | limited | alert.',
+    '- cardRequired: no | yes | student.',
+    '- deadline: YYYY-MM-DD if time-limited, or "" if evergreen/unspecified.',
+    '- productCta: solaris-hub | cultucore | redditlead | mv3-kit.',
+    '- coverVisualPrompt: concise English art direction (1-2 sentences) describing a minimalist modern editorial tech illustration metaphor for this deal. STRICTLY NO text, letters, numbers, or logos in the image.',
+    '- zh tone: plainspoken, sharp, friendly "白嫖党实操口吻" — cut corporate fluff, tell readers right away whether it is worth grabbing, how much it saves, and whether a card is required.',
+    '- en tone: crisp, native "Free AI Tiers & Dev Perks" guide for international developers searching Google.',
     '- Both zh and en must have:',
-    '  * title: punchy, practical title (zh <= 34 chars, en <= 72 chars).',
-    '  * summary: 1-2 sentence hook (no hype).',
+    '  * title: punchy, direct benefit-first title (zh <= 34 chars, en <= 72 chars).',
+    '  * summary: 1-2 sentence honest hook with exact quota/perk if available.',
+    '  * benefitHighlight: 1 short scannable line (<= 26 chars zh / <= 55 chars en, e.g. "免绑卡 · 每日免费 1500 次调用").',
     '  * tags: 3 concise tags.',
-    '  * takeaways: exactly 3 crisp one-line takeaways for the visual card.',
-    '  * slideCaptions: exactly 3 captions (cover, key debate breakdown, actionable checklist).',
-    '  * markdown: comprehensive, practical playbook (700-1200 chars in zh, equivalent depth in en) using "## " headings: (1) Quick Diagnostic / Overview Table in Markdown (`| Symptom or Scenario / 场景 | Key Change or Root Cause / 核心变化与原因 | Actionable Approach / 可执行方案 | Trade-offs / 注意事项 |`), (2) Step-by-step verified workflows, specs, or solutions from the source (include concrete paths, commands, parameters, pricing/limits, or copyable templates — never vague advice like "be careful" without telling how), (3) Verification & checklist (how to adopt or verify + edge cases). Keep strictly factual to the provided source; NEVER invent URLs or fake benchmarks; NEVER mention any Chinese domestic ICP/store domains.',
+    '  * takeaways: exactly 3 crisp one-line takeaways.',
+    '  * markdown: 700-1300 chars in zh (equivalent depth in en) with 3 "## " sections:',
+    '    1. 一句话结论与福利速查表 / Quick Verdict & Perks Table (`| 项 / Item | 详情 / Details | 说明 / Notes |` covering 免费额度/省钱幅度, 绑卡与门槛, 适用人群, 截止时间).',
+    '    2. 手把手领取 / 白嫖实操步骤 / Step-by-Step Setup & Claim Guide (concrete commands, URLs, flags, or exact steps from the source; never invent fake URLs or benchmarks).',
+    '    3. 避坑与风控清单 / Pitfalls & Compliance Notes (auto-renewal warnings, rate limits, regional restrictions, and strict compliance — never advise piracy/cracks/fake IDs).',
+    '- NEVER mention vendorakit, 云创, ICP, or yunti.',
     '',
     'SOURCE DATA:',
     `Source: ${item.sourceLabelEn} (${item.sourceUrl})`,
@@ -199,7 +233,7 @@ async function synthesizeWithGemini(item) {
     body: JSON.stringify({
       contents: [{ role: 'user', parts: [{ text: prompt }] }],
       generationConfig: {
-        temperature: 0.4,
+        temperature: 0.35,
         responseMimeType: 'application/json',
         responseSchema: GEMINI_SCHEMA,
       },
@@ -226,7 +260,7 @@ function sanitizeSlug(rawSlug, usedSlugs) {
     .replace(/[^a-z0-9-]+/g, '-')
     .replace(/^-+|-+$/g, '')
     .slice(0, 48);
-  if (!base) base = `community-digest-${Date.now()}`;
+  if (!base) base = `free-ai-deal-${Date.now()}`;
   let slug = base;
   let i = 2;
   while (usedSlugs.has(slug)) {
@@ -249,13 +283,20 @@ function assertSafeContent(payload) {
   }
 }
 
-function formatNoteMarkdown({ lang, slug, dateStr, category, coverRatio, productCta, sourceUrl, sourceLabel, block }) {
-  const slides = [
-    { src: `/notes/${slug}/cover-${lang}.png`, caption: block.slideCaptions?.[0] || block.title },
-    { src: `/notes/${slug}/slide-2-${lang}.png`, caption: block.slideCaptions?.[1] || (lang === 'zh' ? '核心拆解' : 'Key Breakdown') },
-    { src: `/notes/${slug}/slide-3-${lang}.png`, caption: block.slideCaptions?.[2] || (lang === 'zh' ? '可执行清单' : 'Action Checklist') },
-  ];
-
+function formatNoteMarkdown({
+  lang,
+  slug,
+  dateStr,
+  category,
+  dealStatus,
+  cardRequired,
+  deadline,
+  cover,
+  productCta,
+  sourceUrl,
+  sourceLabel,
+  block,
+}) {
   const lines = [
     '---',
     `title: ${JSON.stringify(block.title)}`,
@@ -264,18 +305,20 @@ function formatNoteMarkdown({ lang, slug, dateStr, category, coverRatio, product
     `lang: ${lang}`,
     `translationKey: ${slug}`,
     `category: ${category}`,
+    `dealStatus: ${dealStatus || 'evergreen'}`,
+    `cardRequired: ${cardRequired || 'no'}`,
+    ...(deadline ? [`deadline: ${JSON.stringify(deadline)}`] : []),
+    `benefitHighlight: ${JSON.stringify(block.benefitHighlight || block.summary)}`,
     `sourceType: digest`,
     `sourceUrl: ${JSON.stringify(sourceUrl)}`,
     `sourceLabel: ${JSON.stringify(sourceLabel)}`,
     'tags:',
     ...(block.tags || []).slice(0, 4).map((t) => `  - ${JSON.stringify(String(t))}`),
-    `cover: ${JSON.stringify(`/notes/${slug}/cover-${lang}.png`)}`,
-    `coverRatio: ${JSON.stringify(coverRatio === '4/3' ? '4/3' : '3/4')}`,
+    ...(cover ? [`cover: ${JSON.stringify(cover)}`] : []),
+    `coverRatio: "16/9"`,
     `productCta: ${productCta}`,
     'takeaways:',
     ...(block.takeaways || []).slice(0, 3).map((t) => `  - ${JSON.stringify(String(t))}`),
-    'slides:',
-    ...slides.flatMap((s) => [`  - src: ${JSON.stringify(s.src)}`, `    caption: ${JSON.stringify(s.caption)}`]),
     '---',
     '',
     String(block.markdown || '').trim(),
@@ -285,8 +328,7 @@ function formatNoteMarkdown({ lang, slug, dateStr, category, coverRatio, product
 }
 
 /**
- * Format a Date into YYYY-MM-DD in Asia/Shanghai (UTC+8) so early-morning
- * Beijing runs do not get stamped with the previous UTC calendar day.
+ * Format a Date into YYYY-MM-DD in Asia/Shanghai (UTC+8).
  */
 export function formatShanghaiDate(date = new Date()) {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -314,10 +356,10 @@ async function main() {
     picked = [candidate];
   } else {
     const tasks = [];
-    if (opts.sources.includes('hn')) tasks.push(fetchHackerNews(dedup.urls, { aiOnly: false, fetchComments: true }));
+    if (opts.sources.includes('reddit')) tasks.push(fetchRedditArcticShift(dedup.urls, { maxAgeHours: 72 }));
     if (opts.sources.includes('rss')) tasks.push(fetchAiRssFeeds(dedup.urls, { maxAgeHours: 72 }));
     if (opts.sources.includes('github')) tasks.push(fetchGitHubTrending(dedup.urls, { days: 4 }));
-    if (opts.sources.includes('reddit')) tasks.push(fetchRedditArcticShift(dedup.urls, { maxAgeHours: 72 }));
+    if (opts.sources.includes('hn')) tasks.push(fetchHackerNews(dedup.urls, { aiOnly: true, fetchComments: true }));
     if (opts.sources.includes('tg')) tasks.push(fetchTelegramChannels(dedup.urls, { maxAgeHours: 72 }));
 
     const buckets = await Promise.all(tasks);
@@ -325,19 +367,19 @@ async function main() {
   }
 
   if (picked.length === 0) {
-    console.log('No new community topics found after deduplication.');
+    console.log('No new deal or free-tier candidates found after filtering.');
     return;
   }
 
   console.log(`Selected ${picked.length} candidate(s):`);
   picked.forEach((item, idx) => {
     console.log(
-      `${idx + 1}. [${item.sourceLabel}] ${item.title}\n   Score=${Math.round(item.score)} | Points=${item.points} | Comments=${item.commentsCount} | Extracted=${item.comments.length}\n   URL: ${item.sourceUrl}`,
+      `${idx + 1}. [${item.sourceLabel}] ${item.title}\n   Score=${Math.round(item.score)} | Points=${item.points} | Comments=${item.commentsCount}\n   URL: ${item.sourceUrl}`,
     );
   });
 
   if (opts.dryRun) {
-    console.log('\nDry-run complete. Re-run without --dry-run (with GEMINI_API_KEY) to generate notes.');
+    console.log('\nDry-run complete. Re-run without --dry-run (with GEMINI_API_KEY) to synthesize and publish.');
     return;
   }
 
@@ -347,17 +389,36 @@ async function main() {
   }
 
   const today = formatShanghaiDate();
-  let generatedCount = 0;
+  let historyUpdated = false;
 
   for (const item of picked) {
-    console.log(`\nSynthesizing: ${item.title}`);
+    console.log(`\nEvaluating & synthesizing: ${item.title}`);
     try {
       const result = await synthesizeWithGemini(item);
+      const bypassGate = Boolean(opts.url && opts.force);
+
+      if (!bypassGate && (!result.worthPublishing || Number(result.relevanceScore || 0) < 7)) {
+        console.log(
+          `↷ Rejected by quality gate (worth=${result.worthPublishing}, score=${result.relevanceScore}): ${result.rejectReason || 'low free-tier relevance'}`,
+        );
+        if (!dedup.history.processedUrls.includes(item.sourceUrl)) {
+          dedup.history.processedUrls.push(item.sourceUrl);
+          historyUpdated = true;
+        }
+        continue;
+      }
+
       assertSafeContent(result);
 
       const slug = sanitizeSlug(result.slug, dedup.slugs);
       dedup.slugs.add(slug);
       dedup.urls.add(item.sourceUrl);
+
+      const coverPath = await generateCoverWithGemini({
+        slug,
+        visualPrompt: result.coverVisualPrompt,
+        title: result.en?.title || result.zh?.title || slug,
+      });
 
       const noteDir = path.join(NOTES_DIR, slug);
       fs.mkdirSync(noteDir, { recursive: true });
@@ -369,7 +430,10 @@ async function main() {
           slug,
           dateStr: today,
           category: result.category,
-          coverRatio: result.coverRatio,
+          dealStatus: result.dealStatus,
+          cardRequired: result.cardRequired,
+          deadline: result.deadline,
+          cover: coverPath,
           productCta: result.productCta,
           sourceUrl: item.sourceUrl,
           sourceLabel: item.sourceLabel,
@@ -385,7 +449,10 @@ async function main() {
           slug,
           dateStr: today,
           category: result.category,
-          coverRatio: result.coverRatio,
+          dealStatus: result.dealStatus,
+          cardRequired: result.cardRequired,
+          deadline: result.deadline,
+          cover: coverPath,
           productCta: result.productCta,
           sourceUrl: item.sourceUrl,
           sourceLabel: item.sourceLabelEn,
@@ -400,17 +467,15 @@ async function main() {
       if (!dedup.history.processedSlugs.includes(slug)) {
         dedup.history.processedSlugs.push(slug);
       }
-      generatedCount += 1;
-      console.log(`✓ Wrote src/content/notes/${slug}/{zh,en}.md`);
+      historyUpdated = true;
+      console.log(`✓ Wrote src/content/notes/${slug}/{zh,en}.md (score=${result.relevanceScore})`);
     } catch (err) {
       console.error(`✗ Skipped "${item.title}": ${err.message}`);
     }
   }
 
-  if (generatedCount > 0) {
+  if (historyUpdated) {
     fs.writeFileSync(HISTORY_PATH, `${JSON.stringify(dedup.history, null, 2)}\n`, 'utf8');
-    console.log('\nGenerating cover & slide PNGs...');
-    execFileSync('python3', ['scripts/gen-covers.py'], { cwd: ROOT, stdio: 'inherit' });
   }
 }
 
