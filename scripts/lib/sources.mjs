@@ -404,6 +404,7 @@ export async function fetchRedditArcticShift(
             defaultTag: sub === 'SideProject' ? 'tool' : 'model',
             sourceLabel: `Reddit · r/${sub}`,
             sourceLabelEn: `Reddit · r/${sub}`,
+            id: p.id,
             title: truncate(stripHtml(p.title), 140),
             articleUrl: !isSelf ? p.url : '',
             sourceUrl,
@@ -424,7 +425,126 @@ export async function fetchRedditArcticShift(
     }),
   );
 
-  return results.sort((a, b) => b.score - a.score).slice(0, 8);
+  const top = results.sort((a, b) => b.score - a.score).slice(0, 8);
+  await Promise.all(
+    top.slice(0, 6).map(async (item) => {
+      if (!item.id) return;
+      for (const lid of [`t3_${item.id}`, item.id]) {
+        try {
+          const cData = await fetchJson(
+            `https://arctic-shift.photon-reddit.com/api/comments/search?link_id=${encodeURIComponent(lid)}&limit=12&sort=desc`,
+          );
+          const rows = Array.isArray(cData?.data) ? cData.data : [];
+          const cleaned = rows
+            .filter((c) => c?.body && c.body !== '[deleted]' && c.body !== '[removed]')
+            .slice(0, 10)
+            .map((c) => `${c.author || 'redditor'}: ${truncate(stripHtml(c.body), 280)}`);
+          if (cleaned.length > 0) {
+            item.comments = cleaned;
+            break;
+          }
+        } catch {
+          // Best-effort comment hydration
+        }
+      }
+    }),
+  );
+
+  return top;
+}
+
+async function queryGatewayDealSearch({ lang = 'zh', topicHint = '', maxItems = 4 } = {}) {
+  const gatewayUrl = (process.env.VERTEX_GATEWAY_URL || '').trim();
+  const gatewayApiKey = (process.env.VERTEX_GATEWAY_API_KEY || '').trim();
+  if (!gatewayUrl || !gatewayApiKey) return [];
+
+  const base = gatewayUrl.replace(/\/+$/, '').replace(/\/v1$/i, '');
+  const res = await fetch(`${base}/v1/search/deals`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${gatewayApiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ lang, topicHint, maxItems }),
+    signal: AbortSignal.timeout(90000),
+  });
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Gateway /v1/search/deals HTTP ${res.status}: ${errText.slice(0, 200)}`);
+  }
+  const data = await res.json();
+  return Array.isArray(data?.items) ? data.items : [];
+}
+
+/**
+ * Search recent Chinese & English free AI / dev perks on X and web communities
+ * via Vertex Google Search Grounding, including bottom-comment feasibility hints.
+ */
+export async function fetchVertexSearchDeals(
+  seenUrls = new Set(),
+  { langs = ['zh', 'en'], maxPerLang = 3 } = {},
+) {
+  const gatewayUrl = (process.env.VERTEX_GATEWAY_URL || '').trim();
+  const gatewayApiKey = (process.env.VERTEX_GATEWAY_API_KEY || '').trim();
+  if (!gatewayUrl || !gatewayApiKey) return [];
+
+  const perLangLists = await Promise.all(
+    langs.map(async (lang) => {
+      try {
+        const rawItems = await queryGatewayDealSearch({ lang, maxItems: maxPerLang + 1 });
+        const mapped = [];
+        for (const it of rawItems) {
+          const cleanUrl = String(it?.url || '').trim();
+          if (!/^https?:\/\//i.test(cleanUrl) || seenUrls.has(cleanUrl)) continue;
+          const haystack = `${it.title || ''} ${it.summary || ''} ${(it.communityComments || []).join(' ')}`;
+          if (PROHIBITED_PATTERN.test(haystack)) continue;
+          if (it.feasibilityHint === 'expired_or_broken') continue;
+
+          const itemLang = it.lang === 'en' ? 'en' : lang;
+          const comments = [
+            ...(Array.isArray(it.communityComments) ? it.communityComments.map((c) => truncate(stripHtml(c), 280)) : []),
+            it.feasibilityReason ? `Feasibility check (${it.feasibilityHint || 'unverified'}): ${it.feasibilityReason}` : '',
+          ].filter(Boolean);
+
+          mapped.push({
+            source: 'search',
+            sourceShort: itemLang === 'zh' ? 'X/中文社区' : 'X/Web',
+            defaultTag: 'deal',
+            sourceLabel: itemLang === 'zh' ? 'X / 中文社区搜索' : 'X / Web Search',
+            sourceLabelEn: itemLang === 'zh' ? 'X / CN Community Search' : 'X / Web Search',
+            title: truncate(stripHtml(it.title || cleanUrl), 140),
+            articleUrl: cleanUrl,
+            sourceUrl: cleanUrl,
+            publishedAt: new Date().toISOString(),
+            points: 0,
+            commentsCount: comments.length,
+            score: it.feasibilityHint === 'verified_working' ? 140 : 110,
+            summaryText: truncate(stripHtml(it.summary || it.title || ''), 500),
+            comments,
+          });
+        }
+        return mapped.slice(0, maxPerLang);
+      } catch (err) {
+        console.warn(`[warn] Vertex grounded search (${lang}) failed: ${err.message}`);
+        return [];
+      }
+    }),
+  );
+
+  // Interleave zh and en items evenly
+  const interleaved = [];
+  const seen = new Set();
+  const maxLen = Math.max(0, ...perLangLists.map((l) => l.length));
+  for (let i = 0; i < maxLen; i += 1) {
+    for (const list of perLangLists) {
+      const item = list[i];
+      if (item && !seen.has(item.sourceUrl)) {
+        seen.add(item.sourceUrl);
+        interleaved.push(item);
+      }
+    }
+  }
+  return interleaved;
 }
 
 export async function fetchTelegramChannels(
@@ -548,7 +668,72 @@ export async function fetchSingleUrlCandidate(rawUrl, extraNote = '') {
   const cleanUrl = parsed.toString();
   const noteSuffix = extraNote ? `\n\n[Editor Angle]: ${extraNote}` : '';
 
-  // 1. Hacker News thread URL
+  // 1. X / Twitter status URL via FxTwitter public API + optional community feasibility check
+  const xHost = parsed.hostname.replace(/^www\./, '');
+  const xMatch = (xHost === 'x.com' || xHost === 'twitter.com') && parsed.pathname.match(/^\/([^/]+)\/status\/(\d+)/);
+  if (xMatch) {
+    const [, screenName, tweetId] = xMatch;
+    let fxData = null;
+    for (const apiEndpoint of [
+      `https://api.fxtwitter.com/${encodeURIComponent(screenName)}/status/${encodeURIComponent(tweetId)}`,
+      `https://api.fxtwitter.com/status/${encodeURIComponent(tweetId)}`,
+    ]) {
+      try {
+        fxData = await fetchJson(apiEndpoint);
+        if (fxData?.tweet?.text) break;
+      } catch {
+        // Try fallback FxTwitter endpoint
+      }
+    }
+    const tweet = fxData?.tweet;
+    if (!tweet) {
+      throw new Error(`Unable to fetch X status via FxTwitter: ${cleanUrl}`);
+    }
+    const handle = tweet.author?.screen_name || screenName;
+    const tweetBody = [
+      tweet.text || '',
+      tweet.quote?.text ? `\n[Quoted @${tweet.quote.author?.screen_name || 'user'}]: ${tweet.quote.text}` : '',
+      tweet.article?.title ? `\n[X Article]: ${tweet.article.title}` : '',
+    ]
+      .filter(Boolean)
+      .join('');
+
+    let comments = [];
+    try {
+      const searchItems = await queryGatewayDealSearch({
+        lang: /[\u4e00-\u9fff]/.test(tweetBody) ? 'zh' : 'en',
+        topicHint: `${cleanUrl} ${truncate(tweetBody, 220)}`,
+        maxItems: 2,
+      });
+      for (const s of searchItems) {
+        if (Array.isArray(s.communityComments)) comments.push(...s.communityComments);
+        if (s.feasibilityReason) {
+          comments.push(`Feasibility check (${s.feasibilityHint || 'unverified'}): ${s.feasibilityReason}`);
+        }
+      }
+    } catch {
+      // Optional community check should not block tweet extraction
+    }
+
+    return {
+      source: 'x',
+      sourceShort: 'X',
+      defaultTag: 'deal',
+      sourceLabel: `X · @${handle}`,
+      sourceLabelEn: `X · @${handle}`,
+      title: `@${handle}: ${truncate(tweet.text.replace(/\s+/g, ' '), 110)}`,
+      articleUrl: tweet.media?.external?.url || cleanUrl,
+      sourceUrl: `https://x.com/${handle}/status/${tweetId}`,
+      publishedAt: tweet.created_at || new Date().toISOString(),
+      points: (tweet.likes || 0) + (tweet.retweets || 0),
+      commentsCount: tweet.replies || comments.length,
+      score: 999,
+      summaryText: `${tweetBody}${noteSuffix}`.trim(),
+      comments: comments.slice(0, 8),
+    };
+  }
+
+  // 2. Hacker News thread URL
   if (parsed.hostname === 'news.ycombinator.com' && parsed.searchParams.get('id')) {
     const id = parsed.searchParams.get('id');
     const detail = await fetchJson(`https://hn.algolia.com/api/v1/items/${encodeURIComponent(id)}`);

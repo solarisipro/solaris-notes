@@ -17,6 +17,7 @@ import {
   fetchRedditArcticShift,
   fetchSingleUrlCandidate,
   fetchTelegramChannels,
+  fetchVertexSearchDeals,
   loadLocalEnv,
 } from './lib/sources.mjs';
 import { generateCoverWithGemini } from './gen-cover-gemini.mjs';
@@ -26,7 +27,7 @@ const ROOT = path.resolve(__dirname, '..');
 const NOTES_DIR = path.join(ROOT, 'src', 'content', 'notes');
 const HISTORY_PATH = path.join(ROOT, 'scripts', 'digest-history.json');
 
-const DEFAULT_SOURCES = ['reddit', 'rss', 'github', 'hn'];
+const DEFAULT_SOURCES = ['search', 'reddit', 'rss', 'github', 'hn'];
 
 function parseArgs(argv) {
   const opts = {
@@ -124,6 +125,8 @@ const GEMINI_SCHEMA = {
   required: [
     'worthPublishing',
     'relevanceScore',
+    'feasibilityVerdict',
+    'commentCheckSummary',
     'rejectReason',
     'slug',
     'category',
@@ -138,6 +141,11 @@ const GEMINI_SCHEMA = {
   properties: {
     worthPublishing: { type: 'BOOLEAN' },
     relevanceScore: { type: 'INTEGER' },
+    feasibilityVerdict: {
+      type: 'STRING',
+      enum: ['verified_working', 'conditional', 'expired_or_broken', 'unverified'],
+    },
+    commentCheckSummary: { type: 'STRING' },
     rejectReason: { type: 'STRING' },
     slug: { type: 'STRING' },
     category: { type: 'STRING', enum: ['free-ai', 'student-perks', 'free-cloud', 'oss-deals'] },
@@ -184,13 +192,18 @@ async function synthesizeWithGemini(item) {
   const prompt = [
     'You are the chief editor of Solaris Notes (notes.solaris-sub.xyz), a high-signal site dedicated to FREE AI tiers, API quotas, student/education perks, always-free cloud infrastructure, and practical open-source cost-saving alternatives.',
     '',
-    'STEP 1 — STRICT VALUE GATE:',
+    'STEP 1 — STRICT VALUE & FEASIBILITY GATE:',
     'Score this candidate from 0 to 10 (`relevanceScore`) for users hunting free AI tools, free API credits, student discounts, free cloud/hosting tiers, or major open-source cost drops.',
+    'Perform a COMMENT-BASED FEASIBILITY AUDIT on `Top Comments` (Chinese or English user replies/feedback):',
+    '- If bottom comments or community feedback indicate the offer is EXPIRED, OUT OF STOCK, PATCHED, FAKE, or BROKEN (e.g., 已黄 / 已失效 / 无法领取 / 假羊毛 / expired / patched / broken / scam), you MUST set `feasibilityVerdict: "expired_or_broken"` and `worthPublishing: false`.',
+    '- If comments show it works ONLY under specific conditions (card verification, specific region/IP, student ID, tight rate limits), set `feasibilityVerdict: "conditional"` and explicitly document those comment-verified caveats in `commentCheckSummary` and the article.',
+    '- Set `feasibilityVerdict: "verified_working"` when comments/evidence confirm it is actively working, or `"unverified"` if no comment evidence exists yet.',
     '- Set `worthPublishing: false` and score <= 5 if the source is off-topic (politics, healthcare, general business drama, fiction/books, vague AI hype/opinion without an actionable free tool, quota, discount, or open-source cost-saving workflow).',
     '- Set `worthPublishing: false` if it involves piracy, cracked software, leaked keys, fake .edu emails, or anything violating Google AdSense policies.',
-    '- Only set `worthPublishing: true` with `relevanceScore >= 7` when a reader actually gets a concrete free tier, credit, student perk, free self-hostable alternative, or step-by-step cost-saving method.',
+    '- Only set `worthPublishing: true` with `relevanceScore >= 7` when a reader actually gets a concrete free tier, credit, student perk, free self-hostable alternative, or step-by-step cost-saving method AND it is NOT `expired_or_broken`.',
     '',
     'STEP 2 — BILINGUAL GUIDE GENERATION (only matters when worthPublishing is true):',
+    '- Source posts may be in Chinese (e.g. X Chinese threads, Linux.do, V2EX) OR English (X, Reddit, HN, official blogs). Always produce equally sharp, natural `zh` and `en` editions.',
     '- slug: lowercase kebab-case ASCII slug (3-6 words, max 48 chars).',
     '- category: free-ai | student-perks | free-cloud | oss-deals.',
     '- dealStatus: evergreen | limited | alert.',
@@ -207,9 +220,9 @@ async function synthesizeWithGemini(item) {
     '  * tags: 3 concise tags.',
     '  * takeaways: exactly 3 crisp one-line takeaways.',
     '  * markdown: 700-1300 chars in zh (equivalent depth in en) with 3 "## " sections:',
-    '    1. 一句话结论与福利速查表 / Quick Verdict & Perks Table (`| 项 / Item | 详情 / Details | 说明 / Notes |` covering 免费额度/省钱幅度, 绑卡与门槛, 适用人群, 截止时间).',
+    '    1. 一句话结论与福利速查表 / Quick Verdict & Perks Table (`| 项 / Item | 详情 / Details | 说明 / Notes |` covering 免费额度/省钱幅度, 绑卡与门槛, 适用人群, 截止时间, 评论区可行性结论).',
     '    2. 手把手领取 / 白嫖实操步骤 / Step-by-Step Setup & Claim Guide (concrete commands, URLs, flags, or exact steps from the source; never invent fake URLs or benchmarks).',
-    '    3. 避坑与风控清单 / Pitfalls & Compliance Notes (auto-renewal warnings, rate limits, regional restrictions, and strict compliance — never advise piracy/cracks/fake IDs).',
+    '    3. 评论区实测与避坑清单 / Community Verification & Pitfalls (summarize real user feedback/caveats from comments, auto-renewal warnings, rate limits, regional restrictions, and strict compliance — never advise piracy/cracks/fake IDs).',
     '- NEVER mention vendorakit, 云创, ICP, or yunti.',
     '',
     'SOURCE DATA:',
@@ -356,6 +369,7 @@ async function main() {
     picked = [candidate];
   } else {
     const tasks = [];
+    if (opts.sources.includes('search')) tasks.push(fetchVertexSearchDeals(dedup.urls, { langs: ['zh', 'en'] }));
     if (opts.sources.includes('reddit')) tasks.push(fetchRedditArcticShift(dedup.urls, { maxAgeHours: 72 }));
     if (opts.sources.includes('rss')) tasks.push(fetchAiRssFeeds(dedup.urls, { maxAgeHours: 72 }));
     if (opts.sources.includes('github')) tasks.push(fetchGitHubTrending(dedup.urls, { days: 4 }));
@@ -397,9 +411,14 @@ async function main() {
       const result = await synthesizeWithGemini(item);
       const bypassGate = Boolean(opts.url && opts.force);
 
-      if (!bypassGate && (!result.worthPublishing || Number(result.relevanceScore || 0) < 7)) {
+      if (
+        !bypassGate &&
+        (result.feasibilityVerdict === 'expired_or_broken' ||
+          !result.worthPublishing ||
+          Number(result.relevanceScore || 0) < 7)
+      ) {
         console.log(
-          `↷ Rejected by quality gate (worth=${result.worthPublishing}, score=${result.relevanceScore}): ${result.rejectReason || 'low free-tier relevance'}`,
+          `↷ Rejected by gate (worth=${result.worthPublishing}, score=${result.relevanceScore}, feasibility=${result.feasibilityVerdict}): ${result.rejectReason || result.commentCheckSummary || 'low feasibility or relevance'}`,
         );
         if (!dedup.history.processedUrls.includes(item.sourceUrl)) {
           dedup.history.processedUrls.push(item.sourceUrl);
