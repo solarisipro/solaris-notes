@@ -59,7 +59,8 @@
     "https://news.ycombinator.com/item?id=50888574",
     "https://news.ycombinator.com/item?id=50895017",
     "https://news.ycombinator.com/item?id=50890747",
-    "https://news.ycombinator.com/item?id=50889233"
+    "https://news.ycombinator.com/item?id=50889233",
+    "https://news.ycombinator.com/item?id=50893169"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -121,6 +122,7 @@
     "github-sponsors-withholding-funds",
     "openai-skydive-release-breakdown",
     "how-to-deal-with-ai-anxiety",
-    "hashicorp-outage-postmortem"
+    "hashicorp-outage-postmortem",
+    "gemini-agent-hn-analysis"
   ]
 }

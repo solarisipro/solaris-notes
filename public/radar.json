@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-15T06:03:22.887Z",
+  "updatedAt": "2026-12-15T08:02:29.055Z",
   "sourcesCount": 8,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "model",
+      "tag": "tool",
       "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yl4k5l/strata_is_a_nightmare_do_not_use_it/",
       "publishedAt": "2026-12-15T01:57:13.000Z",
       "zh": {
-        "title": "Strata is a nightmare, do not use it!",
-        "summary": "I hate Strata, because Strata = trash! It is the worst choice if you …"
+        "title": "开发者吐槽Strata不适合运行自定义模型",
+        "summary": "开发者反馈Strata强制下载等问题，不适合自定义模型运行。"
       },
       "en": {
-        "title": "Strata is a nightmare, do not use it!",
-        "summary": "I hate Strata, because Strata = trash! It is the worst choice if you want to run custom models: * **Forces unwante…"
+        "title": "Developer warns against using Strata for custom models",
+        "summary": "Developer complains that Strata forces unwanted downloads and causes issues for custom models."
       }
     },
     {
@@ -24,12 +24,12 @@
       "url": "https://github.com/philschmidd/veyra-wallet",
       "publishedAt": "2026-12-14T12:56:57Z",
       "zh": {
-        "title": "philschmidd/veyra-wallet — Veyra — A cryptocurrency wallet prot…",
-        "summary": "Veyra — A cryptocurrency wallet prototype featuring post-quantum ML-D…"
+        "title": "Veyra：支持后量子密码学加密的加密货币钱包原型",
+        "summary": "开源TypeScript项目Veyra采用ML-DSA-65签名与AES-256加密。"
       },
       "en": {
-        "title": "philschmidd/veyra-wallet — Veyra — A cryptocurrency wallet prototype featuring post-quantum ML-…",
-        "summary": "Veyra — A cryptocurrency wallet prototype featuring post-quantum ML-DSA-65 signatures, AES-256 encryption, and a p…"
+        "title": "Veyra: A cryptocurrency wallet prototype with post-quantum signatures",
+        "summary": "An open-source TypeScript wallet featuring post-quantum ML-DSA-65 signatures and AES-256 encryption."
       }
     },
     {
@@ -39,117 +39,117 @@
       "url": "https://t.me/ai_machinelearning_big_data/11573",
       "publishedAt": "2026-12-15T05:18:04.000Z",
       "zh": {
-        "title": "Может ли робот написать симфонию?",
-        "summary": "Может ли робот написать симфонию? @ai_machinelearning_big_data"
+        "title": "AI与音乐创作的深度探讨",
+        "summary": "讨论人工智能是否能够独立创作交响乐作品。"
       },
       "en": {
-        "title": "Может ли робот написать симфонию?",
-        "summary": "Может ли робот написать симфонию? @ai_machinelearning_big_data"
+        "title": "Exploring whether AI can compose a symphony",
+        "summary": "A discussion on whether robots and artificial intelligence are capable of writing a symphony."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "agent",
+      "tag": "model",
       "url": "https://news.ycombinator.com/item?id=50895017",
       "publishedAt": "2026-12-14T19:02:44Z",
       "zh": {
-        "title": "Skydive",
-        "summary": "Skydive"
+        "title": "Skydive：引发本地推理热潮的新项目",
+        "summary": "Skydive项目展示了本地AI推理的强大能力。"
       },
       "en": {
-        "title": "Skydive",
-        "summary": "Skydive"
+        "title": "Skydive sparks excitement for local AI inference",
+        "summary": "Skydive demonstrates impressive capabilities that highlight the potential of local AI inference."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "agent",
+      "tag": "tool",
       "url": "https://simonwillison.net/2026/Dec/14/refactoring-tables/",
       "publishedAt": "2026-12-14T23:52:55.000Z",
       "zh": {
-        "title": "Refactoring tables in Datasette with \"extract columns\" (Dataset…",
-        "summary": "Refactoring tables in Datasette with \"extract columns\" (Datasette Adv…"
+        "title": "Datasette新增提取列重构表格功能",
+        "summary": "Datasette Advent第14天演示了提取列以重构表格的UI新功能。"
       },
       "en": {
-        "title": "Refactoring tables in Datasette with \"extract columns\" (Datasette Advent Day 14)",
-        "summary": "Refactoring tables in Datasette with \"extract columns\" (Datasette Advent Day 14) Today's demo is a feature that I …"
+        "title": "Datasette adds 'extract columns' feature for table refactoring",
+        "summary": "Datasette Advent Day 14 previews a new UI feature for extracting columns to refactor tables."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "oss",
+      "tag": "model",
       "url": "https://huggingface.co/blog/ibm-research/programmatic-inference",
       "publishedAt": "2026-12-14T21:49:44.000Z",
       "zh": {
-        "title": "Programmatic Inference: Compiling Requests into Self-Verifying …",
-        "summary": "Programmatic Inference: Compiling Requests into Self-Verifying Progra…"
+        "title": "程序化推理：将请求编译为自验证程序",
+        "summary": "研究探讨如何通过程序化推理将请求转化为可自我验证的程序。"
       },
       "en": {
         "title": "Programmatic Inference: Compiling Requests into Self-Verifying Programs",
-        "summary": "Programmatic Inference: Compiling Requests into Self-Verifying Programs"
+        "summary": "Research on compiling user requests into self-verifying programs via programmatic inference."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9v",
       "source": "OpenAI",
-      "tag": "model",
+      "tag": "industry",
       "url": "https://openai.com/index/norad-tracks-santa-2026",
       "publishedAt": "2026-12-14T20:00:00.000Z",
       "zh": {
-        "title": "OpenAI and NORAD bring more holiday magic to “NORAD Tracks Sant…",
-        "summary": "Explore three holiday activities from OpenAI and NORAD in the Holiday…"
+        "title": "OpenAI与NORAD合作推出圣诞老人追踪活动",
+        "summary": "OpenAI与NORAD合作带来节日工作坊，提供精灵装扮与故事设计等活动。"
       },
       "en": {
-        "title": "OpenAI and NORAD bring more holiday magic to “NORAD Tracks Santa”",
-        "summary": "Explore three holiday activities from OpenAI and NORAD in the Holiday Workshop. Dress up an elf, design your own t…"
+        "title": "OpenAI and NORAD collaborate on 'NORAD Tracks Santa' holiday activities",
+        "summary": "OpenAI and NORAD join forces to offer interactive holiday activities like toy design and story writing."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9k",
       "source": "Lobste.rs",
-      "tag": "tool",
+      "tag": "industry",
       "url": "https://dn42.burble.com/additional/horb/",
       "publishedAt": "2026-12-14T09:48:46.000Z",
       "zh": {
-        "title": "horb of the mivvel",
-        "summary": "Comments"
+        "title": "Lobste.rs社区讨论horb of the mivvel",
+        "summary": "Lobste.rs上的技术社区成员对horb of the mivvel展开讨论。"
       },
       "en": {
-        "title": "horb of the mivvel",
-        "summary": "Comments"
+        "title": "Lobste.rs community discusses horb of the mivvel",
+        "summary": "Members of the Lobste.rs community engage in a discussion regarding horb of the mivvel."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "model",
+      "tag": "agent",
       "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yl3npa/skydive_is_amazing_enough_to_convince_me_once_and/",
       "publishedAt": "2026-12-15T01:11:54.000Z",
       "zh": {
-        "title": "Skydive is amazing enough to convince me once and for all that …",
-        "summary": "This Skydive demo is pretty exciting from a state-of-ai point of view…"
+        "title": "Skydive引发对本地推理与数据安全的思考",
+        "summary": "开发者认为Skydive证明了本地推理的必要性，同时也带来了安全挑战。"
       },
       "en": {
-        "title": "Skydive is amazing enough to convince me once and for all that local inference is the only reas…",
-        "summary": "This Skydive demo is pretty exciting from a state-of-ai point of view, but HoLy sHiT this is like a red alert for …"
+        "title": "Skydive highlights local inference power and opsec challenges",
+        "summary": "Users note that Skydive proves local inference is the future while raising operational security concerns."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
       "tag": "oss",
-      "url": "https://github.com/soflomart/proof-of-humanity",
-      "publishedAt": "2026-12-14T17:40:54Z",
+      "url": "https://github.com/walidboulanouar/freefall",
+      "publishedAt": "2026-12-15T00:03:35Z",
       "zh": {
-        "title": "soflomart/proof-of-humanity — Web4 - the human-only layer of th…",
-        "summary": "Web4 - the human-only layer of the internet. Proof of personhood, Pro…"
+        "title": "Freefall：开源的macOS语音与屏幕AI代理",
+        "summary": "Python开源项目Freefall作为Skydive的替代品，支持macOS上的语音和屏幕操作。"
       },
       "en": {
-        "title": "soflomart/proof-of-humanity — Web4 - the human-only layer of the internet. Proof of personhood,…",
-        "summary": "Web4 - the human-only layer of the internet. Proof of personhood, Proof-of-Process for content, an Agent Shield ag…"
+        "title": "Freefall: Open-source voice and screen agent for macOS",
+        "summary": "An open-source Python alternative to Skydive that provides voice and screen agent capabilities on macOS."
       }
     }
   ]
