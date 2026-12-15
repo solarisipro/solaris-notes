@@ -1,65 +1,65 @@
 {
-  "updatedAt": "2026-12-15T08:02:29.055Z",
+  "updatedAt": "2026-12-15T12:02:53.835Z",
   "sourcesCount": 8,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "tool",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yl4k5l/strata_is_a_nightmare_do_not_use_it/",
-      "publishedAt": "2026-12-15T01:57:13.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yl7m4d/uncensored_deepseek_v41_flash_1214_on_12gb_vram/",
+      "publishedAt": "2026-12-15T04:35:32.000Z",
       "zh": {
-        "title": "开发者吐槽Strata不适合运行自定义模型",
-        "summary": "开发者反馈Strata强制下载等问题，不适合自定义模型运行。"
+        "title": "开发者推出无审查 DeepSeek V4.1 Flash 量化版",
+        "summary": "结合 SSD 卸载可在 12GB 显存设备上运行，拒绝率降至 0% 并保持约 90% 原始质量。"
       },
       "en": {
-        "title": "Developer warns against using Strata for custom models",
-        "summary": "Developer complains that Strata forces unwanted downloads and causes issues for custom models."
+        "title": "Uncensored DeepSeek V4.1 Flash Quants Run on 12GB VRAM",
+        "summary": "New quants enable running DeepSeek V4.1 Flash on 12GB VRAM via SSD offloading with zero refusal rate."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "oss",
-      "url": "https://github.com/philschmidd/veyra-wallet",
-      "publishedAt": "2026-12-14T12:56:57Z",
+      "tag": "agent",
+      "url": "https://github.com/walidboulanouar/freefall",
+      "publishedAt": "2026-12-15T00:03:35Z",
       "zh": {
-        "title": "Veyra：支持后量子密码学加密的加密货币钱包原型",
-        "summary": "开源TypeScript项目Veyra采用ML-DSA-65签名与AES-256加密。"
+        "title": "开源 macOS 语音与屏幕 Agent 项目 Freefall 登场",
+        "summary": "作为 OpenAI Skydive 的开源替代品，Freefall 允许用户通过语音及屏幕交互操控任意模型。"
       },
       "en": {
-        "title": "Veyra: A cryptocurrency wallet prototype with post-quantum signatures",
-        "summary": "An open-source TypeScript wallet featuring post-quantum ML-DSA-65 signatures and AES-256 encryption."
+        "title": "Open-Source Freefall Brings Voice and Screen Agent to macOS",
+        "summary": "Freefall offers an open-source alternative to OpenAI Skydive for controlling macOS via voice and screen."
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "industry",
-      "url": "https://t.me/ai_machinelearning_big_data/11573",
-      "publishedAt": "2026-12-15T05:18:04.000Z",
+      "tag": "oss",
+      "url": "https://t.me/githubtrending/16105",
+      "publishedAt": "2026-12-15T12:00:04.000Z",
       "zh": {
-        "title": "AI与音乐创作的深度探讨",
-        "summary": "讨论人工智能是否能够独立创作交响乐作品。"
+        "title": "社区维护项目 EhTagTranslation 整理中文标签数据库",
+        "summary": "该开源项目汇集社区力量，为作者、角色和地点等各类标签提供多语种及中文翻译数据库。"
       },
       "en": {
-        "title": "Exploring whether AI can compose a symphony",
-        "summary": "A discussion on whether robots and artificial intelligence are capable of writing a symphony."
+        "title": "EhTagTranslation Provides Community-Driven Chinese Tag Database",
+        "summary": "EhTagTranslation offers a community-edited database providing Chinese translations for metadata tags."
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "model",
-      "url": "https://news.ycombinator.com/item?id=50895017",
-      "publishedAt": "2026-12-14T19:02:44Z",
+      "tag": "tool",
+      "url": "https://news.ycombinator.com/item?id=50899093",
+      "publishedAt": "2026-12-15T00:05:28Z",
       "zh": {
-        "title": "Skydive：引发本地推理热潮的新项目",
-        "summary": "Skydive项目展示了本地AI推理的强大能力。"
+        "title": "学界对 Alpöge–Anonymous–Claude 的 Lean 形式化证明完成验证",
+        "summary": "研究人员验证了由 Claude 参与协助完成的 Alpöge–Anonymous Lean 格式数学证明。"
       },
       "en": {
-        "title": "Skydive sparks excitement for local AI inference",
-        "summary": "Skydive demonstrates impressive capabilities that highlight the potential of local AI inference."
+        "title": "Verification Completed for Alpöge-Anonymous-Claude Lean Proofs",
+        "summary": "Researchers have formally verified the mathematical proofs generated in Lean with assistance from Claude."
       }
     },
     {
@@ -69,12 +69,12 @@
       "url": "https://simonwillison.net/2026/Dec/14/refactoring-tables/",
       "publishedAt": "2026-12-14T23:52:55.000Z",
       "zh": {
-        "title": "Datasette新增提取列重构表格功能",
-        "summary": "Datasette Advent第14天演示了提取列以重构表格的UI新功能。"
+        "title": "Datasette 新增提取列功能简化数据表重构",
+        "summary": "Datasette 推出新界面功能，允许开发者直接提取列并快速重构 SQLite 数据库表。"
       },
       "en": {
-        "title": "Datasette adds 'extract columns' feature for table refactoring",
-        "summary": "Datasette Advent Day 14 previews a new UI feature for extracting columns to refactor tables."
+        "title": "Datasette Introduces Extract Columns Feature for Table Refactoring",
+        "summary": "Datasette landed a new UI feature allowing developers to refactor SQLite database tables by extracting columns."
       }
     },
     {
@@ -84,12 +84,12 @@
       "url": "https://huggingface.co/blog/ibm-research/programmatic-inference",
       "publishedAt": "2026-12-14T21:49:44.000Z",
       "zh": {
-        "title": "程序化推理：将请求编译为自验证程序",
-        "summary": "研究探讨如何通过程序化推理将请求转化为可自我验证的程序。"
+        "title": "Hugging Face 提出编程化推理：将请求编译为自验证程序",
+        "summary": "该研究通过将 LLM 请求编译为能够自验证的代码程序，提高复杂任务推理的准确度与可靠性。"
       },
       "en": {
-        "title": "Programmatic Inference: Compiling Requests into Self-Verifying Programs",
-        "summary": "Research on compiling user requests into self-verifying programs via programmatic inference."
+        "title": "Programmatic Inference Compiles LLM Requests into Self-Verifying Code",
+        "summary": "New approach compiles user requests into self-verifying code programs to ensure reliable AI inference outputs."
       }
     },
     {
@@ -99,57 +99,57 @@
       "url": "https://openai.com/index/norad-tracks-santa-2026",
       "publishedAt": "2026-12-14T20:00:00.000Z",
       "zh": {
-        "title": "OpenAI与NORAD合作推出圣诞老人追踪活动",
-        "summary": "OpenAI与NORAD合作带来节日工作坊，提供精灵装扮与故事设计等活动。"
+        "title": "OpenAI 联合北美防空司令部推出圣诞追踪互动体验",
+        "summary": "OpenAI 与 NORAD 合作，在节日工坊中推出装扮精灵、设计玩具和重构经典故事等 AI 互动活动。"
       },
       "en": {
-        "title": "OpenAI and NORAD collaborate on 'NORAD Tracks Santa' holiday activities",
-        "summary": "OpenAI and NORAD join forces to offer interactive holiday activities like toy design and story writing."
+        "title": "OpenAI Partners with NORAD for Interactive Holiday Workshop",
+        "summary": "OpenAI teamed up with NORAD to offer interactive AI holiday activities including elf dress-up and toy design."
       }
     },
     {
-      "id": "rss-aHR0cHM6Ly9k",
-      "source": "Lobste.rs",
+      "id": "rss-aHR0cHM6Ly9i",
+      "source": "Cloudflare",
       "tag": "industry",
-      "url": "https://dn42.burble.com/additional/horb/",
-      "publishedAt": "2026-12-14T09:48:46.000Z",
+      "url": "https://blog.cloudflare.com/terms-and-privacy-policy-update/",
+      "publishedAt": "2026-12-14T17:16:25.000Z",
       "zh": {
-        "title": "Lobste.rs社区讨论horb of the mivvel",
-        "summary": "Lobste.rs上的技术社区成员对horb of the mivvel展开讨论。"
+        "title": "Cloudflare 更新隐私政策与订阅协议以应对 AI 驱动攻击",
+        "summary": "Cloudflare 调整服务条款与隐私政策，明确将在保障客户隐私的前提下加强实时网络防御。"
       },
       "en": {
-        "title": "Lobste.rs community discusses horb of the mivvel",
-        "summary": "Members of the Lobste.rs community engage in a discussion regarding horb of the mivvel."
+        "title": "Cloudflare Updates Privacy Policy to Defend Against AI Threats",
+        "summary": "Cloudflare updated its agreements to enable faster real-time threat defenses while preserving customer privacy."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "agent",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yl3npa/skydive_is_amazing_enough_to_convince_me_once_and/",
-      "publishedAt": "2026-12-15T01:11:54.000Z",
+      "tag": "industry",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yl80od/ddr5_is_more_valuable_than_gold/",
+      "publishedAt": "2026-12-15T04:58:25.000Z",
       "zh": {
-        "title": "Skydive引发对本地推理与数据安全的思考",
-        "summary": "开发者认为Skydive证明了本地推理的必要性，同时也带来了安全挑战。"
+        "title": "TrendForce 数据显示 DDR5 芯片单位重量价格高涨",
+        "summary": "行业报告显示 16Gb DDR5 芯片现货均价达 53.33 美元，高昂的芯片单位重量价值引发讨论。"
       },
       "en": {
-        "title": "Skydive highlights local inference power and opsec challenges",
-        "summary": "Users note that Skydive proves local inference is the future while raising operational security concerns."
+        "title": "DDR5 DRAM Chip Spot Prices Soar Relative to Physical Weight",
+        "summary": "TrendForce reports 16Gb DDR5 DRAM spot prices reaching $53.33 per chip, drawing attention in memory markets."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "oss",
-      "url": "https://github.com/walidboulanouar/freefall",
-      "publishedAt": "2026-12-15T00:03:35Z",
+      "tag": "agent",
+      "url": "https://github.com/saadkamal/opensky",
+      "publishedAt": "2026-12-14T22:23:08Z",
       "zh": {
-        "title": "Freefall：开源的macOS语音与屏幕AI代理",
-        "summary": "Python开源项目Freefall作为Skydive的替代品，支持macOS上的语音和屏幕操作。"
+        "title": "跨平台开源 Agent 项目 Opensky 支持多系统桌面控制",
+        "summary": "Opensky 支持在 macOS、Windows 和 Linux 上通过语音或文本操控桌面，作为 Skydive 替代品。"
       },
       "en": {
-        "title": "Freefall: Open-source voice and screen agent for macOS",
-        "summary": "An open-source Python alternative to Skydive that provides voice and screen agent capabilities on macOS."
+        "title": "Opensky Offers Multi-Platform Open-Source Alternative to Skydive",
+        "summary": "Opensky is an open-source agent enabling voice and text desktop control across macOS, Windows, and Linux."
       }
     }
   ]
