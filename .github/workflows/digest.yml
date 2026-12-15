@@ -53,6 +53,8 @@ jobs:
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_IMAGE_API_KEY: ${{ secrets.GEMINI_IMAGE_API_KEY }}
+          VERTEX_GATEWAY_URL: ${{ secrets.VERTEX_GATEWAY_URL }}
+          VERTEX_GATEWAY_API_KEY: ${{ secrets.VERTEX_GATEWAY_API_KEY }}
           GEMINI_MODEL: ${{ vars.GEMINI_MODEL || 'gemini-3.5-flash' }}
           GEMINI_IMAGE_MODEL: ${{ vars.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-image' }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

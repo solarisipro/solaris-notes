@@ -98,15 +98,81 @@ async function callGeminiImageEndpoint({ apiKey, baseUrl, model, prompt, useAspe
   throw new Error('Response contained no inline image data');
 }
 
+async function callVertexGatewayImage({ gatewayUrl, gatewayApiKey, prompt }) {
+  const base = gatewayUrl.replace(/\/+$/, '').replace(/\/v1$/i, '');
+  const res = await fetch(`${base}/v1/images/generate`, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${gatewayApiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      prompt,
+      aspectRatio: '16:9',
+      sampleCount: 1,
+    }),
+    signal: AbortSignal.timeout(90000),
+  });
+
+  if (!res.ok) {
+    const errText = await res.text();
+    throw new Error(`Vertex Gateway HTTP ${res.status}: ${errText.slice(0, 240)}`);
+  }
+
+  const data = await res.json();
+  const img = data?.images?.[0];
+  if (!img?.base64) {
+    throw new Error('Vertex Gateway returned no image data');
+  }
+  const mimeType = img.mimeType || 'image/png';
+  return {
+    model: data.model || 'imagen-3.0',
+    buffer: Buffer.from(img.base64, 'base64'),
+    ext: MIME_TO_EXT[mimeType] || 'png',
+  };
+}
+
+function saveCoverBuffer(slug, buffer, ext) {
+  const outDir = path.join(PUBLIC_NOTES_DIR, slug);
+  fs.mkdirSync(outDir, { recursive: true });
+  for (const oldFile of fs.readdirSync(outDir)) {
+    if (oldFile.startsWith('cover.')) {
+      fs.unlinkSync(path.join(outDir, oldFile));
+    }
+  }
+  const filename = `cover.${ext}`;
+  fs.writeFileSync(path.join(outDir, filename), buffer);
+  return `/notes/${slug}/${filename}`;
+}
+
 /**
- * Generate a 16:9 cover image for a note slug using Gemini image generation.
- * Never throws; returns `/notes/<slug>/cover.<ext>` on success or `''` on fallback.
+ * Generate a 16:9 cover image for a note slug using Vertex Gateway (Imagen)
+ * first, then direct Gemini image models, falling back to '' cleanly.
  */
 export async function generateCoverWithGemini({ slug, visualPrompt = '', title = '' }) {
   loadLocalEnv(ROOT);
+  const prompt = buildArtPrompt(visualPrompt, title);
+
+  const gatewayUrl = (process.env.VERTEX_GATEWAY_URL || '').trim();
+  const gatewayApiKey = (process.env.VERTEX_GATEWAY_API_KEY || '').trim();
+  if (gatewayUrl && gatewayApiKey) {
+    try {
+      const { model, buffer, ext } = await callVertexGatewayImage({
+        gatewayUrl,
+        gatewayApiKey,
+        prompt,
+      });
+      const publicPath = saveCoverBuffer(slug, buffer, ext);
+      console.log(`✓ Generated 16:9 Vertex cover (${model}): ${publicPath} (${Math.round(buffer.length / 1024)} KB)`);
+      return publicPath;
+    } catch (err) {
+      console.warn(`[warn] Vertex Gateway cover failed for ${slug}: ${err.message}`);
+    }
+  }
+
   const apiKey = process.env.GEMINI_IMAGE_API_KEY || process.env.GEMINI_API_KEY;
   if (!apiKey) {
-    console.warn(`[warn] Skipping Gemini cover for ${slug}: missing GEMINI_IMAGE_API_KEY / GEMINI_API_KEY`);
+    console.warn(`[warn] Skipping direct Gemini cover for ${slug}: missing GEMINI_IMAGE_API_KEY / GEMINI_API_KEY`);
     return '';
   }
 
@@ -117,7 +183,6 @@ export async function generateCoverWithGemini({ slug, visualPrompt = '', title =
   ).replace(/\/+$/, '');
   const primaryModel = process.env.GEMINI_IMAGE_MODEL || 'gemini-3.1-flash-image';
   const modelsToTry = Array.from(new Set([primaryModel, 'gemini-2.5-flash-image']));
-  const prompt = buildArtPrompt(visualPrompt, title);
 
   for (const model of modelsToTry) {
     for (const useAspectRatio of [true, false]) {
@@ -129,16 +194,7 @@ export async function generateCoverWithGemini({ slug, visualPrompt = '', title =
           prompt,
           useAspectRatio,
         });
-        const outDir = path.join(PUBLIC_NOTES_DIR, slug);
-        fs.mkdirSync(outDir, { recursive: true });
-        for (const oldFile of fs.readdirSync(outDir)) {
-          if (oldFile.startsWith('cover.')) {
-            fs.unlinkSync(path.join(outDir, oldFile));
-          }
-        }
-        const filename = `cover.${ext}`;
-        fs.writeFileSync(path.join(outDir, filename), buffer);
-        const publicPath = `/notes/${slug}/${filename}`;
+        const publicPath = saveCoverBuffer(slug, buffer, ext);
         console.log(`✓ Generated 16:9 Gemini cover (${model}): ${publicPath} (${Math.round(buffer.length / 1024)} KB)`);
         return publicPath;
       } catch (err) {
@@ -147,7 +203,7 @@ export async function generateCoverWithGemini({ slug, visualPrompt = '', title =
     }
   }
 
-  console.warn(`[warn] All Gemini cover attempts failed for ${slug}; falling back to typographic card.`);
+  console.warn(`[warn] All cover generation attempts failed for ${slug}; falling back to typographic card.`);
   return '';
 }
 
