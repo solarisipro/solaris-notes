@@ -6,7 +6,7 @@ export const SITE = {
   brand: 'Solaris Labs',
   subBrand: 'Notes',
   siteUrl: 'https://notes.solaris-sub.xyz',
-  hubUrl: 'https://hub.solaris-sub.xyz',
+  hubUrl: 'https://www.solaris-sub.xyz',
   email: 'solaris.ipro@gmail.com',
   repo: 'solarisipro/solaris-notes',
   repoUrl: 'https://github.com/solarisipro/solaris-notes',
@@ -78,7 +78,7 @@ export interface ProductCtaInfo {
 export const PRODUCT_CTAS: Record<ProductCtaKey, ProductCtaInfo> = {
   'solaris-hub': {
     name: 'Solaris Labs',
-    href: 'https://hub.solaris-sub.xyz',
+    href: 'https://www.solaris-sub.xyz',
     badge: { zh: '工作室官网', en: 'Studio Hub' },
     desc: {
       zh: '查看 Solaris Labs 旗下的全部独立开发产品、API 与效率工具。',

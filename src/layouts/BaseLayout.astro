@@ -9,10 +9,11 @@ interface Props {
   title: string;
   description: string;
   lang: Lang;
-  canonicalPath?: string;
+  canonicalPath?: string | null;
   ogImage?: string;
   switchLangHref?: string;
   showSearch?: boolean;
+  noindex?: boolean;
 }
 
 const {
@@ -23,9 +24,10 @@ const {
   ogImage,
   switchLangHref = lang === 'en' ? '/' : '/en/',
   showSearch = false,
+  noindex = false,
 } = Astro.props;
 
-const canonicalUrl = new URL(canonicalPath, SITE.siteUrl).toString();
+const canonicalUrl = canonicalPath ? new URL(canonicalPath, SITE.siteUrl).toString() : undefined;
 const ogImageUrl = ogImage ? new URL(ogImage, SITE.siteUrl).toString() : undefined;
 ---
 <!doctype html>
@@ -35,13 +37,14 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.siteUrl).toString() : undefin
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonicalUrl} />
+    {noindex && <meta name="robots" content="noindex, nofollow" />}
+    {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.brand} ${SITE.subBrand} RSS`} href="/rss.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonicalUrl} />
+    {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
     <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />

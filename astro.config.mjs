@@ -4,5 +4,17 @@ import sitemap from '@astrojs/sitemap';
 export default defineConfig({
   site: 'https://notes.solaris-sub.xyz',
   output: 'static',
-  integrations: [sitemap()],
+  integrations: [
+    sitemap({
+      filter: (page) => {
+        const pathname = new URL(page).pathname;
+        return (
+          pathname !== '/me/' &&
+          pathname !== '/en/me/' &&
+          pathname !== '/404/' &&
+          pathname !== '/404.html'
+        );
+      },
+    }),
+  ],
 });
