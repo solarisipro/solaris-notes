@@ -1,20 +1,20 @@
 {
-  "updatedAt": "2026-12-14T22:02:32.758Z",
+  "updatedAt": "2026-12-15T02:02:37.064Z",
   "sourcesCount": 8,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "agent",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1ykvcc8/meet_skydive_use_your_computer_at_the_speed_of/",
-      "publishedAt": "2026-12-14T19:11:40.000Z",
+      "tag": "industry",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yl0nu6/openai_is_actively_sabotaging_ml_code_for_local/",
+      "publishedAt": "2026-12-14T22:55:37.000Z",
       "zh": {
-        "title": "OpenAI发布Skydive计算机控制工具",
-        "summary": "OpenAI推出名为Skydive的新工具，实现极速的计算机自动化操作。"
+        "title": "开发者称OpenAI模型存在本地推理沙袋化现象",
+        "summary": "有推理引擎维护者指出近期新模型在本地运行表现异常，引发开发者对兼容性的担忧。"
       },
       "en": {
-        "title": "OpenAI Launches Skydive for Thought-Speed Computer Use",
-        "summary": "OpenAI introduces Skydive, a new tool enabling next-level computer use and automation."
+        "title": "Developer Reports Intentional Sandbagging in Local ML Code Inference",
+        "summary": "An inference engine maintainer claims recent OpenAI models exhibit severe sandbagging during local use."
       }
     },
     {
@@ -24,12 +24,12 @@
       "url": "https://github.com/philschmidd/veyra-wallet",
       "publishedAt": "2026-12-14T12:56:57Z",
       "zh": {
-        "title": "Veyra：支持抗量子密码的加密钱包原型",
-        "summary": "开源TypeScript钱包原型Veyra集成ML-DSA-65抗量子签名与AES-256加密。"
+        "title": "Veyra：支持后量子密码学的加密钱包原型",
+        "summary": "该TypeScript开源项目集成ML-DSA-65签名与AES-256加密，探索抗量子安全架构。"
       },
       "en": {
-        "title": "Veyra: Post-Quantum Crypto Wallet Prototype",
-        "summary": "An open-source TypeScript cryptocurrency wallet featuring post-quantum ML-DSA-65 signatures."
+        "title": "Veyra: A Crypto Wallet Prototype Featuring Post-Quantum ML-DSA-65",
+        "summary": "A privacy-focused TypeScript crypto wallet featuring post-quantum ML-DSA-65 signatures and AES-256."
       }
     },
     {
@@ -39,12 +39,12 @@
       "url": "https://t.me/huggingface_news/336",
       "publishedAt": "2026-12-14T17:15:12.000Z",
       "zh": {
-        "title": "Basil-1B：开源扩散大语言模型发布",
-        "summary": "Basil-1B是一款从头训练的10亿参数扩散语言模型，无自回归延迟且擅长推理。"
+        "title": "Basil-1B：瑞士巴塞尔从头训练的扩散语言模型",
+        "summary": "这是一个1B参数的扩散大模型，旨在实现零自回归延迟的高效数学与代码推理。"
       },
       "en": {
-        "title": "Basil-1B: Diffusion LLM Trained from Scratch",
-        "summary": "A 1B-parameter diffusion language model offering fast reasoning without autoregressive latency."
+        "title": "Basil-1B: A Diffusion Language Model Trained from Scratch in Basel",
+        "summary": "A 1B-parameter diffusion LLM trained from scratch in Basel for fast reasoning without autoregressive latency."
       }
     },
     {
@@ -54,12 +54,27 @@
       "url": "https://news.ycombinator.com/item?id=50895017",
       "publishedAt": "2026-12-14T19:02:44Z",
       "zh": {
-        "title": "Skydive：探索新型计算机交互体验",
-        "summary": "社区热议Skydive带来的全新计算机操作与控制方式。"
+        "title": "Skydive桌面端工具亮相",
+        "summary": "新曝光的Skydive工具带来了基于语音和文本的极速电脑操作新体验。"
       },
       "en": {
-        "title": "Exploring Skydive for Next-Gen Computer Interaction",
-        "summary": "Community discussion highlights Skydive and its new approach to human-computer interaction."
+        "title": "Skydive Tool Debuts for Desktop Environments",
+        "summary": "Skydive launches as a new tool enabling fast computer interactions via voice and text commands."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/14/refactoring-tables/",
+      "publishedAt": "2026-12-14T23:52:55.000Z",
+      "zh": {
+        "title": "Datasette新增列提取表格重构功能",
+        "summary": "Datasette Advent展示了全新开发的列提取UI，方便开发者快速重构数据库表。"
+      },
+      "en": {
+        "title": "Refactoring Tables in Datasette with 'Extract Columns'",
+        "summary": "Datasette previews a new unreleased UI feature allowing developers to easily extract columns and refactor tables."
       }
     },
     {
@@ -69,12 +84,12 @@
       "url": "https://huggingface.co/blog/ibm-research/programmatic-inference",
       "publishedAt": "2026-12-14T21:49:44.000Z",
       "zh": {
-        "title": "程序化推理：将请求编译为自验证程序",
-        "summary": "研究探讨如何通过编译请求生成自验证程序以优化模型推理。"
+        "title": "程序化推理：将请求编译为自我验证程序",
+        "summary": "研究探讨了通过将大模型推理请求编译为可执行的自我验证程序来提升准确率的方法。"
       },
       "en": {
         "title": "Programmatic Inference: Compiling Requests into Self-Verifying Programs",
-        "summary": "Research on compiling user requests into self-verifying programs for programmatic inference."
+        "summary": "Research explores compiling inference requests into executable programs that can verify their own outputs."
       }
     },
     {
@@ -84,12 +99,12 @@
       "url": "https://openai.com/index/norad-tracks-santa-2026",
       "publishedAt": "2026-12-14T20:00:00.000Z",
       "zh": {
-        "title": "OpenAI与北美防空司令部合作推出圣诞老人追踪活动",
-        "summary": "OpenAI参与今年NORAD圣诞老人追踪项目的节日工坊互动体验。"
+        "title": "OpenAI与NORAD合作推出节日主题活动",
+        "summary": "双方联合在Holiday Workshop中推出多项互动节日AI体验活动。"
       },
       "en": {
-        "title": "OpenAI and NORAD Partner for Holiday Activities",
-        "summary": "OpenAI collaborates with NORAD on interactive holiday workshop activities and toy design."
+        "title": "OpenAI and NORAD Bring Holiday Activities to Holiday Workshop",
+        "summary": "OpenAI and NORAD partner to launch interactive holiday-themed AI activities and toy design workshops."
       }
     },
     {
@@ -99,57 +114,42 @@
       "url": "https://dn42.burble.com/additional/horb/",
       "publishedAt": "2026-12-14T09:48:46.000Z",
       "zh": {
-        "title": "技术讨论：horb of the mivvel",
-        "summary": "Lobste.rs社区关于horb of the mivvel的技术讨论与分享。"
+        "title": "Lobste.rs社区讨论：horb of the mivvel",
+        "summary": "开发者社区近期围绕特定技术话题展开了活跃的技术讨论与交流。"
       },
       "en": {
-        "title": "Lobste.rs Discussion on Horb of the Mivvel",
-        "summary": "Community members discuss horb of the mivvel in a recent technical thread."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9z",
-      "source": "SimonW",
-      "tag": "tool",
-      "url": "https://simonwillison.net/2026/Dec/13/shot-scraper-video/",
-      "publishedAt": "2026-12-13T23:45:15.000Z",
-      "zh": {
-        "title": "shot-scraper新增视频录制功能协助AI代理",
-        "summary": "Simon Willison为shot-scraper命令行工具添加视频录制命令，帮助AI代理展示工作过程。"
-      },
-      "en": {
-        "title": "shot-scraper Video Command Helps Agents Record Work",
-        "summary": "Simon Willison adds video recording to shot-scraper to help AI agents document their actions."
+        "title": "Lobste.rs Discussion: Horb of the Mivvel",
+        "summary": "A technical discussion thread trending on Lobste.rs focusing on community-shared topics."
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "agent",
-      "url": "https://www.reddit.com/r/OpenAI/comments/1ykv9x8/openai_just_created_magic_they_call_it_skydive/",
-      "publishedAt": "2026-12-14T19:08:59.000Z",
+      "tag": "tool",
+      "url": "https://www.reddit.com/r/OpenAI/comments/1ykxh1q/meet_skydive_in_the_chatgpt_desktop_app/",
+      "publishedAt": "2026-12-14T20:36:29.000Z",
       "zh": {
-        "title": "社区热议OpenAI全新计算机控制工具Skydive",
-        "summary": "Reddit社区讨论OpenAI推出的Skydive计算机自动化代理能力。"
+        "title": "ChatGPT桌面端正式接入Skydive功能",
+        "summary": "用户可通过语音或文本指令直接驱动ChatGPT桌面端以闪电般速度操作电脑。"
       },
       "en": {
-        "title": "Community Buzz Around OpenAI's Skydive Tool",
-        "summary": "Reddit users discuss the impressive computer use capabilities of OpenAI's new Skydive tool."
+        "title": "Meet Skydive in the ChatGPT Desktop App",
+        "summary": "ChatGPT desktop app integrates Skydive, allowing users to control their computers instantly via voice or text."
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "agent",
-      "url": "https://github.com/cayden970207/nb3-pixel-character-craft",
-      "publishedAt": "2026-12-13T03:00:55Z",
+      "tag": "oss",
+      "url": "https://github.com/soflomart/proof-of-humanity",
+      "publishedAt": "2026-12-14T17:40:54Z",
       "zh": {
-        "title": "nb3-pixel-character-craft：像素游戏角色生成代理技能",
-        "summary": "开源Nano Banana 3代理技能提供像素级2D游戏角色精灵图与CC0动画模板。"
+        "title": "Proof of Humanity：构建人类专属的网络层",
+        "summary": "该开源TypeScript项目提供身份证明、内容处理证明及防AI爬虫智能体护盾。"
       },
       "en": {
-        "title": "nb3-pixel-character-craft: Pixel Character Agent Skill",
-        "summary": "An open-source Nano Banana 3 agent skill for generating 2D game character sprites and mannequins."
+        "title": "Proof-of-Humanity: The Human-Only Layer of the Internet",
+        "summary": "An open-source TypeScript project offering proof of personhood and AI crawler shields for the human web."
       }
     }
   ]

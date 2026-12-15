@@ -57,7 +57,8 @@
     "https://news.ycombinator.com/item?id=50880229",
     "https://news.ycombinator.com/item?id=50889013",
     "https://news.ycombinator.com/item?id=50888574",
-    "https://news.ycombinator.com/item?id=50895017"
+    "https://news.ycombinator.com/item?id=50895017",
+    "https://news.ycombinator.com/item?id=50890747"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -117,6 +118,7 @@
     "gravity-linux-m4-macs-vulkan",
     "deepseek-v4-1-flash-api-breakdown",
     "github-sponsors-withholding-funds",
-    "openai-skydive-release-breakdown"
+    "openai-skydive-release-breakdown",
+    "how-to-deal-with-ai-anxiety"
   ]
 }
