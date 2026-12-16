@@ -62,8 +62,8 @@ jobs:
           INPUT_NOTE: ${{ inputs.note }}
           INPUT_COUNT: ${{ inputs.count }}
         run: |
-          if [ -z "$GEMINI_API_KEY" ]; then
-            echo "GEMINI_API_KEY secret is not configured; skipping automated digest."
+          if [ -z "$GEMINI_API_KEY" ] && [ -z "$VERTEX_GATEWAY_API_KEY" ]; then
+            echo "Neither VERTEX_GATEWAY_API_KEY nor GEMINI_API_KEY is configured; skipping automated digest."
             exit 0
           fi
           if [ -n "$INPUT_URL" ]; then

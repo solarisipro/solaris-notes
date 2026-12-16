@@ -29,6 +29,42 @@ const HISTORY_PATH = path.join(ROOT, 'scripts', 'digest-history.json');
 
 const DEFAULT_SOURCES = ['search', 'reddit', 'rss', 'github', 'hn'];
 
+function sleepMs(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function isRetryableStatus(status) {
+  return status === 429 || status >= 500;
+}
+
+function stripJsonCodeFence(text) {
+  const raw = String(text || '').trim();
+  const match = raw.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  const candidate = match ? match[1].trim() : raw;
+  const firstBrace = candidate.indexOf('{');
+  const lastBrace = candidate.lastIndexOf('}');
+  if (firstBrace >= 0 && lastBrace > firstBrace) {
+    return candidate.slice(firstBrace, lastBrace + 1);
+  }
+  return candidate;
+}
+
+function writeStepSummary(rows) {
+  const summaryPath = process.env.GITHUB_STEP_SUMMARY;
+  if (!summaryPath || !Array.isArray(rows) || rows.length === 0) return;
+  const lines = [
+    '## Solaris Notes Digest Summary',
+    '',
+    ...rows.map((r) => `- ${r}`),
+    '',
+  ];
+  try {
+    fs.appendFileSync(summaryPath, lines.join('\n'), 'utf8');
+  } catch (err) {
+    console.warn(`[warn] Failed to write GITHUB_STEP_SUMMARY: ${err.message}`);
+  }
+}
+
 function parseArgs(argv) {
   const opts = {
     dryRun: false,
@@ -181,14 +217,140 @@ const GEMINI_SCHEMA = {
   },
 };
 
-async function synthesizeWithGemini(item) {
-  const apiKey = process.env.GEMINI_API_KEY;
+async function callVertexGatewaySynthesis(prompt) {
+  const gatewayUrl = (process.env.VERTEX_GATEWAY_URL || '').trim();
+  const gatewayApiKey = (process.env.VERTEX_GATEWAY_API_KEY || '').trim();
+  if (!gatewayUrl || !gatewayApiKey) {
+    throw new Error('VERTEX_GATEWAY_URL or VERTEX_GATEWAY_API_KEY is not configured');
+  }
+
+  const base = gatewayUrl.replace(/\/+$/, '').replace(/\/v1$/i, '');
+  const model = process.env.VERTEX_CHAT_MODEL || 'gemini-3.8-flash';
+  const endpoint = `${base}/v1/chat/completions`;
+
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${gatewayApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model,
+          temperature: 0.35,
+          max_tokens: 8192,
+          response_format: { type: 'json_object' },
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are the chief editor of Solaris Notes. Return ONLY one valid raw JSON object matching the requested schema, with no markdown prose outside JSON.',
+            },
+            { role: 'user', content: prompt },
+          ],
+        }),
+        signal: AbortSignal.timeout(90000),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        const err = new Error(`Vertex Gateway HTTP ${res.status}: ${errText.slice(0, 300)}`);
+        if (attempt < 2 && isRetryableStatus(res.status)) {
+          console.warn(`[warn] ${err.message}; retrying in 2s...`);
+          await sleepMs(2000);
+          lastErr = err;
+          continue;
+        }
+        throw err;
+      }
+
+      const data = await res.json();
+      const rawContent = data?.choices?.[0]?.message?.content;
+      if (!rawContent) {
+        throw new Error('Vertex Gateway returned empty message content');
+      }
+      return JSON.parse(stripJsonCodeFence(rawContent));
+    } catch (err) {
+      lastErr = err;
+      const retryableNetwork = /timeout|abort|fetch failed|ECONN|ETIMEDOUT/i.test(err?.message || '');
+      if (attempt < 2 && retryableNetwork) {
+        console.warn(`[warn] Vertex Gateway transient error (${err.message}); retrying in 2s...`);
+        await sleepMs(2000);
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr || new Error('Vertex Gateway synthesis failed');
+}
+
+async function callAiStudioSynthesis(prompt) {
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (!apiKey) {
+    throw new Error('GEMINI_API_KEY is not configured');
+  }
   const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash';
   const baseUrl = (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com').replace(
     /\/+$/,
     '',
   );
+  const endpoint = `${baseUrl}/v1beta/models/${model}:generateContent`;
 
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-goog-api-key': apiKey,
+        },
+        body: JSON.stringify({
+          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.35,
+            responseMimeType: 'application/json',
+            responseSchema: GEMINI_SCHEMA,
+          },
+        }),
+        signal: AbortSignal.timeout(60000),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        const err = new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 300)}`);
+        if (attempt < 2 && isRetryableStatus(res.status)) {
+          console.warn(`[warn] ${err.message}; retrying in 2s...`);
+          await sleepMs(2000);
+          lastErr = err;
+          continue;
+        }
+        throw err;
+      }
+
+      const data = await res.json();
+      const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!rawText) {
+        throw new Error('Gemini returned empty response text');
+      }
+      return JSON.parse(stripJsonCodeFence(rawText));
+    } catch (err) {
+      lastErr = err;
+      const retryableNetwork = /timeout|abort|fetch failed|ECONN|ETIMEDOUT/i.test(err?.message || '');
+      if (attempt < 2 && retryableNetwork) {
+        console.warn(`[warn] AI Studio transient error (${err.message}); retrying in 2s...`);
+        await sleepMs(2000);
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr || new Error('AI Studio synthesis failed');
+}
+
+async function synthesizeWithGemini(item) {
   const prompt = [
     'You are the chief editor of Solaris Notes (notes.solaris-sub.xyz), a high-signal site dedicated to FREE AI tiers, API quotas, student/education perks, always-free cloud infrastructure, and practical open-source cost-saving alternatives.',
     '',
@@ -225,6 +387,9 @@ async function synthesizeWithGemini(item) {
     '    3. 评论区实测与避坑清单 / Community Verification & Pitfalls (summarize real user feedback/caveats from comments, auto-renewal warnings, rate limits, regional restrictions, and strict compliance — never advise piracy/cracks/fake IDs).',
     '- NEVER mention vendorakit, 云创, ICP, or yunti.',
     '',
+    'OUTPUT JSON SCHEMA (return ONLY a single valid JSON object with these exact keys):',
+    '{"worthPublishing":boolean,"relevanceScore":integer,"feasibilityVerdict":"verified_working|conditional|expired_or_broken|unverified","commentCheckSummary":string,"rejectReason":string,"slug":string,"category":"free-ai|student-perks|free-cloud|oss-deals","dealStatus":"evergreen|limited|alert","cardRequired":"no|yes|student","deadline":string,"productCta":"solaris-hub|cultucore|redditlead|mv3-kit","coverVisualPrompt":string,"zh":{"title":string,"summary":string,"benefitHighlight":string,"tags":[string],"takeaways":[string],"markdown":string},"en":{"title":string,"summary":string,"benefitHighlight":string,"tags":[string],"takeaways":[string],"markdown":string}}',
+    '',
     'SOURCE DATA:',
     `Source: ${item.sourceLabelEn} (${item.sourceUrl})`,
     `Title: ${item.title}`,
@@ -236,35 +401,33 @@ async function synthesizeWithGemini(item) {
     .filter(Boolean)
     .join('\n');
 
-  const endpoint = `${baseUrl}/v1beta/models/${model}:generateContent`;
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
-    },
-    body: JSON.stringify({
-      contents: [{ role: 'user', parts: [{ text: prompt }] }],
-      generationConfig: {
-        temperature: 0.35,
-        responseMimeType: 'application/json',
-        responseSchema: GEMINI_SCHEMA,
-      },
-    }),
-    signal: AbortSignal.timeout(45000),
-  });
+  const hasVertex = Boolean((process.env.VERTEX_GATEWAY_URL || '').trim() && (process.env.VERTEX_GATEWAY_API_KEY || '').trim());
+  const hasAiStudio = Boolean((process.env.GEMINI_API_KEY || '').trim());
 
-  if (!res.ok) {
-    const errText = await res.text();
-    throw new Error(`Gemini API HTTP ${res.status}: ${errText.slice(0, 300)}`);
+  let parsed = null;
+  let primaryErr = null;
+
+  if (hasVertex) {
+    try {
+      parsed = await callVertexGatewaySynthesis(prompt);
+    } catch (err) {
+      primaryErr = err;
+      console.warn(`[warn] Vertex Gateway synthesis failed, trying fallback if configured: ${err.message}`);
+    }
   }
 
-  const data = await res.json();
-  const rawText = data?.candidates?.[0]?.content?.parts?.[0]?.text;
-  if (!rawText) {
-    throw new Error('Gemini returned empty response text');
+  if (!parsed && hasAiStudio) {
+    parsed = await callAiStudioSynthesis(prompt);
   }
-  return JSON.parse(rawText);
+
+  if (!parsed) {
+    throw primaryErr || new Error('No AI synthesis backend available');
+  }
+
+  if (typeof parsed.worthPublishing !== 'boolean') {
+    parsed.worthPublishing = Boolean(parsed.worthPublishing);
+  }
+  return parsed;
 }
 
 function sanitizeSlug(rawSlug, usedSlugs) {
@@ -360,13 +523,25 @@ async function main() {
   const dedup = loadDedupState();
 
   let picked = [];
+  const summaryRows = [];
   if (opts.url) {
-    const candidate = await fetchSingleUrlCandidate(opts.url, opts.note);
-    if (!opts.force && dedup.urls.has(candidate.sourceUrl)) {
-      console.log(`URL already processed (pass --force to regenerate): ${candidate.sourceUrl}`);
-      return;
+    try {
+      const candidate = await fetchSingleUrlCandidate(opts.url, opts.note);
+      if (!opts.force && dedup.urls.has(candidate.sourceUrl)) {
+        const msg = `URL already processed (pass --force to regenerate): ${candidate.sourceUrl}`;
+        console.log(msg);
+        summaryRows.push(`ℹ️ Skipped (already published): \`${candidate.sourceUrl}\``);
+        writeStepSummary(summaryRows);
+        return;
+      }
+      picked = [candidate];
+    } catch (err) {
+      const errMsg = `Failed to fetch URL ${opts.url}: ${err.message}`;
+      console.error(`✗ ${errMsg}`);
+      summaryRows.push(`❌ **Error**: ${errMsg}`);
+      writeStepSummary(summaryRows);
+      process.exit(1);
     }
-    picked = [candidate];
   } else {
     const tasks = [];
     if (opts.sources.includes('search')) tasks.push(fetchVertexSearchDeals(dedup.urls, { langs: ['zh', 'en'] }));
@@ -382,6 +557,8 @@ async function main() {
 
   if (picked.length === 0) {
     console.log('No new deal or free-tier candidates found after filtering.');
+    summaryRows.push('ℹ️ No new deal or free-tier candidates found after filtering.');
+    writeStepSummary(summaryRows);
     return;
   }
 
@@ -393,17 +570,20 @@ async function main() {
   });
 
   if (opts.dryRun) {
-    console.log('\nDry-run complete. Re-run without --dry-run (with GEMINI_API_KEY) to synthesize and publish.');
+    console.log('\nDry-run complete. Re-run without --dry-run (with Vertex Gateway or GEMINI_API_KEY) to synthesize and publish.');
     return;
   }
 
-  if (!process.env.GEMINI_API_KEY) {
-    console.error('Missing GEMINI_API_KEY. Set it in .env.local or environment variables.');
+  const hasVertex = Boolean((process.env.VERTEX_GATEWAY_URL || '').trim() && (process.env.VERTEX_GATEWAY_API_KEY || '').trim());
+  const hasAiStudio = Boolean((process.env.GEMINI_API_KEY || '').trim());
+  if (!hasVertex && !hasAiStudio) {
+    console.error('Missing Vertex Gateway credentials and GEMINI_API_KEY.');
     process.exit(1);
   }
 
   const today = formatShanghaiDate();
   let historyUpdated = false;
+  let hadManualError = false;
 
   for (const item of picked) {
     console.log(`\nEvaluating & synthesizing: ${item.title}`);
@@ -417,8 +597,12 @@ async function main() {
           !result.worthPublishing ||
           Number(result.relevanceScore || 0) < 7)
       ) {
+        const reason = result.rejectReason || result.commentCheckSummary || 'low feasibility or relevance';
         console.log(
-          `↷ Rejected by gate (worth=${result.worthPublishing}, score=${result.relevanceScore}, feasibility=${result.feasibilityVerdict}): ${result.rejectReason || result.commentCheckSummary || 'low feasibility or relevance'}`,
+          `↷ Rejected by gate (worth=${result.worthPublishing}, score=${result.relevanceScore}, feasibility=${result.feasibilityVerdict}): ${reason}`,
+        );
+        summaryRows.push(
+          `↷ **Rejected by gate** (${result.feasibilityVerdict}, score=${result.relevanceScore}): ${item.title} — ${reason}`,
         );
         if (!dedup.history.processedUrls.includes(item.sourceUrl)) {
           dedup.history.processedUrls.push(item.sourceUrl);
@@ -488,13 +672,22 @@ async function main() {
       }
       historyUpdated = true;
       console.log(`✓ Wrote src/content/notes/${slug}/{zh,en}.md (score=${result.relevanceScore})`);
+      summaryRows.push(
+        `✅ **Published** [${result.zh?.title || slug}](https://notes.solaris-sub.xyz/notes/zh/${slug}/) (score=${result.relevanceScore}, feasibility=${result.feasibilityVerdict})`,
+      );
     } catch (err) {
       console.error(`✗ Skipped "${item.title}": ${err.message}`);
+      summaryRows.push(`❌ **Error** on \`${item.sourceUrl}\`: ${err.message}`);
+      if (opts.url) hadManualError = true;
     }
   }
 
   if (historyUpdated) {
     fs.writeFileSync(HISTORY_PATH, `${JSON.stringify(dedup.history, null, 2)}\n`, 'utf8');
+  }
+  writeStepSummary(summaryRows);
+  if (hadManualError) {
+    process.exit(1);
   }
 }
 
