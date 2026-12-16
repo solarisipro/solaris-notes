@@ -61,7 +61,8 @@
     "https://news.ycombinator.com/item?id=50890747",
     "https://news.ycombinator.com/item?id=50889233",
     "https://news.ycombinator.com/item?id=50893169",
-    "https://www.v2ex.com/t/1253018"
+    "https://www.v2ex.com/t/1253018",
+    "https://help.openai.com/en/articles/9801826-claim-api-credits-included-with-your-chatgpt-plan"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -125,6 +126,7 @@
     "how-to-deal-with-ai-anxiety",
     "hashicorp-outage-postmortem",
     "gemini-agent-hn-analysis",
-    "google-gemini-student-sheerid-free-year"
+    "google-gemini-student-sheerid-free-year",
+    "openai-chatgpt-pro-api-credits"
   ]
 }

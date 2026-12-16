@@ -1,155 +1,155 @@
 {
-  "updatedAt": "2026-12-15T12:02:53.835Z",
-  "sourcesCount": 8,
+  "updatedAt": "2026-12-16T02:02:23.723Z",
+  "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
       "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yl7m4d/uncensored_deepseek_v41_flash_1214_on_12gb_vram/",
-      "publishedAt": "2026-12-15T04:35:32.000Z",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ylrgrq/are_chinese_citizens_free_to_use_open_source_ai/",
+      "publishedAt": "2026-12-15T21:10:58.000Z",
       "zh": {
-        "title": "开发者推出无审查 DeepSeek V4.1 Flash 量化版",
-        "summary": "结合 SSD 卸载可在 12GB 显存设备上运行，拒绝率降至 0% 并保持约 90% 原始质量。"
+        "title": "Are Chinese Citizens Free to Use Open Source AI Models Locally?",
+        "summary": "Guys and gals, I'm curious about something. Most of us in this commun…"
       },
       "en": {
-        "title": "Uncensored DeepSeek V4.1 Flash Quants Run on 12GB VRAM",
-        "summary": "New quants enable running DeepSeek V4.1 Flash on 12GB VRAM via SSD offloading with zero refusal rate."
+        "title": "Are Chinese Citizens Free to Use Open Source AI Models Locally?",
+        "summary": "Guys and gals, I'm curious about something. Most of us in this community use, or have used, Chinese AI models, and…"
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "agent",
+      "tag": "oss",
       "url": "https://github.com/walidboulanouar/freefall",
       "publishedAt": "2026-12-15T00:03:35Z",
       "zh": {
-        "title": "开源 macOS 语音与屏幕 Agent 项目 Freefall 登场",
-        "summary": "作为 OpenAI Skydive 的开源替代品，Freefall 允许用户通过语音及屏幕交互操控任意模型。"
+        "title": "walidboulanouar/freefall — The #1 open-source alternative to Op…",
+        "summary": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Vo…"
       },
       "en": {
-        "title": "Open-Source Freefall Brings Voice and Screen Agent to macOS",
-        "summary": "Freefall offers an open-source alternative to OpenAI Skydive for controlling macOS via voice and screen."
+        "title": "walidboulanouar/freefall — The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. V…",
+        "summary": "The #1 open-source alternative to OpenAI Skydive. Talk, it clicks. Voice + screen agent for macOS that works with …"
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "oss",
-      "url": "https://t.me/githubtrending/16105",
-      "publishedAt": "2026-12-15T12:00:04.000Z",
+      "tag": "industry",
+      "url": "https://t.me/ai_machinelearning_big_data/11582",
+      "publishedAt": "2026-12-15T16:32:23.000Z",
       "zh": {
-        "title": "社区维护项目 EhTagTranslation 整理中文标签数据库",
-        "summary": "该开源项目汇集社区力量，为作者、角色和地点等各类标签提供多语种及中文翻译数据库。"
+        "title": "🚨 В Anthropic уже работает 43 000 ИИ-агентов одновременно. Это…",
+        "summary": "🚨 В Anthropic уже работает 43 000 ИИ-агентов одновременно. Это в 8 р…"
       },
       "en": {
-        "title": "EhTagTranslation Provides Community-Driven Chinese Tag Database",
-        "summary": "EhTagTranslation offers a community-edited database providing Chinese translations for metadata tags."
+        "title": "🚨 В Anthropic уже работает 43 000 ИИ-агентов одновременно. Это в 8 раз больше, чем сотруднико…",
+        "summary": "🚨 В Anthropic уже работает 43 000 ИИ-агентов одновременно. Это в 8 раз больше, чем сотрудников компании. Anthropi…"
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "tool",
-      "url": "https://news.ycombinator.com/item?id=50899093",
-      "publishedAt": "2026-12-15T00:05:28Z",
+      "tag": "agent",
+      "url": "https://news.ycombinator.com/item?id=50906936",
+      "publishedAt": "2026-12-15T16:30:49Z",
       "zh": {
-        "title": "学界对 Alpöge–Anonymous–Claude 的 Lean 形式化证明完成验证",
-        "summary": "研究人员验证了由 Claude 参与协助完成的 Alpöge–Anonymous Lean 格式数学证明。"
+        "title": "ChatGPT: Chat, Work and Codex now share usage limits",
+        "summary": "ChatGPT: Chat, Work and Codex now share usage limits"
       },
       "en": {
-        "title": "Verification Completed for Alpöge-Anonymous-Claude Lean Proofs",
-        "summary": "Researchers have formally verified the mathematical proofs generated in Lean with assistance from Claude."
+        "title": "ChatGPT: Chat, Work and Codex now share usage limits",
+        "summary": "ChatGPT: Chat, Work and Codex now share usage limits"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "tool",
-      "url": "https://simonwillison.net/2026/Dec/14/refactoring-tables/",
-      "publishedAt": "2026-12-14T23:52:55.000Z",
+      "tag": "agent",
+      "url": "https://simonwillison.net/2026/Dec/15/fly-sprites-datasette-agent/",
+      "publishedAt": "2026-12-15T23:54:07.000Z",
       "zh": {
-        "title": "Datasette 新增提取列功能简化数据表重构",
-        "summary": "Datasette 推出新界面功能，允许开发者直接提取列并快速重构 SQLite 数据库表。"
+        "title": "Using Fly Sprites as a sandboxed code execution environment for…",
+        "summary": "Using Fly Sprites as a sandboxed code execution environment for Datas…"
       },
       "en": {
-        "title": "Datasette Introduces Extract Columns Feature for Table Refactoring",
-        "summary": "Datasette landed a new UI feature allowing developers to refactor SQLite database tables by extracting columns."
+        "title": "Using Fly Sprites as a sandboxed code execution environment for Datasette Agent (Advent Day 15)",
+        "summary": "Using Fly Sprites as a sandboxed code execution environment for Datasette Agent (Advent Day 15) Fly.io released Sp…"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9o",
       "source": "HuggingFace",
-      "tag": "model",
-      "url": "https://huggingface.co/blog/ibm-research/programmatic-inference",
-      "publishedAt": "2026-12-14T21:49:44.000Z",
+      "tag": "oss",
+      "url": "https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model",
+      "publishedAt": "2026-12-15T18:00:53.000Z",
       "zh": {
-        "title": "Hugging Face 提出编程化推理：将请求编译为自验证程序",
-        "summary": "该研究通过将 LLM 请求编译为能够自验证的代码程序，提高复杂任务推理的准确度与可靠性。"
+        "title": "NVIDIA Kumo-Labs Tabular Language Prediction Model Brings Tabul…",
+        "summary": "NVIDIA Kumo-Labs Tabular Language Prediction Model Brings Tabular In-…"
       },
       "en": {
-        "title": "Programmatic Inference Compiles LLM Requests into Self-Verifying Code",
-        "summary": "New approach compiles user requests into self-verifying code programs to ensure reliable AI inference outputs."
+        "title": "NVIDIA Kumo-Labs Tabular Language Prediction Model Brings Tabular In-Context Learning to LLMs",
+        "summary": "NVIDIA Kumo-Labs Tabular Language Prediction Model Brings Tabular In-Context Learning to LLMs"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9v",
       "source": "OpenAI",
-      "tag": "industry",
-      "url": "https://openai.com/index/norad-tracks-santa-2026",
-      "publishedAt": "2026-12-14T20:00:00.000Z",
+      "tag": "model",
+      "url": "https://openai.com/index/the-judgement-bubble",
+      "publishedAt": "2026-12-15T18:00:00.000Z",
       "zh": {
-        "title": "OpenAI 联合北美防空司令部推出圣诞追踪互动体验",
-        "summary": "OpenAI 与 NORAD 合作，在节日工坊中推出装扮精灵、设计玩具和重构经典故事等 AI 互动活动。"
+        "title": "The judgement bubble",
+        "summary": "Hemanth Asirvatham and Elliott Mokski explore why the cost of taking …"
       },
       "en": {
-        "title": "OpenAI Partners with NORAD for Interactive Holiday Workshop",
-        "summary": "OpenAI teamed up with NORAD to offer interactive AI holiday activities including elf dress-up and toy design."
+        "title": "The judgement bubble",
+        "summary": "Hemanth Asirvatham and Elliott Mokski explore why the cost of taking advice leaves room for human judgement, even …"
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9i",
+      "source": "Google AI",
+      "tag": "model",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-agent-preview/",
+      "publishedAt": "2026-12-15T18:00:00.000Z",
+      "zh": {
+        "title": "A more helpful creative agent in Google Flow",
+        "summary": "Google Flow agent enters experimental preview for AI Ultra, helping t…"
+      },
+      "en": {
+        "title": "A more helpful creative agent in Google Flow",
+        "summary": "Google Flow agent enters experimental preview for AI Ultra, helping turn briefs into finished multi-shot videos in…"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Cloudflare",
-      "tag": "industry",
+      "tag": "cloud",
       "url": "https://blog.cloudflare.com/terms-and-privacy-policy-update/",
       "publishedAt": "2026-12-14T17:16:25.000Z",
       "zh": {
-        "title": "Cloudflare 更新隐私政策与订阅协议以应对 AI 驱动攻击",
-        "summary": "Cloudflare 调整服务条款与隐私政策，明确将在保障客户隐私的前提下加强实时网络防御。"
+        "title": "Building for the next era: Updates to Cloudflare’s Privacy Poli…",
+        "summary": "AI-driven attacks now move in minutes. We’ve updated our agreements, …"
       },
       "en": {
-        "title": "Cloudflare Updates Privacy Policy to Defend Against AI Threats",
-        "summary": "Cloudflare updated its agreements to enable faster real-time threat defenses while preserving customer privacy."
+        "title": "Building for the next era: Updates to Cloudflare’s Privacy Policy and Subscription Agreements",
+        "summary": "AI-driven attacks now move in minutes. We’ve updated our agreements, including to clarify how we power real-time d…"
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "industry",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yl80od/ddr5_is_more_valuable_than_gold/",
-      "publishedAt": "2026-12-15T04:58:25.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ylr91i/closed_labs_are_getting_desperate_and_it_shows/",
+      "publishedAt": "2026-12-15T21:01:59.000Z",
       "zh": {
-        "title": "TrendForce 数据显示 DDR5 芯片单位重量价格高涨",
-        "summary": "行业报告显示 16Gb DDR5 芯片现货均价达 53.33 美元，高昂的芯片单位重量价值引发讨论。"
+        "title": "Closed Labs Are Getting Desperate, and It Shows!",
+        "summary": "DeepSeek is no longer shown on the Artificial Analysis Progress Index…"
       },
       "en": {
-        "title": "DDR5 DRAM Chip Spot Prices Soar Relative to Physical Weight",
-        "summary": "TrendForce reports 16Gb DDR5 DRAM spot prices reaching $53.33 per chip, drawing attention in memory markets."
-      }
-    },
-    {
-      "id": "github-aHR0cHM6Ly9n",
-      "source": "GitHub",
-      "tag": "agent",
-      "url": "https://github.com/saadkamal/opensky",
-      "publishedAt": "2026-12-14T22:23:08Z",
-      "zh": {
-        "title": "跨平台开源 Agent 项目 Opensky 支持多系统桌面控制",
-        "summary": "Opensky 支持在 macOS、Windows 和 Linux 上通过语音或文本操控桌面，作为 Skydive 替代品。"
-      },
-      "en": {
-        "title": "Opensky Offers Multi-Platform Open-Source Alternative to Skydive",
-        "summary": "Opensky is an open-source agent enabling voice and text desktop control across macOS, Windows, and Linux."
+        "title": "Closed Labs Are Getting Desperate, and It Shows!",
+        "summary": "DeepSeek is no longer shown on the Artificial Analysis Progress Index by default, despite being the top model on O…"
       }
     }
   ]
