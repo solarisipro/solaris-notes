@@ -63,7 +63,8 @@
     "https://news.ycombinator.com/item?id=50893169",
     "https://www.v2ex.com/t/1253018",
     "https://help.openai.com/en/articles/9801826-claim-api-credits-included-with-your-chatgpt-plan",
-    "https://x.com/Wangdaso/status/2132839415323979942"
+    "https://x.com/Wangdaso/status/2132839415323979942",
+    "https://x.com/yangleiocx3/status/2133030680124645490"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -128,6 +129,7 @@
     "hashicorp-outage-postmortem",
     "gemini-agent-hn-analysis",
     "google-gemini-student-sheerid-free-year",
-    "openai-chatgpt-pro-api-credits"
+    "openai-chatgpt-pro-api-credits",
+    "google-gemini-team-trial"
   ]
 }
