@@ -132,17 +132,24 @@ const ui = lang === 'zh'
     </div>
   </section>
 
-  {evergreenNotes.length > 0 && (
-    <section class="feed-section" id="evergreen-section" aria-label={ui.evergreenTitle}>
+  {digestNotes.length > 0 && (
+    <section class="feed-section" id="digest-section" aria-label={ui.digestTitle}>
       <div class="feed-section-head">
         <div>
-          <h2>{ui.evergreenTitle}</h2>
-          <p>{ui.evergreenSub}</p>
+          <h2>{ui.digestTitle}</h2>
+          <p>{ui.digestSub}</p>
         </div>
+        <a class="btn btn-secondary btn-sm" href={archiveHref}>
+          <span>{ui.archiveLink}</span>
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14" />
+            <path d="m12 5 7 7-7 7" />
+          </svg>
+        </a>
       </div>
 
-      <div class="evergreen-grid" id="evergreen-grid">
-        {evergreenNotes.map((item) => (
+      <div class="timeline-cards-grid" id="digest-grid">
+        {digestNotes.map((item) => (
           <NoteCard
             slug={item.slug}
             category={item.entry.data.category}
@@ -167,24 +174,17 @@ const ui = lang === 'zh'
     </section>
   )}
 
-  {digestNotes.length > 0 && (
-    <section class="feed-section" id="digest-section" aria-label={ui.digestTitle}>
+  {evergreenNotes.length > 0 && (
+    <section class="feed-section" id="evergreen-section" aria-label={ui.evergreenTitle}>
       <div class="feed-section-head">
         <div>
-          <h2>{ui.digestTitle}</h2>
-          <p>{ui.digestSub}</p>
+          <h2>{ui.evergreenTitle}</h2>
+          <p>{ui.evergreenSub}</p>
         </div>
-        <a class="btn btn-secondary btn-sm" href={archiveHref}>
-          <span>{ui.archiveLink}</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="m12 5 7 7-7 7" />
-          </svg>
-        </a>
       </div>
 
-      <div class="timeline-cards-grid" id="digest-grid">
-        {digestNotes.map((item) => (
+      <div class="evergreen-grid" id="evergreen-grid">
+        {evergreenNotes.map((item) => (
           <NoteCard
             slug={item.slug}
             category={item.entry.data.category}
