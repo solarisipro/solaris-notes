@@ -1,0 +1,69 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title={`隐私政策 — ${SITE.brand} ${SITE.subBrand}`}
+  description="Solaris Notes 与 Solaris Labs 隐私政策：说明 Google AdSense 第三方 Cookie、Cloudflare D1/Turnstile、Resend 登录验证邮件及用户数据权利。"
+  lang="zh"
+  canonicalPath="/privacy/"
+  switchLangHref="/en/privacy/"
+>
+  <main class="wrap static-shell">
+    <header class="static-hero">
+      <p class="feed-kicker">PRIVACY POLICY · EFFECTIVE 2026-12-17</p>
+      <h1>隐私政策</h1>
+      <p class="static-lead">
+        运营主体：Solaris Labs · 联系邮箱：<a href={`mailto:${SITE.email}`}>{SITE.email}</a> · 生效日期：2026-12-17
+      </p>
+    </header>
+
+    <article class="static-doc prose">
+      <h2>1. 适用范围</h2>
+      <p>
+        本隐私政策适用于 Solaris Notes（<code>solaris-sub.xyz</code>）及 Solaris Labs 工作室维护的相关软件产品与公开技术指南。我们坚持最小化收集原则，仅收集提供登录、收藏、评论及软件交付所必需的信息。
+      </p>
+
+      <h2>2. 我们收集的信息</h2>
+      <ul>
+        <li><strong>可选账号与社区数据</strong>：当你主动选择通过 Google OAuth 或邮箱一次性验证码（OTP）登录本站时，我们会在 <strong>Cloudflare D1</strong> 数据库中保存你的邮箱地址、显示名称、可选头像 URL、文章收藏以及工具自检记录。登录后或以游客昵称发表的评论将公开展示，直至你主动删除或经管理员移除；为防范垃圾评论与接口滥用，评论请求会记录不可逆哈希处理后的 IP 摘要。</li>
+        <li><strong>软件购买数据</strong>：如果你通过我们的收款服务商 Lemon Squeezy 购买 Solaris Labs 旗下产品，订单与税务信息由 Lemon Squeezy 处理；我们仅接收交付许可证与售后支持所需的邮箱与订单号。</li>
+        <li><strong>基础访问与安全日志</strong>：托管与边缘防护基础设施可能记录常规 HTTP 访问日志与限流计数，用于保障服务可用性与防止恶意爬虫。</li>
+        <li><strong>主动提交的反馈</strong>：你通过邮件发送给我们的技术纠错、咨询或支持信息。</li>
+      </ul>
+
+      <h2>3. Google AdSense 与第三方广告 Cookie 披露</h2>
+      <p>
+        本站使用 <strong>Google AdSense</strong> 展示第三方广告以支持内容维护与服务器开销。包括 Google 在内的第三方供应商会使用 Cookie，根据用户之前对本网站或其他网站的访问记录来投放广告。
+      </p>
+      <p>
+        Google 使用广告 Cookie 使其和合作伙伴能够根据你访问本网站和/或互联网上其他网站的情况向你投放个性化广告。你可以随时前往
+        <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google 广告设置（adssettings.google.com）</a>
+        停用个性化广告，或访问
+        <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>
+        管理第三方供应商的个性化广告 Cookie。关于 Google 如何在合作伙伴网站上使用数据，请参阅
+        <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google 合作伙伴网站隐私说明</a>。
+      </p>
+
+      <h2>4. 第三方基础设施与服务商</h2>
+      <ul>
+        <li><strong>Google AdSense</strong>：第三方展示广告与效果衡量（<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google 广告隐私与条款</a>）。</li>
+        <li><strong>Cloudflare（Pages、Workers、D1、Turnstile）</strong>：静态站点托管、无服务器接口、关系型数据库存储与人机验证防护。</li>
+        <li><strong>Resend</strong>：用于发送邮箱一次性登录验证码（OTP）的事务邮件服务。</li>
+        <li><strong>Lemon Squeezy</strong>：Solaris Labs 付费软件产品的全球收款与 Merchant of Record。</li>
+      </ul>
+
+      <h2>5. 数据保留与你的权利</h2>
+      <p>
+        我们不会向第三方出售你的个人数据。你可以随时在登录状态下删除个人收藏、自检记录与评论，或发送邮件至
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        申请查阅、更正或彻底删除你的账号与相关数据（包括 GDPR/CCPA 项下的合理数据权利请求）。
+      </p>
+
+      <h2>6. 政策更新</h2>
+      <p>
+        我们可能会随站点功能演进修订本隐私政策，并在本页顶部更新生效日期。
+      </p>
+    </article>
+  </main>
+</BaseLayout>

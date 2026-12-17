@@ -12,9 +12,13 @@ const copy = SITE.copy[lang];
 const homeHref = lang === 'en' ? '/en/' : '/';
 const directoryHref = lang === 'en' ? '/en/tools/free-ai-directory/' : '/tools/free-ai-directory/';
 const checkerHref = lang === 'en' ? '/en/tools/gemini-student-check/' : '/tools/gemini-student-check/';
+const studioHref = lang === 'en' ? '/en/studio/' : '/studio/';
+const aboutHref = lang === 'en' ? '/en/about/' : '/about/';
 const meHref = lang === 'en' ? '/en/me/' : '/me/';
-const directoryLabel = lang === 'en' ? 'Free Tiers' : '白嫖总榜';
+const directoryLabel = lang === 'en' ? 'Free Tiers' : '资源索引';
 const checkerLabel = lang === 'en' ? 'Checker' : '自检工具';
+const studioLabel = lang === 'en' ? 'Studio' : '工作室';
+const aboutLabel = lang === 'en' ? 'About' : '关于';
 const switchLabel = lang === 'zh' ? 'EN' : '中文';
 const signInLabel = lang === 'zh' ? '登录' : 'Sign in';
 ---
@@ -59,6 +63,12 @@ const signInLabel = lang === 'zh' ? '登录' : 'Sign in';
           <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
         </svg>
         <span>{checkerLabel}</span>
+      </a>
+      <a class="nav-btn hide-mobile" href={studioHref}>
+        <span>{studioLabel}</span>
+      </a>
+      <a class="nav-btn hide-mobile" href={aboutHref}>
+        <span>{aboutLabel}</span>
       </a>
       <a class="nav-btn" href={switchLangHref} title={copy.switchTranslation}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

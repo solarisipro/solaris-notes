@@ -1,0 +1,67 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title={`Privacy Policy — ${SITE.brand} ${SITE.subBrand}`}
+  description="Privacy Policy for Solaris Notes and Solaris Labs: Google AdSense cookies, Cloudflare D1/Turnstile, Resend transactional email, and user data rights."
+  lang="en"
+  canonicalPath="/en/privacy/"
+  switchLangHref="/privacy/"
+>
+  <main class="wrap static-shell">
+    <header class="static-hero">
+      <p class="feed-kicker">PRIVACY POLICY · EFFECTIVE 2026-12-17</p>
+      <h1>Privacy Policy</h1>
+      <p class="static-lead">
+        Operator: Solaris Labs · Contact: <a href={`mailto:${SITE.email}`}>{SITE.email}</a> · Effective: 2026-12-17
+      </p>
+    </header>
+
+    <article class="static-doc prose">
+      <h2>1. Scope</h2>
+      <p>
+        This Privacy Policy explains how Solaris Labs ("we", "us") handles information on Solaris Notes (<code>solaris-sub.xyz</code>) and across our developer software products. We collect only what is genuinely needed to operate optional site features, prevent abuse, and deliver purchased software.
+      </p>
+
+      <h2>2. Information We Collect</h2>
+      <ul>
+        <li><strong>Optional account &amp; community data</strong>: If you choose to sign in via Google OAuth or email one-time code (OTP), we store your email address, display name, optional avatar URL, bookmarked guides, and saved tool records in <strong>Cloudflare D1</strong>. Comments posted by signed-in users or guests (with a chosen nickname and a one-way hashed IP digest for spam and rate-limit protection) remain publicly visible until deleted by you or a moderator.</li>
+        <li><strong>Purchase data</strong>: When you buy a paid Solaris Labs product, checkout and tax handling are processed by Lemon Squeezy (our merchant of record). We receive your email address and order metadata to deliver license keys and customer support.</li>
+        <li><strong>Technical &amp; security logs</strong>: Our hosting and edge network may process standard request logs and rate-limit counters to maintain uptime and block automated abuse.</li>
+        <li><strong>Voluntary correspondence</strong>: Emails or feedback you send directly to our support inbox.</li>
+      </ul>
+
+      <h2>3. Google AdSense &amp; Third-Party Advertising Cookies</h2>
+      <p>
+        We use <strong>Google AdSense</strong> to display third-party advertisements on public content pages. Third-party vendors, including Google, use cookies to serve ads based on a user's prior visits to this website or other websites.
+      </p>
+      <p>
+        Google's use of advertising cookies enables it and its partners to serve ads to you based on your visit to this site and/or other sites on the Internet. You may opt out of personalized advertising by visiting
+        <a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer">Google Ads Settings (adssettings.google.com)</a>, or opt out of third-party vendor cookies at
+        <a href="https://www.aboutads.info/choices/" target="_blank" rel="noopener noreferrer">aboutads.info</a>. To learn more about how Google uses data on partner sites, review
+        <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener noreferrer">Google Partner Sites Policy</a>.
+      </p>
+
+      <h2>4. Third-Party Service Providers</h2>
+      <ul>
+        <li><strong>Google AdSense</strong> — display advertising and ad measurement (<a href="https://policies.google.com/technologies/ads" target="_blank" rel="noopener noreferrer">Google Advertising Privacy &amp; Terms</a>).</li>
+        <li><strong>Cloudflare (Pages, Workers, D1, Turnstile)</strong> — static hosting, serverless APIs, database storage, and bot/spam verification.</li>
+        <li><strong>Resend</strong> — delivery of transactional email one-time verification codes (OTP) when you sign in via email.</li>
+        <li><strong>Lemon Squeezy</strong> — payment processing, invoicing, and merchant of record for paid studio products.</li>
+      </ul>
+
+      <h2>5. Data Retention &amp; Your Rights</h2>
+      <p>
+        We never sell your personal data. You can delete your own bookmarks, tool records, and comments at any time while signed in, or email
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+        to request access to, correction of, or deletion of your personal data (including GDPR and CCPA-style requests).
+      </p>
+
+      <h2>6. Policy Updates</h2>
+      <p>
+        We may update this Privacy Policy as our services evolve. Changes take effect when posted with an updated effective date at the top of this page.
+      </p>
+    </article>
+  </main>
+</BaseLayout>

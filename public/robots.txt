@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /api/
 
-Sitemap: https://notes.solaris-sub.xyz/sitemap-index.xml
+Sitemap: https://solaris-sub.xyz/sitemap-index.xml

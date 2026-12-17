@@ -2,7 +2,7 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 
 export default defineConfig({
-  site: 'https://notes.solaris-sub.xyz',
+  site: 'https://solaris-sub.xyz',
   output: 'static',
   integrations: [
     sitemap({

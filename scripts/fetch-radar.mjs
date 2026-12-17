@@ -105,7 +105,7 @@ async function enrichWithGemini(items) {
     .join('\n');
 
   const prompt = [
-    'You are the live news desk editor for Solaris Notes (notes.solaris-sub.xyz).',
+    'You are the live news desk editor for Solaris Notes (solaris-sub.xyz).',
     'Rewrite each numbered AI/dev item below into crisp bilingual headlines and 1-sentence factual takeaways.',
     '',
     'Rules:',

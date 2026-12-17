@@ -92,8 +92,9 @@ Attached is my official term-dated enrollment/tuition PDF showing my full name, 
 
 ---
 
-## 领完后的 3 项核验标准
+## 领完后的 4 项核验与风控提醒
 
-1. **核对实际到账档位**：打开 `https://one.google.com/settings`，确认当前生效的是 **Google AI Pro** 还是 **Google AI Plus**（部分非美地区活动仅开放 Plus 档位或特定时长，以当地页面为准）。
-2. **确认续费与到期日**：在 Subscriptions 列表记录免费期/优惠期的精确结束日期，避免到期后按原价自动扣费。
-3. **保存 SheerID Verification ID**：把 SheerID 发来的确认邮件标星留存，后续如需次年续验或向 Google 客服申诉会直接用到。
+1. **核对实际到账档位与算力配额**：打开 `https://one.google.com/settings`，确认当前生效的是 **Google AI Pro** 还是 **Google AI Plus**（部分非美地区仅开放 Plus 档位）。社区实测显示，教育优惠版在高峰期的算力调度策略可能与标准全价订阅略有差异，日常开发建议配合 Google AI Studio 免费 API 使用。
+2. **立即关闭自动续费并设日历提醒**：在 Subscriptions 列表记录 12 个月免费期的精确到期日，确认后取消自动续订（取消后通常仍可完整使用至当期结束），避免到期按原价扣费。
+3. **保存 SheerID Verification ID**：把 SheerID 发来的确认邮件标星留存，后续次年续验或联系 Google One 客服申诉会直接用到。
+4. **切勿使用第三方“代认证”服务**：近期 Google 正在对教育优惠账号执行严格的二次复核。任何使用非本人学籍、伪造 PDF 或低价购买代认证的账号，不仅会被清退权益，还可能导致整个 Google 主账号（含 Gmail、云盘与相册）被永久封禁。

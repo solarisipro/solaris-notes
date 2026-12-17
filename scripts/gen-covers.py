@@ -161,7 +161,7 @@ def draw_footer(draw: ImageDraw.ImageDraw, w: int, h: int, m: int) -> None:
     f_foot = load_font(18)
     hairline(draw, m, h - m - 34, w - m)
     draw_tracked(draw, m, h - m - 20, "SOLARIS LABS", f_foot, MUTED, 2)
-    label = "notes.solaris-sub.xyz"
+    label = "solaris-sub.xyz"
     rw = int(draw.textlength(label, font=f_foot))
     draw.text((w - m - rw, h - m - 20), label, font=f_foot, fill=MUTED)
 

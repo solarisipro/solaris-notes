@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title={`Contact & Corrections — ${SITE.brand} ${SITE.subBrand}`}
+  description="Contact Solaris Labs for technical corrections, free-tier directory updates, product support, or privacy requests."
+  lang="en"
+  canonicalPath="/en/contact/"
+  switchLangHref="/contact/"
+>
+  <main class="wrap static-shell">
+    <header class="static-hero">
+      <p class="feed-kicker">CONTACT · SOLARIS LABS</p>
+      <h1>Contact &amp; Corrections</h1>
+      <p class="static-lead">
+        Reach out if you spot an outdated API quota, broken code example, or need support for any Solaris Labs software product.
+      </p>
+    </header>
+
+    <div class="studio-grid">
+      <section class="studio-card">
+        <span class="deal-badge deal-badge--evergreen">Primary Channel</span>
+        <h3>Direct Email</h3>
+        <p>Best for article corrections, product licensing support, privacy/data deletion requests, and editorial inquiries. Typical response time is within 2 business days.</p>
+        <a class="studio-card-link" href={`mailto:${SITE.email}`}>{SITE.email} →</a>
+      </section>
+
+      <section class="studio-card">
+        <span class="deal-badge deal-badge--card-no">Open Repository</span>
+        <h3>GitHub Issues</h3>
+        <p>For reproducible code fixes, free-tier directory updates, or documentation improvements, feel free to open an issue directly on GitHub.</p>
+        <a class="studio-card-link" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">Open GitHub Repo →</a>
+      </section>
+    </div>
+
+    <article class="static-doc prose" style="margin-top: 32px;">
+      <h2>Helpful Details to Include</h2>
+      <ul>
+        <li><strong>Technical corrections</strong>: The page URL, the outdated snippet or limit, and a link to the updated official documentation.</li>
+        <li><strong>Directory updates</strong>: Provider name, updated quota or card requirement, and the official pricing URL.</li>
+        <li><strong>Privacy &amp; data requests</strong>: To export or delete saved bookmarks, tool records, or comments, email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> from your account address with the subject "Data Deletion Request".</li>
+      </ul>
+    </article>
+  </main>
+</BaseLayout>

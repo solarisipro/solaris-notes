@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title={`联系我们与内容纠错 — ${SITE.brand} ${SITE.subBrand}`}
+  description="通过邮箱或 GitHub 联系 Solaris Labs，提交技术纠错、免费资源更新线索、产品支持请求或合规反馈。"
+  lang="zh"
+  canonicalPath="/contact/"
+  switchLangHref="/en/contact/"
+>
+  <main class="wrap static-shell">
+    <header class="static-hero">
+      <p class="feed-kicker">CONTACT · SOLARIS LABS</p>
+      <h1>联系我们与内容纠错</h1>
+      <p class="static-lead">
+        如果你对站内文章有技术补充、发现过期的 API 配额或链接，或者需要 Solaris Labs 旗下产品的技术支持，欢迎通过以下方式联系我们。
+      </p>
+    </header>
+
+    <div class="studio-grid">
+      <section class="studio-card">
+        <span class="deal-badge deal-badge--evergreen">官方邮箱</span>
+        <h3>邮件联系（首选）</h3>
+        <p>适用于内容纠错、产品授权与售后咨询、隐私数据删除请求以及商务合作。工作日通常在 48 小时内回复。</p>
+        <a class="studio-card-link" href={`mailto:${SITE.email}`}>{SITE.email} →</a>
+      </section>
+
+      <section class="studio-card">
+        <span class="deal-badge deal-badge--card-no">开源仓库</span>
+        <h3>GitHub Issue 与 PR</h3>
+        <p>如果你发现文章代码片段报错、目录条目信息更新，或希望补充新的官方免费开发者资源，可直接提交 Issue。</p>
+        <a class="studio-card-link" href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">前往 GitHub 仓库 →</a>
+      </section>
+    </div>
+
+    <article class="static-doc prose" style="margin-top: 32px;">
+      <h2>反馈建议包含哪些信息？</h2>
+      <ul>
+        <li><strong>文章纠错</strong>：附上具体页面链接、报错现象或官方文档最新链接，方便我们快速复现并修订。</li>
+        <li><strong>资源索引更新</strong>：说明平台名称、最新免费配额/门槛变化及官方定价页 URL。</li>
+        <li><strong>账号与隐私请求</strong>：如需删除你在本站保存的收藏、自检记录或评论，请使用注册邮箱发送主题为「Data Deletion Request」的邮件至 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>。</li>
+      </ul>
+    </article>
+  </main>
+</BaseLayout>

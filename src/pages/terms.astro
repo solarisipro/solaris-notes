@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title={`服务条款与免责声明 — ${SITE.brand} ${SITE.subBrand}`}
+  description="Solaris Notes 与 Solaris Labs 服务条款、内容免责声明、社区行为规范与软件授权说明。"
+  lang="zh"
+  canonicalPath="/terms/"
+  switchLangHref="/en/terms/"
+>
+  <main class="wrap static-shell">
+    <header class="static-hero">
+      <p class="feed-kicker">TERMS OF SERVICE · EFFECTIVE 2026-12-17</p>
+      <h1>服务条款与免责声明</h1>
+      <p class="static-lead">
+        运营主体：Solaris Labs · 联系邮箱：<a href={`mailto:${SITE.email}`}>{SITE.email}</a> · 生效日期：2026-12-17
+      </p>
+    </header>
+
+    <article class="static-doc prose">
+      <h2>1. 接受条款</h2>
+      <p>
+        访问 Solaris Notes（<code>solaris-sub.xyz</code>）、使用站内交互工具或购买 Solaris Labs 旗下软件产品，即表示你同意遵守本服务条款。如果你不同意以下内容，请停止使用本站服务。
+      </p>
+
+      <h2>2. 技术内容与免费额度免责声明</h2>
+      <p>
+        本站发布的技术指南、代码示例、成本测算及免费云/AI 资源索引均基于撰写时的官方文档与实测记录整理，仅供学习与工程参考：
+      </p>
+      <ul>
+        <li>各第三方平台（包括但不限于 Google、OpenAI、DeepSeek、Cloudflare、GitHub、Vercel）的定价、免费配额、地区限制与学生优惠条款随时可能调整，一切以各平台官方页面实时说明为准。</li>
+        <li>在生产环境执行本站提供的命令或配置前，请务必在测试环境验证并备份关键数据；对涉及绑定支付方式的试用项目，请自行确认自动续订与费用告警设置。</li>
+        <li>本站与文中提及的第三方厂商不存在隶属或代理关系，不构成任何法律、税务或商业合规意见。</li>
+      </ul>
+
+      <h2>3. 社区评论与合理使用规范</h2>
+      <p>
+        在评论区发表内容或调用站内工具接口时，你同意不得发布违法、侵权、骚扰、垃圾广告或诱导绕过平台风控的内容，不得对站点接口发起恶意抓取或拒绝服务攻击。我们保留删除违规评论及限制异常请求的权利。
+      </p>
+
+      <h2>4. 知识产权与转载说明</h2>
+      <p>
+        本站原创文章、页面设计与自研工具代码归 Solaris Labs 所有。除明确标注开源协议的代码片段外，未经许可不得整篇搬运或用于商业镜像；引用摘录请保留原始出处链接。
+      </p>
+
+      <h2>5. 付费软件与授权条款</h2>
+      <p>
+        对于 Solaris Labs 旗下通过 Lemon Squeezy 销售的软件或 API 产品，购买后即授予你个人或对应方案约定的非独占、不可转让使用许可；禁止转售、二次分发源码或公开共享许可证密钥。结算、发票与退款按结账页及 Merchant of Record 规则执行。
+      </p>
+
+      <h2>6. 责任限制</h2>
+      <p>
+        本站内容与免费工具按“现状（as is）”提供。在适用法律允许的最大范围内，Solaris Labs 不对因使用本站信息或第三方服务变更导致的间接、附带或数据损失承担责任。
+      </p>
+
+      <h2>7. 联系方式</h2>
+      <p>
+        如对本条款有疑问，请发送邮件至 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>。
+      </p>
+    </article>
+  </main>
+</BaseLayout>

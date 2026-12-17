@@ -29,6 +29,10 @@ const {
 
 const canonicalUrl = canonicalPath ? new URL(canonicalPath, SITE.siteUrl).toString() : undefined;
 const ogImageUrl = ogImage ? new URL(ogImage, SITE.siteUrl).toString() : undefined;
+const zhAltHref = canonicalPath && !noindex ? (lang === 'zh' ? canonicalPath : switchLangHref) : undefined;
+const enAltHref = canonicalPath && !noindex ? (lang === 'en' ? canonicalPath : switchLangHref) : undefined;
+const zhAltUrl = zhAltHref ? new URL(zhAltHref, SITE.siteUrl).toString() : undefined;
+const enAltUrl = enAltHref ? new URL(enAltHref, SITE.siteUrl).toString() : undefined;
 ---
 <!doctype html>
 <html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
@@ -39,6 +43,9 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.siteUrl).toString() : undefin
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
     {canonicalUrl && <link rel="canonical" href={canonicalUrl} />}
+    {zhAltUrl && <link rel="alternate" hreflang="zh-CN" href={zhAltUrl} />}
+    {enAltUrl && <link rel="alternate" hreflang="en" href={enAltUrl} />}
+    {zhAltUrl && <link rel="alternate" hreflang="x-default" href={zhAltUrl} />}
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={`${SITE.brand} ${SITE.subBrand} RSS`} href="/rss.xml" />
     <meta property="og:type" content="website" />
@@ -71,9 +78,12 @@ const ogImageUrl = ogImage ? new URL(ogImage, SITE.siteUrl).toString() : undefin
         </div>
         <nav class="footer-links" aria-label="Footer links">
           <a href={lang === 'zh' ? '/archive/' : '/en/archive/'}>{lang === 'zh' ? '归档' : 'Archive'}</a>
-          <a href={SITE.hubUrl} target="_blank" rel="noopener noreferrer">Solaris Hub</a>
-          <a href={`${SITE.hubUrl}/privacy.html`} target="_blank" rel="noopener noreferrer">Privacy</a>
-          <a href={`${SITE.hubUrl}/terms.html`} target="_blank" rel="noopener noreferrer">Terms</a>
+          <a href={lang === 'zh' ? '/studio/' : '/en/studio/'}>{lang === 'zh' ? '工作室' : 'Studio'}</a>
+          <a href={lang === 'zh' ? '/about/' : '/en/about/'}>{lang === 'zh' ? '关于' : 'About'}</a>
+          <a href={lang === 'zh' ? '/contact/' : '/en/contact/'}>{lang === 'zh' ? '联系' : 'Contact'}</a>
+          <a href={lang === 'zh' ? '/privacy/' : '/en/privacy/'}>{lang === 'zh' ? '隐私政策' : 'Privacy'}</a>
+          <a href={lang === 'zh' ? '/terms/' : '/en/terms/'}>{lang === 'zh' ? '服务条款' : 'Terms'}</a>
+          <a href={lang === 'zh' ? '/refund/' : '/en/refund/'}>{lang === 'zh' ? '退款政策' : 'Refund'}</a>
           <a href="/rss.xml">RSS</a>
           <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
         </nav>

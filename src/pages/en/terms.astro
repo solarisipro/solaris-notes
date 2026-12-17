@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title={`Terms of Service & Disclaimer — ${SITE.brand} ${SITE.subBrand}`}
+  description="Terms of Service, technical content disclaimer, community guidelines, and software licensing terms for Solaris Notes and Solaris Labs."
+  lang="en"
+  canonicalPath="/en/terms/"
+  switchLangHref="/terms/"
+>
+  <main class="wrap static-shell">
+    <header class="static-hero">
+      <p class="feed-kicker">TERMS OF SERVICE · EFFECTIVE 2026-12-17</p>
+      <h1>Terms of Service &amp; Disclaimer</h1>
+      <p class="static-lead">
+        Operator: Solaris Labs · Contact: <a href={`mailto:${SITE.email}`}>{SITE.email}</a> · Effective: 2026-12-17
+      </p>
+    </header>
+
+    <article class="static-doc prose">
+      <h2>1. Acceptance of Terms</h2>
+      <p>
+        By accessing Solaris Notes (<code>solaris-sub.xyz</code>), using our interactive developer tools, or purchasing Solaris Labs software products, you agree to these Terms of Service. If you do not agree, please discontinue use of the site.
+      </p>
+
+      <h2>2. Technical Content &amp; Quota Disclaimer</h2>
+      <p>
+        All guides, code examples, cost comparisons, and free-tier directory entries are compiled from official documentation and hands-on testing for educational and engineering reference:
+      </p>
+      <ul>
+        <li>Third-party pricing, free quotas, regional availability, and student offer deadlines (e.g. Google, OpenAI, DeepSeek, Cloudflare, GitHub, Vercel) may change without notice. Always verify active terms on the official vendor page.</li>
+        <li>Test configuration templates and CLI commands in a staging environment before applying them to production, and configure billing alerts or cancel auto-renewal when using card-verified trials.</li>
+        <li>Solaris Labs is independent and not affiliated with or endorsed by any third-party platform mentioned in our guides. Nothing on this site constitutes legal, tax, or compliance advice.</li>
+      </ul>
+
+      <h2>3. Acceptable Use &amp; Community Conduct</h2>
+      <p>
+        When posting comments or using site tools, you agree not to submit unlawful, abusive, infringing, or spam content, nor attempt to circumvent rate limits or disrupt site infrastructure. We reserve the right to remove violating comments and throttle abusive traffic.
+      </p>
+
+      <h2>4. Intellectual Property</h2>
+      <p>
+        Original articles, interactive tools, and site assets are owned by Solaris Labs. Short code snippets may be reused in your own projects with attribution; full-text mirroring or commercial republication without written permission is prohibited.
+      </p>
+
+      <h2>5. Paid Products &amp; Licensing</h2>
+      <p>
+        Paid Solaris Labs software and API plans grant a personal, non-exclusive, non-transferable license subject to the plan purchased. You may not resell, redistribute source packages, or share license keys publicly. Checkout, taxes, and invoicing are handled by Lemon Squeezy as merchant of record.
+      </p>
+
+      <h2>6. Limitation of Liability</h2>
+      <p>
+        All content and free tools are provided "as is" without warranties of any kind. To the fullest extent permitted by law, Solaris Labs is not liable for indirect, incidental, or consequential damages resulting from use of this site or changes in third-party services.
+      </p>
+
+      <h2>7. Contact</h2>
+      <p>
+        Questions about these terms? Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a>.
+      </p>
+    </article>
+  </main>
+</BaseLayout>

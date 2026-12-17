@@ -90,8 +90,9 @@ If `https://one.google.com/settings` shows an active subscription billed through
 
 ---
 
-## 3 Post-Redemption Checks
+## 4 Post-Redemption Checks & Anti-Fraud Warnings
 
-1. **Confirm exact plan tier**: Check `https://one.google.com/settings` to verify whether your region unlocked **Google AI Pro** or **Google AI Plus**.
-2. **Note the renewal date**: Record when the promotional period ends so unexpected full-price renewals do not catch you off guard.
-3. **Archive your SheerID Verification ID**: Star the confirmation email in case you need proof for annual re-verification or Google One support escalation.
+1. **Confirm exact plan tier & compute limits**: Check `https://one.google.com/settings` to verify whether your region unlocked **Google AI Pro** or **Google AI Plus**. Community reports note that peak-hour compute allocation on student passes can differ slightly from full-price commercial subscriptions, so pairing it with Google AI Studio free API quotas is still worthwhile for heavy dev workloads.
+2. **Disable auto-renewal immediately**: Record the exact end date of your 12-month complimentary period and turn off auto-renew right after activation (your benefits typically remain active through the end of the term).
+3. **Archive your SheerID Verification ID**: Star the SheerID confirmation email in case you need proof for annual re-verification or Google One support escalation.
+4. **Never buy third-party "proxy verification" services**: Google runs secondary anti-fraud audits on student-tier accounts. Accounts verified with fabricated enrollment files or purchased proxy credentials risk losing the entire Google account (Gmail, Drive, and Photos), not just the promo.

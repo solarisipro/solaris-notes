@@ -1,0 +1,51 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title={`关于 Solaris Labs 与 Solaris Notes — ${SITE.brand} ${SITE.subBrand}`}
+  description="了解 Solaris Labs 独立软件工作室的团队背景、内容实测流程、信息校对标准与开源工具维护原则。"
+  lang="zh"
+  canonicalPath="/about/"
+  switchLangHref="/en/about/"
+>
+  <main class="wrap static-shell">
+    <header class="static-hero">
+      <p class="feed-kicker">ABOUT · SOLARIS NOTES</p>
+      <h1>关于 Solaris Notes 与 Solaris Labs</h1>
+      <p class="static-lead">
+        Solaris Notes 是由独立软件工作室 Solaris Labs 维护的中英双语技术出版站，专注 AI 开发工具、云服务免费额度评估、无服务器架构实践与独立开发工程复盘。
+      </p>
+    </header>
+
+    <article class="static-doc prose">
+      <h2>1. 站点定位与作者背景</h2>
+      <p>
+        Solaris Labs 由一线全栈与游戏后端工程师发起并维护，日常围绕大模型 API 工程接入、Cloudflare 无服务器栈、Chrome 扩展开发以及独立 SaaS 工具构建进行实践。
+        在推进 <a href="/studio/">CultuCore、RedditLead 等自有产品</a> 的过程中，我们积累了大量关于模型成本测算、OAuth 登录改造、边缘数据库部署与教育/开发者权益申请的实测记录。
+      </p>
+      <p>
+        Solaris Notes 旨在把这些经过验证的配置模板、命令行脚本、成本对比表与真实踩坑日志整理成结构化指南，帮助独立开发者与高校研究者在可控成本内快速完成从原型到上线的完整闭环。
+      </p>
+
+      <h2>2. 内容实测与校对标准</h2>
+      <ul>
+        <li><strong>官方一手来源优先</strong>：所有免费 API 配额、学生开发者计划、云服务永久免费层与价格变动均核对自官方文档或控制台实测，不转载未经核实的二手传闻。</li>
+        <li><strong>可复现代码与配置</strong>：工程类文章均提供可直接运行的命令、代码片段或配置模板，并标注测试时的环境变量与版本边界。</li>
+        <li><strong>明确风险与合规边界</strong>：严格区分官方免费层、教育优惠与付费方案，不提供任何绕过验证、盗刷、黑卡代充或违反服务条款的操作建议；对需要绑定支付方式的试用项目，统一提示取消自动续订与预算告警设置。</li>
+        <li><strong>持续修订与过期标注</strong>：每篇文章均标明发布或核验日期，并在资源索引页以状态徽章区分「长期有效 / 限时截止 / 变动提醒」。</li>
+      </ul>
+
+      <h2>3. 商业模式与独立性声明</h2>
+      <p>
+        Solaris Notes 对所有读者免费开放，站点托管与维护成本由工作室自有软件产品及 Google AdSense 展示广告支持。广告展示不会影响我们的技术评测结论与资源筛选标准。
+      </p>
+
+      <h2>4. 参与纠错与交流</h2>
+      <p>
+        云厂商与 AI 平台的定价和配额规则变动较快。如果你在阅读过程中发现某项命令失效、额度调整或文档链接变更，欢迎在文章底部留言，或通过
+        <a href="/contact/">联系我们页面</a> 发送邮件反馈，我们通常会在 2 个工作日内核验并更新。
+      </p>
+    </article>
+  </main>
+</BaseLayout>

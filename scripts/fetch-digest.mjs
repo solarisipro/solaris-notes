@@ -352,7 +352,7 @@ async function callAiStudioSynthesis(prompt) {
 
 async function synthesizeWithGemini(item) {
   const prompt = [
-    'You are the chief editor of Solaris Notes (notes.solaris-sub.xyz), a high-signal site dedicated to FREE AI tiers, API quotas, student/education perks, always-free cloud infrastructure, and practical open-source cost-saving alternatives.',
+    'You are the chief editor of Solaris Notes (solaris-sub.xyz), a high-signal site dedicated to FREE AI tiers, API quotas, student/education perks, always-free cloud infrastructure, and practical open-source cost-saving alternatives.',
     '',
     'STEP 1 — STRICT VALUE & FEASIBILITY GATE:',
     'Score this candidate from 0 to 10 (`relevanceScore`) for users hunting free AI tools, free API credits, student discounts, free cloud/hosting tiers, or major open-source cost drops.',
@@ -373,7 +373,7 @@ async function synthesizeWithGemini(item) {
     '- deadline: YYYY-MM-DD if time-limited, or "" if evergreen/unspecified.',
     '- productCta: solaris-hub | cultucore | redditlead | mv3-kit.',
     '- coverVisualPrompt: concise English art direction (1-2 sentences) describing a minimalist modern editorial tech illustration metaphor for this deal. STRICTLY NO text, letters, numbers, or logos in the image.',
-    '- zh tone: plainspoken, sharp, friendly "白嫖党实操口吻" — cut corporate fluff, tell readers right away whether it is worth grabbing, how much it saves, and whether a card is required.',
+    '- zh tone: plainspoken, engineering-focused developer tone — cut corporate fluff, tell readers right away whether it is worth adopting, how much it saves, and whether a card is required.',
     '- en tone: crisp, native "Free AI Tiers & Dev Perks" guide for international developers searching Google.',
     '- Both zh and en must have:',
     '  * title: punchy, direct benefit-first title (zh <= 34 chars, en <= 72 chars).',
@@ -383,7 +383,7 @@ async function synthesizeWithGemini(item) {
     '  * takeaways: exactly 3 crisp one-line takeaways.',
     '  * markdown: 700-1300 chars in zh (equivalent depth in en) with 3 "## " sections:',
     '    1. 一句话结论与福利速查表 / Quick Verdict & Perks Table (`| 项 / Item | 详情 / Details | 说明 / Notes |` covering 免费额度/省钱幅度, 绑卡与门槛, 适用人群, 截止时间, 评论区可行性结论).',
-    '    2. 手把手领取 / 白嫖实操步骤 / Step-by-Step Setup & Claim Guide (concrete commands, URLs, flags, or exact steps from the source; never invent fake URLs or benchmarks).',
+    '    2. 配置与实操步骤 / Step-by-Step Setup & Usage Guide (concrete commands, URLs, flags, or exact steps from the source; never invent fake URLs or benchmarks).',
     '    3. 评论区实测与避坑清单 / Community Verification & Pitfalls (summarize real user feedback/caveats from comments, auto-renewal warnings, rate limits, regional restrictions, and strict compliance — never advise piracy/cracks/fake IDs).',
     '- NEVER mention vendorakit, 云创, ICP, or yunti.',
     '',
@@ -673,7 +673,7 @@ async function main() {
       historyUpdated = true;
       console.log(`✓ Wrote src/content/notes/${slug}/{zh,en}.md (score=${result.relevanceScore})`);
       summaryRows.push(
-        `✅ **Published** [${result.zh?.title || slug}](https://notes.solaris-sub.xyz/notes/zh/${slug}/) (score=${result.relevanceScore}, feasibility=${result.feasibilityVerdict})`,
+        `✅ **Published** [${result.zh?.title || slug}](https://solaris-sub.xyz/notes/zh/${slug}/) (score=${result.relevanceScore}, feasibility=${result.feasibilityVerdict})`,
       );
     } catch (err) {
       console.error(`✗ Skipped "${item.title}": ${err.message}`);

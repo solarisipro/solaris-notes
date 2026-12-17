@@ -1,7 +1,8 @@
 name: Auto AI Digest & Instant Publish
 
 on:
-  # Scheduled every 2 hours by Cloudflare Worker `solaris-notes-scheduler` (workers/scheduler/) via workflow_dispatch
+  # Auto-digest scheduling is paused during AdSense review.
+  # Trigger manually via GitHub Actions UI (workflow_dispatch) with mode=pr for human review.
   workflow_dispatch:
     inputs:
       url:
@@ -17,13 +18,17 @@ on:
         required: false
         default: '1'
       mode:
-        description: 'Publish mode: direct push to main + deploy, or open PR'
+        description: 'Publish mode: open PR (recommended) or direct push to main'
         required: false
         type: choice
-        default: 'direct'
+        default: 'pr'
         options:
-          - direct
           - pr
+          - direct
+      confirm_manual:
+        description: 'Type YES to confirm manual digest generation (blocks stale cron triggers)'
+        required: false
+        default: ''
 
 concurrency:
   group: solaris-notes-main-publish
@@ -35,6 +40,7 @@ permissions:
 
 jobs:
   digest:
+    if: ${{ inputs.confirm_manual == 'YES' }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

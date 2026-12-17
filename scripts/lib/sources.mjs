@@ -6,7 +6,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-export const USER_AGENT = 'solaris-notes-digest/2.0 (https://notes.solaris-sub.xyz)';
+export const USER_AGENT = 'solaris-notes-digest/2.0 (https://solaris-sub.xyz)';
 export const PROHIBITED_PATTERN =
   /vendorakit|云创|\bICP\b|yunti|crack(?:ed)?|keygen|pirat(?:e|ed|cy)|nulled|fake[\s-]?edu|temp[\s-]?edu|carding|binning/i;
 export const AI_TOPIC_PATTERN =

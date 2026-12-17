@@ -1,0 +1,53 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { SITE } from '../config/site';
+---
+<BaseLayout
+  title={`退款政策 — ${SITE.brand} ${SITE.subBrand}`}
+  description="Solaris Labs 旗下软件产品与订阅服务的退款政策、14 天一次性购买保障与 Lemon Squeezy 结算处理说明。"
+  lang="zh"
+  canonicalPath="/refund/"
+  switchLangHref="/en/refund/"
+>
+  <main class="wrap static-shell">
+    <header class="static-hero">
+      <p class="feed-kicker">REFUND POLICY · EFFECTIVE 2026-12-17</p>
+      <h1>退款政策</h1>
+      <p class="static-lead">
+        运营主体：Solaris Labs · 联系邮箱：<a href={`mailto:${SITE.email}`}>{SITE.email}</a> · 生效日期：2026-12-17
+      </p>
+    </header>
+
+    <article class="static-doc prose">
+      <h2>1. 适用范围</h2>
+      <p>
+        本退款政策适用于 Solaris Labs 旗下通过 Lemon Squeezy 销售的数字软件产品、源码模板与订阅服务（包括 CultuCore、RedditLead 与 Chrome Extension Starter Kit）。Solaris Notes（<code>solaris-sub.xyz</code>）上的技术文章与交互式开发者工具均为免费开放内容，不涉及收费。
+      </p>
+
+      <h2>2. 一次性购买产品（14 天保障）</h2>
+      <p>
+        数字产品在付款后会即时交付访问权限或下载链接。由于数字产品的特殊性，我们按个案公平、及时处理每一笔退款申请：
+      </p>
+      <ul>
+        <li>如果你购买的一次性软件或模板在购买后 <strong>14 天内</strong>无法按产品说明正常运行，或存在我们无法及时修复的核心缺陷，你可以申请全额退款。</li>
+        <li>申请时请发送邮件至 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>，附上订单编号（Order Reference）及简短的问题说明。</li>
+      </ul>
+
+      <h2>3. 订阅类服务</h2>
+      <ul>
+        <li>你可以随时在 Lemon Squeezy 客户门户或账单邮件中取消订阅，取消后将继续保留当前计费周期内的完整使用权限，后续不再续费。</li>
+        <li>如果在首个计费周期内对产品体验不满意，欢迎发邮件联系我们说明情况，我们将按个案协助处理退款。</li>
+      </ul>
+
+      <h2>4. 退款处理与到账时间</h2>
+      <p>
+        Solaris Labs 的所有付费订单均由 <strong>Lemon Squeezy</strong> 作为法定交易记录商（Merchant of Record）处理结算、税费与退款。退款申请获批后，款项将原路退回至你的原始支付方式，实际到账时间取决于 Lemon Squeezy 及发卡银行的处理周期（通常为数个工作日）。
+      </p>
+
+      <h2>5. 响应时间与联系方式</h2>
+      <p>
+        我们会在收到退款或账单咨询邮件后的 <strong>2 个工作日内</strong>回复。如需联系，请发邮件至 <a href={`mailto:${SITE.email}`}>{SITE.email}</a>。
+      </p>
+    </article>
+  </main>
+</BaseLayout>

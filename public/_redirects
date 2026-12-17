@@ -1,0 +1,11 @@
+# Cloudflare Pages 301 Redirects
+# Consolidated duplicate student verification post into the primary troubleshooting guide
+/notes/zh/google-gemini-student-sheerid-free-year /notes/zh/gemini-student-verification-guide/ 301
+/notes/zh/google-gemini-student-sheerid-free-year/ /notes/zh/gemini-student-verification-guide/ 301
+/notes/en/google-gemini-student-sheerid-free-year /notes/en/gemini-student-verification-guide/ 301
+/notes/en/google-gemini-student-sheerid-free-year/ /notes/en/gemini-student-verification-guide/ 301
+
+# Legacy solaris-hub static legal pages redirected to new canonical routes
+/privacy.html /privacy/ 301
+/terms.html /terms/ 301
+/refund.html /refund/ 301

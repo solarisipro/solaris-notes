@@ -31,7 +31,7 @@ export const FREE_RESOURCES: FreeResourceItem[] = [
     zh: {
       name: 'Google AI Studio',
       quota: 'Gemini Flash / Pro 系列网页与 API 免费额度（限 RPM/RPD）',
-      tips: '免绑卡直接拿 API Key，开发测试与长文本分析最稳的长期白嫖入口。',
+      tips: '免绑卡即可申请 API Key，适合开发测试与长文本分析的长期免费入口。',
     },
     en: {
       name: 'Google AI Studio',
@@ -154,7 +154,7 @@ export const FREE_RESOURCES: FreeResourceItem[] = [
     zh: {
       name: 'GitHub Student Developer Pack',
       quota: '免费 Copilot Pro + 域名/云赠金 + JetBrains 等数十项开发者权益',
-      tips: '在校生必薅第一大礼包，注意上传清晰含日期的官方在读证明与定位一致。',
+      tips: '在校开发者高价值官方礼包，注意上传清晰含日期的官方在读证明并保持地区一致。',
     },
     en: {
       name: 'GitHub Student Developer Pack',
@@ -328,7 +328,7 @@ export const FREE_RESOURCES: FreeResourceItem[] = [
     zh: {
       name: 'VS Code + Cline 开源 AI 编程组合',
       quota: '开源免费插件 + 对接 Google AI Studio / OpenRouter :free 零元写代码',
-      tips: '不买 $20/月 Cursor 订阅时的最佳开源平替方案，只付或白嫖自己的 API Key。',
+      tips: '无需订阅商业 AI IDE 时的开源替代方案，可接入自有或官方免费层 API Key。',
     },
     en: {
       name: 'VS Code + Cline (Open Source)',

@@ -3,8 +3,8 @@ main = "src/index.js"
 compatibility_date = "2026-01-01"
 
 [triggers]
+# Digest cron ("0 2,12 * * *") paused to prevent thin auto-generated posts before AdSense approval.
 crons = [
-  "0 2,12 * * *",
   "15 */6 * * *"
 ]
 
@@ -13,4 +13,5 @@ GITHUB_REPO = "solarisipro/solaris-notes"
 GITHUB_REF = "main"
 DIGEST_WORKFLOW = "digest.yml"
 RADAR_WORKFLOW = "radar.yml"
+DIGEST_ENABLED = "false"
 DIGEST_COUNT = "1"

@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title={`About Solaris Labs & Solaris Notes — ${SITE.brand} ${SITE.subBrand}`}
+  description="Learn about Solaris Labs, our editorial methodology, hands-on verification standards, and independent developer tooling."
+  lang="en"
+  canonicalPath="/en/about/"
+  switchLangHref="/about/"
+>
+  <main class="wrap static-shell">
+    <header class="static-hero">
+      <p class="feed-kicker">ABOUT · SOLARIS NOTES</p>
+      <h1>About Solaris Notes &amp; Solaris Labs</h1>
+      <p class="static-lead">
+        Solaris Notes is a bilingual developer publication maintained by Solaris Labs, covering AI API engineering, verified free cloud tiers, serverless architecture, and indie software playbooks.
+      </p>
+    </header>
+
+    <article class="static-doc prose">
+      <h2>1. Who We Are</h2>
+      <p>
+        Solaris Labs is an independent software studio run by full-stack and backend engineers building practical developer tools — including
+        <a href="/en/studio/">CultuCore, RedditLead, and the Chrome Extension Starter Kit</a>.
+        Along the way, we benchmark LLM APIs, deploy production workloads on Cloudflare Workers and D1, integrate OAuth and transactional email, and document what actually works in production.
+      </p>
+      <p>
+        Solaris Notes turns those field notes into reproducible guides with working code snippets, cost breakdowns, and real error-handling logs for solo developers, students, and small engineering teams.
+      </p>
+
+      <h2>2. Editorial &amp; Verification Standards</h2>
+      <ul>
+        <li><strong>Primary-source verification</strong>: Every free API quota, student perk, and always-free cloud limit is checked against official vendor documentation or direct console testing.</li>
+        <li><strong>Reproducible artifacts</strong>: Technical guides include copy-ready configuration templates, CLI commands, and explicit assumptions rather than generic summaries.</li>
+        <li><strong>Strict policy compliance</strong>: We only cover official free tiers, legitimate educational programs, and open-source alternatives. We never publish workarounds for bypassing verification or violating vendor terms of service.</li>
+        <li><strong>Clear freshness signals</strong>: Articles display publication dates and explicit status tags (Evergreen, Limited Time, Policy Alert) so readers know what may change.</li>
+      </ul>
+
+      <h2>3. Sustainability &amp; Independence</h2>
+      <p>
+        All guides and interactive tools on Solaris Notes are free to read. Hosting and ongoing maintenance are supported by Solaris Labs software products and Google AdSense display advertising. Advertising has no influence on our technical recommendations or resource listings.
+      </p>
+
+      <h2>4. Corrections &amp; Feedback</h2>
+      <p>
+        AI pricing and cloud quotas evolve rapidly. If you spot an outdated limit, broken command, or factual error, leave a note in the article discussion or reach out via our
+        <a href="/en/contact/">Contact page</a>. We review corrections within two business days.
+      </p>
+    </article>
+  </main>
+</BaseLayout>

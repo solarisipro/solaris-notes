@@ -20,12 +20,17 @@ export function resolveDispatchTargets(cron, env = {}) {
     return [{ workflow: radarWorkflow }];
   }
 
+  if (String(env.DIGEST_ENABLED || 'false').toLowerCase() !== 'true') {
+    return [];
+  }
+
   return [
     {
       workflow: digestWorkflow,
       inputs: {
         count: digestCount,
-        mode: 'direct',
+        mode: 'pr',
+        confirm_manual: 'YES',
       },
     },
   ];

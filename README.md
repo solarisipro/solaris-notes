@@ -1,10 +1,10 @@
 # Solaris Notes
 
-Bilingual Xiaohongshu-style field notes and operation playbooks for **Solaris Labs** (`https://notes.solaris-sub.xyz`).
+Bilingual developer guides, free AI/cloud tier breakdowns, and indie engineering playbooks for **Solaris Labs** (`https://solaris-sub.xyz`).
 
-- **Stack**: Astro 5 (static output) + CSS Masonry waterfall + Split-pane carousel modal + Giscus comments + RSS + Sitemap
-- **Hosting**: Cloudflare Pages (zero-cost static hosting, commercial-friendly)
-- **Repo**: `https://github.com/solarisipro/solaris-notes` (Public, required by Giscus)
+- **Stack**: Astro 5 (static output) + CSS Masonry waterfall + Cloudflare Pages Functions + D1 + Google OAuth / Resend OTP / Turnstile comments + RSS + Sitemap
+- **Hosting**: Cloudflare Pages (zero-cost static hosting + serverless Functions, commercial-friendly)
+- **Repo**: `https://github.com/solarisipro/solaris-notes`
 
 ## Local Development
 
