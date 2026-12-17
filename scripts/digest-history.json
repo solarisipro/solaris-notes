@@ -65,7 +65,8 @@
     "https://help.openai.com/en/articles/9801826-claim-api-credits-included-with-your-chatgpt-plan",
     "https://x.com/Wangdaso/status/2132839415323979942",
     "https://x.com/yangleiocx3/status/2133030680124645490",
-    "https://modelscope.cn/"
+    "https://modelscope.cn/",
+    "https://aistudio.google.com/"
   ],
   "processedSlugs": [
     "open-source-math-models-reality-check",
@@ -132,6 +133,7 @@
     "google-gemini-student-sheerid-free-year",
     "openai-chatgpt-pro-api-credits",
     "google-gemini-team-trial",
-    "modelscope-free-api-daily-credits"
+    "modelscope-free-api-daily-credits",
+    "google-ai-studio-free-api-tier"
   ]
 }

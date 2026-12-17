@@ -1,155 +1,155 @@
 {
-  "updatedAt": "2026-12-16T12:02:11.051Z",
+  "updatedAt": "2026-12-17T02:02:13.577Z",
   "sourcesCount": 9,
   "items": [
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
       "tag": "model",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ym217m/qwen435ba3b_on_rtx_5090_and_basalt_endless/",
-      "publishedAt": "2026-12-16T05:44:31.000Z",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ymjfd3/inkling_2_mini_whos_still_running_it/",
+      "publishedAt": "2026-12-16T20:13:56.000Z",
       "zh": {
-        "title": "Qwen4-35B-A3B在长上下文反编译中出现死循环重复现象",
-        "summary": "开发者反馈该模型在40万至50万Token的长上下文中执行重复任务时易陷入无限思考循环。"
+        "title": "Inkling 2 Mini - who's still running it?",
+        "summary": "Title. This model got overshadowed really quick by Qwen4 lol. I like …"
       },
       "en": {
-        "title": "Qwen4-35B-A3B Hits Repetition Loops at 400k-500k Tokens",
-        "summary": "Developers report Qwen4-35B-A3B enters endless repetitive thinking loops during long-context decompilation tasks."
+        "title": "Inkling 2 Mini - who's still running it?",
+        "summary": "Title. This model got overshadowed really quick by Qwen4 lol. I like the idea of getting good enough performance f…"
       }
     },
     {
       "id": "github-aHR0cHM6Ly9n",
       "source": "GitHub",
-      "tag": "agent",
-      "url": "https://github.com/walidboulanouar/freefall",
-      "publishedAt": "2026-12-15T00:03:35Z",
+      "tag": "oss",
+      "url": "https://github.com/naklecha/caramel-2",
+      "publishedAt": "2026-12-16T01:37:29Z",
       "zh": {
-        "title": "开源macOS语音屏幕智能体Freefall发布",
-        "summary": "Freefall作为OpenAI Skydive的开源替代品，支持跨模型控制macOS系统界面与语音交互。"
+        "title": "naklecha/caramel-2 — Caramel-2, a voice model that runs on your…",
+        "summary": "Caramel-2, a voice model that runs on your MacBook | Language: Python…"
       },
       "en": {
-        "title": "Freefall: Open-Source Voice and Screen Agent for macOS",
-        "summary": "Freefall provides an open-source alternative to OpenAI Skydive, enabling voice and screen control on macOS."
+        "title": "naklecha/caramel-2 — Caramel-2, a voice model that runs on your MacBook",
+        "summary": "Caramel-2, a voice model that runs on your MacBook | Language: Python | Topics:"
       }
     },
     {
       "id": "telegram-aHR0cHM6Ly90",
       "source": "TG",
-      "tag": "tool",
-      "url": "https://t.me/githubtrending/16108",
-      "publishedAt": "2026-12-16T12:00:08.000Z",
+      "tag": "industry",
+      "url": "https://t.me/huggingface_news/337",
+      "publishedAt": "2026-12-16T20:15:10.000Z",
       "zh": {
-        "title": "跨平台开源.NET开发环境Passenger发布",
-        "summary": "Passenger为C#和.NET开发者提供包含代码编辑、调试、分析及MCP支持的免费跨平台IDE。"
+        "title": "🧬 SamudrACE2-CM4 — AllenAI’s fast climate emulator for 1° grid…",
+        "summary": "16 December 🧬 SamudrACE2-CM4 — AllenAI’s fast climate emulator for 1…"
       },
       "en": {
-        "title": "Passenger: Free Open-Source .NET IDE Across Platforms",
-        "summary": "Passenger brings multiplatform C# and .NET editing, debugging, profiling, and MCP support to developers."
+        "title": "🧬 SamudrACE2-CM4 — AllenAI’s fast climate emulator for 1° grid simulations",
+        "summary": "16 December 🧬 SamudrACE2-CM4 — AllenAI’s fast climate emulator for 1° grid simulations 🎯 For: climate researcher…"
       }
     },
     {
       "id": "hn-aHR0cHM6Ly9u",
       "source": "HN",
-      "tag": "industry",
-      "url": "https://news.ycombinator.com/item?id=50913048",
-      "publishedAt": "2026-12-16T00:36:57Z",
+      "tag": "agent",
+      "url": "https://news.ycombinator.com/item?id=50924467",
+      "publishedAt": "2026-12-16T19:15:05Z",
       "zh": {
-        "title": "开源社区联合呼吁美国国会立法保护开源AI与开放权重模型",
-        "summary": "行业与开发者联合致信国会，要求在法律政策层面保障开源及开放权重AI模型的研发与传播。"
+        "title": "Further theorems beyond the 41 dropped by Alpöge–Anon–Claude",
+        "summary": "Further theorems beyond the 41 dropped by Alpöge–Anon–Claude"
       },
       "en": {
-        "title": "Open Source Alliance Calls on Congress to Protect Open-Weight AI",
-        "summary": "AI developers and advocates urge Congress to protect open-source and open-weight AI development."
+        "title": "Further theorems beyond the 41 dropped by Alpöge–Anon–Claude",
+        "summary": "Further theorems beyond the 41 dropped by Alpöge–Anon–Claude"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9z",
       "source": "SimonW",
-      "tag": "tool",
-      "url": "https://simonwillison.net/2026/Dec/16/datasette/",
-      "publishedAt": "2026-12-16T05:30:37.000Z",
+      "tag": "agent",
+      "url": "https://simonwillison.net/2026/Dec/16/datasette-enrichments/",
+      "publishedAt": "2026-12-16T23:54:15.000Z",
       "zh": {
-        "title": "开源数据工具Datasette发布1.0a49版本",
-        "summary": "新版本新增列提取功能，允许用户选择数据表中的指定列并直接提取生成新表。"
+        "title": "Datasette Enrichments (Datasette Advent Day 16)",
+        "summary": "Datasette Enrichments (Datasette Advent Day 16) Datasette Enrichments…"
       },
       "en": {
-        "title": "Datasette 1.0a49 Released with Column Extraction Feature",
-        "summary": "Datasette 1.0a49 introduces column extraction, allowing users to extract selected table columns into a new table."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9v",
-      "source": "OpenAI",
-      "tag": "industry",
-      "url": "https://openai.com/business/customer-stories/deutsche-telekom-iaw",
-      "publishedAt": "2026-12-16T00:00:00.000Z",
-      "zh": {
-        "title": "德国电信借助OpenAI模型实现通话实时AI翻译",
-        "summary": "德国电信利用OpenAI模型与Codex在电话网络中构建实时跨语言翻译，消除语言沟通障碍。"
-      },
-      "en": {
-        "title": "Deutsche Telekom Partners with OpenAI for Real-Time Call Translation",
-        "summary": "Deutsche Telekom deploys OpenAI models to power real-time AI voice translation directly inside phone calls."
-      }
-    },
-    {
-      "id": "rss-aHR0cHM6Ly9o",
-      "source": "HuggingFace",
-      "tag": "model",
-      "url": "https://huggingface.co/blog/nvidia/nvidia-kumo-labs-tabular-language-prediction-model",
-      "publishedAt": "2026-12-15T18:00:53.000Z",
-      "zh": {
-        "title": "英伟达与Kumo-Labs推表格语言预测模型",
-        "summary": "该新模型为大语言模型引入表格上下文学习能力，提升结构化表格数据的预测效率与精准度。"
-      },
-      "en": {
-        "title": "NVIDIA and Kumo-Labs Bring Tabular In-Context Learning to LLMs",
-        "summary": "The Tabular Language Prediction Model enables LLMs to perform tabular in-context learning effectively."
+        "title": "Datasette Enrichments (Datasette Advent Day 16)",
+        "summary": "Datasette Enrichments (Datasette Advent Day 16) Datasette Enrichments provides a way to apply row-by-row transform…"
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Google AI",
-      "tag": "agent",
-      "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/google-flow-agent-preview/",
-      "publishedAt": "2026-12-15T18:00:00.000Z",
+      "tag": "model",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-titanium-frontier-cyber-defense/",
+      "publishedAt": "2026-12-16T16:00:00.000Z",
       "zh": {
-        "title": "谷歌Flow实验性预览版上线AI Ultra创作智能体",
-        "summary": "谷歌Flow推出针对AI Ultra订阅者的创作智能体，可将简报一步转化为完整的多镜头视频。"
+        "title": "Advancing frontier cyber defense with Gemini Titanium",
+        "summary": "Gemini Titanium is our frontier cybersecurity model with state-of-the…"
       },
       "en": {
-        "title": "Google Flow Previews Creative AI Agent for Multi-Shot Video",
-        "summary": "Google Flow's new experimental agent helps AI Ultra users convert creative briefs into multi-shot video outputs."
+        "title": "Advancing frontier cyber defense with Gemini Titanium",
+        "summary": "Gemini Titanium is our frontier cybersecurity model with state-of-the-art performance for cyber defense."
       }
     },
     {
       "id": "rss-aHR0cHM6Ly9i",
       "source": "Cloudflare",
-      "tag": "industry",
-      "url": "https://blog.cloudflare.com/terms-and-privacy-policy-update/",
-      "publishedAt": "2026-12-14T17:16:25.000Z",
+      "tag": "cloud",
+      "url": "https://blog.cloudflare.com/radar-2026-year-in-review/",
+      "publishedAt": "2026-12-16T14:01:07.000Z",
       "zh": {
-        "title": "Cloudflare更新服务协议以应对实时AI网络攻击",
-        "summary": "Cloudflare更新隐私政策与订阅协议，旨在强化实时防御能力应对快速演变的高频AI攻击。"
+        "title": "A year in milliseconds: 2026 Radar Year in Review",
+        "summary": "Bots became the majority of HTML requests, a World Cup final moved gl…"
       },
       "en": {
-        "title": "Cloudflare Updates Agreements to Fight Fast AI-Driven Attacks",
-        "summary": "Cloudflare revised its terms and privacy policy to support real-time defense against fast-moving AI threats."
+        "title": "A year in milliseconds: 2026 Radar Year in Review",
+        "summary": "Bots became the majority of HTML requests, a World Cup final moved global traffic, Starlink reached remote corners…"
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9o",
+      "source": "HuggingFace",
+      "tag": "oss",
+      "url": "https://huggingface.co/blog/huggingface/hugging-face-memo-series-security",
+      "publishedAt": "2026-12-16T12:20:44.000Z",
+      "zh": {
+        "title": "Hugging Face Memo Series",
+        "summary": "Hugging Face Memo Series"
+      },
+      "en": {
+        "title": "Hugging Face Memo Series",
+        "summary": "Hugging Face Memo Series"
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9v",
+      "source": "OpenAI",
+      "tag": "model",
+      "url": "https://openai.com/business/customer-stories/deutsche-telekom-iaw",
+      "publishedAt": "2026-12-16T00:00:00.000Z",
+      "zh": {
+        "title": "How Deutsche Telekom turns conversation into connection",
+        "summary": "Discover how Deutsche Telekom uses OpenAI models and Codex to build r…"
+      },
+      "en": {
+        "title": "How Deutsche Telekom turns conversation into connection",
+        "summary": "Discover how Deutsche Telekom uses OpenAI models and Codex to build real-time AI translation into phone calls, bre…"
       }
     },
     {
       "id": "reddit-aHR0cHM6Ly93",
       "source": "Reddit",
-      "tag": "tool",
-      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ym27bh/suggestions_for_lowprofile_gpu_for_qwen_4_a3b/",
-      "publishedAt": "2026-12-16T05:54:31.000Z",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1ymhhvw/okay_give_the_little_guy_a_trophy_neon_high_on/",
+      "publishedAt": "2026-12-16T18:56:24.000Z",
       "zh": {
-        "title": "社区探讨运行Qwen4-A3B低功耗显卡配置方案",
-        "summary": "开发者讨论在低预算下挑选低半高显卡本地运行Qwen4-A3B并实现较高推理速度的硬件组合。"
+        "title": "\"Okay, give the little guy a trophy\" -- Neon High on local Qwen4",
+        "summary": "\"Okay, **give the little guy a trophy** — `task-227` finished and you…"
       },
       "en": {
-        "title": "Community Seeks Budget Low-Profile GPUs for Local Qwen4-A3B",
-        "summary": "Developers discuss low-cost, low-profile GPU setups to run Qwen4-A3B locally at targeted token speeds."
+        "title": "\"Okay, give the little guy a trophy\" -- Neon High on local Qwen4",
+        "summary": "\"Okay, **give the little guy a trophy** — `task-227` finished and you can also reload that session in `dsh-web` no…"
       }
     }
   ]
