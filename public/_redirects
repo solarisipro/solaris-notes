@@ -9,3 +9,17 @@
 /privacy.html /privacy/ 301
 /terms.html /terms/ 301
 /refund.html /refund/ 301
+
+# Removed auto-generated thin digest posts published before cron pause
+/notes/zh/google-ai-studio-free-api-tier /notes/zh/gemini-pro-free-access-guide/ 301
+/notes/zh/google-ai-studio-free-api-tier/ /notes/zh/gemini-pro-free-access-guide/ 301
+/notes/en/google-ai-studio-free-api-tier /notes/en/gemini-pro-free-access-guide/ 301
+/notes/en/google-ai-studio-free-api-tier/ /notes/en/gemini-pro-free-access-guide/ 301
+/notes/zh/google-gemini-team-trial /notes/zh/gemini-pro-free-access-guide/ 301
+/notes/zh/google-gemini-team-trial/ /notes/zh/gemini-pro-free-access-guide/ 301
+/notes/en/google-gemini-team-trial /notes/en/gemini-pro-free-access-guide/ 301
+/notes/en/google-gemini-team-trial/ /notes/en/gemini-pro-free-access-guide/ 301
+/notes/zh/modelscope-free-api-daily-credits /tools/free-ai-directory/ 301
+/notes/zh/modelscope-free-api-daily-credits/ /tools/free-ai-directory/ 301
+/notes/en/modelscope-free-api-daily-credits /en/tools/free-ai-directory/ 301
+/notes/en/modelscope-free-api-daily-credits/ /en/tools/free-ai-directory/ 301
