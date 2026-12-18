@@ -258,7 +258,7 @@ async function maybeSendFailoverAlert({
 
   const adminEmail = getAdminEmail(env);
   const fromAddr = env.RESEND_FROM || 'Solaris Notes <noreply@solaris-sub.xyz>';
-  const adminUrl = `${String(env.SITE_URL || 'https://notes.solaris-sub.xyz').replace(/\/+$/, '')}/admin/`;
+  const adminUrl = `${String(env.SITE_URL || 'https://solaris-sub.xyz').replace(/\/+$/, '')}/admin/`;
   const subject = succeededFallback
     ? `[Solaris Notes] AI 主线已降级：${primaryProfile.name} -> ${succeededFallback.name}`
     : `[Solaris Notes] AI 主线及所有备用线均失败：${primaryProfile.name}`;
