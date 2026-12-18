@@ -188,264 +188,405 @@
   </div>
 </div>
 
-<style>
+<style is:global>
   .admin-shell {
     padding-top: 24px;
     padding-bottom: 64px;
   }
-  .admin-header {
+  .admin-shell .admin-header {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
     gap: 16px;
-    margin-bottom: 20px;
+    margin-bottom: 24px;
   }
-  .admin-title-row {
+  .admin-shell .admin-title-row {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 12px;
   }
-  .admin-title-row h1 {
+  .admin-shell .admin-title-row h1 {
     margin: 0;
-    font-size: 1.65rem;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--text, #12141a);
+    letter-spacing: -0.01em;
   }
-  .admin-subtitle {
-    margin: 6px 0 0;
-    color: var(--ink-muted, #64748b);
-    font-size: 0.94rem;
+  .admin-shell .admin-subtitle {
+    margin: 8px 0 0;
+    color: var(--text-tertiary, #71767f);
+    font-size: 14px;
   }
-  .admin-header-actions {
+  .admin-shell .admin-header-actions {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
   }
-  .admin-tabs {
+  .admin-shell .admin-tabs {
     display: flex;
-    gap: 10px;
+    gap: 8px;
     flex-wrap: wrap;
-    margin-bottom: 18px;
+    margin-bottom: 24px;
   }
-  .admin-tabs .is-disabled {
+  .admin-shell .admin-tabs .is-disabled {
     opacity: 0.55;
     cursor: not-allowed;
   }
-  .admin-toast {
+  .admin-shell .admin-toast {
     padding: 12px 16px;
-    border-radius: 12px;
+    border-radius: 8px;
     margin-bottom: 16px;
-    font-size: 0.92rem;
-    border: 1px solid var(--border, #e2e8f0);
-    background: var(--surface, #fff);
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border, #e8e4db);
+    background: var(--surface, #ffffff);
   }
-  .admin-toast.is-ok {
-    border-color: #86efac;
-    background: #f0fdf4;
-    color: #166534;
+  .admin-shell .admin-toast.is-ok {
+    border-color: var(--success, #256b4d);
+    background: var(--success-soft, #e7f2ec);
+    color: var(--success, #256b4d);
   }
-  .admin-toast.is-error {
-    border-color: #fca5a5;
-    background: #fef2f2;
-    color: #991b1b;
+  .admin-shell .admin-toast.is-error {
+    border-color: var(--danger, #8f3535);
+    background: var(--danger-soft, #f6e9e9);
+    color: var(--danger, #8f3535);
   }
-  .admin-stats-grid {
+  .admin-shell .admin-stats-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-    gap: 14px;
-    margin-bottom: 26px;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
   }
-  .admin-stat-card {
-    background: var(--surface, #fff);
-    border: 1px solid var(--border, #e2e8f0);
-    border-radius: 16px;
-    padding: 16px 18px;
+  .admin-shell .admin-stat-card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e8e4db);
+    border-radius: 12px;
+    padding: 16px 20px;
     display: flex;
     flex-direction: column;
-    gap: 6px;
+    gap: 8px;
   }
-  .admin-stat-label {
-    font-size: 0.8rem;
-    color: var(--ink-muted, #64748b);
+  .admin-shell .admin-stat-label {
+    font-size: 12px;
+    color: var(--text-tertiary, #71767f);
     font-weight: 600;
   }
-  .admin-stat-val {
-    font-size: 1.15rem;
-    color: var(--ink, #0f172a);
+  .admin-shell .admin-stat-val {
+    font-size: 20px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--text, #12141a);
     word-break: break-word;
   }
-  .admin-stat-sub {
-    font-size: 0.8rem;
-    color: var(--ink-muted, #64748b);
+  .admin-shell .admin-stat-sub {
+    font-size: 12px;
+    color: var(--text-secondary, #414651);
+    line-height: 1.5;
   }
-  .admin-import-env-btn {
-    margin-top: 6px;
+  .admin-shell .admin-import-env-btn {
+    margin-top: 4px;
     align-self: flex-start;
   }
-  .admin-list-head {
+  .admin-shell .admin-list-head {
     display: flex;
     justify-content: space-between;
     align-items: baseline;
-    margin-bottom: 14px;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border, #e8e4db);
   }
-  .admin-list-head h2 {
+  .admin-shell .admin-list-head h2 {
     margin: 0;
-    font-size: 1.18rem;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text, #12141a);
   }
-  .admin-list-count {
-    font-size: 0.85rem;
-    color: var(--ink-muted, #64748b);
+  .admin-shell .admin-list-count {
+    font-size: 13px;
+    color: var(--text-tertiary, #71767f);
   }
-  .admin-profile-grid {
+  .admin-shell .admin-profile-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(460px, 1fr));
     gap: 16px;
   }
-  .admin-profile-card {
-    background: var(--surface, #fff);
-    border: 1px solid var(--border, #e2e8f0);
-    border-radius: 16px;
-    padding: 18px;
+  .admin-shell .admin-profile-card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e8e4db);
+    border-radius: 12px;
+    padding: 20px 24px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 16px;
+    transition: border-color 150ms ease-out, box-shadow 150ms ease-out;
   }
-  .admin-profile-card.is-primary {
-    border-color: #2563eb;
-    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.16);
+  .admin-shell .admin-profile-card:hover {
+    border-color: var(--border-strong, #d6d1c5);
+    box-shadow: 0 4px 16px rgba(18, 20, 26, 0.04);
   }
-  .admin-profile-card.is-disabled-card {
-    opacity: 0.68;
+  .admin-shell .admin-profile-card.is-primary {
+    border-color: var(--border-strong, #d6d1c5);
+    border-left: 3px solid var(--primary, #1c3a5e);
   }
-  .admin-card-top {
+  .admin-shell .admin-profile-card.is-disabled-card {
+    opacity: 0.72;
+    background: var(--bg, #fbfaf7);
+  }
+  .admin-shell .admin-card-top {
     display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
     align-items: flex-start;
-    gap: 10px;
+    gap: 12px;
   }
-  .admin-card-title {
+  .admin-shell .admin-card-heading {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
+  }
+  .admin-shell .admin-card-title {
     margin: 0;
-    font-size: 1.05rem;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text, #12141a);
   }
-  .admin-badges {
+  .admin-shell .admin-card-sub {
+    font-size: 12px;
+    color: var(--text-tertiary, #71767f);
+  }
+  .admin-shell .admin-badges {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+    align-items: center;
   }
-  .admin-pill {
+  .admin-shell .admin-pill {
     display: inline-flex;
     align-items: center;
-    padding: 2px 9px;
-    border-radius: 999px;
-    font-size: 0.76rem;
-    font-weight: 600;
-    background: #f1f5f9;
-    color: #334155;
+    gap: 6px;
+    padding: 3px 10px;
+    border-radius: var(--r-pill, 999px);
+    font-size: 12px;
+    font-weight: 500;
+    line-height: 1.3;
+    background: var(--bg-subtle, #f4f2ec);
+    color: var(--text-secondary, #414651);
   }
-  .admin-pill.role-primary {
-    background: #dbeafe;
-    color: #1d4ed8;
+  .admin-shell .admin-pill-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
   }
-  .admin-pill.role-fallback {
-    background: #fef3c7;
-    color: #92400e;
+  .admin-shell .admin-pill.role-primary {
+    background: var(--primary-soft, #e9eef3);
+    color: var(--primary, #1c3a5e);
   }
-  .admin-pill.status-ok {
-    background: #dcfce7;
-    color: #166534;
+  .admin-shell .admin-pill.role-fallback,
+  .admin-shell .admin-pill.is-warn {
+    background: var(--warning-soft, #f7eee2);
+    color: var(--warning, #a3621c);
   }
-  .admin-pill.status-error,
-  .admin-pill.is-danger {
-    background: #fee2e2;
-    color: #991b1b;
+  .admin-shell .admin-pill.status-ok {
+    background: var(--success-soft, #e7f2ec);
+    color: var(--success, #256b4d);
   }
-  .admin-pill.is-warn {
-    background: #fef3c7;
-    color: #92400e;
+  .admin-shell .admin-pill.status-error,
+  .admin-shell .admin-pill.is-danger {
+    background: var(--danger-soft, #f6e9e9);
+    color: var(--danger, #8f3535);
   }
-  .admin-meta-list {
+  .admin-shell .admin-kpi-strip {
     display: grid;
-    gap: 5px;
-    font-size: 0.84rem;
-    color: var(--ink-muted, #475569);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    padding: 12px 16px;
+    border-radius: 8px;
+    background: var(--bg, #fbfaf7);
+    border: 1px solid var(--border, #e8e4db);
   }
-  .admin-meta-list code {
-    font-size: 0.8rem;
-    word-break: break-all;
+  .admin-shell .admin-kpi-strip.has-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
-  .admin-models-box {
+  .admin-shell .admin-kpi-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+  .admin-shell .admin-kpi-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-tertiary, #71767f);
+  }
+  .admin-shell .admin-kpi-val {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text, #12141a);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .admin-shell .admin-kpi-sub {
+    font-size: 12px;
+    color: var(--text-secondary, #414651);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .admin-shell .admin-kv-grid {
     display: grid;
     gap: 8px;
-    padding: 8px 10px;
-    border-radius: 10px;
-    background: #f8fafc;
-    border: 1px solid var(--border, #e2e8f0);
-    font-size: 0.82rem;
   }
-  .admin-models-bar {
+  .admin-shell .admin-kv-row {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr);
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+  }
+  .admin-shell .admin-kv-label {
+    color: var(--text-tertiary, #71767f);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  .admin-shell .admin-kv-val {
+    min-width: 0;
+    color: var(--text-secondary, #414651);
+  }
+  .admin-shell .admin-kv-code {
+    display: inline-block;
+    max-width: 100%;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 12px;
+    color: var(--text, #12141a);
+    background: var(--bg-subtle, #f4f2ec);
+    padding: 2px 8px;
+    border-radius: 6px;
+    vertical-align: middle;
+  }
+  .admin-shell .admin-kv-url {
+    display: block;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 12px;
+    color: var(--text-secondary, #414651);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .admin-shell .admin-models-box {
+    display: grid;
+    gap: 10px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--bg, #fbfaf7);
+    border: 1px solid var(--border, #e8e4db);
+  }
+  .admin-shell .admin-models-bar {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 8px;
   }
-  .admin-models-toggle {
+  .admin-shell .admin-models-toggle {
     background: none;
     border: none;
     padding: 0;
-    font-size: 0.82rem;
+    font-size: 13px;
     font-weight: 600;
-    color: #2563eb;
+    color: var(--primary, #1c3a5e);
     cursor: pointer;
     text-align: left;
   }
-  .admin-model-pills {
+  .admin-shell .admin-models-toggle:disabled {
+    color: var(--text-tertiary, #71767f);
+    cursor: default;
+  }
+  .admin-shell .admin-models-sync-btn {
+    padding: 2px 8px;
+    min-height: 24px;
+    font-size: 12px;
+  }
+  .admin-shell .admin-model-pills {
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
-    max-height: 150px;
+    max-height: 156px;
     overflow-y: auto;
-    padding-top: 2px;
+    padding-top: 4px;
   }
-  .admin-model-chip {
+  .admin-shell .admin-model-pills[hidden] {
+    display: none;
+  }
+  .admin-shell .admin-model-chip {
     display: inline-flex;
     align-items: center;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-size: 0.74rem;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    background: #e2e8f0;
-    color: #1e293b;
-    border: none;
-  }
-  .admin-model-chip.is-clickable {
+    padding: 3px 10px;
+    border-radius: var(--r-pill, 999px);
+    font-size: 12px;
+    line-height: 1.4;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    background: var(--surface, #ffffff);
+    color: var(--text-secondary, #414651);
+    border: 1px solid var(--border, #e8e4db);
     cursor: pointer;
-    background: #eff6ff;
-    color: #1d4ed8;
-    border: 1px solid #bfdbfe;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
   }
-  .admin-model-chip.is-clickable:hover {
-    background: #dbeafe;
+  .admin-shell .admin-model-chip:hover {
+    border-color: var(--primary, #1c3a5e);
+    color: var(--primary, #1c3a5e);
+    background: var(--primary-soft, #e9eef3);
   }
-  .admin-err-box {
-    font-size: 0.8rem;
-    color: #991b1b;
-    background: #fef2f2;
-    border: 1px solid #fecaca;
-    border-radius: 10px;
-    padding: 8px 10px;
+  .admin-shell .admin-model-chip.is-current {
+    background: var(--primary-soft, #e9eef3);
+    color: var(--primary, #1c3a5e);
+    border-color: var(--primary, #1c3a5e);
+    font-weight: 600;
+  }
+  .admin-shell .admin-err-box {
+    font-size: 12px;
+    color: var(--danger, #8f3535);
+    background: var(--danger-soft, #f6e9e9);
+    border: 1px solid var(--danger, #8f3535);
+    border-radius: 8px;
+    padding: 8px 12px;
     word-break: break-word;
   }
-  .admin-card-actions {
+  .admin-shell .admin-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 12px;
+    border-top: 1px solid var(--border, #e8e4db);
+  }
+  .admin-shell .admin-card-actions-left {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    margin-top: auto;
-    padding-top: 6px;
-    border-top: 1px solid var(--border, #e2e8f0);
+    align-items: center;
+  }
+  .admin-shell .admin-btn-danger {
+    color: var(--danger, #8f3535);
+    border-color: var(--border, #e8e4db);
+    background: transparent;
+  }
+  .admin-shell .admin-btn-danger:hover {
+    background: var(--danger-soft, #f6e9e9);
+    border-color: var(--danger, #8f3535);
+    color: var(--danger, #8f3535);
   }
   .admin-modal-backdrop {
     position: fixed;
     inset: 0;
-    background: rgba(15, 23, 42, 0.56);
+    background: rgba(18, 20, 26, 0.56);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -455,106 +596,134 @@
   .admin-modal-backdrop[hidden] {
     display: none;
   }
-  .admin-modal-card {
+  .admin-modal-backdrop .admin-modal-card {
     width: 100%;
     max-width: 600px;
     max-height: 92vh;
     overflow-y: auto;
-    background: var(--surface, #fff);
-    border-radius: 18px;
-    padding: 22px;
-    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e8e4db);
+    border-radius: 12px;
+    padding: 24px;
+    box-shadow: var(--shadow-float, 0 24px 64px rgba(15, 17, 21, 0.28));
   }
-  .admin-modal-head {
+  .admin-modal-backdrop .admin-modal-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
     margin-bottom: 16px;
   }
-  .admin-modal-head h2 {
+  .admin-modal-backdrop .admin-modal-head h2 {
     margin: 0;
-    font-size: 1.2rem;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text, #12141a);
   }
-  .admin-form {
+  .admin-modal-backdrop .admin-form {
     display: grid;
-    gap: 13px;
+    gap: 12px;
   }
-  .admin-form-row {
+  .admin-modal-backdrop .admin-form-row {
     display: grid;
     gap: 6px;
   }
-  .admin-form-row label {
-    font-size: 0.85rem;
+  .admin-modal-backdrop .admin-form-row label {
+    font-size: 13px;
     font-weight: 600;
-    color: var(--ink, #0f172a);
+    color: var(--text, #12141a);
   }
-  .admin-field-hint {
+  .admin-modal-backdrop .admin-field-hint {
     font-weight: 400;
-    color: var(--ink-muted, #64748b);
-    font-size: 0.78rem;
+    color: var(--text-tertiary, #71767f);
+    font-size: 12px;
   }
-  .admin-form-row input,
-  .admin-form-row select {
+  .admin-modal-backdrop .admin-form-row input,
+  .admin-modal-backdrop .admin-form-row select {
     width: 100%;
-    padding: 10px 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border, #cbd5e1);
-    font-size: 0.92rem;
-    background: var(--surface, #fff);
-    color: var(--ink, #0f172a);
+    padding: 8px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border-strong, #d6d1c5);
+    font-size: 13px;
+    background: var(--surface, #ffffff);
+    color: var(--text, #12141a);
     box-sizing: border-box;
   }
-  .admin-inline-input {
+  .admin-modal-backdrop .admin-inline-input {
     display: flex;
     gap: 8px;
     align-items: center;
   }
-  .admin-inline-input input {
+  .admin-modal-backdrop .admin-inline-input input {
     flex: 1;
   }
-  .admin-inline-input button {
+  .admin-modal-backdrop .admin-inline-input button {
     white-space: nowrap;
   }
-  .admin-model-picker {
+  .admin-modal-backdrop .admin-model-picker {
     display: grid;
     gap: 8px;
-    padding: 10px;
-    border-radius: 10px;
-    border: 1px solid var(--border, #cbd5e1);
-    background: #f8fafc;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border, #e8e4db);
+    background: var(--bg, #fbfaf7);
   }
-  .admin-model-picker[hidden] {
+  .admin-modal-backdrop .admin-model-picker[hidden] {
     display: none;
   }
-  .admin-form-grid-2 {
+  .admin-modal-backdrop .admin-model-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 156px;
+    overflow-y: auto;
+  }
+  .admin-modal-backdrop .admin-model-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: var(--r-pill, 999px);
+    font-size: 12px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    background: var(--primary-soft, #e9eef3);
+    color: var(--primary, #1c3a5e);
+    border: 1px solid var(--border-strong, #d6d1c5);
+    cursor: pointer;
+  }
+  .admin-modal-backdrop .admin-model-chip:hover {
+    background: var(--primary, #1c3a5e);
+    color: #ffffff;
+    border-color: var(--primary, #1c3a5e);
+  }
+  .admin-modal-backdrop .admin-form-grid-2 {
     display: grid;
     grid-template-columns: 1fr 1fr;
     gap: 12px;
   }
-  .admin-checkbox-row {
+  .admin-modal-backdrop .admin-checkbox-row {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 0.88rem;
+    font-size: 13px;
+    color: var(--text-secondary, #414651);
     cursor: pointer;
   }
-  .admin-test-box {
+  .admin-modal-backdrop .admin-test-box {
     padding: 10px 12px;
-    border-radius: 10px;
-    font-size: 0.85rem;
-    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 8px;
+    font-size: 13px;
+    border: 1px solid var(--border, #e8e4db);
   }
-  .admin-test-box.is-ok {
-    background: #f0fdf4;
-    border-color: #86efac;
-    color: #166534;
+  .admin-modal-backdrop .admin-test-box.is-ok {
+    background: var(--success-soft, #e7f2ec);
+    border-color: var(--success, #256b4d);
+    color: var(--success, #256b4d);
   }
-  .admin-test-box.is-error {
-    background: #fef2f2;
-    border-color: #fca5a5;
-    color: #991b1b;
+  .admin-modal-backdrop .admin-test-box.is-error {
+    background: var(--danger-soft, #f6e9e9);
+    border-color: var(--danger, #8f3535);
+    color: var(--danger, #8f3535);
   }
-  .admin-modal-foot {
+  .admin-modal-backdrop .admin-modal-foot {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
@@ -562,15 +731,20 @@
     gap: 10px;
     padding-top: 8px;
   }
-  .admin-modal-foot-right {
+  .admin-modal-backdrop .admin-modal-foot-right {
     display: flex;
     gap: 8px;
   }
   @media (max-width: 640px) {
-    .admin-form-grid-2 {
+    .admin-shell .admin-form-grid-2,
+    .admin-modal-backdrop .admin-form-grid-2 {
       grid-template-columns: 1fr;
     }
-    .admin-profile-grid {
+    .admin-shell .admin-profile-grid {
+      grid-template-columns: 1fr;
+    }
+    .admin-shell .admin-kpi-strip,
+    .admin-shell .admin-kpi-strip.has-3 {
       grid-template-columns: 1fr;
     }
   }
@@ -815,11 +989,20 @@
         const card = document.createElement('article');
         card.className = `admin-profile-card ${p.role === 'primary' ? 'is-primary' : ''} ${p.enabled ? '' : 'is-disabled-card'}`;
 
+        // 1. Header: title + channel subtitle + semantic pills
         const top = document.createElement('div');
         top.className = 'admin-card-top';
+
+        const heading = document.createElement('div');
+        heading.className = 'admin-card-heading';
         const h3 = document.createElement('h3');
         h3.className = 'admin-card-title';
         h3.textContent = p.name;
+        const sub = document.createElement('span');
+        sub.className = 'admin-card-sub';
+        sub.textContent = `${p.providerType} · ${p.allowModelOverride ? '允许透传指定模型' : '强制默认（无感切换）'}`;
+        heading.appendChild(h3);
+        heading.appendChild(sub);
 
         const badges = document.createElement('div');
         badges.className = 'admin-badges';
@@ -836,8 +1019,11 @@
 
         const statusBadge = document.createElement('span');
         statusBadge.className = `admin-pill status-${p.lastStatus || 'unknown'}`;
+        const dot = document.createElement('span');
+        dot.className = 'admin-pill-dot';
+        statusBadge.appendChild(dot);
         const lat = typeof p.lastLatencyMs === 'number' ? ` · ${p.lastLatencyMs}ms` : '';
-        statusBadge.textContent = `${STATUS_LABELS[p.lastStatus] || '未测'}${lat}`;
+        statusBadge.appendChild(document.createTextNode(`${STATUS_LABELS[p.lastStatus] || '未测'}${lat}`));
         badges.appendChild(statusBadge);
 
         const cooldownSec = getCooldownRemainingSec(p.cooldownUntil);
@@ -856,10 +1042,11 @@
           badges.appendChild(expBadge);
         }
 
-        top.appendChild(h3);
+        top.appendChild(heading);
         top.appendChild(badges);
         card.appendChild(top);
 
+        // 2. KPI Strip: today usage, total usage, optional balance/budget
         const usage = p.usage || {};
         const todayTok = Number(usage.todayPromptTokens || 0) + Number(usage.todayCompletionTokens || 0);
         const totalTok = Number(usage.totalPromptTokens || 0) + Number(usage.totalCompletionTokens || 0);
@@ -867,42 +1054,105 @@
           ? `${usage.todayRequests || 0} / ${p.dailyRequestLimit} 次`
           : `${usage.todayRequests || 0} 次`;
 
-        const meta = document.createElement('div');
-        meta.className = 'admin-meta-list';
-        const rows = [
-          ['通道', p.providerType],
-          ['默认模型', p.defaultModel],
-          ['模型路由', p.allowModelOverride ? '允许透传指定模型' : '强制默认（无感切换）'],
-          ['今日用量', `${todayReqText} · ${formatTokens(todayTok)} tok · 错误 ${usage.todayErrors || 0}`],
-          ['累计用量', `${usage.totalRequests || 0} 次 · ${formatTokens(totalTok)} tok`],
-          ['密钥', p.keyHint],
-          ['地址', p.baseUrl],
+        const hasQuotaOrBalance = Boolean(p.remoteBalance?.display || p.budgetNote);
+        const kpiStrip = document.createElement('div');
+        kpiStrip.className = `admin-kpi-strip ${hasQuotaOrBalance ? 'has-3' : ''}`;
+
+        const buildKpiItem = (labelText, valText, subText) => {
+          const item = document.createElement('div');
+          item.className = 'admin-kpi-item';
+          const lbl = document.createElement('span');
+          lbl.className = 'admin-kpi-label';
+          lbl.textContent = labelText;
+          const val = document.createElement('strong');
+          val.className = 'admin-kpi-val';
+          val.textContent = valText;
+          const subEl = document.createElement('span');
+          subEl.className = 'admin-kpi-sub';
+          subEl.textContent = subText;
+          subEl.title = subText;
+          item.appendChild(lbl);
+          item.appendChild(val);
+          item.appendChild(subEl);
+          return item;
+        };
+
+        kpiStrip.appendChild(
+          buildKpiItem(
+            '今日用量',
+            todayReqText,
+            `${formatTokens(todayTok)} tok · 错误 ${usage.todayErrors || 0}`,
+          ),
+        );
+        kpiStrip.appendChild(
+          buildKpiItem(
+            '累计用量',
+            `${usage.totalRequests || 0} 次`,
+            `${formatTokens(totalTok)} tokens`,
+          ),
+        );
+        if (hasQuotaOrBalance) {
+          kpiStrip.appendChild(
+            buildKpiItem(
+              p.remoteBalance?.display ? '官方余额' : '预算备注',
+              p.remoteBalance?.display || p.budgetNote,
+              p.remoteBalance?.display && p.budgetNote
+                ? p.budgetNote
+                : p.remoteBalance?.checkedAt
+                  ? `更新于 ${p.remoteBalance.checkedAt.slice(0, 10)}`
+                  : '人工登记备注',
+            ),
+          );
+        }
+        card.appendChild(kpiStrip);
+
+        // 3. Technical KV Grid
+        const kvGrid = document.createElement('div');
+        kvGrid.className = 'admin-kv-grid';
+        const kvRows = [
+          { label: '默认模型', value: p.defaultModel, kind: 'code' },
+          { label: '密钥', value: p.keyHint, kind: 'code' },
+          { label: '网关地址', value: p.baseUrl, kind: 'url' },
         ];
-        if (p.remoteBalance?.display) {
-          rows.splice(5, 0, ['官方余额', p.remoteBalance.display]);
-        }
-        if (p.budgetNote) {
-          rows.splice(5, 0, ['预算备注', p.budgetNote]);
-        }
         if (p.expiresAt) {
-          rows.push(['到期日', p.expiresAt]);
+          kvRows.push({ label: '到期日', value: p.expiresAt, kind: 'code' });
         }
         if (p.lastCheckedAt) {
-          rows.push(['最近检测', p.lastCheckedAt.slice(0, 19).replace('T', ' ') + ' UTC']);
+          kvRows.push({
+            label: '最近检测',
+            value: p.lastCheckedAt.slice(0, 19).replace('T', ' ') + ' UTC',
+            kind: 'text',
+          });
         }
-        rows.forEach(([k, v]) => {
-          const line = document.createElement('div');
-          const strong = document.createElement('strong');
-          strong.textContent = `${k}：`;
-          const code = document.createElement('code');
-          code.textContent = v;
-          line.appendChild(strong);
-          line.appendChild(code);
-          meta.appendChild(line);
+        kvRows.forEach((item) => {
+          const row = document.createElement('div');
+          row.className = 'admin-kv-row';
+          const lbl = document.createElement('span');
+          lbl.className = 'admin-kv-label';
+          lbl.textContent = item.label;
+          const valWrap = document.createElement('div');
+          valWrap.className = 'admin-kv-val';
+          if (item.kind === 'url') {
+            const urlSpan = document.createElement('span');
+            urlSpan.className = 'admin-kv-url';
+            urlSpan.textContent = item.value;
+            urlSpan.title = item.value;
+            valWrap.appendChild(urlSpan);
+          } else if (item.kind === 'code') {
+            const codeEl = document.createElement('code');
+            codeEl.className = 'admin-kv-code';
+            codeEl.textContent = item.value;
+            valWrap.appendChild(codeEl);
+          } else {
+            valWrap.textContent = item.value;
+          }
+          row.appendChild(lbl);
+          row.appendChild(valWrap);
+          kvGrid.appendChild(row);
         });
-        card.appendChild(meta);
+        card.appendChild(kvGrid);
 
-        // Expandable cached models section
+        // 4. Expandable cached models drawer + inline sync button
         const modelsBox = document.createElement('div');
         modelsBox.className = 'admin-models-box';
         const modelsBar = document.createElement('div');
@@ -913,15 +1163,25 @@
         toggleBtn.className = 'admin-models-toggle';
         toggleBtn.textContent =
           cachedModels.length > 0
-            ? `支持 ${cachedModels.length} 个模型（点击展开）`
+            ? `▸ 支持 ${cachedModels.length} 个真实模型`
             : '尚未同步模型列表';
         const pillsWrap = document.createElement('div');
         pillsWrap.className = 'admin-model-pills';
         pillsWrap.hidden = true;
         cachedModels.forEach((m) => {
-          const chip = document.createElement('span');
-          chip.className = 'admin-model-chip';
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = `admin-model-chip ${m === p.defaultModel ? 'is-current' : ''}`;
           chip.textContent = m;
+          chip.title = '点击复制模型 ID';
+          chip.addEventListener('click', async () => {
+            try {
+              await navigator.clipboard.writeText(m);
+              showToast(`已复制模型 ID：${m}`, 'ok');
+            } catch {
+              showToast(`模型 ID：${m}`, 'ok');
+            }
+          });
           pillsWrap.appendChild(chip);
         });
         if (cachedModels.length > 0) {
@@ -929,13 +1189,42 @@
             const expanded = !pillsWrap.hidden;
             pillsWrap.hidden = expanded;
             toggleBtn.textContent = expanded
-              ? `支持 ${cachedModels.length} 个模型（点击展开）`
-              : `支持 ${cachedModels.length} 个模型（点击收起）`;
+              ? `▸ 支持 ${cachedModels.length} 个真实模型`
+              : `▾ 支持 ${cachedModels.length} 个真实模型`;
           });
         } else {
           toggleBtn.disabled = true;
         }
         modelsBar.appendChild(toggleBtn);
+
+        const syncModelsBtn = document.createElement('button');
+        syncModelsBtn.type = 'button';
+        syncModelsBtn.className = 'btn btn-secondary btn-sm admin-models-sync-btn';
+        syncModelsBtn.textContent = '同步模型';
+        syncModelsBtn.addEventListener('click', async () => {
+          syncModelsBtn.disabled = true;
+          syncModelsBtn.textContent = '同步中…';
+          try {
+            const res = await fetch('/api/admin/ai-providers/models', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: p.id }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data?.result?.ok) {
+              showToast(`「${p.name}」已同步 ${data.result.count} 个模型`, 'ok');
+              await loadProfiles();
+            } else {
+              showToast(`「${p.name}」同步模型失败：${data?.result?.error || data?.error || res.status}`, 'error');
+            }
+          } catch (err) {
+            showToast(`同步模型请求异常：${err?.message || '网络错误，请稍后重试'}`, 'error');
+          } finally {
+            syncModelsBtn.disabled = false;
+            syncModelsBtn.textContent = '同步模型';
+          }
+        });
+        modelsBar.appendChild(syncModelsBtn);
         modelsBox.appendChild(modelsBar);
         if (cachedModels.length > 0) {
           modelsBox.appendChild(pillsWrap);
@@ -949,8 +1238,11 @@
           card.appendChild(errBox);
         }
 
+        // 5. Footer action bar (left: ops, right: danger)
         const actions = document.createElement('div');
         actions.className = 'admin-card-actions';
+        const actionsLeft = document.createElement('div');
+        actionsLeft.className = 'admin-card-actions-left';
 
         const testBtn = document.createElement('button');
         testBtn.type = 'button';
@@ -979,36 +1271,7 @@
             testBtn.textContent = '测通';
           }
         });
-        actions.appendChild(testBtn);
-
-        const syncModelsBtn = document.createElement('button');
-        syncModelsBtn.type = 'button';
-        syncModelsBtn.className = 'btn btn-secondary btn-sm';
-        syncModelsBtn.textContent = '同步模型';
-        syncModelsBtn.addEventListener('click', async () => {
-          syncModelsBtn.disabled = true;
-          syncModelsBtn.textContent = '同步中…';
-          try {
-            const res = await fetch('/api/admin/ai-providers/models', {
-              method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ id: p.id }),
-            });
-            const data = await res.json().catch(() => ({}));
-            if (res.ok && data?.result?.ok) {
-              showToast(`「${p.name}」已同步 ${data.result.count} 个模型`, 'ok');
-              await loadProfiles();
-            } else {
-              showToast(`「${p.name}」同步模型失败：${data?.result?.error || data?.error || res.status}`, 'error');
-            }
-          } catch (err) {
-            showToast(`同步模型请求异常：${err?.message || '网络错误，请稍后重试'}`, 'error');
-          } finally {
-            syncModelsBtn.disabled = false;
-            syncModelsBtn.textContent = '同步模型';
-          }
-        });
-        actions.appendChild(syncModelsBtn);
+        actionsLeft.appendChild(testBtn);
 
         if (p.providerType === 'deepseek' || p.providerType === 'openrouter') {
           const balBtn = document.createElement('button');
@@ -1038,7 +1301,7 @@
               balBtn.textContent = '查余额';
             }
           });
-          actions.appendChild(balBtn);
+          actionsLeft.appendChild(balBtn);
         }
 
         if (p.role !== 'primary') {
@@ -1047,7 +1310,7 @@
           primaryBtn.className = 'btn btn-primary btn-sm';
           primaryBtn.textContent = '加入主用池';
           primaryBtn.addEventListener('click', () => quickUpdateRole(p.id, { role: 'primary', enabled: true }, `已将「${p.name}」加入主用多活池`));
-          actions.appendChild(primaryBtn);
+          actionsLeft.appendChild(primaryBtn);
         }
 
         if (p.role !== 'fallback') {
@@ -1056,7 +1319,7 @@
           fallbackBtn.className = 'btn btn-secondary btn-sm';
           fallbackBtn.textContent = '移至备用';
           fallbackBtn.addEventListener('click', () => quickUpdateRole(p.id, { role: 'fallback', enabled: true }, `已将「${p.name}」移至备用兜底池`));
-          actions.appendChild(fallbackBtn);
+          actionsLeft.appendChild(fallbackBtn);
         }
 
         if (p.role !== 'standby') {
@@ -1065,7 +1328,7 @@
           standbyBtn.className = 'btn btn-secondary btn-sm';
           standbyBtn.textContent = '移至待机';
           standbyBtn.addEventListener('click', () => quickUpdateRole(p.id, { role: 'standby' }, `已将「${p.name}」移至待机`));
-          actions.appendChild(standbyBtn);
+          actionsLeft.appendChild(standbyBtn);
         }
 
         const editBtn = document.createElement('button');
@@ -1073,11 +1336,11 @@
         editBtn.className = 'btn btn-secondary btn-sm';
         editBtn.textContent = '编辑';
         editBtn.addEventListener('click', () => openModal(p));
-        actions.appendChild(editBtn);
+        actionsLeft.appendChild(editBtn);
 
         const delBtn = document.createElement('button');
         delBtn.type = 'button';
-        delBtn.className = 'btn btn-secondary btn-sm';
+        delBtn.className = 'btn btn-secondary btn-sm admin-btn-danger';
         delBtn.textContent = '删除';
         delBtn.addEventListener('click', async () => {
           if (!confirm(`确定删除档案「${p.name}」吗？此操作不可撤销。`)) return;
@@ -1094,8 +1357,9 @@
             showToast(`删除档案请求异常：${err?.message || '网络错误，请稍后重试'}`, 'error');
           }
         });
-        actions.appendChild(delBtn);
 
+        actions.appendChild(actionsLeft);
+        actions.appendChild(delBtn);
         card.appendChild(actions);
         listEl.appendChild(card);
       });
