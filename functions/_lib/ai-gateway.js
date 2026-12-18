@@ -1,6 +1,7 @@
 /**
  * Unified AI upstream dispatcher, preset registry, connection tester,
- * automatic primary -> fallback failover, and 24h deduplicated Resend alerts.
+ * automatic primary -> fallback failover (non-streaming & streaming),
+ * seamless model takeover, model listing, and 24h atomic deduplicated Resend alerts.
  */
 
 import { getAdminEmail } from './auth.js';
@@ -8,6 +9,7 @@ import { decryptSecret, maskApiKey } from './ai-crypto.js';
 
 export const AI_PROVIDER_TYPES = [
   'vertex_gateway',
+  'openai',
   'google_aistudio',
   'deepseek',
   'openrouter',
@@ -23,6 +25,13 @@ export const AI_PROVIDER_PRESETS = {
     baseUrl: '',
     defaultModel: 'gemini-3.8-flash',
     baseUrlPlaceholder: 'https://your-vertex-gateway.run.app',
+  },
+  openai: {
+    type: 'openai',
+    label: 'OpenAI Official',
+    baseUrl: 'https://api.openai.com/v1',
+    defaultModel: 'gpt-4o-mini',
+    baseUrlPlaceholder: 'https://api.openai.com/v1',
   },
   google_aistudio: {
     type: 'google_aistudio',
@@ -55,6 +64,8 @@ export const AI_PROVIDER_PRESETS = {
 };
 
 const ALERT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const VIRTUAL_DEFAULT_MODELS = new Set(['auto', 'default', 'solaris-default']);
+const MODELS_CREATED_TS = 1734480000;
 
 export function resolveChatCompletionsUrl(providerType, baseUrl) {
   const raw = String(baseUrl || '').trim();
@@ -84,6 +95,63 @@ export function resolveChatCompletionsUrl(providerType, baseUrl) {
     return `${stripped}/v1/chat/completions`;
   }
   return `${normalized}/chat/completions`;
+}
+
+export function resolveTargetModel({ candidate, isPrimaryAttempt, requestedModel }) {
+  const defaultModel = String(candidate?.default_model || candidate?.defaultModel || '').trim();
+  if (!isPrimaryAttempt || candidate?.isEnvFallback) {
+    return defaultModel;
+  }
+  if (Number(candidate?.allow_model_override || 0) !== 1) {
+    return defaultModel;
+  }
+  const req = String(requestedModel || '').trim();
+  if (req && !VIRTUAL_DEFAULT_MODELS.has(req.toLowerCase())) {
+    return req;
+  }
+  return defaultModel;
+}
+
+export function buildChatRequestBody({
+  model,
+  messages,
+  temperature,
+  maxTokens,
+  maxCompletionTokens,
+  responseFormat,
+  topP,
+  stop,
+  presencePenalty,
+  frequencyPenalty,
+  tools,
+  toolChoice,
+  stream = false,
+  streamOptions,
+}) {
+  const reqBody = {
+    model,
+    messages,
+  };
+  if (typeof temperature === 'number') reqBody.temperature = temperature;
+  if (typeof maxTokens === 'number') {
+    reqBody.max_tokens = maxTokens;
+  } else if (typeof maxCompletionTokens === 'number') {
+    reqBody.max_completion_tokens = maxCompletionTokens;
+  }
+  if (responseFormat !== undefined) reqBody.response_format = responseFormat;
+  if (typeof topP === 'number') reqBody.top_p = topP;
+  if (stop !== undefined) reqBody.stop = stop;
+  if (typeof presencePenalty === 'number') reqBody.presence_penalty = presencePenalty;
+  if (typeof frequencyPenalty === 'number') reqBody.frequency_penalty = frequencyPenalty;
+  if (Array.isArray(tools) && tools.length > 0) reqBody.tools = tools;
+  if (toolChoice !== undefined) reqBody.tool_choice = toolChoice;
+  if (stream) {
+    reqBody.stream = true;
+    if (streamOptions && typeof streamOptions === 'object') {
+      reqBody.stream_options = streamOptions;
+    }
+  }
+  return reqBody;
 }
 
 export function isFailoverWorthy(status, err) {
@@ -162,6 +230,65 @@ export async function hasConfiguredAiUpstream(env) {
     }
   }
   return Boolean(readEnvFallbackConfig(env));
+}
+
+export async function listAvailableModels(env) {
+  const models = [
+    {
+      id: 'solaris-default',
+      object: 'model',
+      created: MODELS_CREATED_TS,
+      owned_by: 'solaris-gateway',
+    },
+    {
+      id: 'auto',
+      object: 'model',
+      created: MODELS_CREATED_TS,
+      owned_by: 'solaris-gateway',
+    },
+  ];
+  const seen = new Set(['solaris-default', 'auto']);
+
+  let addedFromDb = false;
+  if (env?.DB) {
+    try {
+      const res = await env.DB.prepare(
+        `SELECT provider_type, default_model, role, updated_at
+         FROM ai_provider_profiles
+         WHERE enabled = 1 AND role IN ('primary', 'fallback')
+         ORDER BY CASE role WHEN 'primary' THEN 0 ELSE 1 END, updated_at DESC`,
+      ).all();
+      for (const row of res?.results || []) {
+        const modelId = String(row.default_model || '').trim();
+        if (!modelId || seen.has(modelId)) continue;
+        seen.add(modelId);
+        addedFromDb = true;
+        models.push({
+          id: modelId,
+          object: 'model',
+          created: MODELS_CREATED_TS,
+          owned_by: String(row.provider_type || 'solaris-gateway'),
+        });
+      }
+    } catch {
+      // Fall through to env fallback if D1 table is not ready
+    }
+  }
+
+  if (!addedFromDb) {
+    const envCfg = readEnvFallbackConfig(env);
+    if (envCfg?.defaultModel && !seen.has(envCfg.defaultModel)) {
+      seen.add(envCfg.defaultModel);
+      models.push({
+        id: envCfg.defaultModel,
+        object: 'model',
+        created: MODELS_CREATED_TS,
+        owned_by: envCfg.providerType,
+      });
+    }
+  }
+
+  return models;
 }
 
 async function loadCandidateChain(env) {
@@ -365,7 +492,14 @@ export async function callAiChatCompletions({
   model,
   temperature,
   maxTokens,
+  maxCompletionTokens,
   responseFormat,
+  topP,
+  stop,
+  presencePenalty,
+  frequencyPenalty,
+  tools,
+  toolChoice,
   timeoutMs = 45000,
 }) {
   const candidates = await loadCandidateChain(env);
@@ -386,7 +520,6 @@ export async function callAiChatCompletions({
     const candidate = candidates[i];
     const providerType = candidate.provider_type || candidate.providerType;
     const baseUrl = candidate.base_url || candidate.baseUrl;
-    const defaultModel = candidate.default_model || candidate.defaultModel;
     const providerName = candidate.name || providerType;
 
     let apiKey;
@@ -441,15 +574,26 @@ export async function callAiChatCompletions({
       continue;
     }
 
-    // Use profile's defaultModel when caller omits model or when failing over to a different provider
-    const useModel = i === 0 && model ? String(model).trim() : defaultModel;
-    const reqBody = {
+    const useModel = resolveTargetModel({
+      candidate,
+      isPrimaryAttempt: i === 0,
+      requestedModel: model,
+    });
+    const reqBody = buildChatRequestBody({
       model: useModel,
       messages,
-    };
-    if (typeof temperature === 'number') reqBody.temperature = temperature;
-    if (typeof maxTokens === 'number') reqBody.max_tokens = maxTokens;
-    if (responseFormat) reqBody.response_format = responseFormat;
+      temperature,
+      maxTokens,
+      maxCompletionTokens,
+      responseFormat,
+      topP,
+      stop,
+      presencePenalty,
+      frequencyPenalty,
+      tools,
+      toolChoice,
+      stream: false,
+    });
 
     const startedAt = Date.now();
     try {
@@ -468,7 +612,8 @@ export async function callAiChatCompletions({
       if (res.ok) {
         const payload = await res.json().catch(() => null);
         const content = payload?.choices?.[0]?.message?.content;
-        if (!payload || typeof content !== 'string' || !content.trim()) {
+        const hasToolCalls = Array.isArray(payload?.choices?.[0]?.message?.tool_calls);
+        if (!payload || ((typeof content !== 'string' || !content.trim()) && !hasToolCalls)) {
           const errMsg = 'Upstream returned empty or invalid JSON content.';
           lastError = errMsg;
           lastStatus = 502;
@@ -518,11 +663,249 @@ export async function callAiChatCompletions({
         return {
           ok: true,
           payload,
-          content,
+          content: typeof content === 'string' ? content : '',
           providerId: candidate.id,
           providerName,
           providerType,
           modelUsed: payload?.model || useModel,
+          failoveredFrom: primaryFailure ? primaryFailure.profile.name : null,
+        };
+      }
+
+      const rawErr = await res.text().catch(() => '');
+      const errMsg = sanitizeErrorMessage(`HTTP ${res.status}: ${rawErr}`, [apiKey]);
+      lastError = errMsg;
+      lastStatus = res.status;
+
+      if (!candidate.isEnvFallback) {
+        scheduleAsync(
+          waitUntil,
+          recordProfileHealth(env, candidate.id, {
+            status: 'error',
+            error: errMsg,
+            latencyMs,
+            checkedAt,
+          }),
+        );
+      }
+
+      if (!isFailoverWorthy(res.status, null)) {
+        return {
+          ok: false,
+          status: res.status,
+          code: 'AI_CLIENT_ERROR',
+          error: errMsg,
+        };
+      }
+
+      if (!candidate.isEnvFallback && candidate.role === 'primary') {
+        primaryFailure = { profile: candidate, error: errMsg };
+      }
+    } catch (err) {
+      const latencyMs = Date.now() - startedAt;
+      const checkedAt = new Date().toISOString();
+      const errMsg = sanitizeErrorMessage(err?.message || 'Upstream network/timeout error', [
+        apiKey,
+      ]);
+      lastError = errMsg;
+      lastStatus = 502;
+
+      if (!candidate.isEnvFallback) {
+        scheduleAsync(
+          waitUntil,
+          recordProfileHealth(env, candidate.id, {
+            status: 'error',
+            error: errMsg,
+            latencyMs,
+            checkedAt,
+          }),
+        );
+        if (candidate.role === 'primary') {
+          primaryFailure = { profile: candidate, error: errMsg };
+        }
+      }
+    }
+  }
+
+  if (primaryFailure) {
+    await maybeSendFailoverAlert({
+      env,
+      waitUntil,
+      primaryProfile: primaryFailure.profile,
+      primaryError: primaryFailure.error,
+      succeededFallback: null,
+    });
+  }
+
+  return {
+    ok: false,
+    status: lastStatus >= 400 ? lastStatus : 502,
+    code: 'AI_UPSTREAM_ERROR',
+    error: lastError,
+  };
+}
+
+export async function callAiChatCompletionsStream({
+  env,
+  waitUntil,
+  messages,
+  model,
+  temperature,
+  maxTokens,
+  maxCompletionTokens,
+  responseFormat,
+  topP,
+  stop,
+  presencePenalty,
+  frequencyPenalty,
+  tools,
+  toolChoice,
+  streamOptions,
+  timeoutMs = 45000,
+}) {
+  const candidates = await loadCandidateChain(env);
+  if (candidates.length === 0) {
+    return {
+      ok: false,
+      status: 503,
+      code: 'AI_UNCONFIGURED',
+      error: 'No AI upstream provider is configured.',
+    };
+  }
+
+  let primaryFailure = null;
+  let lastError = 'AI upstream stream request failed.';
+  let lastStatus = 502;
+
+  for (let i = 0; i < candidates.length; i += 1) {
+    const candidate = candidates[i];
+    const providerType = candidate.provider_type || candidate.providerType;
+    const baseUrl = candidate.base_url || candidate.baseUrl;
+    const providerName = candidate.name || providerType;
+
+    let apiKey;
+    try {
+      apiKey = candidate.isEnvFallback
+        ? candidate.apiKey
+        : await decryptSecret(candidate.api_key_enc, env);
+    } catch (err) {
+      const errMsg = sanitizeErrorMessage(`Key decryption failed: ${err?.message || 'unknown'}`);
+      lastError = errMsg;
+      lastStatus = 500;
+      if (!candidate.isEnvFallback) {
+        const checkedAt = new Date().toISOString();
+        scheduleAsync(
+          waitUntil,
+          recordProfileHealth(env, candidate.id, {
+            status: 'error',
+            error: errMsg,
+            latencyMs: 0,
+            checkedAt,
+          }),
+        );
+        if (candidate.role === 'primary') {
+          primaryFailure = { profile: candidate, error: errMsg };
+        }
+      }
+      continue;
+    }
+
+    let endpoint;
+    try {
+      endpoint = resolveChatCompletionsUrl(providerType, baseUrl);
+    } catch (err) {
+      const errMsg = sanitizeErrorMessage(err?.message || 'Invalid upstream URL', [apiKey]);
+      lastError = errMsg;
+      lastStatus = 500;
+      if (!candidate.isEnvFallback) {
+        const checkedAt = new Date().toISOString();
+        scheduleAsync(
+          waitUntil,
+          recordProfileHealth(env, candidate.id, {
+            status: 'error',
+            error: errMsg,
+            latencyMs: 0,
+            checkedAt,
+          }),
+        );
+        if (candidate.role === 'primary') {
+          primaryFailure = { profile: candidate, error: errMsg };
+        }
+      }
+      continue;
+    }
+
+    const useModel = resolveTargetModel({
+      candidate,
+      isPrimaryAttempt: i === 0,
+      requestedModel: model,
+    });
+    const reqBody = buildChatRequestBody({
+      model: useModel,
+      messages,
+      temperature,
+      maxTokens,
+      maxCompletionTokens,
+      responseFormat,
+      topP,
+      stop,
+      presencePenalty,
+      frequencyPenalty,
+      tools,
+      toolChoice,
+      stream: true,
+      streamOptions,
+    });
+
+    const startedAt = Date.now();
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify(reqBody),
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      const latencyMs = Date.now() - startedAt;
+      const checkedAt = new Date().toISOString();
+
+      if (res.ok) {
+        if (!candidate.isEnvFallback) {
+          scheduleAsync(
+            waitUntil,
+            recordProfileHealth(env, candidate.id, {
+              status: 'ok',
+              error: null,
+              latencyMs,
+              checkedAt,
+            }),
+          );
+        }
+
+        if (primaryFailure) {
+          await maybeSendFailoverAlert({
+            env,
+            waitUntil,
+            primaryProfile: primaryFailure.profile,
+            primaryError: primaryFailure.error,
+            succeededFallback: {
+              id: candidate.id,
+              name: providerName,
+              provider_type: providerType,
+            },
+          });
+        }
+
+        return {
+          ok: true,
+          stream: res.body,
+          contentType: res.headers.get('content-type') || 'text/event-stream; charset=utf-8',
+          providerId: candidate.id,
+          providerName,
+          providerType,
+          modelUsed: useModel,
           failoveredFrom: primaryFailure ? primaryFailure.profile.name : null,
         };
       }

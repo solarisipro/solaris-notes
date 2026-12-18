@@ -102,6 +102,7 @@
         <label for="f-provider-type">通道预设</label>
         <select id="f-provider-type" required>
           <option value="vertex_gateway">Vertex Gateway (Cloud Run)</option>
+          <option value="openai">OpenAI Official</option>
           <option value="google_aistudio">Google AI Studio (OpenAI Compat)</option>
           <option value="deepseek">DeepSeek API</option>
           <option value="openrouter">OpenRouter</option>
@@ -142,6 +143,11 @@
       <label class="admin-checkbox-row">
         <input id="f-enabled" type="checkbox" checked />
         <span>启用该档案（停用后不参与线上调度与降级）</span>
+      </label>
+
+      <label class="admin-checkbox-row">
+        <input id="f-allow-model-override" type="checkbox" />
+        <span>允许透传调用方指定的模型名（默认关闭：后台换厂商 Key 后外部调用方零感知）</span>
       </label>
 
       <div class="admin-test-box" id="admin-form-test-result" hidden></div>
@@ -492,6 +498,7 @@
     const fModel = document.getElementById('f-model');
     const fRole = document.getElementById('f-role');
     const fEnabled = document.getElementById('f-enabled');
+    const fAllowModelOverride = document.getElementById('f-allow-model-override');
     const formTestBtn = document.getElementById('admin-form-test-btn');
     const formTestResult = document.getElementById('admin-form-test-result');
     const formSaveBtn = document.getElementById('admin-form-save-btn');
@@ -543,6 +550,7 @@
         fModel.value = profile.defaultModel;
         fRole.value = profile.role;
         fEnabled.checked = Boolean(profile.enabled);
+        fAllowModelOverride.checked = Boolean(profile.allowModelOverride);
       } else {
         modalTitleEl.textContent = '新增 AI 通道档案';
         fId.value = '';
@@ -554,6 +562,7 @@
         fKeyHint.textContent = '（服务端 AES-256-GCM 加密存储）';
         fRole.value = stateData.profiles.some((p) => p.role === 'primary') ? 'fallback' : 'primary';
         fEnabled.checked = true;
+        fAllowModelOverride.checked = false;
         applyPresetDefaults('google_aistudio', true);
       }
       modalEl.hidden = false;
@@ -637,6 +646,7 @@
         const rows = [
           ['通道', p.providerType],
           ['模型', p.defaultModel],
+          ['模型路由', p.allowModelOverride ? '允许透传指定模型' : '强制默认（无感切换）'],
           ['密钥', p.keyHint],
           ['地址', p.baseUrl],
         ];
@@ -853,6 +863,7 @@
         defaultModel: fModel.value.trim(),
         role: fRole.value,
         enabled: fEnabled.checked,
+        allowModelOverride: Boolean(fAllowModelOverride.checked),
       };
       if (fApiKey.value.trim()) {
         payload.apiKey = fApiKey.value.trim();

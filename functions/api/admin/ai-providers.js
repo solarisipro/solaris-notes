@@ -16,6 +16,7 @@ function formatProfileRow(row) {
     baseUrl: row.base_url,
     keyHint: row.key_hint,
     defaultModel: row.default_model,
+    allowModelOverride: Boolean(row.allow_model_override),
     role: row.role,
     enabled: Boolean(row.enabled),
     lastStatus: row.last_status || 'unknown',
@@ -49,7 +50,7 @@ export async function onRequestGet({ request, env }) {
   let rows = [];
   try {
     const res = await env.DB.prepare(
-      `SELECT id, name, provider_type, base_url, key_hint, default_model, role, enabled,
+      `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override, role, enabled,
               last_status, last_error, last_latency_ms, last_checked_at, last_alerted_at,
               created_at, updated_at
        FROM ai_provider_profiles
@@ -94,6 +95,7 @@ export async function onRequestPost({ request, env }) {
   const baseUrl = String(body?.baseUrl || '').trim().slice(0, 300);
   const apiKey = String(body?.apiKey || '').trim();
   const defaultModel = String(body?.defaultModel || '').trim().slice(0, 120);
+  const allowModelOverride = body?.allowModelOverride === true || body?.allowModelOverride === 1 ? 1 : 0;
   const role = AI_PROVIDER_ROLES.includes(body?.role) ? body.role : 'standby';
   const enabled = body?.enabled === false || body?.enabled === 0 ? 0 : 1;
 
@@ -126,14 +128,27 @@ export async function onRequestPost({ request, env }) {
   await env.DB.prepare(
     `INSERT INTO ai_provider_profiles (
        id, name, provider_type, base_url, api_key_enc, key_hint, default_model,
-       role, enabled, last_status, created_at, updated_at
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'unknown', ?, ?)`,
+       allow_model_override, role, enabled, last_status, created_at, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'unknown', ?, ?)`,
   )
-    .bind(id, name, providerType, baseUrl, apiKeyEnc, keyHint, defaultModel, role, enabled, now, now)
+    .bind(
+      id,
+      name,
+      providerType,
+      baseUrl,
+      apiKeyEnc,
+      keyHint,
+      defaultModel,
+      allowModelOverride,
+      role,
+      enabled,
+      now,
+      now,
+    )
     .run();
 
   const created = await env.DB.prepare(
-    `SELECT id, name, provider_type, base_url, key_hint, default_model, role, enabled,
+    `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override, role, enabled,
             last_status, last_error, last_latency_ms, last_checked_at, last_alerted_at,
             created_at, updated_at
      FROM ai_provider_profiles WHERE id = ? LIMIT 1`,

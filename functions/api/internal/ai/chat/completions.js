@@ -1,6 +1,9 @@
 import { jsonResponse } from '../../../../_lib/auth.js';
 import { timingSafeEqualStr } from '../../../../_lib/ai-crypto.js';
-import { callAiChatCompletions } from '../../../../_lib/ai-gateway.js';
+import {
+  callAiChatCompletions,
+  callAiChatCompletionsStream,
+} from '../../../../_lib/ai-gateway.js';
 
 export async function onRequestPost(context) {
   const { request, env } = context;
@@ -27,16 +30,53 @@ export async function onRequestPost(context) {
     return jsonResponse({ error: 'messages array is required.' }, 400);
   }
 
-  const result = await callAiChatCompletions({
+  const commonParams = {
     env,
     waitUntil: context.waitUntil?.bind(context),
     messages: body.messages,
     model: body.model,
     temperature: typeof body.temperature === 'number' ? body.temperature : undefined,
     maxTokens: typeof body.max_tokens === 'number' ? body.max_tokens : undefined,
+    maxCompletionTokens:
+      typeof body.max_completion_tokens === 'number' ? body.max_completion_tokens : undefined,
     responseFormat: body.response_format,
+    topP: typeof body.top_p === 'number' ? body.top_p : undefined,
+    stop: body.stop,
+    presencePenalty:
+      typeof body.presence_penalty === 'number' ? body.presence_penalty : undefined,
+    frequencyPenalty:
+      typeof body.frequency_penalty === 'number' ? body.frequency_penalty : undefined,
+    tools: Array.isArray(body.tools) ? body.tools : undefined,
+    toolChoice: body.tool_choice,
     timeoutMs: 60000,
-  });
+  };
+
+  if (body.stream === true) {
+    const result = await callAiChatCompletionsStream({
+      ...commonParams,
+      streamOptions: body.stream_options,
+    });
+
+    if (!result.ok) {
+      return jsonResponse(
+        { error: { message: result.error, code: result.code } },
+        result.status || 502,
+      );
+    }
+
+    return new Response(result.stream, {
+      status: 200,
+      headers: {
+        'Content-Type': result.contentType || 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'X-Solaris-Provider': String(result.providerType || ''),
+        'X-Solaris-Provider-Id': String(result.providerId || ''),
+        'X-Solaris-Failover': result.failoveredFrom ? 'true' : 'false',
+      },
+    });
+  }
+
+  const result = await callAiChatCompletions(commonParams);
 
   if (!result.ok) {
     return jsonResponse(

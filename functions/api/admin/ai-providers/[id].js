@@ -14,6 +14,7 @@ function formatProfileRow(row) {
     baseUrl: row.base_url,
     keyHint: row.key_hint,
     defaultModel: row.default_model,
+    allowModelOverride: Boolean(row.allow_model_override),
     role: row.role,
     enabled: Boolean(row.enabled),
     lastStatus: row.last_status || 'unknown',
@@ -74,6 +75,12 @@ export async function onRequestPatch({ request, env, params }) {
     body?.defaultModel !== undefined
       ? String(body.defaultModel).trim().slice(0, 120)
       : existing.default_model;
+  const nextAllowModelOverride =
+    body?.allowModelOverride !== undefined
+      ? body.allowModelOverride === true || body.allowModelOverride === 1
+        ? 1
+        : 0
+      : Number(existing.allow_model_override || 0);
   const nextRole = body?.role !== undefined ? String(body.role).trim() : existing.role;
   const nextEnabled =
     body?.enabled !== undefined ? (body.enabled ? 1 : 0) : Number(existing.enabled);
@@ -116,7 +123,7 @@ export async function onRequestPatch({ request, env, params }) {
   await env.DB.prepare(
     `UPDATE ai_provider_profiles
      SET name = ?, provider_type = ?, base_url = ?, api_key_enc = ?, key_hint = ?,
-         default_model = ?, role = ?, enabled = ?, updated_at = ?
+         default_model = ?, allow_model_override = ?, role = ?, enabled = ?, updated_at = ?
      WHERE id = ?`,
   )
     .bind(
@@ -126,6 +133,7 @@ export async function onRequestPatch({ request, env, params }) {
       nextApiKeyEnc,
       nextKeyHint,
       nextDefaultModel,
+      nextAllowModelOverride,
       nextRole,
       nextEnabled,
       now,
@@ -134,7 +142,7 @@ export async function onRequestPatch({ request, env, params }) {
     .run();
 
   const updated = await env.DB.prepare(
-    `SELECT id, name, provider_type, base_url, key_hint, default_model, role, enabled,
+    `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override, role, enabled,
             last_status, last_error, last_latency_ms, last_checked_at, last_alerted_at,
             created_at, updated_at
      FROM ai_provider_profiles WHERE id = ? LIMIT 1`,
