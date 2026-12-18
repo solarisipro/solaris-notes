@@ -104,6 +104,7 @@
         <label for="f-provider-type">通道预设</label>
         <select id="f-provider-type" required>
           <option value="vertex_gateway">Vertex Gateway (Cloud Run)</option>
+          <option value="vertex_sa">GCP Vertex AI 直连 (Service Account JSON，免部署)</option>
           <option value="openai">OpenAI Official</option>
           <option value="google_aistudio">Google AI Studio (OpenAI Compat)</option>
           <option value="deepseek">DeepSeek API</option>
@@ -123,8 +124,13 @@
       </div>
 
       <div class="admin-form-row">
-        <label for="f-api-key">API Key <span class="admin-field-hint" id="f-key-hint">（服务端 AES-256-GCM 加密存储）</span></label>
+        <div class="admin-label-row">
+          <label for="f-api-key" id="f-key-label">API Key <span class="admin-field-hint" id="f-key-hint">（服务端 AES-256-GCM 加密存储）</span></label>
+          <button type="button" class="btn btn-secondary btn-sm" id="f-sa-file-btn" hidden>从本地 JSON 文件读取</button>
+          <input id="f-sa-file-input" type="file" accept=".json,application/json" hidden />
+        </div>
         <input id="f-api-key" type="password" autocomplete="new-password" placeholder="粘贴 API Key" />
+        <textarea id="f-sa-json" rows="6" hidden placeholder="粘贴 GCP Service Account JSON（需含 project_id、client_email、private_key，服务端 AES-256-GCM 加密存储）"></textarea>
       </div>
 
       <div class="admin-form-row">
@@ -637,8 +643,16 @@
     color: var(--text-tertiary, #71767f);
     font-size: 12px;
   }
+  .admin-modal-backdrop .admin-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
   .admin-modal-backdrop .admin-form-row input,
-  .admin-modal-backdrop .admin-form-row select {
+  .admin-modal-backdrop .admin-form-row select,
+  .admin-modal-backdrop .admin-form-row textarea {
     width: 100%;
     padding: 8px 12px;
     border-radius: 6px;
@@ -647,6 +661,11 @@
     background: var(--surface, #ffffff);
     color: var(--text, #12141a);
     box-sizing: border-box;
+  }
+  .admin-modal-backdrop .admin-form-row textarea {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 12px;
+    resize: vertical;
   }
   .admin-modal-backdrop .admin-inline-input {
     display: flex;
@@ -779,7 +798,43 @@
     const fName = document.getElementById('f-name');
     const fBaseUrl = document.getElementById('f-base-url');
     const fApiKey = document.getElementById('f-api-key');
+    const fSaJson = document.getElementById('f-sa-json');
+    const fSaFileBtn = document.getElementById('f-sa-file-btn');
+    const fSaFileInput = document.getElementById('f-sa-file-input');
+    const fKeyLabel = document.getElementById('f-key-label');
     const fKeyHint = document.getElementById('f-key-hint');
+    let editingKeyHintText = '';
+
+    function getCurrentSecretValue() {
+      return fProviderType.value === 'vertex_sa' ? fSaJson.value.trim() : fApiKey.value.trim();
+    }
+
+    function syncSecretInputMode() {
+      const isSa = fProviderType.value === 'vertex_sa';
+      fApiKey.hidden = isSa;
+      fSaJson.hidden = !isSa;
+      if (fSaFileBtn) fSaFileBtn.hidden = !isSa;
+      fApiKey.required = !isSa && !isEditing;
+      fSaJson.required = isSa && !isEditing;
+      if (fKeyLabel) {
+        fKeyLabel.setAttribute('for', isSa ? 'f-sa-json' : 'f-api-key');
+        const firstNode = fKeyLabel.firstChild;
+        if (firstNode && firstNode.nodeType === Node.TEXT_NODE) {
+          firstNode.textContent = isSa ? 'Service Account JSON ' : 'API Key ';
+        }
+      }
+      if (isEditing && editingKeyHintText) {
+        fKeyHint.textContent = isSa
+          ? `（留空保持原凭据 ${editingKeyHintText}）`
+          : `（留空保持原密钥 ${editingKeyHintText}）`;
+        fSaJson.placeholder = `当前已保存 ${editingKeyHintText}，留空则保持不变`;
+        fApiKey.placeholder = `当前已保存 ${editingKeyHintText}，留空则保持不变`;
+      } else {
+        fKeyHint.textContent = '（服务端 AES-256-GCM 加密存储）';
+        fSaJson.placeholder = '粘贴 GCP Service Account JSON（需含 project_id、client_email、private_key，服务端 AES-256-GCM 加密存储）';
+        fApiKey.placeholder = '粘贴 API Key（服务端 AES-256-GCM 加密存储）';
+      }
+    }
     const fModel = document.getElementById('f-model');
     const fRole = document.getElementById('f-role');
     const fDailyLimit = document.getElementById('f-daily-limit');
@@ -893,14 +948,13 @@
 
       if (profile) {
         modalTitleEl.textContent = `编辑档案：${profile.name}`;
+        editingKeyHintText = profile.keyHint || '';
         fId.value = profile.id;
         fProviderType.value = profile.providerType;
         fName.value = profile.name;
         fBaseUrl.value = profile.baseUrl;
         fApiKey.value = '';
-        fApiKey.required = false;
-        fApiKey.placeholder = `当前已保存 ${profile.keyHint}，留空则保持不变`;
-        fKeyHint.textContent = `（留空保持原密钥 ${profile.keyHint}）`;
+        fSaJson.value = '';
         fModel.value = profile.defaultModel;
         fRole.value = profile.role;
         fDailyLimit.value = profile.dailyRequestLimit ? String(profile.dailyRequestLimit) : '';
@@ -911,13 +965,12 @@
         draftModels = Array.isArray(profile.availableModels) ? [...profile.availableModels] : [];
       } else {
         modalTitleEl.textContent = '新增 AI 通道档案';
+        editingKeyHintText = '';
         fId.value = '';
         fProviderType.value = 'google_aistudio';
         fName.value = '';
         fApiKey.value = '';
-        fApiKey.required = true;
-        fApiKey.placeholder = '粘贴 API Key（服务端 AES-256-GCM 加密存储）';
-        fKeyHint.textContent = '（服务端 AES-256-GCM 加密存储）';
+        fSaJson.value = '';
         fRole.value = 'primary';
         fDailyLimit.value = '';
         fExpiresAt.value = '';
@@ -927,6 +980,7 @@
         draftModels = [];
         applyPresetDefaults('google_aistudio', true);
       }
+      syncSecretInputMode();
       renderDraftModelPicker();
       modalEl.hidden = false;
     }
@@ -1424,6 +1478,40 @@
 
     fProviderType.addEventListener('change', () => {
       applyPresetDefaults(fProviderType.value, !isEditing);
+      syncSecretInputMode();
+    });
+
+    fSaFileBtn?.addEventListener('click', () => {
+      fSaFileInput?.click();
+    });
+    fSaFileInput?.addEventListener('change', () => {
+      const file = fSaFileInput.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '').trim();
+        try {
+          const parsed = JSON.parse(text);
+          if (!parsed?.project_id || !parsed?.client_email || !parsed?.private_key) {
+            showToast('JSON 缺少 project_id / client_email / private_key 字段，请检查文件', 'error');
+            return;
+          }
+          fSaJson.value = text;
+          if (!fName.value.trim()) {
+            fName.value = `GCP Vertex 直连 (${parsed.project_id})`;
+          }
+          showToast(`已读取服务账号 JSON（项目：${parsed.project_id}）`, 'ok');
+        } catch {
+          showToast('所选文件不是有效的 JSON 格式', 'error');
+        } finally {
+          fSaFileInput.value = '';
+        }
+      };
+      reader.onerror = () => {
+        showToast('读取本地 JSON 文件失败，请直接粘贴内容', 'error');
+        fSaFileInput.value = '';
+      };
+      reader.readAsText(file);
     });
 
     formModelsSearch?.addEventListener('input', renderDraftModelPicker);
@@ -1442,7 +1530,7 @@
             id: fId.value || undefined,
             providerType: fProviderType.value,
             baseUrl: fBaseUrl.value.trim(),
-            apiKey: fApiKey.value.trim() || undefined,
+            apiKey: getCurrentSecretValue() || undefined,
           }),
         });
         const data = await res.json().catch(() => ({}));
@@ -1479,7 +1567,7 @@
             id: fId.value || undefined,
             providerType: fProviderType.value,
             baseUrl: fBaseUrl.value.trim(),
-            apiKey: fApiKey.value.trim() || undefined,
+            apiKey: getCurrentSecretValue() || undefined,
             defaultModel: fModel.value.trim(),
           }),
         });
@@ -1521,8 +1609,9 @@
       if (draftModels.length > 0) {
         payload.availableModels = draftModels;
       }
-      if (fApiKey.value.trim()) {
-        payload.apiKey = fApiKey.value.trim();
+      const secretVal = getCurrentSecretValue();
+      if (secretVal) {
+        payload.apiKey = secretVal;
       }
       const id = fId.value.trim();
       const url = id ? `/api/admin/ai-providers/${encodeURIComponent(id)}` : '/api/admin/ai-providers';

@@ -7,9 +7,16 @@
 
 import { getAdminEmail } from './auth.js';
 import { decryptSecret, maskApiKey } from './ai-crypto.js';
+import {
+  extractVertexLocation,
+  getVertexSaAccessToken,
+  normalizeVertexSaBaseUrl,
+  parseVertexServiceAccountJson,
+} from './vertex-sa-auth.js';
 
 export const AI_PROVIDER_TYPES = [
   'vertex_gateway',
+  'vertex_sa',
   'openai',
   'google_aistudio',
   'deepseek',
@@ -26,6 +33,13 @@ export const AI_PROVIDER_PRESETS = {
     baseUrl: '',
     defaultModel: 'gemini-3.8-flash',
     baseUrlPlaceholder: 'https://your-vertex-gateway.run.app',
+  },
+  vertex_sa: {
+    type: 'vertex_sa',
+    label: 'GCP Vertex AI 直连 (Service Account JSON，免部署)',
+    baseUrl: 'https://us-central1-aiplatform.googleapis.com',
+    defaultModel: 'gemini-2.5-flash',
+    baseUrlPlaceholder: 'https://us-central1-aiplatform.googleapis.com',
   },
   openai: {
     type: 'openai',
@@ -126,7 +140,25 @@ export function resolveChatCompletionsUrl(providerType, baseUrl) {
   return `${normalized}/chat/completions`;
 }
 
+export function resolveVertexSaEndpoints({ baseUrl, projectId }) {
+  const base = normalizeVertexSaBaseUrl(baseUrl || AI_PROVIDER_PRESETS.vertex_sa.baseUrl);
+  const location = extractVertexLocation(base);
+  const proj = String(projectId || '').trim();
+  if (!proj) {
+    throw new Error('Vertex Service Account project_id is required.');
+  }
+  return {
+    baseUrl: base,
+    location,
+    chatCompletionsUrl: `${base}/v1beta1/projects/${encodeURIComponent(proj)}/locations/${encodeURIComponent(location)}/endpoints/openapi/chat/completions`,
+    modelsUrl: `${base}/v1beta1/projects/${encodeURIComponent(proj)}/locations/${encodeURIComponent(location)}/publishers/google/models`,
+  };
+}
+
 export function resolveModelsUrl(providerType, baseUrl) {
+  if (providerType === 'vertex_sa') {
+    return normalizeVertexSaBaseUrl(baseUrl || AI_PROVIDER_PRESETS.vertex_sa.baseUrl);
+  }
   const { raw } = assertValidUpstreamUrl(baseUrl);
   const normalized = raw.replace(/\/+$/, '');
   if (/\/models$/i.test(normalized)) {
@@ -140,6 +172,68 @@ export function resolveModelsUrl(providerType, baseUrl) {
     return `${stripped}/v1/models`;
   }
   return `${normalized}/models`;
+}
+
+function collectSecretsForSanitize(secretValue, accessToken = '') {
+  const list = [];
+  if (secretValue) list.push(String(secretValue));
+  if (accessToken) list.push(String(accessToken));
+  if (typeof secretValue === 'string' && secretValue.includes('BEGIN PRIVATE KEY')) {
+    try {
+      const parsed = JSON.parse(secretValue);
+      if (parsed?.private_key) {
+        list.push(String(parsed.private_key));
+        const stripped = String(parsed.private_key)
+          .replace(/-----BEGIN PRIVATE KEY-----/g, '')
+          .replace(/-----END PRIVATE KEY-----/g, '')
+          .replace(/\s+/g, '');
+        if (stripped.length >= 12) list.push(stripped.slice(0, 64));
+      }
+      if (parsed?.private_key_id) list.push(String(parsed.private_key_id));
+    } catch {
+      // Ignore parse failure during sanitization
+    }
+  }
+  return list;
+}
+
+export async function resolveUpstreamRequestConfig({
+  providerType,
+  baseUrl,
+  secretValue,
+  model,
+  fetchImpl = fetch,
+}) {
+  const preset = AI_PROVIDER_PRESETS[providerType] || AI_PROVIDER_PRESETS.openai_compat;
+  const rawModel = String(model || '').trim() || preset.defaultModel;
+
+  if (providerType === 'vertex_sa') {
+    const parsedSa = parseVertexServiceAccountJson(secretValue);
+    const endpoints = resolveVertexSaEndpoints({
+      baseUrl: baseUrl || preset.baseUrl,
+      projectId: parsedSa.project_id,
+    });
+    const accessToken = await getVertexSaAccessToken({
+      saJson: parsedSa,
+      fetchImpl,
+    });
+    const vertexModel = rawModel.includes('/') ? rawModel : `google/${rawModel}`;
+    return {
+      chatCompletionsUrl: endpoints.chatCompletionsUrl,
+      modelsUrl: endpoints.modelsUrl,
+      authHeader: `Bearer ${accessToken}`,
+      model: vertexModel,
+      secrets: collectSecretsForSanitize(secretValue, accessToken),
+    };
+  }
+
+  return {
+    chatCompletionsUrl: resolveChatCompletionsUrl(providerType, baseUrl || preset.baseUrl),
+    modelsUrl: resolveModelsUrl(providerType, baseUrl || preset.baseUrl),
+    authHeader: `Bearer ${secretValue}`,
+    model: rawModel,
+    secrets: collectSecretsForSanitize(secretValue),
+  };
 }
 
 export function resolveTargetModel({ candidate, isPrimaryAttempt, requestedModel }) {
@@ -216,6 +310,7 @@ export function sanitizeErrorMessage(raw, secrets = []) {
       msg = msg.split(val).join('[REDACTED]');
     }
   }
+  msg = msg.replace(/-----BEGIN PRIVATE KEY-----[\s\S]*?-----END PRIVATE KEY-----/gi, '[REDACTED_PRIVATE_KEY]');
   msg = msg.replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]');
   return msg.slice(0, 300);
 }
@@ -617,19 +712,27 @@ export async function testProviderConnection({
   timeoutMs = 20000,
 }) {
   const preset = AI_PROVIDER_PRESETS[providerType] || AI_PROVIDER_PRESETS.openai_compat;
-  const resolvedUrl = resolveChatCompletionsUrl(providerType, baseUrl || preset.baseUrl);
   const modelUsed = String(model || '').trim() || preset.defaultModel;
   const startedAt = Date.now();
+  let secrets = collectSecretsForSanitize(apiKey);
 
   try {
-    const res = await fetch(resolvedUrl, {
+    const reqCfg = await resolveUpstreamRequestConfig({
+      providerType,
+      baseUrl: baseUrl || preset.baseUrl,
+      secretValue: apiKey,
+      model: modelUsed,
+    });
+    secrets = reqCfg.secrets;
+
+    const res = await fetch(reqCfg.chatCompletionsUrl, {
       method: 'POST',
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: reqCfg.authHeader,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify({
-        model: modelUsed,
+        model: reqCfg.model,
         temperature: 0,
         max_tokens: 16,
         messages: [{ role: 'user', content: 'Reply with OK.' }],
@@ -644,8 +747,8 @@ export async function testProviderConnection({
         ok: false,
         status: res.status,
         latencyMs,
-        modelUsed,
-        error: sanitizeErrorMessage(`HTTP ${res.status}: ${errText}`, [apiKey]),
+        modelUsed: reqCfg.model,
+        error: sanitizeErrorMessage(`HTTP ${res.status}: ${errText}`, secrets),
         replyPreview: '',
       };
     }
@@ -656,7 +759,7 @@ export async function testProviderConnection({
       ok: true,
       status: res.status,
       latencyMs,
-      modelUsed: payload?.model || modelUsed,
+      modelUsed: payload?.model || reqCfg.model,
       error: null,
       replyPreview: reply.slice(0, 80),
     };
@@ -667,7 +770,7 @@ export async function testProviderConnection({
       status: 0,
       latencyMs,
       modelUsed,
-      error: sanitizeErrorMessage(err?.message || 'Network or timeout error', [apiKey]),
+      error: sanitizeErrorMessage(err?.message || 'Network or timeout error', secrets),
       replyPreview: '',
     };
   }
@@ -680,14 +783,22 @@ export async function fetchProviderModels({
   timeoutMs = 15000,
 }) {
   const preset = AI_PROVIDER_PRESETS[providerType] || AI_PROVIDER_PRESETS.openai_compat;
-  const resolvedUrl = resolveModelsUrl(providerType, baseUrl || preset.baseUrl);
   const startedAt = Date.now();
+  let secrets = collectSecretsForSanitize(apiKey);
 
   try {
-    const res = await fetch(resolvedUrl, {
+    const reqCfg = await resolveUpstreamRequestConfig({
+      providerType,
+      baseUrl: baseUrl || preset.baseUrl,
+      secretValue: apiKey,
+      model: preset.defaultModel,
+    });
+    secrets = reqCfg.secrets;
+
+    const res = await fetch(reqCfg.modelsUrl, {
       method: 'GET',
       headers: {
-        Authorization: `Bearer ${apiKey}`,
+        Authorization: reqCfg.authHeader,
         Accept: 'application/json',
       },
       signal: AbortSignal.timeout(timeoutMs),
@@ -701,20 +812,31 @@ export async function fetchProviderModels({
         latencyMs,
         models: [],
         count: 0,
-        error: sanitizeErrorMessage(`HTTP ${res.status}: ${errText}`, [apiKey]),
+        error: sanitizeErrorMessage(`HTTP ${res.status}: ${errText}`, secrets),
       };
     }
 
     const payload = await res.json().catch(() => null);
     const rawList = Array.isArray(payload?.data)
       ? payload.data
-      : Array.isArray(payload)
-        ? payload
-        : [];
+      : Array.isArray(payload?.publisherModels)
+        ? payload.publisherModels
+        : Array.isArray(payload?.models)
+          ? payload.models
+          : Array.isArray(payload)
+            ? payload
+            : [];
     const seen = new Set();
     const models = [];
     for (const item of rawList) {
-      const id = typeof item === 'string' ? item.trim() : String(item?.id || '').trim();
+      let id =
+        typeof item === 'string'
+          ? item.trim()
+          : String(item?.id || item?.name || '').trim();
+      if (!id) continue;
+      if (providerType === 'vertex_sa' && id.includes('/models/')) {
+        id = id.slice(id.lastIndexOf('/models/') + '/models/'.length).trim();
+      }
       if (!id || seen.has(id)) continue;
       seen.add(id);
       models.push(id);
@@ -738,7 +860,7 @@ export async function fetchProviderModels({
       latencyMs,
       models: [],
       count: 0,
-      error: sanitizeErrorMessage(err?.message || 'Network or timeout error', [apiKey]),
+      error: sanitizeErrorMessage(err?.message || 'Network or timeout error', secrets),
     };
   }
 }
@@ -1009,39 +1131,44 @@ export async function callAiChatCompletions({
       continue;
     }
 
-    let endpoint;
-    try {
-      endpoint = resolveChatCompletionsUrl(providerType, baseUrl);
-    } catch (err) {
-      const errMsg = sanitizeErrorMessage(err?.message || 'Invalid upstream URL', [apiKey]);
-      lastError = errMsg;
-      lastStatus = 500;
-      if (!candidate.isEnvFallback) {
-        const checkedAt = new Date().toISOString();
-        scheduleAsync(
-          waitUntil,
-          recordProfileHealth(env, candidate.id, {
-            status: 'error',
-            error: errMsg,
-            latencyMs: 0,
-            checkedAt,
-            setCooldown: true,
-          }),
-        );
-        if (candidate.role === 'primary' && !primaryFailure) {
-          primaryFailure = { profile: candidate, error: errMsg };
-        }
-      }
-      continue;
-    }
-
     const useModel = resolveTargetModel({
       candidate,
       isPrimaryAttempt: i === 0,
       requestedModel: model,
     });
+
+    let reqCfg;
+    let secrets = collectSecretsForSanitize(apiKey);
+    try {
+      reqCfg = await resolveUpstreamRequestConfig({
+        providerType,
+        baseUrl,
+        secretValue: apiKey,
+        model: useModel,
+      });
+      secrets = reqCfg.secrets;
+    } catch (err) {
+      const errMsg = sanitizeErrorMessage(err?.message || 'Invalid upstream config', secrets);
+      lastError = errMsg;
+      lastStatus = 500;
+      scheduleAsync(
+        waitUntil,
+        recordProfileHealth(env, candidate.id, {
+          status: 'error',
+          error: errMsg,
+          latencyMs: 0,
+          checkedAt: new Date().toISOString(),
+          setCooldown: true,
+        }),
+      );
+      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+        primaryFailure = { profile: candidate, error: errMsg };
+      }
+      continue;
+    }
+
     const reqBody = buildChatRequestBody({
-      model: useModel,
+      model: reqCfg.model,
       messages,
       temperature,
       maxTokens,
@@ -1058,10 +1185,10 @@ export async function callAiChatCompletions({
 
     const startedAt = Date.now();
     try {
-      const res = await fetch(endpoint, {
+      const res = await fetch(reqCfg.chatCompletionsUrl, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: reqCfg.authHeader,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(reqBody),
@@ -1143,7 +1270,7 @@ export async function callAiChatCompletions({
       }
 
       const rawErr = await res.text().catch(() => '');
-      const errMsg = sanitizeErrorMessage(`HTTP ${res.status}: ${rawErr}`, [apiKey]);
+      const errMsg = sanitizeErrorMessage(`HTTP ${res.status}: ${rawErr}`, secrets);
       lastError = errMsg;
       lastStatus = res.status;
 
@@ -1174,9 +1301,7 @@ export async function callAiChatCompletions({
     } catch (err) {
       const latencyMs = Date.now() - startedAt;
       const checkedAt = new Date().toISOString();
-      const errMsg = sanitizeErrorMessage(err?.message || 'Upstream network/timeout error', [
-        apiKey,
-      ]);
+      const errMsg = sanitizeErrorMessage(err?.message || 'Upstream network/timeout error', secrets);
       lastError = errMsg;
       lastStatus = 502;
 
@@ -1280,39 +1405,44 @@ export async function callAiChatCompletionsStream({
       continue;
     }
 
-    let endpoint;
-    try {
-      endpoint = resolveChatCompletionsUrl(providerType, baseUrl);
-    } catch (err) {
-      const errMsg = sanitizeErrorMessage(err?.message || 'Invalid upstream URL', [apiKey]);
-      lastError = errMsg;
-      lastStatus = 500;
-      if (!candidate.isEnvFallback) {
-        const checkedAt = new Date().toISOString();
-        scheduleAsync(
-          waitUntil,
-          recordProfileHealth(env, candidate.id, {
-            status: 'error',
-            error: errMsg,
-            latencyMs: 0,
-            checkedAt,
-            setCooldown: true,
-          }),
-        );
-        if (candidate.role === 'primary' && !primaryFailure) {
-          primaryFailure = { profile: candidate, error: errMsg };
-        }
-      }
-      continue;
-    }
-
     const useModel = resolveTargetModel({
       candidate,
       isPrimaryAttempt: i === 0,
       requestedModel: model,
     });
+
+    let reqCfg;
+    let secrets = collectSecretsForSanitize(apiKey);
+    try {
+      reqCfg = await resolveUpstreamRequestConfig({
+        providerType,
+        baseUrl,
+        secretValue: apiKey,
+        model: useModel,
+      });
+      secrets = reqCfg.secrets;
+    } catch (err) {
+      const errMsg = sanitizeErrorMessage(err?.message || 'Invalid upstream config', secrets);
+      lastError = errMsg;
+      lastStatus = 500;
+      scheduleAsync(
+        waitUntil,
+        recordProfileHealth(env, candidate.id, {
+          status: 'error',
+          error: errMsg,
+          latencyMs: 0,
+          checkedAt: new Date().toISOString(),
+          setCooldown: true,
+        }),
+      );
+      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+        primaryFailure = { profile: candidate, error: errMsg };
+      }
+      continue;
+    }
+
     const reqBody = buildChatRequestBody({
-      model: useModel,
+      model: reqCfg.model,
       messages,
       temperature,
       maxTokens,
@@ -1330,10 +1460,10 @@ export async function callAiChatCompletionsStream({
 
     const startedAt = Date.now();
     try {
-      const res = await fetch(endpoint, {
+      const res = await fetch(reqCfg.chatCompletionsUrl, {
         method: 'POST',
         headers: {
-          Authorization: `Bearer ${apiKey}`,
+          Authorization: reqCfg.authHeader,
           'Content-Type': 'application/json',
         },
         body: JSON.stringify(reqBody),
@@ -1390,7 +1520,7 @@ export async function callAiChatCompletionsStream({
       }
 
       const rawErr = await res.text().catch(() => '');
-      const errMsg = sanitizeErrorMessage(`HTTP ${res.status}: ${rawErr}`, [apiKey]);
+      const errMsg = sanitizeErrorMessage(`HTTP ${res.status}: ${rawErr}`, secrets);
       lastError = errMsg;
       lastStatus = res.status;
 
@@ -1421,9 +1551,7 @@ export async function callAiChatCompletionsStream({
     } catch (err) {
       const latencyMs = Date.now() - startedAt;
       const checkedAt = new Date().toISOString();
-      const errMsg = sanitizeErrorMessage(err?.message || 'Upstream network/timeout error', [
-        apiKey,
-      ]);
+      const errMsg = sanitizeErrorMessage(err?.message || 'Upstream network/timeout error', secrets);
       lastError = errMsg;
       lastStatus = 502;
 

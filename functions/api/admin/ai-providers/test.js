@@ -1,6 +1,7 @@
 import { getCurrentUser, jsonResponse } from '../../../_lib/auth.js';
 import { decryptSecret } from '../../../_lib/ai-crypto.js';
-import { AI_PROVIDER_TYPES, testProviderConnection } from '../../../_lib/ai-gateway.js';
+import { AI_PROVIDER_PRESETS, AI_PROVIDER_TYPES, testProviderConnection } from '../../../_lib/ai-gateway.js';
+import { normalizeVertexSaBaseUrl, parseVertexServiceAccountJson } from '../../../_lib/vertex-sa-auth.js';
 
 export async function onRequestPost({ request, env }) {
   const user = await getCurrentUser(request, env);
@@ -34,12 +35,15 @@ export async function onRequestPost({ request, env }) {
   }
 
   const providerType = String(body?.providerType || storedRow?.provider_type || '').trim();
-  const baseUrl = String(body?.baseUrl || storedRow?.base_url || '').trim();
+  let baseUrl = String(body?.baseUrl || storedRow?.base_url || '').trim();
   const model = String(body?.defaultModel || storedRow?.default_model || '').trim();
   let apiKey = String(body?.apiKey || '').trim();
 
   if (!AI_PROVIDER_TYPES.includes(providerType)) {
     return jsonResponse({ error: 'Invalid providerType.' }, 400);
+  }
+  if (!baseUrl && providerType === 'vertex_sa') {
+    baseUrl = AI_PROVIDER_PRESETS.vertex_sa.baseUrl;
   }
   if (!baseUrl) {
     return jsonResponse({ error: 'Base URL is required.' }, 400);
@@ -47,12 +51,24 @@ export async function onRequestPost({ request, env }) {
 
   if (!apiKey) {
     if (!storedRow?.api_key_enc) {
-      return jsonResponse({ error: 'API key is required.' }, 400);
+      return jsonResponse(
+        { error: providerType === 'vertex_sa' ? 'Service Account JSON is required.' : 'API key is required.' },
+        400,
+      );
     }
     try {
       apiKey = await decryptSecret(storedRow.api_key_enc, env);
     } catch {
       return jsonResponse({ error: 'Failed to decrypt stored API key.' }, 500);
+    }
+  }
+
+  if (providerType === 'vertex_sa') {
+    try {
+      baseUrl = normalizeVertexSaBaseUrl(baseUrl);
+      parseVertexServiceAccountJson(apiKey);
+    } catch (err) {
+      return jsonResponse({ error: err.message }, 400);
     }
   }
 

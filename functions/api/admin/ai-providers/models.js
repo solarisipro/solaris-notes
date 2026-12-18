@@ -1,10 +1,12 @@
 import { getCurrentUser, jsonResponse } from '../../../_lib/auth.js';
 import { decryptSecret } from '../../../_lib/ai-crypto.js';
 import {
+  AI_PROVIDER_PRESETS,
   AI_PROVIDER_TYPES,
   fetchProviderModels,
   resolveModelsUrl,
 } from '../../../_lib/ai-gateway.js';
+import { normalizeVertexSaBaseUrl, parseVertexServiceAccountJson } from '../../../_lib/vertex-sa-auth.js';
 
 async function requireAdmin(request, env) {
   const user = await getCurrentUser(request, env);
@@ -59,12 +61,24 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ error: 'Invalid providerType.' }, 400);
   }
   if (!apiKey) {
-    return jsonResponse({ error: 'API key is required.' }, 400);
+    return jsonResponse(
+      { error: providerType === 'vertex_sa' ? 'Service Account JSON is required.' : 'API key is required.' },
+      400,
+    );
   }
-  try {
-    resolveModelsUrl(providerType, baseUrl);
-  } catch (err) {
-    return jsonResponse({ error: err.message }, 400);
+  if (providerType === 'vertex_sa') {
+    try {
+      baseUrl = normalizeVertexSaBaseUrl(baseUrl || AI_PROVIDER_PRESETS.vertex_sa.baseUrl);
+      parseVertexServiceAccountJson(apiKey);
+    } catch (err) {
+      return jsonResponse({ error: err.message }, 400);
+    }
+  } else {
+    try {
+      resolveModelsUrl(providerType, baseUrl);
+    } catch (err) {
+      return jsonResponse({ error: err.message }, 400);
+    }
   }
 
   const result = await fetchProviderModels({

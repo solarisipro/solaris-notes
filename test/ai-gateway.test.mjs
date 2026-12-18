@@ -16,13 +16,25 @@ import {
   resolveChatCompletionsUrl,
   resolveModelsUrl,
   resolveTargetModel,
+  sanitizeErrorMessage,
   todayUtc,
 } from '../functions/_lib/ai-gateway.js';
 import { onRequestPost as internalChatCompletionsPost } from '../functions/api/internal/ai/chat/completions.js';
 import { onRequestGet as internalModelsGet } from '../functions/api/internal/ai/models.js';
 import { onRequestPost as adminModelsPost } from '../functions/api/admin/ai-providers/models.js';
 import { onRequestPost as adminImportEnvPost } from '../functions/api/admin/ai-providers/import-env.js';
-import { onRequestGet as adminProvidersGet } from '../functions/api/admin/ai-providers.js';
+import {
+  onRequestGet as adminProvidersGet,
+  onRequestPost as adminProvidersPost,
+} from '../functions/api/admin/ai-providers.js';
+import {
+  clearVertexSaTokenCache,
+  extractVertexLocation,
+  getVertexSaAccessToken,
+  maskVertexServiceAccount,
+  normalizeVertexSaBaseUrl,
+  parseVertexServiceAccountJson,
+} from '../functions/_lib/vertex-sa-auth.js';
 import { SESSION_COOKIE_NAME, signToken } from '../functions/_lib/auth.js';
 
 function createMockDb(initialRows = [], initialDailyUsage = []) {
@@ -214,6 +226,43 @@ function createMockDb(initialRows = [], initialDailyUsage = []) {
               return { success: true, meta: { changes: 1 } };
             }
             return { success: true, meta: { changes: 0 } };
+          }
+          if (normalized.startsWith('INSERT INTO ai_provider_profiles') && bound.length === 17) {
+            const [
+              id, name, providerType, baseUrl, apiKeyEnc, keyHint, defaultModel,
+              allowModelOverride, role, enabled, dailyLimit, budgetNote, expiresAt,
+              availableModelsJson, modelsFetchedAt, createdAt, updatedAt,
+            ] = bound;
+            rows.push({
+              id,
+              name,
+              provider_type: providerType,
+              base_url: baseUrl,
+              api_key_enc: apiKeyEnc,
+              key_hint: keyHint,
+              default_model: defaultModel,
+              allow_model_override: allowModelOverride,
+              role,
+              enabled,
+              daily_request_limit: dailyLimit,
+              budget_note: budgetNote,
+              expires_at: expiresAt,
+              cooldown_until: null,
+              available_models_json: availableModelsJson,
+              models_fetched_at: modelsFetchedAt,
+              remote_balance_json: null,
+              total_requests: 0,
+              total_prompt_tokens: 0,
+              total_completion_tokens: 0,
+              last_status: 'unknown',
+              last_error: null,
+              last_latency_ms: null,
+              last_checked_at: null,
+              last_alerted_at: null,
+              created_at: createdAt,
+              updated_at: updatedAt,
+            });
+            return { success: true, meta: { changes: 1 } };
           }
           if (normalized.startsWith('INSERT INTO ai_provider_profiles')) {
             const [id, name, baseUrl, apiKeyEnc, keyHint, defaultModel, budgetNote, createdAt, updatedAt] = bound;
@@ -1527,4 +1576,263 @@ test('POST /api/admin/ai-providers/import-env: imports env as primary, losslessl
   assert.equal(body2.imported, false);
   assert.equal(body2.alreadyExists, true);
   assert.equal(db.rows.length, 1);
+});
+
+
+async function generateMockServiceAccountFixture(projectId = 'solaris-test-proj-300') {
+  const keyPair = await crypto.subtle.generateKey(
+    {
+      name: 'RSASSA-PKCS1-v1_5',
+      modulusLength: 2048,
+      publicExponent: new Uint8Array([1, 0, 1]),
+      hash: 'SHA-256',
+    },
+    true,
+    ['sign', 'verify'],
+  );
+  const pkcs8Buf = await crypto.subtle.exportKey('pkcs8', keyPair.privateKey);
+  const b64 = Buffer.from(pkcs8Buf).toString('base64');
+  const pemBody = b64.match(/.{1,64}/g).join('\n');
+  const privateKeyPem = `-----BEGIN PRIVATE KEY-----\n${pemBody}\n-----END PRIVATE KEY-----\n`;
+  const saObj = {
+    type: 'service_account',
+    project_id: projectId,
+    private_key_id: 'kid-unit-test-001',
+    private_key: privateKeyPem,
+    client_email: `vertex-caller@${projectId}.iam.gserviceaccount.com`,
+    token_uri: 'https://oauth2.googleapis.com/token',
+  };
+  return { saObj, saJson: JSON.stringify(saObj), publicKey: keyPair.publicKey };
+}
+
+test('vertex-sa-auth: parses SA JSON, masks project_id, signs verifiable RS256 JWT & caches access token', async () => {
+  clearVertexSaTokenCache();
+  const { saJson, publicKey } = await generateMockServiceAccountFixture('proj-jwt-verify');
+
+  const parsed = parseVertexServiceAccountJson(saJson);
+  assert.equal(parsed.project_id, 'proj-jwt-verify');
+  assert.equal(maskVertexServiceAccount(parsed), 'sa:proj-jwt-verify');
+  assert.equal(normalizeVertexSaBaseUrl('us-central1'), 'https://us-central1-aiplatform.googleapis.com');
+  assert.equal(extractVertexLocation('https://us-central1-aiplatform.googleapis.com'), 'us-central1');
+  assert.equal(extractVertexLocation('https://aiplatform.googleapis.com'), 'global');
+
+  assert.throws(() => parseVertexServiceAccountJson('not-json'), /valid JSON/);
+  assert.throws(() => parseVertexServiceAccountJson(JSON.stringify({ type: 'authorized_user' })), /service_account/);
+  assert.throws(() => parseVertexServiceAccountJson(JSON.stringify({ project_id: 'x', client_email: 'a@b', private_key: 'bad' })), /private_key/);
+
+  let tokenCalls = 0;
+  let capturedJwt = '';
+  const mockFetch = async (url, init) => {
+    tokenCalls += 1;
+    assert.equal(url, 'https://oauth2.googleapis.com/token');
+    const params = new URLSearchParams(init.body);
+    assert.equal(params.get('grant_type'), 'urn:ietf:params:oauth:grant-type:jwt-bearer');
+    capturedJwt = params.get('assertion');
+    return new Response(JSON.stringify({ access_token: 'ya29.mock-access-token-123', expires_in: 3600 }), {
+      status: 200,
+      headers: { 'Content-Type': 'application/json' },
+    });
+  };
+
+  const tok1 = await getVertexSaAccessToken({ saJson, fetchImpl: mockFetch });
+  const tok2 = await getVertexSaAccessToken({ saJson, fetchImpl: mockFetch });
+  assert.equal(tok1, 'ya29.mock-access-token-123');
+  assert.equal(tok2, 'ya29.mock-access-token-123');
+  assert.equal(tokenCalls, 1, 'second call must hit in-memory token cache');
+
+  // Verify RS256 JWT signature with the generated public key
+  const [hB64, pB64, sB64] = capturedJwt.split('.');
+  assert.ok(hB64 && pB64 && sB64);
+  const sigBytes = Buffer.from(sB64.replace(/-/g, '+').replace(/_/g, '/'), 'base64');
+  const verified = await crypto.subtle.verify(
+    'RSASSA-PKCS1-v1_5',
+    publicKey,
+    sigBytes,
+    new TextEncoder().encode(`${hB64}.${pB64}`),
+  );
+  assert.equal(verified, true, 'RS256 JWT signature must verify against public key');
+});
+
+test('callAiChatCompletions & callAiChatCompletionsStream (vertex_sa): exchanges OAuth token, prefixes google/ model, records usage & redacts secrets on error', async () => {
+  clearVertexSaTokenCache();
+  const { saJson, saObj } = await generateMockServiceAccountFixture('proj-vertex-direct');
+  const secretEnv = { AI_KEY_ENCRYPTION_SECRET: 'test-secret-vertex-sa-gw' };
+  const encSa = await encryptSecret(saJson, secretEnv);
+
+  const db = createMockDb([
+    {
+      id: 'prof-vsa',
+      name: 'GCP Vertex 直连',
+      provider_type: 'vertex_sa',
+      base_url: 'https://us-central1-aiplatform.googleapis.com',
+      api_key_enc: encSa,
+      key_hint: 'sa:proj-vertex-direct',
+      default_model: 'gemini-2.5-flash',
+      allow_model_override: 0,
+      role: 'primary',
+      enabled: 1,
+      updated_at: '2026-12-18T00:00:00.000Z',
+    },
+  ]);
+
+  const originalFetch = globalThis.fetch;
+  const pending = [];
+  let mode = 'ok';
+  const expectedUrl =
+    'https://us-central1-aiplatform.googleapis.com/v1beta1/projects/proj-vertex-direct/locations/us-central1/endpoints/openapi/chat/completions';
+  const sseChunks = [
+    'data: {"id":"cmpl-vsa-s","choices":[{"delta":{"content":"Vertex OK"}}]}\n\n',
+    'data: {"id":"cmpl-vsa-s","choices":[],"usage":{"prompt_tokens":30,"completion_tokens":12}}\n\n',
+    'data: [DONE]\n\n',
+  ];
+
+  globalThis.fetch = async (url, init) => {
+    if (url === 'https://oauth2.googleapis.com/token') {
+      return new Response(
+        JSON.stringify({ access_token: 'ya29.vertex-secret-token-xyz', expires_in: 3600 }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    assert.equal(url, expectedUrl);
+    assert.equal(init.headers.Authorization, 'Bearer ya29.vertex-secret-token-xyz');
+    const body = JSON.parse(init.body);
+    assert.equal(body.model, 'google/gemini-2.5-flash');
+
+    if (mode === 'ok') {
+      return new Response(
+        JSON.stringify({
+          id: 'cmpl-vsa-1',
+          model: 'google/gemini-2.5-flash',
+          choices: [{ message: { role: 'assistant', content: 'Hello from Vertex SA' } }],
+          usage: { prompt_tokens: 70, completion_tokens: 20 },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (mode === 'stream') {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        start(controller) {
+          for (const chunk of sseChunks) controller.enqueue(encoder.encode(chunk));
+          controller.close();
+        },
+      });
+      return new Response(stream, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream; charset=utf-8' },
+      });
+    }
+    return new Response(
+      `Upstream failure echoing Bearer ya29.vertex-secret-token-xyz and ${saObj.private_key}`,
+      { status: 500 },
+    );
+  };
+
+  try {
+    const r1 = await callAiChatCompletions({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'hi vertex' }],
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(r1.ok, true);
+    assert.equal(r1.content, 'Hello from Vertex SA');
+
+    mode = 'stream';
+    const r2 = await callAiChatCompletionsStream({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'hi vertex stream' }],
+    });
+    assert.equal(r2.ok, true);
+    const streamOut = await new Response(r2.stream).text();
+    await Promise.all(pending.splice(0));
+    assert.equal(streamOut, sseChunks.join(''));
+
+    const rec = db.dailyUsage.find((u) => u.provider_id === 'prof-vsa' && u.day === todayUtc());
+    assert.ok(rec);
+    assert.equal(rec.requests, 2);
+    assert.equal(rec.prompt_tokens, 100);
+    assert.equal(rec.completion_tokens, 32);
+
+    mode = 'error';
+    const r3 = await callAiChatCompletions({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'trigger error' }],
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(r3.ok, false);
+    assert.ok(!r3.error.includes('ya29.vertex-secret-token-xyz'), 'OAuth token must be redacted');
+    assert.ok(!r3.error.includes('BEGIN PRIVATE KEY'), 'private key must be redacted');
+    assert.ok(!sanitizeErrorMessage(saObj.private_key, []).includes('BEGIN PRIVATE KEY'));
+  } finally {
+    globalThis.fetch = originalFetch;
+    clearVertexSaTokenCache();
+  }
+});
+
+test('POST /api/admin/ai-providers (vertex_sa): rejects invalid JSON with 400 and stores valid SA encrypted with sa:<project_id> keyHint', async () => {
+  const { saJson } = await generateMockServiceAccountFixture('proj-admin-save');
+  const db = createMockDb([]);
+  const env = {
+    DB: db,
+    AI_KEY_ENCRYPTION_SECRET: 'test-secret-admin-vsa',
+    SESSION_SECRET: 'test-session-secret-admin-vsa',
+    ADMIN_EMAIL: 'admin@example.test',
+  };
+  const adminToken = await signToken(
+    { uid: 'admin-1', exp: Date.now() + 60_000 },
+    env.SESSION_SECRET,
+  );
+
+  // Invalid JSON -> 400
+  const badRes = await adminProvidersPost({
+    request: new Request('https://solaris-sub.xyz/api/admin/ai-providers', {
+      method: 'POST',
+      headers: {
+        Cookie: `${SESSION_COOKIE_NAME}=${adminToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: 'Bad Vertex SA',
+        providerType: 'vertex_sa',
+        baseUrl: 'us-central1',
+        apiKey: '{not valid json',
+        defaultModel: 'gemini-2.5-flash',
+        role: 'primary',
+      }),
+    }),
+    env,
+  });
+  assert.equal(badRes.status, 400);
+
+  // Valid SA JSON -> 201 + encrypted + safe keyHint
+  const okRes = await adminProvidersPost({
+    request: new Request('https://solaris-sub.xyz/api/admin/ai-providers', {
+      method: 'POST',
+      headers: {
+        Cookie: `${SESSION_COOKIE_NAME}=${adminToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: 'GCP $300 直连主线',
+        providerType: 'vertex_sa',
+        baseUrl: 'us-central1',
+        apiKey: saJson,
+        defaultModel: 'gemini-2.5-flash',
+        role: 'primary',
+        enabled: true,
+      }),
+    }),
+    env,
+  });
+  assert.equal(okRes.status, 201);
+  const body = await okRes.json();
+  assert.equal(body.profile.providerType, 'vertex_sa');
+  assert.equal(body.profile.baseUrl, 'https://us-central1-aiplatform.googleapis.com');
+  assert.equal(body.profile.keyHint, 'sa:proj-admin-save');
+  const rawBodyText = JSON.stringify(body);
+  assert.ok(!rawBodyText.includes('BEGIN PRIVATE KEY'), 'response must never leak private key');
+  assert.ok(db.rows[0].api_key_enc.startsWith('v1:'), 'SA JSON must be AES-256-GCM encrypted in D1');
 });

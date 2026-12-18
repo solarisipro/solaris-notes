@@ -1,10 +1,16 @@
 import { getCurrentUser, jsonResponse } from '../../../_lib/auth.js';
 import { encryptSecret, getEncryptionSecret, maskApiKey } from '../../../_lib/ai-crypto.js';
 import {
+  AI_PROVIDER_PRESETS,
   AI_PROVIDER_ROLES,
   AI_PROVIDER_TYPES,
   resolveChatCompletionsUrl,
 } from '../../../_lib/ai-gateway.js';
+import {
+  maskVertexServiceAccount,
+  normalizeVertexSaBaseUrl,
+  parseVertexServiceAccountJson,
+} from '../../../_lib/vertex-sa-auth.js';
 
 function safeJsonParse(raw, fallback) {
   if (!raw || typeof raw !== 'string') return fallback;
@@ -190,10 +196,19 @@ export async function onRequestPatch({ request, env, params }) {
   }
   if (!nextDefaultModel) return jsonResponse({ error: 'Default model cannot be empty.' }, 400);
 
-  try {
-    resolveChatCompletionsUrl(nextProviderType, nextBaseUrl);
-  } catch (err) {
-    return jsonResponse({ error: err.message }, 400);
+  let validatedBaseUrl = nextBaseUrl;
+  if (nextProviderType === 'vertex_sa') {
+    try {
+      validatedBaseUrl = normalizeVertexSaBaseUrl(nextBaseUrl || AI_PROVIDER_PRESETS.vertex_sa.baseUrl);
+    } catch (err) {
+      return jsonResponse({ error: err.message }, 400);
+    }
+  } else {
+    try {
+      resolveChatCompletionsUrl(nextProviderType, nextBaseUrl);
+    } catch (err) {
+      return jsonResponse({ error: err.message }, 400);
+    }
   }
 
   let nextApiKeyEnc = existing.api_key_enc;
@@ -203,8 +218,17 @@ export async function onRequestPatch({ request, env, params }) {
     if (!getEncryptionSecret(env)) {
       return jsonResponse({ error: 'Encryption secret is not configured.' }, 503);
     }
+    if (nextProviderType === 'vertex_sa') {
+      try {
+        const parsedSa = parseVertexServiceAccountJson(rawNewKey);
+        nextKeyHint = maskVertexServiceAccount(parsedSa);
+      } catch (err) {
+        return jsonResponse({ error: err.message }, 400);
+      }
+    } else {
+      nextKeyHint = maskApiKey(rawNewKey);
+    }
     nextApiKeyEnc = await encryptSecret(rawNewKey, env);
-    nextKeyHint = maskApiKey(rawNewKey);
   }
 
   await env.DB.prepare(
@@ -218,7 +242,7 @@ export async function onRequestPatch({ request, env, params }) {
     .bind(
       nextName,
       nextProviderType,
-      nextBaseUrl,
+      validatedBaseUrl,
       nextApiKeyEnc,
       nextKeyHint,
       nextDefaultModel,

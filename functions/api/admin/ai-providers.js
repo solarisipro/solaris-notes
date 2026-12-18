@@ -10,6 +10,11 @@ import {
   resolveChatCompletionsUrl,
   todayUtc,
 } from '../../_lib/ai-gateway.js';
+import {
+  maskVertexServiceAccount,
+  normalizeVertexSaBaseUrl,
+  parseVertexServiceAccountJson,
+} from '../../_lib/vertex-sa-auth.js';
 
 function safeJsonParse(raw, fallback) {
   if (!raw || typeof raw !== 'string') return fallback;
@@ -266,17 +271,34 @@ export async function onRequestPost({ request, env }) {
   if (!AI_PROVIDER_TYPES.includes(providerType)) {
     return jsonResponse({ error: 'Invalid providerType.' }, 400);
   }
-  if (!apiKey) return jsonResponse({ error: 'API key is required.' }, 400);
+  if (!apiKey) {
+    return jsonResponse(
+      { error: providerType === 'vertex_sa' ? 'Service Account JSON is required.' : 'API key is required.' },
+      400,
+    );
+  }
   if (!defaultModel) return jsonResponse({ error: 'Default model is required.' }, 400);
 
-  try {
-    resolveChatCompletionsUrl(providerType, baseUrl);
-  } catch (err) {
-    return jsonResponse({ error: err.message }, 400);
+  let normalizedBaseUrl = baseUrl;
+  let keyHint;
+  if (providerType === 'vertex_sa') {
+    try {
+      normalizedBaseUrl = normalizeVertexSaBaseUrl(baseUrl || AI_PROVIDER_PRESETS.vertex_sa.baseUrl);
+      const parsedSa = parseVertexServiceAccountJson(apiKey);
+      keyHint = maskVertexServiceAccount(parsedSa);
+    } catch (err) {
+      return jsonResponse({ error: err.message }, 400);
+    }
+  } else {
+    try {
+      resolveChatCompletionsUrl(providerType, baseUrl);
+    } catch (err) {
+      return jsonResponse({ error: err.message }, 400);
+    }
+    keyHint = maskApiKey(apiKey);
   }
 
   const apiKeyEnc = await encryptSecret(apiKey, env);
-  const keyHint = maskApiKey(apiKey);
   const id = randomId('aip');
   const now = new Date().toISOString();
   const availableModelsJson = modelsList && modelsList.length > 0 ? JSON.stringify(modelsList) : null;
@@ -293,7 +315,7 @@ export async function onRequestPost({ request, env }) {
       id,
       name,
       providerType,
-      baseUrl,
+      normalizedBaseUrl,
       apiKeyEnc,
       keyHint,
       defaultModel,
