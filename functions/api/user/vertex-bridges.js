@@ -1,0 +1,195 @@
+import { getCurrentUser, jsonResponse } from '../../_lib/auth.js';
+import { sanitizeErrorMessage } from '../../_lib/ai-gateway.js';
+import {
+  BRIDGE_PUBLIC_BASE_URL,
+  DEFAULT_BRIDGE_BASE_URL,
+  DEFAULT_BRIDGE_DAILY_LIMIT,
+  DEFAULT_BRIDGE_MODEL,
+  MAX_BRIDGES_PER_USER,
+  encryptSecret,
+  extractVertexLocation,
+  formatBridgeRow,
+  generateBridgeApiKey,
+  getEncryptionSecret,
+  getVertexSaAccessToken,
+  normalizeVertexSaBaseUrl,
+  parseVertexServiceAccountJson,
+  randomId,
+  todayUtc,
+} from '../../_lib/vertex-bridge.js';
+
+export async function onRequestGet(context) {
+  const { request, env } = context;
+  const user = await getCurrentUser(request, env);
+  if (!user) {
+    return jsonResponse({ error: 'Authentication required.' }, 401);
+  }
+  if (!env?.DB) {
+    return jsonResponse({ error: 'Database is not configured.' }, 503);
+  }
+
+  const day = todayUtc();
+  const rowsRes = await env.DB.prepare(
+    'SELECT * FROM user_vertex_bridges WHERE user_id = ? ORDER BY created_at DESC',
+  )
+    .bind(user.id)
+    .all();
+  const rows = rowsRes?.results || [];
+
+  const usageMap = new Map();
+  if (rows.length > 0) {
+    try {
+      const usageRes = await env.DB.prepare(
+        `SELECT u.bridge_id, u.requests, u.prompt_tokens, u.completion_tokens, u.errors
+         FROM user_vertex_bridge_usage_daily u
+         INNER JOIN user_vertex_bridges b ON b.id = u.bridge_id
+         WHERE b.user_id = ? AND u.day = ?`,
+      )
+        .bind(user.id, day)
+        .all();
+      for (const u of usageRes?.results || []) {
+        usageMap.set(u.bridge_id, u);
+      }
+    } catch {
+      // Fall back to zero today usage if daily table is empty
+    }
+  }
+
+  return jsonResponse({
+    maxBridges: MAX_BRIDGES_PER_USER,
+    defaultDailyLimit: DEFAULT_BRIDGE_DAILY_LIMIT,
+    baseUrl: BRIDGE_PUBLIC_BASE_URL,
+    bridges: rows.map((row) => formatBridgeRow(row, usageMap.get(row.id) || null)),
+  });
+}
+
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  const user = await getCurrentUser(request, env);
+  if (!user) {
+    return jsonResponse({ error: 'Authentication required.' }, 401);
+  }
+  if (!env?.DB) {
+    return jsonResponse({ error: 'Database is not configured.' }, 503);
+  }
+  if (!getEncryptionSecret(env)) {
+    return jsonResponse(
+      { error: 'Encryption secret is not configured on the server.' },
+      503,
+    );
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return jsonResponse({ error: 'Invalid JSON request body.' }, 400);
+  }
+
+  const countRow = await env.DB.prepare(
+    'SELECT COUNT(*) AS cnt FROM user_vertex_bridges WHERE user_id = ?',
+  )
+    .bind(user.id)
+    .first();
+  if (Number(countRow?.cnt || 0) >= MAX_BRIDGES_PER_USER) {
+    return jsonResponse(
+      {
+        error: `Each account can host at most ${MAX_BRIDGES_PER_USER} Vertex Bridges. Delete an existing bridge before creating a new one.`,
+      },
+      400,
+    );
+  }
+
+  const rawSaInput = body?.saJson;
+  const saJsonStr =
+    typeof rawSaInput === 'string'
+      ? rawSaInput.trim()
+      : rawSaInput && typeof rawSaInput === 'object'
+        ? JSON.stringify(rawSaInput)
+        : '';
+
+  let parsedSa;
+  try {
+    parsedSa = parseVertexServiceAccountJson(saJsonStr);
+  } catch (err) {
+    return jsonResponse({ error: err?.message || 'Invalid Service Account JSON.' }, 400);
+  }
+
+  let baseUrl;
+  let location;
+  try {
+    baseUrl = normalizeVertexSaBaseUrl(body?.baseUrl || body?.location || DEFAULT_BRIDGE_BASE_URL);
+    location = extractVertexLocation(baseUrl);
+  } catch (err) {
+    return jsonResponse({ error: err?.message || 'Invalid Vertex region or Base URL.' }, 400);
+  }
+
+  const name =
+    String(body?.name || '').trim().slice(0, 80) ||
+    `Vertex Bridge (${parsedSa.project_id})`;
+  const defaultModel =
+    String(body?.defaultModel || DEFAULT_BRIDGE_MODEL).trim().slice(0, 120) ||
+    DEFAULT_BRIDGE_MODEL;
+
+  // Verify the Service Account JSON can exchange a real OAuth2 token before saving
+  if (body?.verifyAuth !== false) {
+    try {
+      await getVertexSaAccessToken({ saJson: parsedSa });
+    } catch (err) {
+      const safeErr = sanitizeErrorMessage(
+        err?.message || 'Unable to exchange OAuth token with Google.',
+        [saJsonStr, parsedSa.private_key],
+      );
+      return jsonResponse(
+        {
+          error: `Service Account credential verification failed: ${safeErr}`,
+        },
+        400,
+      );
+    }
+  }
+
+  const saJsonEnc = await encryptSecret(saJsonStr, env);
+  const { apiKey, tokenHash, tokenHint } = await generateBridgeApiKey();
+  const id = randomId('vb');
+  const nowIso = new Date().toISOString();
+
+  await env.DB.prepare(
+    `INSERT INTO user_vertex_bridges (
+       id, user_id, name, project_id, location, base_url, default_model,
+       sa_json_enc, token_hash, token_hint, daily_limit, enabled,
+       last_status, created_at, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'ok', ?, ?)`,
+  )
+    .bind(
+      id,
+      user.id,
+      name,
+      parsedSa.project_id,
+      location,
+      baseUrl,
+      defaultModel,
+      saJsonEnc,
+      tokenHash,
+      tokenHint,
+      DEFAULT_BRIDGE_DAILY_LIMIT,
+      nowIso,
+      nowIso,
+    )
+    .run();
+
+  const row = await env.DB.prepare(
+    'SELECT * FROM user_vertex_bridges WHERE id = ? LIMIT 1',
+  )
+    .bind(id)
+    .first();
+
+  return jsonResponse(
+    {
+      bridge: formatBridgeRow(row),
+      apiKey,
+      baseUrl: BRIDGE_PUBLIC_BASE_URL,
+    },
+    201,
+  );
+}

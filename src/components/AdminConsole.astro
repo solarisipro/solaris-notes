@@ -44,49 +44,86 @@
       <button type="button" class="filter-pill is-active" role="tab" aria-selected="true" data-admin-tab="ai">
         AI 密钥与网关
       </button>
-      <button type="button" class="filter-pill is-disabled" role="tab" aria-selected="false" disabled title="阶段 2 扩展预留">
+      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="bridges">
+        用户托管桥接
+      </button>
+      <button type="button" class="filter-pill is-disabled" role="tab" aria-selected="false" disabled title="阶段 3 扩展预留">
         订阅与到期看板（即将上线）
       </button>
     </div>
 
     <div class="admin-toast" id="admin-toast" hidden role="status" aria-live="polite"></div>
 
-    <section class="admin-stats-grid" aria-label="网关概览">
-      <div class="admin-stat-card">
-        <span class="admin-stat-label">主用多活池</span>
-        <strong class="admin-stat-val" id="stat-primary">—</strong>
-        <span class="admin-stat-sub" id="stat-primary-sub">未配置启用主线</span>
-      </div>
-      <div class="admin-stat-card">
-        <span class="admin-stat-label">备用兜底池</span>
-        <strong class="admin-stat-val" id="stat-fallback">0 条</strong>
-        <span class="admin-stat-sub">仅在主用池全部不可用时跨池降级</span>
-      </div>
-      <div class="admin-stat-card">
-        <span class="admin-stat-label">今日全站用量</span>
-        <strong class="admin-stat-val" id="stat-usage">0 次</strong>
-        <span class="admin-stat-sub" id="stat-usage-sub">Tokens 0 · 错误 0</span>
-      </div>
-      <div class="admin-stat-card">
-        <span class="admin-stat-label">环境兜底 &amp; 代理</span>
-        <strong class="admin-stat-val" id="stat-env">—</strong>
-        <span class="admin-stat-sub" id="stat-env-sub">检测中…</span>
-        <button type="button" class="btn btn-secondary btn-sm admin-import-env-btn" id="stat-import-env-btn" hidden>一键导入环境变量 $300</button>
-      </div>
-    </section>
+    <div id="admin-pane-ai">
+      <section class="admin-stats-grid" aria-label="网关概览">
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">主用多活池</span>
+          <strong class="admin-stat-val" id="stat-primary">—</strong>
+          <span class="admin-stat-sub" id="stat-primary-sub">未配置启用主线</span>
+        </div>
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">备用兜底池</span>
+          <strong class="admin-stat-val" id="stat-fallback">0 条</strong>
+          <span class="admin-stat-sub">仅在主用池全部不可用时跨池降级</span>
+        </div>
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">今日全站用量</span>
+          <strong class="admin-stat-val" id="stat-usage">0 次</strong>
+          <span class="admin-stat-sub" id="stat-usage-sub">Tokens 0 · 错误 0</span>
+        </div>
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">环境兜底 &amp; 代理</span>
+          <strong class="admin-stat-val" id="stat-env">—</strong>
+          <span class="admin-stat-sub" id="stat-env-sub">检测中…</span>
+          <button type="button" class="btn btn-secondary btn-sm admin-import-env-btn" id="stat-import-env-btn" hidden>一键导入环境变量 $300</button>
+        </div>
+      </section>
 
-    <section class="admin-list-section">
-      <div class="admin-list-head">
-        <h2>已保存的 AI 通道档案</h2>
-        <span class="admin-list-count" id="admin-profile-count">0 个档案</span>
-      </div>
-      <div class="admin-profile-grid" id="admin-profile-list"></div>
-      <div class="member-empty-card" id="admin-empty-profiles" hidden>
-        <h2>还没有保存任何 AI 通道档案</h2>
-        <p>点击右上角「新增 AI 档案」粘贴任意通道的 API Key，加入主用池即可立即参与均衡调度。</p>
-        <button type="button" class="btn btn-primary admin-import-env-btn" id="empty-import-env-btn" hidden>一键导入环境变量 $300</button>
-      </div>
-    </section>
+      <section class="admin-list-section">
+        <div class="admin-list-head">
+          <h2>已保存的 AI 通道档案</h2>
+          <span class="admin-list-count" id="admin-profile-count">0 个档案</span>
+        </div>
+        <div class="admin-profile-grid" id="admin-profile-list"></div>
+        <div class="member-empty-card" id="admin-empty-profiles" hidden>
+          <h2>还没有保存任何 AI 通道档案</h2>
+          <p>点击右上角「新增 AI 档案」粘贴任意通道的 API Key，加入主用池即可立即参与均衡调度。</p>
+          <button type="button" class="btn btn-primary admin-import-env-btn" id="empty-import-env-btn" hidden>一键导入环境变量 $300</button>
+        </div>
+      </section>
+    </div>
+
+    <div id="admin-pane-bridges" hidden>
+      <section class="admin-stats-grid" aria-label="用户托管桥接概览">
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">托管用户数</span>
+          <strong class="admin-stat-val" id="vb-stat-users">0 人</strong>
+          <span class="admin-stat-sub">已自助创建 Vertex Bridge 的登录用户</span>
+        </div>
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">启用 / 总桥接数</span>
+          <strong class="admin-stat-val" id="vb-stat-bridges">0 / 0</strong>
+          <span class="admin-stat-sub">支持管理员随时急停或恢复异常 Key</span>
+        </div>
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">今日桥接总请求</span>
+          <strong class="admin-stat-val" id="vb-stat-reqs">0 次</strong>
+          <span class="admin-stat-sub" id="vb-stat-tokens">今日 Tokens 0</span>
+        </div>
+      </section>
+
+      <section class="admin-list-section">
+        <div class="admin-list-head">
+          <h2>全站用户托管桥接列表</h2>
+          <span class="admin-list-count" id="admin-bridge-count">0 个桥接</span>
+        </div>
+        <div class="admin-profile-grid" id="admin-bridge-list"></div>
+        <div class="member-empty-card" id="admin-empty-bridges" hidden>
+          <h2>暂无用户托管桥接</h2>
+          <p>登录用户通过 /tools/vertex-bridge/ 上传最小权限 Service Account JSON 后，将自动出现在此监控列表中。</p>
+        </div>
+      </section>
+    </div>
   </div>
 </main>
 
@@ -1683,8 +1720,212 @@
     }
     statImportEnvBtn?.addEventListener('click', handleImportEnv);
     emptyImportEnvBtn?.addEventListener('click', handleImportEnv);
+    const paneAi = document.getElementById('admin-pane-ai');
+    const paneBridges = document.getElementById('admin-pane-bridges');
+    const adminTabBtns = Array.from(document.querySelectorAll('[data-admin-tab]'));
+    const vbStatUsers = document.getElementById('vb-stat-users');
+    const vbStatBridges = document.getElementById('vb-stat-bridges');
+    const vbStatReqs = document.getElementById('vb-stat-reqs');
+    const vbStatTokens = document.getElementById('vb-stat-tokens');
+    const adminBridgeCount = document.getElementById('admin-bridge-count');
+    const adminBridgeList = document.getElementById('admin-bridge-list');
+    const adminEmptyBridges = document.getElementById('admin-empty-bridges');
+    let activeAdminTab = 'ai';
+    let bridgesLoaded = false;
+
+    function renderAdminBridges(data) {
+      const summary = data?.summary || { totalUsers: 0, totalBridges: 0, activeBridges: 0, todayRequests: 0, todayTokens: 0 };
+      const bridges = Array.isArray(data?.bridges) ? data.bridges : [];
+      if (vbStatUsers) vbStatUsers.textContent = `${summary.totalUsers || 0} 人`;
+      if (vbStatBridges) vbStatBridges.textContent = `${summary.activeBridges || 0} / ${summary.totalBridges || 0}`;
+      if (vbStatReqs) vbStatReqs.textContent = `${summary.todayRequests || 0} 次`;
+      if (vbStatTokens) vbStatTokens.textContent = `今日 Tokens ${formatTokens(summary.todayTokens || 0)}`;
+      if (adminBridgeCount) adminBridgeCount.textContent = `${bridges.length} 个桥接`;
+      if (!adminBridgeList || !adminEmptyBridges) return;
+      adminBridgeList.textContent = '';
+      adminEmptyBridges.hidden = bridges.length > 0;
+
+      bridges.forEach((b) => {
+        const card = document.createElement('article');
+        card.className = `admin-profile-card ${b.enabled ? '' : 'is-disabled-card'}`;
+
+        const top = document.createElement('div');
+        top.className = 'admin-card-top';
+        const heading = document.createElement('div');
+        heading.className = 'admin-card-heading';
+        const h3 = document.createElement('h3');
+        h3.className = 'admin-card-title';
+        h3.textContent = b.name;
+        const sub = document.createElement('span');
+        sub.className = 'admin-card-sub';
+        sub.textContent = `${b.ownerEmail || b.userId || '未知用户'} · 项目 ${b.projectId}`;
+        heading.appendChild(h3);
+        heading.appendChild(sub);
+
+        const badges = document.createElement('div');
+        badges.className = 'admin-badges';
+        const enPill = document.createElement('span');
+        enPill.className = `admin-pill ${b.enabled ? 'status-ok' : 'is-danger'}`;
+        enPill.textContent = b.enabled ? '运行中' : '已停用';
+        badges.appendChild(enPill);
+        const stPill = document.createElement('span');
+        stPill.className = `admin-pill status-${b.lastStatus || 'unknown'}`;
+        stPill.textContent = STATUS_LABELS[b.lastStatus] || '待调用';
+        badges.appendChild(stPill);
+        top.appendChild(heading);
+        top.appendChild(badges);
+        card.appendChild(top);
+
+        const u = b.usage || {};
+        const todayTok = Number(u.todayPromptTokens || 0) + Number(u.todayCompletionTokens || 0);
+        const totalTok = Number(u.totalPromptTokens || 0) + Number(u.totalCompletionTokens || 0);
+        const kpi = document.createElement('div');
+        kpi.className = 'admin-kpi-strip';
+        const k1 = document.createElement('div');
+        k1.className = 'admin-kpi-item';
+        const k1l = document.createElement('span');
+        k1l.className = 'admin-kpi-label';
+        k1l.textContent = '今日配额用量';
+        const k1v = document.createElement('strong');
+        k1v.className = 'admin-kpi-val';
+        k1v.textContent = `${u.todayRequests || 0} / ${b.dailyLimit || 300} 次`;
+        const k1s = document.createElement('span');
+        k1s.className = 'admin-kpi-sub';
+        k1s.textContent = `${formatTokens(todayTok)} tok · 错误 ${u.todayErrors || 0}`;
+        k1.appendChild(k1l);
+        k1.appendChild(k1v);
+        k1.appendChild(k1s);
+
+        const k2 = document.createElement('div');
+        k2.className = 'admin-kpi-item';
+        const k2l = document.createElement('span');
+        k2l.className = 'admin-kpi-label';
+        k2l.textContent = '累计调用';
+        const k2v = document.createElement('strong');
+        k2v.className = 'admin-kpi-val';
+        k2v.textContent = `${u.totalRequests || 0} 次`;
+        const k2s = document.createElement('span');
+        k2s.className = 'admin-kpi-sub';
+        k2s.textContent = `${formatTokens(totalTok)} tokens`;
+        k2.appendChild(k2l);
+        k2.appendChild(k2v);
+        k2.appendChild(k2s);
+        kpi.appendChild(k1);
+        kpi.appendChild(k2);
+        card.appendChild(kpi);
+
+        const kvGrid = document.createElement('div');
+        kvGrid.className = 'admin-kv-grid';
+        [
+          ['密钥掩码', b.tokenHint],
+          ['区域 / 模型', `${b.location} · ${b.defaultModel}`],
+        ].forEach(([lblText, valText]) => {
+          const row = document.createElement('div');
+          row.className = 'admin-kv-row';
+          const lbl = document.createElement('span');
+          lbl.className = 'admin-kv-label';
+          lbl.textContent = lblText;
+          const codeEl = document.createElement('code');
+          codeEl.className = 'admin-kv-code';
+          codeEl.textContent = valText;
+          row.appendChild(lbl);
+          row.appendChild(codeEl);
+          kvGrid.appendChild(row);
+        });
+        card.appendChild(kvGrid);
+
+        if (!b.enabled && b.disabledReason) {
+          const errBox = document.createElement('div');
+          errBox.className = 'admin-err-box';
+          errBox.textContent = `停用原因：${b.disabledReason}`;
+          card.appendChild(errBox);
+        } else if (b.lastError) {
+          const errBox = document.createElement('div');
+          errBox.className = 'admin-err-box';
+          errBox.textContent = b.lastError;
+          card.appendChild(errBox);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'admin-card-actions';
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = `btn btn-sm ${b.enabled ? 'btn-secondary admin-btn-danger' : 'btn-primary'}`;
+        toggleBtn.textContent = b.enabled ? '一键停用' : '恢复启用';
+        toggleBtn.addEventListener('click', async () => {
+          const nextEnabled = !b.enabled;
+          let reason = null;
+          if (!nextEnabled) {
+            reason = prompt(`停用「${b.name}」的原因（可选）：`, '管理员临时停用');
+            if (reason === null) return;
+          }
+          toggleBtn.disabled = true;
+          try {
+            const res = await fetch(`/api/admin/vertex-bridges/${encodeURIComponent(b.id)}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ enabled: nextEnabled, disabledReason: reason }),
+            });
+            const resData = await res.json().catch(() => ({}));
+            if (res.ok) {
+              showToast(nextEnabled ? `已恢复「${b.name}」` : `已停用「${b.name}」`, 'ok');
+              await loadAdminBridges();
+            } else {
+              showToast(resData.error || `操作失败（HTTP ${res.status}）`, 'error');
+            }
+          } catch (err) {
+            showToast(`操作异常：${err?.message || '网络错误'}`, 'error');
+          } finally {
+            toggleBtn.disabled = false;
+          }
+        });
+        actions.appendChild(toggleBtn);
+        card.appendChild(actions);
+        adminBridgeList.appendChild(card);
+      });
+    }
+
+    async function loadAdminBridges() {
+      try {
+        const res = await fetch('/api/admin/vertex-bridges', { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.error || `加载用户托管桥接失败（HTTP ${res.status}）`, 'error');
+          return;
+        }
+        bridgesLoaded = true;
+        renderAdminBridges(data);
+      } catch (err) {
+        showToast(`加载用户托管桥接异常：${err?.message || '网络错误'}`, 'error');
+      }
+    }
+
+    adminTabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const tab = btn.getAttribute('data-admin-tab');
+        if (!tab || btn.disabled) return;
+        activeAdminTab = tab;
+        adminTabBtns.forEach((b) => {
+          const isSel = b === btn;
+          b.classList.toggle('is-active', isSel);
+          b.setAttribute('aria-selected', isSel ? 'true' : 'false');
+        });
+        if (paneAi) paneAi.hidden = tab !== 'ai';
+        if (paneBridges) paneBridges.hidden = tab !== 'bridges';
+        if (tab === 'bridges' && !bridgesLoaded) {
+          loadAdminBridges();
+        }
+      });
+    });
+
     document.getElementById('admin-add-btn')?.addEventListener('click', () => openModal(null));
-    document.getElementById('admin-refresh-btn')?.addEventListener('click', () => loadProfiles());
+    document.getElementById('admin-refresh-btn')?.addEventListener('click', () => {
+      if (activeAdminTab === 'bridges') {
+        loadAdminBridges();
+      } else {
+        loadProfiles();
+      }
+    });
     document.getElementById('admin-modal-close')?.addEventListener('click', closeModal);
     document.getElementById('admin-form-cancel-btn')?.addEventListener('click', closeModal);
     modalEl?.addEventListener('click', (e) => {

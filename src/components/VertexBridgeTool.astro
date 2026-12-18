@@ -1,0 +1,1136 @@
+---
+import type { Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+const homeHref = isZh ? '/' : '/en/';
+const guideHref = isZh
+  ? '/notes/zh/ai-api-keys-complete-guide/'
+  : '/notes/en/ai-api-keys-complete-guide/';
+
+const ui = isZh
+  ? {
+      back: '返回首页',
+      kicker: 'Solaris Notes · 免部署 AI 桥接工具',
+      title: 'Vertex Bridge：GCP $300 一键转标准 OpenAI Key',
+      subtitle:
+        '无需命令行、无需自建 Cloud Run。上传最小权限 GCP Service Account JSON，立刻领取专属 sk-sn-... 短密钥与标准 OpenAI 兼容入口，直接接入 Cursor、Cherry Studio 与任意 SDK。',
+      guideLink: '没领过 GCP $300 或不会导 JSON？查看图文教程 →',
+      stepsTitle: '4 步零命令行上手',
+      steps: [
+        {
+          num: '01',
+          title: '领取 GCP $300 并开启 Vertex AI',
+          desc: '在 Google Cloud 控制台激活新手 $300 赠金，启用 Vertex AI API（aiplatform.googleapis.com）。',
+        },
+        {
+          num: '02',
+          title: '建最小权限 Service Account',
+          desc: '前往 IAM & Admin -> Service Accounts，仅授予 Vertex AI User 角色并导出 JSON 密钥文件。',
+        },
+        {
+          num: '03',
+          title: '上传 JSON 领取 sk-sn-... 短 Key',
+          desc: '在下方读取或粘贴 JSON，系统校验连通性后立刻签发标准 OpenAI 风格短密钥。',
+        },
+        {
+          num: '04',
+          title: '填入任意 OpenAI 客户端',
+          desc: '将 Base URL 设为 https://solaris-sub.xyz/api/v1，粘贴刚领取的 sk-sn-... 即可开聊。',
+        },
+      ],
+      secTitle: '安全边界与配额说明',
+      secItems: [
+        '最小权限原则：请务必只授予服务账号 Vertex AI User（roles/aiplatform.user），绝不授予 Owner 或 Editor。',
+        '加密存储与随时销毁：SA JSON 经服务端 AES-256-GCM 加密落库，sk-sn-... 仅存 SHA-256 哈希；你可随时在本页物理删除密文，或在 GCP 控制台一键吊销密钥。',
+        '防刷保护配额：每位登录用户最多托管 2 个桥接，每个桥接默认每日上限 300 次请求（UTC 00:00 自动重置）。',
+        '账单完全隔离：本站不代垫 AI 推理费用，所有请求直连你自己的 GCP 项目并扣抵你自己的 $300 赠金，互不连坐。',
+      ],
+      signedOutTitle: '登录后即可免费生成你的专属 Vertex Bridge Key',
+      signedOutDesc: '支持 Google 一键登录或邮箱 6 位验证码（QQ / 163 / Gmail），密钥仅归当前账号可见与管理。',
+      loginBtn: '立即登录 / 注册',
+      loadingText: '正在同步登录状态与托管桥接…',
+      createTitle: '新建托管桥接',
+      createLimitReached: '你已达到单账号上限（2 / 2）。如需接入新 GCP 账号，请先彻底删除下方任一已有桥接。',
+      fNameLabel: '桥接名称',
+      fNamePlaceholder: '例如：我的 GCP $300 主力号',
+      fRegionLabel: 'Vertex AI 区域',
+      fModelLabel: '默认模型',
+      fSaLabel: 'GCP Service Account JSON',
+      fSaFileBtn: '从本地 JSON 文件读取',
+      fSaPlaceholder: '粘贴从 GCP 下载的 Service Account JSON（需含 project_id、client_email、private_key）',
+      fSubmitBtn: '验证并生成 sk-sn-... 密钥',
+      fSubmittingBtn: '正在向 Google 验证凭据并生成…',
+      secretBannerTitle: '已生成专属 API Key（仅此一次展示明文，刷新后不再显示）',
+      secretBaseUrlLabel: 'OpenAI 兼容 Base URL',
+      secretKeyLabel: '你的专属 API Key',
+      copyBtn: '复制',
+      copiedBtn: '已复制',
+      dismissBtn: '我已妥善保存',
+      snippetTitle: '快速接入示例（Cursor / Cherry Studio / Node.js SDK）',
+      listTitle: '我的托管桥接',
+      emptyList: '还没有创建任何托管桥接。在上方上传一份最小权限 Service Account JSON 即可立刻生成。',
+      todayUsageLabel: '今日请求配额',
+      totalUsageLabel: '历史累计',
+      projectLabel: 'GCP 项目',
+      regionLabel: '区域',
+      modelLabel: '默认模型',
+      keyHintLabel: '密钥掩码',
+      statusOk: '运行正常',
+      statusError: '最近异常',
+      statusUnknown: '待调用',
+      disabledBadge: '已被管理员停用',
+      rotateBtn: '重置 Key',
+      rotatingBtn: '重置中…',
+      deleteBtn: '彻底删除',
+      deletingBtn: '删除中…',
+      rotateConfirm: '确定重置该桥接的 API Key 吗？旧的 sk-sn-... 密钥将立即失效。',
+      deleteConfirm: '确定彻底删除该桥接吗？服务端保存的加密 Service Account JSON 将被物理清除，且不可恢复。',
+      fileLoadedPrefix: '已读取本地 JSON（项目：',
+      fileInvalidFields: 'JSON 缺少 project_id / client_email / private_key 字段，请检查文件。',
+      fileInvalidJson: '所选文件不是有效的 JSON 格式。',
+      fileReadError: '读取本地文件失败，请直接粘贴 JSON 内容。',
+      reqUnit: '次',
+      tokUnit: 'tokens',
+    }
+  : {
+      back: 'Back to home',
+      kicker: 'Solaris Notes · Zero-Deploy AI Bridge',
+      title: 'Vertex Bridge: Turn GCP $300 Credits into a Standard OpenAI Key',
+      subtitle:
+        'No CLI, no Cloud Run deployment required. Upload a least-privilege GCP Service Account JSON to mint your own sk-sn-... key and standard OpenAI-compatible Base URL for Cursor, Cherry Studio, or any SDK.',
+      guideLink: 'Need help claiming GCP $300 or exporting Service Account JSON? Read the full guide →',
+      stepsTitle: '4 Zero-CLI Steps',
+      steps: [
+        {
+          num: '01',
+          title: 'Enable Vertex AI on GCP $300',
+          desc: 'Activate your Google Cloud $300 free trial and enable the Vertex AI API (aiplatform.googleapis.com).',
+        },
+        {
+          num: '02',
+          title: 'Create Least-Privilege Service Account',
+          desc: 'Open IAM & Admin -> Service Accounts, assign only the Vertex AI User role, and export a JSON key.',
+        },
+        {
+          num: '03',
+          title: 'Upload JSON & Mint sk-sn-... Key',
+          desc: 'Load or paste the JSON below. After verifying OAuth token exchange, we issue a standard short key.',
+        },
+        {
+          num: '04',
+          title: 'Paste into Any OpenAI Client',
+          desc: 'Set Base URL to https://solaris-sub.xyz/api/v1 and paste your sk-sn-... key to start chatting.',
+        },
+      ],
+      secTitle: 'Security & Quota Guardrails',
+      secItems: [
+        'Least privilege only: grant your Service Account strictly Vertex AI User (roles/aiplatform.user)—never Owner or Editor.',
+        'Encrypted at rest & instant revocation: SA JSON is encrypted with AES-256-GCM; sk-sn-... keys are stored only as SHA-256 hashes. Physically delete here or revoke in GCP Console anytime.',
+        'Fair-use guardrails: up to 2 hosted bridges per account, 300 requests/day per bridge (resets at 00:00 UTC).',
+        'Strictly isolated billing: every request hits your own GCP project and draws only from your own $300 trial credit.',
+      ],
+      signedOutTitle: 'Sign in to mint your personal Vertex Bridge Key',
+      signedOutDesc: 'Use Google one-tap or a 6-digit email verification code. Your bridges are strictly private to your account.',
+      loginBtn: 'Sign in / Register',
+      loadingText: 'Syncing session and hosted bridges…',
+      createTitle: 'Create a Hosted Bridge',
+      createLimitReached: 'You have reached the per-account limit (2 / 2). Delete an existing bridge below before creating a new one.',
+      fNameLabel: 'Bridge Name',
+      fNamePlaceholder: 'e.g. My GCP $300 Primary',
+      fRegionLabel: 'Vertex AI Region',
+      fModelLabel: 'Default Model',
+      fSaLabel: 'GCP Service Account JSON',
+      fSaFileBtn: 'Load Local JSON File',
+      fSaPlaceholder: 'Paste your downloaded GCP Service Account JSON (project_id, client_email, private_key)',
+      fSubmitBtn: 'Verify & Mint sk-sn-... Key',
+      fSubmittingBtn: 'Verifying with Google & minting…',
+      secretBannerTitle: 'Your New API Key (Shown Once — Save It Now)',
+      secretBaseUrlLabel: 'OpenAI-Compatible Base URL',
+      secretKeyLabel: 'Your Personal API Key',
+      copyBtn: 'Copy',
+      copiedBtn: 'Copied',
+      dismissBtn: 'I have saved this key',
+      snippetTitle: 'Quickstart (Cursor / Cherry Studio / Node.js OpenAI SDK)',
+      listTitle: 'My Hosted Bridges',
+      emptyList: 'No hosted bridges yet. Upload a least-privilege Service Account JSON above to mint your first key.',
+      todayUsageLabel: 'Today Quota',
+      totalUsageLabel: 'All-Time Usage',
+      projectLabel: 'GCP Project',
+      regionLabel: 'Region',
+      modelLabel: 'Default Model',
+      keyHintLabel: 'Key Mask',
+      statusOk: 'Healthy',
+      statusError: 'Last Error',
+      statusUnknown: 'Ready',
+      disabledBadge: 'Disabled by Admin',
+      rotateBtn: 'Rotate Key',
+      rotatingBtn: 'Rotating…',
+      deleteBtn: 'Delete Permanently',
+      deletingBtn: 'Deleting…',
+      rotateConfirm: 'Rotate this bridge API key? Your previous sk-sn-... key will stop working immediately.',
+      deleteConfirm: 'Permanently delete this bridge and erase the encrypted Service Account JSON from our database?',
+      fileLoadedPrefix: 'Loaded local JSON (project: ',
+      fileInvalidFields: 'JSON is missing project_id, client_email, or private_key.',
+      fileInvalidJson: 'Selected file is not valid JSON.',
+      fileReadError: 'Failed to read local file. Please paste the JSON directly.',
+      reqUnit: 'reqs',
+      tokUnit: 'tokens',
+    };
+---
+
+<main class="wrap vb-shell">
+  <a class="permalink-back" href={homeHref}>
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+    <span>{ui.back}</span>
+  </a>
+
+  <header class="vb-header">
+    <p class="feed-kicker">{ui.kicker}</p>
+    <h1>{ui.title}</h1>
+    <p class="vb-subtitle">{ui.subtitle}</p>
+    <a class="vb-guide-link" href={guideHref}>{ui.guideLink}</a>
+  </header>
+
+  <section class="vb-steps-section" aria-label={ui.stepsTitle}>
+    <h2 class="vb-section-title">{ui.stepsTitle}</h2>
+    <div class="vb-steps-grid">
+      {ui.steps.map((step) => (
+        <article class="vb-step-card">
+          <span class="vb-step-num">{step.num}</span>
+          <h3>{step.title}</h3>
+          <p>{step.desc}</p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <section class="vb-security-card" aria-label={ui.secTitle}>
+    <h2>{ui.secTitle}</h2>
+    <ul>
+      {ui.secItems.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="vb-toast" id="vb-toast" hidden role="status" aria-live="polite"></div>
+
+  <section class="member-empty-card" id="vb-loading">
+    <p>{ui.loadingText}</p>
+  </section>
+
+  <section class="member-empty-card" id="vb-signed-out" hidden>
+    <h2>{ui.signedOutTitle}</h2>
+    <p>{ui.signedOutDesc}</p>
+    <button type="button" class="btn btn-primary" id="vb-login-btn">{ui.loginBtn}</button>
+  </section>
+
+  <div id="vb-workspace" hidden>
+    <section class="vb-secret-banner" id="vb-secret-banner" hidden>
+      <div class="vb-secret-head">
+        <h2>{ui.secretBannerTitle}</h2>
+        <button type="button" class="btn btn-secondary btn-sm" id="vb-secret-dismiss">{ui.dismissBtn}</button>
+      </div>
+      <div class="vb-secret-rows">
+        <div class="vb-secret-row">
+          <span class="vb-secret-label">{ui.secretBaseUrlLabel}</span>
+          <div class="vb-secret-copy-wrap">
+            <code id="vb-secret-base-url">https://solaris-sub.xyz/api/v1</code>
+            <button type="button" class="btn btn-secondary btn-sm" id="vb-copy-base-btn">{ui.copyBtn}</button>
+          </div>
+        </div>
+        <div class="vb-secret-row">
+          <span class="vb-secret-label">{ui.secretKeyLabel}</span>
+          <div class="vb-secret-copy-wrap">
+            <code id="vb-secret-api-key"></code>
+            <button type="button" class="btn btn-primary btn-sm" id="vb-copy-key-btn">{ui.copyBtn}</button>
+          </div>
+        </div>
+      </div>
+      <div class="vb-snippet-wrap">
+        <div class="vb-snippet-head">
+          <span>{ui.snippetTitle}</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="vb-copy-snippet-btn">{ui.copyBtn}</button>
+        </div>
+        <pre class="vb-snippet-pre" id="vb-snippet-code"></pre>
+      </div>
+    </section>
+
+    <section class="vb-create-card" id="vb-create-card">
+      <div class="vb-card-head">
+        <h2>{ui.createTitle}</h2>
+        <span class="vb-quota-badge" id="vb-bridge-count-badge">0 / 2</span>
+      </div>
+      <p class="vb-limit-alert" id="vb-limit-alert" hidden>{ui.createLimitReached}</p>
+
+      <form id="vb-create-form" class="vb-form">
+        <div class="vb-form-grid-3">
+          <div class="vb-field">
+            <label for="vb-f-name">{ui.fNameLabel}</label>
+            <input id="vb-f-name" type="text" maxlength="80" placeholder={ui.fNamePlaceholder} />
+          </div>
+          <div class="vb-field">
+            <label for="vb-f-region">{ui.fRegionLabel}</label>
+            <select id="vb-f-region">
+              <option value="https://us-central1-aiplatform.googleapis.com">us-central1 (推荐 / Recommended)</option>
+              <option value="https://aiplatform.googleapis.com">global</option>
+              <option value="https://us-east4-aiplatform.googleapis.com">us-east4</option>
+              <option value="https://europe-west4-aiplatform.googleapis.com">europe-west4</option>
+              <option value="https://asia-northeast1-aiplatform.googleapis.com">asia-northeast1</option>
+            </select>
+          </div>
+          <div class="vb-field">
+            <label for="vb-f-model">{ui.fModelLabel}</label>
+            <input id="vb-f-model" type="text" maxlength="120" value="gemini-2.5-flash" required />
+          </div>
+        </div>
+
+        <div class="vb-field">
+          <div class="vb-label-row">
+            <label for="vb-f-sa-json">{ui.fSaLabel}</label>
+            <button type="button" class="btn btn-secondary btn-sm" id="vb-sa-file-btn">{ui.fSaFileBtn}</button>
+            <input id="vb-sa-file-input" type="file" accept=".json,application/json" hidden />
+          </div>
+          <textarea id="vb-f-sa-json" rows="6" required placeholder={ui.fSaPlaceholder}></textarea>
+        </div>
+
+        <div class="vb-form-actions">
+          <button type="submit" class="btn btn-primary" id="vb-submit-btn">{ui.fSubmitBtn}</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="vb-list-section">
+      <div class="vb-card-head">
+        <h2>{ui.listTitle}</h2>
+      </div>
+      <div class="vb-bridge-grid" id="vb-bridge-list"></div>
+      <p class="vb-empty-hint" id="vb-empty-list" hidden>{ui.emptyList}</p>
+    </section>
+  </div>
+</main>
+
+<style is:global>
+  .vb-shell {
+    padding-top: 24px;
+    padding-bottom: 64px;
+  }
+  .vb-shell .vb-header {
+    margin-bottom: 24px;
+  }
+  .vb-shell .vb-header h1 {
+    margin: 8px 0 12px;
+    font-size: clamp(24px, 3vw, 32px);
+    line-height: 1.25;
+    color: var(--text, #12141a);
+    letter-spacing: -0.02em;
+  }
+  .vb-shell .vb-subtitle {
+    margin: 0 0 12px;
+    max-width: 780px;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-secondary, #414651);
+  }
+  .vb-shell .vb-guide-link {
+    display: inline-flex;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--primary, #1c3a5e);
+    text-decoration: none;
+  }
+  .vb-shell .vb-guide-link:hover {
+    text-decoration: underline;
+  }
+  .vb-shell .vb-section-title {
+    margin: 0 0 12px;
+    font-size: 17px;
+    font-weight: 600;
+    color: var(--text, #12141a);
+  }
+  .vb-shell .vb-steps-section {
+    margin-bottom: 20px;
+  }
+  .vb-shell .vb-steps-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 12px;
+  }
+  .vb-shell .vb-step-card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e8e4db);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .vb-shell .vb-step-num {
+    display: inline-flex;
+    width: fit-content;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    background: var(--primary-soft, #e9eef3);
+    color: var(--primary, #1c3a5e);
+  }
+  .vb-shell .vb-step-card h3 {
+    margin: 2px 0 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text, #12141a);
+  }
+  .vb-shell .vb-step-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-secondary, #414651);
+  }
+  .vb-shell .vb-security-card {
+    background: var(--bg-subtle, #f4f2ec);
+    border: 1px solid var(--border-strong, #d6d1c5);
+    border-left: 3px solid var(--primary, #1c3a5e);
+    border-radius: 12px;
+    padding: 16px 20px;
+    margin-bottom: 24px;
+  }
+  .vb-shell .vb-security-card h2 {
+    margin: 0 0 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text, #12141a);
+  }
+  .vb-shell .vb-security-card ul {
+    margin: 0;
+    padding-left: 18px;
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary, #414651);
+  }
+  .vb-shell .vb-toast {
+    padding: 12px 16px;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-size: 13px;
+    font-weight: 500;
+    border: 1px solid var(--border, #e8e4db);
+    background: var(--surface, #ffffff);
+  }
+  .vb-shell .vb-toast.is-ok {
+    border-color: var(--success, #256b4d);
+    background: var(--success-soft, #e7f2ec);
+    color: var(--success, #256b4d);
+  }
+  .vb-shell .vb-toast.is-error {
+    border-color: var(--danger, #8f3535);
+    background: var(--danger-soft, #f6e9e9);
+    color: var(--danger, #8f3535);
+  }
+  .vb-shell .vb-secret-banner {
+    background: var(--success-soft, #e7f2ec);
+    border: 1px solid var(--success, #256b4d);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 24px;
+    display: grid;
+    gap: 14px;
+  }
+  .vb-shell .vb-secret-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .vb-shell .vb-secret-head h2 {
+    margin: 0;
+    font-size: 16px;
+    color: var(--success, #256b4d);
+  }
+  .vb-shell .vb-secret-rows {
+    display: grid;
+    gap: 10px;
+  }
+  .vb-shell .vb-secret-row {
+    display: grid;
+    gap: 4px;
+  }
+  .vb-shell .vb-secret-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary, #414651);
+  }
+  .vb-shell .vb-secret-copy-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .vb-shell .vb-secret-copy-wrap code {
+    flex: 1;
+    min-width: 220px;
+    padding: 8px 12px;
+    border-radius: 8px;
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border-strong, #d6d1c5);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 13px;
+    color: var(--text, #12141a);
+    word-break: break-all;
+  }
+  .vb-shell .vb-snippet-wrap {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e8e4db);
+    border-radius: 8px;
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+  }
+  .vb-shell .vb-snippet-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary, #414651);
+  }
+  .vb-shell .vb-snippet-pre {
+    margin: 0;
+    padding: 10px 12px;
+    border-radius: 6px;
+    background: var(--bg, #fbfaf7);
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 12px;
+    line-height: 1.55;
+    overflow-x: auto;
+    color: var(--text, #12141a);
+  }
+  .vb-shell .vb-create-card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e8e4db);
+    border-radius: 12px;
+    padding: 20px 24px;
+    margin-bottom: 28px;
+  }
+  .vb-shell .vb-card-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .vb-shell .vb-card-head h2 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--text, #12141a);
+  }
+  .vb-shell .vb-quota-badge {
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 600;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    background: var(--primary-soft, #e9eef3);
+    color: var(--primary, #1c3a5e);
+  }
+  .vb-shell .vb-limit-alert {
+    margin: 0 0 14px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 13px;
+    background: var(--warning-soft, #f7eee2);
+    color: var(--warning, #a3621c);
+    border: 1px solid var(--warning, #a3621c);
+  }
+  .vb-shell .vb-form {
+    display: grid;
+    gap: 14px;
+  }
+  .vb-shell .vb-form-grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .vb-shell .vb-field {
+    display: grid;
+    gap: 6px;
+  }
+  .vb-shell .vb-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text, #12141a);
+  }
+  .vb-shell .vb-label-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .vb-shell .vb-field input,
+  .vb-shell .vb-field select,
+  .vb-shell .vb-field textarea {
+    width: 100%;
+    padding: 9px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border-strong, #d6d1c5);
+    background: var(--surface, #ffffff);
+    color: var(--text, #12141a);
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+  .vb-shell .vb-field textarea {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 12px;
+    resize: vertical;
+  }
+  .vb-shell .vb-form-actions {
+    display: flex;
+    justify-content: flex-end;
+  }
+  .vb-shell .vb-bridge-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 16px;
+  }
+  .vb-shell .vb-bridge-card {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e8e4db);
+    border-radius: 12px;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .vb-shell .vb-bridge-card.is-disabled {
+    opacity: 0.78;
+    background: var(--bg, #fbfaf7);
+  }
+  .vb-shell .vb-bridge-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .vb-shell .vb-bridge-top h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text, #12141a);
+  }
+  .vb-shell .vb-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 3px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+    background: var(--bg-subtle, #f4f2ec);
+    color: var(--text-secondary, #414651);
+    white-space: nowrap;
+  }
+  .vb-shell .vb-pill.is-ok {
+    background: var(--success-soft, #e7f2ec);
+    color: var(--success, #256b4d);
+  }
+  .vb-shell .vb-pill.is-error {
+    background: var(--danger-soft, #f6e9e9);
+    color: var(--danger, #8f3535);
+  }
+  .vb-shell .vb-progress-box {
+    background: var(--bg, #fbfaf7);
+    border: 1px solid var(--border, #e8e4db);
+    border-radius: 8px;
+    padding: 12px;
+    display: grid;
+    gap: 8px;
+  }
+  .vb-shell .vb-progress-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text-secondary, #414651);
+  }
+  .vb-shell .vb-progress-track {
+    height: 7px;
+    border-radius: 999px;
+    background: var(--border, #e8e4db);
+    overflow: hidden;
+  }
+  .vb-shell .vb-progress-bar {
+    height: 100%;
+    border-radius: 999px;
+    background: var(--primary, #1c3a5e);
+    transition: width 200ms ease-out;
+  }
+  .vb-shell .vb-progress-bar.is-warn {
+    background: var(--warning, #a3621c);
+  }
+  .vb-shell .vb-progress-bar.is-full {
+    background: var(--danger, #8f3535);
+  }
+  .vb-shell .vb-kv-list {
+    display: grid;
+    gap: 6px;
+    font-size: 13px;
+  }
+  .vb-shell .vb-kv-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .vb-shell .vb-kv-row span {
+    color: var(--text-tertiary, #71767f);
+  }
+  .vb-shell .vb-kv-row code {
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 12px;
+    color: var(--text, #12141a);
+    background: var(--bg-subtle, #f4f2ec);
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .vb-shell .vb-err-box {
+    font-size: 12px;
+    color: var(--danger, #8f3535);
+    background: var(--danger-soft, #f6e9e9);
+    border: 1px solid var(--danger, #8f3535);
+    border-radius: 8px;
+    padding: 8px 10px;
+    word-break: break-word;
+  }
+  .vb-shell .vb-card-actions {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--border, #e8e4db);
+  }
+  .vb-shell .vb-btn-danger {
+    color: var(--danger, #8f3535);
+    border-color: var(--border, #e8e4db);
+  }
+  .vb-shell .vb-btn-danger:hover {
+    background: var(--danger-soft, #f6e9e9);
+    border-color: var(--danger, #8f3535);
+  }
+  .vb-shell .vb-empty-hint {
+    color: var(--text-tertiary, #71767f);
+    font-size: 14px;
+  }
+  @media (max-width: 720px) {
+    .vb-shell .vb-form-grid-3 {
+      grid-template-columns: 1fr;
+    }
+    .vb-shell .vb-bridge-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ vbCopy: ui }}>
+  (() => {
+    const loadingEl = document.getElementById('vb-loading');
+    const signedOutEl = document.getElementById('vb-signed-out');
+    const workspaceEl = document.getElementById('vb-workspace');
+    const toastEl = document.getElementById('vb-toast');
+
+    const secretBanner = document.getElementById('vb-secret-banner');
+    const secretBaseUrlEl = document.getElementById('vb-secret-base-url');
+    const secretApiKeyEl = document.getElementById('vb-secret-api-key');
+    const snippetCodeEl = document.getElementById('vb-snippet-code');
+
+    const countBadgeEl = document.getElementById('vb-bridge-count-badge');
+    const limitAlertEl = document.getElementById('vb-limit-alert');
+    const createForm = document.getElementById('vb-create-form');
+    const fName = document.getElementById('vb-f-name');
+    const fRegion = document.getElementById('vb-f-region');
+    const fModel = document.getElementById('vb-f-model');
+    const fSaJson = document.getElementById('vb-f-sa-json');
+    const saFileBtn = document.getElementById('vb-sa-file-btn');
+    const saFileInput = document.getElementById('vb-sa-file-input');
+    const submitBtn = document.getElementById('vb-submit-btn');
+
+    const listEl = document.getElementById('vb-bridge-list');
+    const emptyListEl = document.getElementById('vb-empty-list');
+
+    let state = { maxBridges: 2, defaultDailyLimit: 300, baseUrl: 'https://solaris-sub.xyz/api/v1', bridges: [] };
+
+    function showToast(msg, type = 'ok') {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.className = `vb-toast ${type === 'error' ? 'is-error' : 'is-ok'}`;
+      toastEl.hidden = false;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        toastEl.hidden = true;
+      }, 5000);
+    }
+
+    function formatTokens(n) {
+      const val = Number(n || 0);
+      if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(2)}M`;
+      if (val >= 1_000) return `${(val / 1_000).toFixed(1)}k`;
+      return String(val);
+    }
+
+    function showSecretBanner(apiKey, baseUrl, defaultModel) {
+      const url = baseUrl || 'https://solaris-sub.xyz/api/v1';
+      const model = defaultModel || 'gemini-2.5-flash';
+      if (secretBaseUrlEl) secretBaseUrlEl.textContent = url;
+      if (secretApiKeyEl) secretApiKeyEl.textContent = apiKey;
+      if (snippetCodeEl) {
+        snippetCodeEl.textContent = [
+          `# Cursor / Cherry Studio / OpenAI SDK`,
+          `Base URL: ${url}`,
+          `API Key:  ${apiKey}`,
+          `Model:    ${model}`,
+          '',
+          `// Node.js OpenAI SDK`,
+          `import OpenAI from "openai";`,
+          `const client = new OpenAI({ baseURL: "${url}", apiKey: "${apiKey}" });`,
+          `const res = await client.chat.completions.create({`,
+          `  model: "${model}",`,
+          `  messages: [{ role: "user", content: "Hello from Vertex Bridge!" }],`,
+          `});`,
+        ].join('\n');
+      }
+      if (secretBanner) {
+        secretBanner.hidden = false;
+        secretBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+
+    async function copyText(text, btn) {
+      try {
+        await navigator.clipboard.writeText(text);
+        if (btn) {
+          const orig = btn.textContent;
+          btn.textContent = vbCopy.copiedBtn;
+          setTimeout(() => {
+            btn.textContent = orig;
+          }, 1500);
+        }
+      } catch {
+        showToast(text, 'ok');
+      }
+    }
+
+    function renderBridges() {
+      const bridges = state.bridges || [];
+      const maxBridges = Number(state.maxBridges || 2);
+      const reachedLimit = bridges.length >= maxBridges;
+
+      if (countBadgeEl) countBadgeEl.textContent = `${bridges.length} / ${maxBridges}`;
+      if (limitAlertEl) limitAlertEl.hidden = !reachedLimit;
+      if (submitBtn) submitBtn.disabled = reachedLimit;
+
+      if (!listEl || !emptyListEl) return;
+      listEl.textContent = '';
+      emptyListEl.hidden = bridges.length > 0;
+
+      bridges.forEach((b) => {
+        const card = document.createElement('article');
+        card.className = `vb-bridge-card ${b.enabled ? '' : 'is-disabled'}`;
+
+        const top = document.createElement('div');
+        top.className = 'vb-bridge-top';
+        const title = document.createElement('h3');
+        title.textContent = b.name;
+        const statusPill = document.createElement('span');
+        if (!b.enabled) {
+          statusPill.className = 'vb-pill is-error';
+          statusPill.textContent = vbCopy.disabledBadge;
+        } else if (b.lastStatus === 'error') {
+          statusPill.className = 'vb-pill is-error';
+          statusPill.textContent = vbCopy.statusError;
+        } else if (b.lastStatus === 'ok') {
+          statusPill.className = 'vb-pill is-ok';
+          statusPill.textContent = vbCopy.statusOk;
+        } else {
+          statusPill.className = 'vb-pill';
+          statusPill.textContent = vbCopy.statusUnknown;
+        }
+        top.appendChild(title);
+        top.appendChild(statusPill);
+        card.appendChild(top);
+
+        const usage = b.usage || {};
+        const todayReqs = Number(usage.todayRequests || 0);
+        const limit = Number(b.dailyLimit || 300);
+        const pct = limit > 0 ? Math.min(100, Math.round((todayReqs / limit) * 100)) : 0;
+        const totalTok = Number(usage.totalPromptTokens || 0) + Number(usage.totalCompletionTokens || 0);
+
+        const progressBox = document.createElement('div');
+        progressBox.className = 'vb-progress-box';
+        const pHead = document.createElement('div');
+        pHead.className = 'vb-progress-head';
+        const pLbl = document.createElement('span');
+        pLbl.textContent = vbCopy.todayUsageLabel;
+        const pVal = document.createElement('strong');
+        pVal.textContent = `${todayReqs} / ${limit} ${vbCopy.reqUnit}`;
+        pHead.appendChild(pLbl);
+        pHead.appendChild(pVal);
+
+        const track = document.createElement('div');
+        track.className = 'vb-progress-track';
+        const bar = document.createElement('div');
+        bar.className = `vb-progress-bar ${pct >= 100 ? 'is-full' : pct >= 80 ? 'is-warn' : ''}`;
+        bar.style.width = `${pct}%`;
+        track.appendChild(bar);
+
+        const pSub = document.createElement('div');
+        pSub.className = 'vb-progress-head';
+        const totLbl = document.createElement('span');
+        totLbl.textContent = vbCopy.totalUsageLabel;
+        const totVal = document.createElement('span');
+        totVal.textContent = `${usage.totalRequests || 0} ${vbCopy.reqUnit} · ${formatTokens(totalTok)} ${vbCopy.tokUnit}`;
+        pSub.appendChild(totLbl);
+        pSub.appendChild(totVal);
+
+        progressBox.appendChild(pHead);
+        progressBox.appendChild(track);
+        progressBox.appendChild(pSub);
+        card.appendChild(progressBox);
+
+        const kvList = document.createElement('div');
+        kvList.className = 'vb-kv-list';
+        [
+          [vbCopy.projectLabel, b.projectId],
+          [vbCopy.regionLabel, b.location],
+          [vbCopy.modelLabel, b.defaultModel],
+          [vbCopy.keyHintLabel, b.tokenHint],
+        ].forEach(([label, val]) => {
+          const row = document.createElement('div');
+          row.className = 'vb-kv-row';
+          const s = document.createElement('span');
+          s.textContent = label;
+          const c = document.createElement('code');
+          c.textContent = val;
+          row.appendChild(s);
+          row.appendChild(c);
+          kvList.appendChild(row);
+        });
+        card.appendChild(kvList);
+
+        if (!b.enabled && b.disabledReason) {
+          const err = document.createElement('div');
+          err.className = 'vb-err-box';
+          err.textContent = b.disabledReason;
+          card.appendChild(err);
+        } else if (b.lastError) {
+          const err = document.createElement('div');
+          err.className = 'vb-err-box';
+          err.textContent = b.lastError;
+          card.appendChild(err);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'vb-card-actions';
+
+        const rotateBtn = document.createElement('button');
+        rotateBtn.type = 'button';
+        rotateBtn.className = 'btn btn-secondary btn-sm';
+        rotateBtn.textContent = vbCopy.rotateBtn;
+        rotateBtn.addEventListener('click', async () => {
+          if (!confirm(vbCopy.rotateConfirm)) return;
+          rotateBtn.disabled = true;
+          rotateBtn.textContent = vbCopy.rotatingBtn;
+          try {
+            const res = await fetch(`/api/user/vertex-bridges/${encodeURIComponent(b.id)}/rotate`, {
+              method: 'POST',
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.apiKey) {
+              showSecretBanner(data.apiKey, data.baseUrl, b.defaultModel);
+              await loadBridges();
+            } else {
+              showToast(data.error || `HTTP ${res.status}`, 'error');
+            }
+          } catch (err) {
+            showToast(err?.message || 'Network error', 'error');
+          } finally {
+            rotateBtn.disabled = false;
+            rotateBtn.textContent = vbCopy.rotateBtn;
+          }
+        });
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-secondary btn-sm vb-btn-danger';
+        delBtn.textContent = vbCopy.deleteBtn;
+        delBtn.addEventListener('click', async () => {
+          if (!confirm(vbCopy.deleteConfirm)) return;
+          delBtn.disabled = true;
+          delBtn.textContent = vbCopy.deletingBtn;
+          try {
+            const res = await fetch(`/api/user/vertex-bridges/${encodeURIComponent(b.id)}`, {
+              method: 'DELETE',
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              await loadBridges();
+            } else {
+              showToast(data.error || `HTTP ${res.status}`, 'error');
+              delBtn.disabled = false;
+              delBtn.textContent = vbCopy.deleteBtn;
+            }
+          } catch (err) {
+            showToast(err?.message || 'Network error', 'error');
+            delBtn.disabled = false;
+            delBtn.textContent = vbCopy.deleteBtn;
+          }
+        });
+
+        actions.appendChild(rotateBtn);
+        actions.appendChild(delBtn);
+        card.appendChild(actions);
+        listEl.appendChild(card);
+      });
+    }
+
+    async function loadBridges() {
+      try {
+        const res = await fetch('/api/user/vertex-bridges', { cache: 'no-store' });
+        if (res.status === 401) {
+          if (loadingEl) loadingEl.hidden = true;
+          if (signedOutEl) signedOutEl.hidden = false;
+          if (workspaceEl) workspaceEl.hidden = true;
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          if (loadingEl) loadingEl.hidden = true;
+          if (workspaceEl) workspaceEl.hidden = false;
+          showToast(data.error || `HTTP ${res.status}`, 'error');
+          return;
+        }
+        state = data;
+        if (loadingEl) loadingEl.hidden = true;
+        if (signedOutEl) signedOutEl.hidden = true;
+        if (workspaceEl) workspaceEl.hidden = false;
+        renderBridges();
+      } catch (err) {
+        if (loadingEl) loadingEl.hidden = true;
+        if (workspaceEl) workspaceEl.hidden = false;
+        showToast(err?.message || 'Network error', 'error');
+      }
+    }
+
+    document.getElementById('vb-login-btn')?.addEventListener('click', () => {
+      window.SolarisAuth?.openLogin?.();
+    });
+    document.getElementById('vb-secret-dismiss')?.addEventListener('click', () => {
+      if (secretBanner) secretBanner.hidden = true;
+    });
+    document.getElementById('vb-copy-base-btn')?.addEventListener('click', (e) => {
+      copyText(secretBaseUrlEl?.textContent || '', e.currentTarget);
+    });
+    document.getElementById('vb-copy-key-btn')?.addEventListener('click', (e) => {
+      copyText(secretApiKeyEl?.textContent || '', e.currentTarget);
+    });
+    document.getElementById('vb-copy-snippet-btn')?.addEventListener('click', (e) => {
+      copyText(snippetCodeEl?.textContent || '', e.currentTarget);
+    });
+
+    saFileBtn?.addEventListener('click', () => saFileInput?.click());
+    saFileInput?.addEventListener('change', () => {
+      const file = saFileInput.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const text = String(reader.result || '').trim();
+        try {
+          const parsed = JSON.parse(text);
+          if (!parsed?.project_id || !parsed?.client_email || !parsed?.private_key) {
+            showToast(vbCopy.fileInvalidFields, 'error');
+            return;
+          }
+          if (fSaJson) fSaJson.value = text;
+          if (fName && !fName.value.trim()) {
+            fName.value = `Vertex Bridge (${parsed.project_id})`;
+          }
+          showToast(`${vbCopy.fileLoadedPrefix}${parsed.project_id})`, 'ok');
+        } catch {
+          showToast(vbCopy.fileInvalidJson, 'error');
+        } finally {
+          saFileInput.value = '';
+        }
+      };
+      reader.onerror = () => {
+        showToast(vbCopy.fileReadError, 'error');
+        saFileInput.value = '';
+      };
+      reader.readAsText(file);
+    });
+
+    createForm?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!submitBtn) return;
+      submitBtn.disabled = true;
+      submitBtn.textContent = vbCopy.fSubmittingBtn;
+      try {
+        const res = await fetch('/api/user/vertex-bridges', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: fName?.value.trim() || undefined,
+            baseUrl: fRegion?.value || 'https://us-central1-aiplatform.googleapis.com',
+            defaultModel: fModel?.value.trim() || 'gemini-2.5-flash',
+            saJson: fSaJson?.value.trim() || '',
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.apiKey) {
+          if (fSaJson) fSaJson.value = '';
+          if (fName) fName.value = '';
+          showSecretBanner(data.apiKey, data.baseUrl, data.bridge?.defaultModel);
+          await loadBridges();
+        } else {
+          showToast(data.error || `HTTP ${res.status}`, 'error');
+        }
+      } catch (err) {
+        showToast(err?.message || 'Network error', 'error');
+      } finally {
+        submitBtn.textContent = vbCopy.fSubmitBtn;
+        submitBtn.disabled = (state.bridges || []).length >= Number(state.maxBridges || 2);
+      }
+    });
+
+    function syncAuth(detail) {
+      const authState = detail || window.SolarisAuth?.getState?.();
+      if (!authState?.loaded) return;
+      if (!authState.user) {
+        if (loadingEl) loadingEl.hidden = true;
+        if (signedOutEl) signedOutEl.hidden = false;
+        if (workspaceEl) workspaceEl.hidden = true;
+        return;
+      }
+      loadBridges();
+    }
+
+    window.addEventListener('solaris:auth-change', (e) => syncAuth(e.detail));
+    const init = window.SolarisAuth?.getState?.();
+    if (init?.loaded) {
+      syncAuth(init);
+    } else {
+      setTimeout(() => {
+        if (loadingEl && !loadingEl.hidden) loadBridges();
+      }, 1200);
+    }
+  })();
+</script>

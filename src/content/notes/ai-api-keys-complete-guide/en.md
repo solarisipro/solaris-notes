@@ -101,6 +101,15 @@ If you already run a Node.js, Cloudflare Workers, or Python backend and do not w
 
 This gives you **zero extra infrastructure, zero cold starts, and instant credential rotation** whenever you move to a new GCP account.
 
+#### Option 3: Zero-CLI Beginner Path — Hosted Short Key via Vertex Bridge
+
+If you would rather skip both Cloud Shell and Cloud Run altogether, use our built-in self-service tool **[Vertex Bridge (Zero-Deploy GCP \$300 to OpenAI Key)](/en/tools/vertex-bridge/)**:
+
+1. Sign in with Google or email verification code;
+2. Export a least-privilege **`Vertex AI User`** Service Account JSON (steps 1–3 from Option 2 above) and upload it;
+3. The service encrypts your JSON with AES-256-GCM and immediately mints a standard `sk-sn-...` API key pointing at `/api/v1` for Cursor, Cherry Studio, or any OpenAI SDK;
+4. Every request hits your own GCP project and consumes only your own \$300 credit, with 1-click key rotation and permanent physical deletion anytime (up to 2 hosted bridges per account, 300 requests/day per bridge).
+
 ---
 
 ### 3. DeepSeek, OpenRouter & OpenAI Official Setup

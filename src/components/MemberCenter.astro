@@ -32,6 +32,7 @@ const noteCatalog = Object.fromEntries(
 
 const homeHref = isZh ? '/' : '/en/';
 const checkerHref = isZh ? '/tools/gemini-student-check/' : '/en/tools/gemini-student-check/';
+const bridgeHref = isZh ? '/tools/vertex-bridge/' : '/en/tools/vertex-bridge/';
 
 const copy = isZh
   ? {
@@ -48,6 +49,7 @@ const copy = isZh
       emptyBookmarks: '你还没有收藏任何笔记。打开任意笔记点击右上角「收藏笔记」即可加入这里。',
       emptyRecords: '还没有保存过 Gemini 学生认证排查记录。去自检工具勾选后点「保存本次记录」即可留档。',
       goChecker: '前往自检工具',
+      goBridge: 'Vertex Bridge 桥接',
       removeBookmark: '取消收藏',
       copyTicket: '复制申诉邮件',
       copied: '已复制',
@@ -69,6 +71,7 @@ const copy = isZh
       emptyBookmarks: 'No bookmarked notes yet. Open any note and click Bookmark to save it here.',
       emptyRecords: 'No saved Gemini Student Checker runs yet.',
       goChecker: 'Open Checker',
+      goBridge: 'Vertex Bridge',
       removeBookmark: 'Remove',
       copyTicket: 'Copy Ticket',
       copied: 'Copied',
@@ -106,6 +109,7 @@ const copy = isZh
       </div>
       <div class="member-profile-actions">
         <a class="btn btn-primary" id="member-admin-link" href="/admin/" hidden>{copy.adminConsole}</a>
+        <a class="btn btn-secondary" href={bridgeHref}>{copy.goBridge}</a>
         <a class="btn btn-secondary" href={checkerHref}>{copy.goChecker}</a>
         <button type="button" class="btn btn-secondary" id="member-logout-btn">{copy.logoutBtn}</button>
       </div>

@@ -1,0 +1,14 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import VertexBridgeTool from '../../../components/VertexBridgeTool.astro';
+import { SITE } from '../../../config/site';
+---
+<BaseLayout
+  title={`Vertex Bridge: Zero-Deploy GCP $300 to OpenAI Key — ${SITE.brand} ${SITE.subBrand}`}
+  description="Upload a least-privilege GCP Service Account JSON to mint a standard sk-sn-... OpenAI-compatible API key powered by your own GCP $300 Vertex AI credits—zero CLI or Cloud Run required."
+  lang="en"
+  canonicalPath="/en/tools/vertex-bridge/"
+  switchLangHref="/tools/vertex-bridge/"
+>
+  <VertexBridgeTool lang="en" />
+</BaseLayout>

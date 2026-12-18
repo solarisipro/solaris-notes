@@ -101,6 +101,15 @@ bash deploy.sh
 
 这种做法**零额外部署、零冷启动、换新 \$300 账号只需替换一份 JSON 凭据**，非常适合多账号轮换。
 
+#### 玩法 3：零基础小白免部署方案 —— 在线生成专属短 Key（Vertex Bridge）
+
+如果你既不想碰命令行、也不想自己维护 Cloud Run，可以直接使用我们内置的自助桥接工具 **[Vertex Bridge（GCP \$300 免部署转 OpenAI Key）](/tools/vertex-bridge/)**：
+
+1. 使用 Google 或邮箱登录站点；
+2. 按上面「玩法 2」第 1~3 步导出仅带 **`Vertex AI User`** 最小权限的 Service Account JSON 并上传；
+3. 系统使用 AES-256-GCM 加密托管凭据并立刻签发一把标准 `sk-sn-...` 短密钥，直接把 Base URL 指向本站 `/api/v1` 即可在 Cursor、Cherry Studio 或 OpenAI SDK 中开箱即用；
+4. 所有调用直连你自己的 GCP 项目并扣抵你自己的 \$300 赠金，支持随时一键重置 Key 或物理删除密文（单账号最多托管 2 个桥接，默认每日 300 次防刷配额）。
+
 ---
 
 ### 3. DeepSeek / OpenRouter / OpenAI Official 申请与限额设置
