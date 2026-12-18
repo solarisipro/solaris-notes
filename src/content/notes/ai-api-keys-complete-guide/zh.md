@@ -37,7 +37,7 @@ sourceType: original
 | 渠道 | 官方注册入口 | 绑卡门槛 | 免费 / 充值机制 | OpenAI 兼容 Base URL | 推荐默认模型 | 官方余额直查 |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Google AI Studio** | `aistudio.google.com` | **免绑卡** | 免费档有每日/每分钟限流，可随时升级按量付费 | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` | 不支持 |
-| **GCP $300 Vertex AI** | `console.cloud.google.com` | 需国际信用卡/借记卡验证 | 新账号赠送 **$300 试用金（90 天）**，可按量扣抵 Vertex AI | [Vertex Bridge](/tools/vertex-bridge/) `/api/v1` 或自建网关 | `gemini-4-hydrogen` / `gemini-4-neon` | 不支持（看 GCP Billing） |
+| **GCP $300 Vertex AI** | `console.cloud.google.com` | 需国际信用卡/借记卡验证 | 新账号赠送 **$300 试用金（90 天）**，可按量扣抵 Vertex AI | [Vertex Bridge](/tools/) `/api/v1` 或自建网关 | `gemini-4-hydrogen` / `gemini-4-neon` | 不支持（看 GCP Billing） |
 | **DeepSeek API** | `platform.deepseek.com` | 支付宝 / 微信 / 国际卡均可 | 极低单价按量充值，支持错峰优惠 | `https://api.deepseek.com` | `deepseek-chat` | **支持**（`/user/balance`） |
 | **OpenRouter** | `openrouter.ai` | **免绑卡可用免费模型** | 提供多款 `:free` 免费模型；充值后可统一调用全网模型 | `https://openrouter.ai/api/v1` | `google/gemini-2.5-flash` | **支持**（`/api/v1/auth/key`） |
 | **OpenAI Platform** | `platform.openai.com` | 需国际信用卡预充值（最低 $5） | 预充值按量扣费，Tier 等级随历史消费提升 | `https://api.openai.com/v1` | `gpt-4o-mini` | 不支持（看 Dashboard） |
@@ -70,7 +70,7 @@ sourceType: original
 
 #### 玩法 1（最推荐 / 零代码小白首选）：Vertex Bridge 在线生成 `sk-sn-...` 短 Key（全程鼠标 5 步搞定）
 
-**不需要写一行代码、不需要装任何软件、也不用打开黑框命令行**。通过我们内置的自助桥接工具 **[Vertex Bridge（GCP \$300 免部署转 OpenAI Key）](/tools/vertex-bridge/)**，你在浏览器导出一个最小权限 JSON 文件上传，即可立刻领取标准 OpenAI 风格的 `sk-sn-...` 短密钥：
+**不需要写一行代码、不需要装任何软件、也不用打开黑框命令行**。通过我们内置的自助桥接工具 **[Vertex Bridge（GCP \$300 免部署转 OpenAI Key）](/tools/)**，你在浏览器导出一个最小权限 JSON 文件上传，即可立刻领取标准 OpenAI 风格的 `sk-sn-...` 短密钥：
 
 > **前提**：你已经在 Google Cloud 激活了新手 \$300 试用赠金。以下同时标出 **中文界面 / 英文界面** 按钮名，照着点即可：
 
@@ -79,7 +79,7 @@ sourceType: original
 3. **新建 AI 专用服务账号**：再次搜索 `服务账号`（英文 `Service Accounts`）进入 **IAM 和管理 -> 服务账号（IAM & Admin -> Service Accounts）**，点击 **「+ 创建服务账号 / + CREATE SERVICE ACCOUNT」**，名称随便填（例如 `my-ai-key`），点击 **「创建并继续 / CREATE AND CONTINUE」**。
 4. **只勾选最小权限 `Vertex AI User`（最关键一步）**：点击 **「选择角色 / Select a role」** 下拉框，在筛选框输入并**只点选** **`Vertex AI User`**（中文界面显示 **Vertex AI 用户**，旁边小字是 `roles/aiplatform.user`）。**切勿**选择「所有者 / Owner」或「编辑者 / Editor」！之后点「继续 / CONTINUE」->「完成 / DONE」。
 5. **把「电子门禁卡（JSON）」下载到电脑**：回到列表点击刚才建好的服务账号邮箱 -> 切换到顶部 **「密钥 / KEYS」** -> **「添加密钥 / ADD KEY」** -> **「创建新密钥 / Create new key」** -> 保持默认 **JSON** 点 **「创建 / CREATE」**，浏览器会自动把一个 `.json` 文件保存到电脑「下载」文件夹。
-6. **10 秒领走你的 `sk-sn-...` 短密钥**：登录 **[Vertex Bridge 工具页](/tools/vertex-bridge/)**，在「新建托管桥接」直接点击 **「从本地 JSON 文件读取」** 选中刚才下载的文件（无需打开复制乱码），保持默认模型 `gemini-4-hydrogen`，点击 **「验证并生成 `sk-sn-...` 密钥」**，几秒后复制生成的 Base URL（`/api/v1`）和 `sk-sn-...` 填入 Cherry Studio、Cursor 或任意 OpenAI SDK 即可开聊。
+6. **10 秒领走你的 `sk-sn-...` 短密钥**：登录 **[Vertex Bridge 工具页](/tools/)**，在「新建托管桥接」直接点击 **「从本地 JSON 文件读取」** 选中刚才下载的文件（无需打开复制乱码），保持默认模型 `gemini-4-hydrogen`，点击 **「验证并生成 `sk-sn-...` 密钥」**，几秒后复制生成的 Base URL（`/api/v1`）和 `sk-sn-...` 填入 Cherry Studio、Cursor 或任意 OpenAI SDK 即可开聊。
 
 > **安全边界与小白必看 3 个问题**：
 > - **加密与账单隔离**：上传的 SA JSON 经服务端 AES-256-GCM 加密落库，所有请求直连你自己的 GCP 项目并扣抵你自己的 \$300 赠金（单账号最多托管 2 个桥接，默认每日 300 次防刷配额）；

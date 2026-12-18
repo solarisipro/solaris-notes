@@ -8,7 +8,7 @@ export const SITE = {
   brand: 'Solaris Labs',
   subBrand: 'Notes',
   siteUrl: 'https://solaris-sub.xyz',
-  hubUrl: '/studio/',
+  hubUrl: '/about/#studio',
   email: 'solaris.ipro@gmail.com',
   repo: 'solarisipro/solaris-notes',
   repoUrl: 'https://github.com/solarisipro/solaris-notes',
@@ -91,14 +91,14 @@ export interface ProductCtaInfo {
 
 export const PRODUCT_CTAS: Record<ProductCtaKey, ProductCtaInfo> = {
   'solaris-hub': {
-    name: 'Solaris Labs Studio',
-    href: '/studio/',
-    badge: { zh: '工作室产品', en: 'Studio Hub' },
+    name: 'Solaris 工具台 & Vertex Bridge',
+    href: '/tools/',
+    badge: { zh: '免费工具台', en: 'Tools Hub' },
     desc: {
-      zh: '查看 Solaris Labs 旗下的全部独立开发产品、API 与效率工具。',
-      en: 'Explore all indie software products, APIs, and developer tools built by Solaris Labs.',
+      zh: '免部署转 GCP $300 为标准 OpenAI Key，并汇集免费 AI 额度索引与学生认证自检工具。',
+      en: 'Turn GCP $300 into a standard OpenAI key with zero deployment, plus 18 verified free AI tiers and the student troubleshooter.',
     },
-    ctaLabel: { zh: '查看工作室', en: 'Visit Studio' },
+    ctaLabel: { zh: '打开工具台', en: 'Open Tools Hub' },
   },
   cultucore: {
     name: 'CultuCore',

@@ -19,7 +19,25 @@
 /notes/zh/google-gemini-team-trial/ /notes/zh/gemini-pro-free-access-guide/ 301
 /notes/en/google-gemini-team-trial /notes/en/gemini-pro-free-access-guide/ 301
 /notes/en/google-gemini-team-trial/ /notes/en/gemini-pro-free-access-guide/ 301
-/notes/zh/modelscope-free-api-daily-credits /tools/free-ai-directory/ 301
-/notes/zh/modelscope-free-api-daily-credits/ /tools/free-ai-directory/ 301
-/notes/en/modelscope-free-api-daily-credits /en/tools/free-ai-directory/ 301
-/notes/en/modelscope-free-api-daily-credits/ /en/tools/free-ai-directory/ 301
+/notes/zh/modelscope-free-api-daily-credits /tools/?tab=directory 301
+/notes/zh/modelscope-free-api-daily-credits/ /tools/?tab=directory 301
+/notes/en/modelscope-free-api-daily-credits /en/tools/?tab=directory 301
+/notes/en/modelscope-free-api-daily-credits/ /en/tools/?tab=directory 301
+
+# Consolidated single-entry Tools Hub (/tools/) and Studio into About (/about/#studio)
+/tools/vertex-bridge /tools/?tab=bridge 301
+/tools/vertex-bridge/ /tools/?tab=bridge 301
+/en/tools/vertex-bridge /en/tools/?tab=bridge 301
+/en/tools/vertex-bridge/ /en/tools/?tab=bridge 301
+/tools/free-ai-directory /tools/?tab=directory 301
+/tools/free-ai-directory/ /tools/?tab=directory 301
+/en/tools/free-ai-directory /en/tools/?tab=directory 301
+/en/tools/free-ai-directory/ /en/tools/?tab=directory 301
+/tools/gemini-student-check /tools/?tab=checker 301
+/tools/gemini-student-check/ /tools/?tab=checker 301
+/en/tools/gemini-student-check /en/tools/?tab=checker 301
+/en/tools/gemini-student-check/ /en/tools/?tab=checker 301
+/studio /about/#studio 301
+/studio/ /about/#studio 301
+/en/studio /en/about/#studio 301
+/en/studio/ /en/about/#studio 301

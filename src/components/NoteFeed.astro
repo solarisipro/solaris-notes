@@ -18,8 +18,9 @@ const { notes, lang } = Astro.props;
 const copy = SITE.copy[lang];
 const categoryKeys = Object.keys(CATEGORIES) as CategoryKey[];
 const archiveHref = lang === 'zh' ? '/archive/' : '/en/archive/';
-const directoryHref = lang === 'zh' ? '/tools/free-ai-directory/' : '/en/tools/free-ai-directory/';
-const checkerHref = lang === 'zh' ? '/tools/gemini-student-check/' : '/en/tools/gemini-student-check/';
+const bridgeHref = lang === 'zh' ? '/tools/' : '/en/tools/';
+const directoryHref = lang === 'zh' ? '/tools/?tab=directory' : '/en/tools/?tab=directory';
+const checkerHref = lang === 'zh' ? '/tools/?tab=checker' : '/en/tools/?tab=checker';
 
 const preparedNotes = notes.map((entry) => {
   const slug = getNoteSlug(entry);
@@ -61,6 +62,10 @@ const ui = lang === 'zh'
       kicker: 'Solaris Notes · AI 开发工具与云架构实战指南',
       heroTitle: '面向开发者的 AI 额度、云架构与独立开发实战手册',
       heroSub: '聚焦官方免费 AI 模型与 API 额度、高校教育开发者优惠、无服务器云服务与开源工具实践。每篇均附可运行配置与避坑记录。',
+      vbBadge: 'GCP $300 免部署 · OpenAI 兼容',
+      vbTitle: 'Vertex Bridge 一键领 Key',
+      vbDesc: '上传最小权限 Service Account JSON，零命令行换发标准 sk-sn-... 短密钥，直连 Cursor 与 Cherry Studio。',
+      vbBtn: '进入 Vertex Bridge →',
       dirBadge: '18 项官方资源 · 持续核验',
       dirTitle: '免费 AI 额度 & 开发者资源索引',
       dirDesc: '按「免绑卡 / 学生专属 / 需绑卡」一键筛选，直达 Google AI Studio、GitHub 学生包、Cloudflare 免费全栈等官方入口。',
@@ -80,6 +85,10 @@ const ui = lang === 'zh'
       kicker: 'Solaris Notes · Free AI Tiers & Dev Perks',
       heroTitle: 'Practical guides to free AI quotas, student perks & zero-cost dev tools.',
       heroSub: 'Curated official free AI APIs, educational discounts, always-free cloud stacks, and open-source alternatives — high signal, zero filler.',
+      vbBadge: 'Zero-Deploy · OpenAI Compatible',
+      vbTitle: 'Vertex Bridge (GCP $300 to Key)',
+      vbDesc: 'Upload a least-privilege Service Account JSON to mint a standard sk-sn-... key for Cursor, Cherry Studio, or any SDK.',
+      vbBtn: 'Open Vertex Bridge →',
       dirBadge: '18+ Verified Resources',
       dirTitle: 'Free AI Tiers & Dev Perks Directory',
       dirDesc: 'Filter by No-Card, Student-Only, or Always-Free Cloud to reach Google AI Studio, GitHub Student Pack, Cloudflare, and more.',
@@ -106,7 +115,13 @@ const ui = lang === 'zh'
     </div>
 
     <div class="pinned-tools" aria-label="Pinned tools">
-      <a class="pinned-tool-card pinned-tool-card--primary" href={directoryHref}>
+      <a class="pinned-tool-card pinned-tool-card--primary" href={bridgeHref}>
+        <span class="pinned-tool-badge">{ui.vbBadge}</span>
+        <h2>{ui.vbTitle}</h2>
+        <p>{ui.vbDesc}</p>
+        <span class="pinned-tool-cta">{ui.vbBtn}</span>
+      </a>
+      <a class="pinned-tool-card" href={directoryHref}>
         <span class="pinned-tool-badge">{ui.dirBadge}</span>
         <h2>{ui.dirTitle}</h2>
         <p>{ui.dirDesc}</p>

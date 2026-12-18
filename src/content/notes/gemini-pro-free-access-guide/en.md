@@ -62,7 +62,7 @@ Worth it for heavy users. But why pay if you don't have to?
 
 > That's about three weeks from now.
 
-Stuck at SheerID or `Play country mismatch`? See [4 tested fixes for Gemini student verification](/notes/en/gemini-student-verification-guide/) or try the [3-step student check tool](/en/tools/gemini-student-check/).
+Stuck at SheerID or `Play country mismatch`? See [4 tested fixes for Gemini student verification](/notes/en/gemini-student-verification-guide/) or try the [3-step student check tool](/en/tools/?tab=checker).
 
 ### Route 2: Buy a Pixel
 

@@ -3,9 +3,12 @@ import type { Lang } from '../config/site';
 
 interface Props {
   lang: Lang;
+  embedded?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, embedded = false } = Astro.props;
+const ShellTag = embedded ? 'div' : 'main';
+const TitleTag = embedded ? 'h2' : 'h1';
 const isZh = lang === 'zh';
 const guideHref = isZh
   ? '/notes/zh/gemini-student-verification-guide/'
@@ -385,7 +388,7 @@ const ui = isZh
     };
 ---
 
-<main class="wrap tool-shell">
+<ShellTag class={embedded ? 'tool-shell tool-shell--embedded' : 'wrap tool-shell'}>
   <div class="tool-top-links">
     <a class="permalink-back" href={guideHref}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -393,13 +396,15 @@ const ui = isZh
       </svg>
       <span>{ui.back}</span>
     </a>
-    <a class="permalink-back" href={homeHref}>
-      <span>{ui.homeLink}</span>
-    </a>
+    {!embedded && (
+      <a class="permalink-back" href={homeHref}>
+        <span>{ui.homeLink}</span>
+      </a>
+    )}
   </div>
 
   <section class="tool-hero">
-    <h1>{ui.title}</h1>
+    <TitleTag>{ui.title}</TitleTag>
     <p>{ui.subtitle}</p>
     <div class="tool-privacy">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -667,7 +672,7 @@ const ui = isZh
       </div>
     </div>
   </section>
-</main>
+</ShellTag>
 
 <script define:vars={{ readyOkText: ui.readyOk, readyStage1Text: ui.readyStage1Only, readyWarnText: ui.readyWarn, copyBtnText: ui.copyTicket, copiedBtnText: ui.copiedTicket, saveBtnText: ui.saveRecordBtn, savingBtnText: ui.savingRecordBtn, savedBtnText: ui.savedRecordBtn, checkerLang: lang, aiCopy: ui.ai }}>
   (() => {

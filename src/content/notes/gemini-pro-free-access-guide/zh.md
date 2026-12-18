@@ -64,7 +64,7 @@ Google AI Pro（原 Gemini Advanced）在美国的标准价是 **$19.99/月**，
 
 > 也就是说——**现在离截止只剩二十来天了**。时间随缘，说的就是这个。
 
-卡在 SheerID 或 `Play country mismatch`？看这篇排错手册：[Gemini 学生认证 4 种实测解法](/notes/zh/gemini-student-verification-guide/)，或直接用本站的 [学生认证 3 步排错向导](/tools/gemini-student-check/)。
+卡在 SheerID 或 `Play country mismatch`？看这篇排错手册：[Gemini 学生认证 4 种实测解法](/notes/zh/gemini-student-verification-guide/)，或直接用本站的 [学生认证 3 步排错向导](/tools/?tab=checker)。
 
 ### 姿势 2：买 Pixel 送会员
 

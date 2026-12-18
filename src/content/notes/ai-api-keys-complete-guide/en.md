@@ -37,7 +37,7 @@ Today, nearly every major LLM provider exposes an **OpenAI Chat Completions-comp
 | Provider | Signup Portal | Card Requirement | Free / Billing Model | OpenAI-Compatible Base URL | Recommended Default Model | Official Balance API |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Google AI Studio** | `aistudio.google.com` | **No card required** | Generous free tier with RPM/RPD caps; optional pay-as-you-go | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` | No |
-| **GCP $300 Vertex AI** | `console.cloud.google.com` | International card verification | **$300 free trial credit (90 days)** applicable to Vertex AI | [Vertex Bridge](/en/tools/vertex-bridge/) `/api/v1` or self-hosted gateway | `gemini-4-hydrogen` / `gemini-4-neon` | No (use GCP Billing) |
+| **GCP $300 Vertex AI** | `console.cloud.google.com` | International card verification | **$300 free trial credit (90 days)** applicable to Vertex AI | [Vertex Bridge](/en/tools/) `/api/v1` or self-hosted gateway | `gemini-4-hydrogen` / `gemini-4-neon` | No (use GCP Billing) |
 | **DeepSeek API** | `platform.deepseek.com` | Card / regional wallets | Ultra-low pay-as-you-go top-up pricing | `https://api.deepseek.com` | `deepseek-chat` | **Yes** (`/user/balance`) |
 | **OpenRouter** | `openrouter.ai` | **No card for `:free` models** | Free `:free` models available; unified pay-as-you-go across providers | `https://openrouter.ai/api/v1` | `google/gemini-2.5-flash` | **Yes** (`/api/v1/auth/key`) |
 | **OpenAI Platform** | `platform.openai.com` | Prepaid card ($5 minimum) | Prepaid usage tiers scaling with spend | `https://api.openai.com/v1` | `gpt-4o-mini` | No (use Dashboard) |
@@ -70,7 +70,7 @@ If you do not want to touch a terminal or maintain a server, start with **Option
 
 #### Option 1 (Recommended / Zero-CLI Beginner Path): Mint an `sk-sn-...` Key via Vertex Bridge (5 Browser Clicks)
 
-**No coding, no local software, and no command line required.** Using our built-in self-service tool **[Vertex Bridge (Zero-Deploy GCP \$300 to OpenAI Key)](/en/tools/vertex-bridge/)**, export a least-privilege JSON file from your browser and mint a standard OpenAI-compatible `sk-sn-...` key in seconds:
+**No coding, no local software, and no command line required.** Using our built-in self-service tool **[Vertex Bridge (Zero-Deploy GCP \$300 to OpenAI Key)](/en/tools/)**, export a least-privilege JSON file from your browser and mint a standard OpenAI-compatible `sk-sn-...` key in seconds:
 
 > **Prerequisite**: You have already activated the Google Cloud \$300 free trial.
 
@@ -79,7 +79,7 @@ If you do not want to touch a terminal or maintain a server, start with **Option
 3. **Create a dedicated Service Account**: Search `Service Accounts` (**IAM & Admin -> Service Accounts**), click **+ CREATE SERVICE ACCOUNT**, enter a friendly name (e.g., `my-ai-key`), and click **CREATE AND CONTINUE**.
 4. **Assign ONLY `Vertex AI User` (Critical)**: Under **Select a role**, search for and pick **only** **`Vertex AI User`** (`roles/aiplatform.user`). **NEVER** select `Owner` or `Editor`. Then click **CONTINUE** -> **DONE**.
 5. **Download the JSON keycard**: Click your new service account email -> open the **KEYS** tab -> **ADD KEY** -> **Create new key** -> leave **JSON** selected and click **CREATE**. Your browser downloads a `.json` file automatically.
-6. **Mint your `sk-sn-...` key in 10 seconds**: Sign in at **[Vertex Bridge](/en/tools/vertex-bridge/)**, click **Load Local JSON File** to select the `.json` file you just downloaded (no need to open or copy raw text), keep the default model `gemini-4-hydrogen`, and click **Verify & Mint `sk-sn-...` Key**. Copy the `/api/v1` Base URL and `sk-sn-...` key straight into Cursor, Cherry Studio, or any OpenAI SDK.
+6. **Mint your `sk-sn-...` key in 10 seconds**: Sign in at **[Vertex Bridge](/en/tools/)**, click **Load Local JSON File** to select the `.json` file you just downloaded (no need to open or copy raw text), keep the default model `gemini-4-hydrogen`, and click **Verify & Mint `sk-sn-...` Key**. Copy the `/api/v1` Base URL and `sk-sn-...` key straight into Cursor, Cherry Studio, or any OpenAI SDK.
 
 > **Security & Beginner FAQ**:
 > - **Encrypted & isolated**: Your SA JSON is encrypted with AES-256-GCM at rest, and every request hits your own GCP project using only your own \$300 credit (up to 2 hosted bridges per account, 300 requests/day per bridge).

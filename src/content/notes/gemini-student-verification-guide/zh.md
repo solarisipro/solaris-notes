@@ -24,7 +24,7 @@ cardRequired: student
 benefitHighlight: "SheerID 卡死 & Play 区域冲突 4 步实测解法"
 ---
 
-> **在线自检工作台**：不确定自己卡在哪一关？直接打开纯本机运行的 [Gemini 学生认证 3 步排错向导](/tools/gemini-student-check/)，把 SheerID 学籍验证与 Google 账单激活拆开自检，并可一键生成英文工单。
+> **在线自检工作台**：不确定自己卡在哪一关？直接打开纯本机运行的 [Gemini 学生认证 3 步排错向导](/tools/?tab=checker)，把 SheerID 学籍验证与 Google 账单激活拆开自检，并可一键生成英文工单。
 
 ## 先分清前后两关，才不会白忙活
 

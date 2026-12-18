@@ -24,7 +24,7 @@ cardRequired: student
 benefitHighlight: "4 Verified Fixes for SheerID & Play Country Errors"
 ---
 
-> **Interactive Preflight Tool**: Not sure which gate is blocking you? Use our local [Gemini Student 3-Step Troubleshooter](/en/tools/gemini-student-check/) that separates SheerID enrollment checks from Google billing checks and generates a SheerID support ticket.
+> **Interactive Preflight Tool**: Not sure which gate is blocking you? Use our local [Gemini Student 3-Step Troubleshooter](/en/tools/?tab=checker) that separates SheerID enrollment checks from Google billing checks and generates a SheerID support ticket.
 
 ## Understand the Two Separate Gates First
 

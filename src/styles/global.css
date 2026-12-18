@@ -1880,6 +1880,10 @@ a {
   padding: 24px 0 48px;
 }
 
+.tool-shell.tool-shell--embedded {
+  padding-top: 4px;
+}
+
 .tool-top-links {
   display: flex;
   align-items: center;
@@ -1891,7 +1895,8 @@ a {
   margin-bottom: 24px;
 }
 
-.tool-hero h1 {
+.tool-hero h1,
+.tool-hero h2 {
   margin: 0 0 8px;
   font-size: 24px;
   font-weight: 600;
@@ -3729,9 +3734,10 @@ a {
 /* Pinned Tools Strip */
 .pinned-tools {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 16px;
   margin-top: 6px;
+  width: 100%;
 }
 
 .pinned-tool-card {
@@ -3855,11 +3861,16 @@ a {
   padding: 28px 0 64px;
 }
 
+.free-dir-shell.free-dir-shell--embedded {
+  padding-top: 4px;
+}
+
 .free-dir-header {
   margin-bottom: 24px;
 }
 
-.free-dir-header h1 {
+.free-dir-header h1,
+.free-dir-header h2 {
   margin: 6px 0 10px;
   font-family: var(--font-serif);
   font-size: clamp(26px, 3vw, 34px);
@@ -3960,8 +3971,13 @@ a {
   gap: 8px;
 }
 
+@media (max-width: 900px) {
+  .pinned-tools {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 760px) {
-  .pinned-tools,
   .deal-snapshot,
   .permalink-summary-grid,
   .free-dir-grid {

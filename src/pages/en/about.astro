@@ -1,28 +1,72 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { SITE } from '../../config/site';
+
+const products = [
+  {
+    name: 'Solaris Notes',
+    status: 'Live',
+    statusClass: 'deal-badge--evergreen',
+    desc: 'Bilingual AI developer playbooks, serverless cloud architecture guides, and our unified Tools Hub (Vertex Bridge, verified free-tier directory, and student troubleshooter).',
+    href: '/en/',
+    cta: 'Browse Notes →',
+    external: false,
+  },
+  {
+    name: 'CultuCore',
+    status: 'Live',
+    statusClass: 'deal-badge--evergreen',
+    desc: 'A bilingual oriental-fantasy lore & game-asset generation REST API — sects, techniques, artifacts, and cultivation realms exportable to Godot, Unity, and Unreal.',
+    href: 'https://cultucore.solaris-sub.xyz',
+    cta: 'Visit CultuCore →',
+    external: true,
+  },
+  {
+    name: 'RedditLead',
+    status: 'Live',
+    statusClass: 'deal-badge--evergreen',
+    desc: 'Social listening and an AI reply copilot for Reddit — find high-intent conversations and respond in your brand voice without manual scrolling.',
+    href: 'https://reddit-lead-seven.vercel.app',
+    cta: 'Visit RedditLead →',
+    external: true,
+  },
+  {
+    name: 'Chrome Extension Starter Kit',
+    status: 'Available',
+    statusClass: 'deal-badge--card-no',
+    desc: 'A production-ready Manifest V3 scaffold shipping auth, messaging, build configuration, and Chrome Web Store review templates out of the box.',
+    href: 'https://redditlead.lemonsqueezy.com',
+    cta: 'Get the Kit →',
+    external: true,
+  },
+];
 ---
 <BaseLayout
-  title={`About Solaris Labs & Solaris Notes — ${SITE.brand} ${SITE.subBrand}`}
-  description="Learn about Solaris Labs, our editorial methodology, hands-on verification standards, and independent developer tooling."
+  title={`About Solaris Labs, Products & Editorial Standards — ${SITE.brand} ${SITE.subBrand}`}
+  description="Learn about Solaris Labs, our product portfolio (Solaris Notes, CultuCore, RedditLead, Chrome Extension Starter Kit), editorial methodology, and hands-on verification standards."
   lang="en"
   canonicalPath="/en/about/"
   switchLangHref="/about/"
 >
   <main class="wrap static-shell">
     <header class="static-hero">
-      <p class="feed-kicker">ABOUT · SOLARIS NOTES</p>
+      <p class="feed-kicker">ABOUT · SOLARIS NOTES &amp; STUDIO</p>
       <h1>About Solaris Notes &amp; Solaris Labs</h1>
       <p class="static-lead">
         Solaris Notes is a bilingual developer publication maintained by Solaris Labs, covering AI API engineering, verified free cloud tiers, serverless architecture, and indie software playbooks.
       </p>
+      <div class="static-actions">
+        <a class="btn btn-primary" href="/en/tools/">Open Developer Tools Hub →</a>
+        <a class="btn btn-secondary" href="#studio">Explore Studio Products</a>
+        <a class="btn btn-secondary" href="/en/contact/">Contact</a>
+      </div>
     </header>
 
     <article class="static-doc prose">
       <h2>1. Who We Are</h2>
       <p>
         Solaris Labs is an independent software studio run by full-stack and backend engineers building practical developer tools — including
-        <a href="/en/studio/">CultuCore, RedditLead, and the Chrome Extension Starter Kit</a>.
+        <a href="#studio">CultuCore, RedditLead, and the Chrome Extension Starter Kit</a>.
         Along the way, we benchmark LLM APIs, deploy production workloads on Cloudflare Workers and D1, integrate OAuth and transactional email, and document what actually works in production.
       </p>
       <p>
@@ -48,5 +92,40 @@ import { SITE } from '../../config/site';
         <a href="/en/contact/">Contact page</a>. We review corrections within two business days.
       </p>
     </article>
+
+    <section id="studio" class="static-section about-studio-section" aria-labelledby="studio-heading">
+      <h2 id="studio-heading">Solaris Labs Studio &amp; Products</h2>
+      <p class="static-sub">
+        Each product runs independently; this section brings the Solaris Labs portfolio together under one roof.
+      </p>
+
+      <div class="studio-grid">
+        {products.map((item) => (
+          <article class="studio-card">
+            <span class={`deal-badge ${item.statusClass}`}>{item.status}</span>
+            <h3>{item.name}</h3>
+            <p>{item.desc}</p>
+            <a
+              class="studio-card-link"
+              href={item.href}
+              target={item.external ? '_blank' : undefined}
+              rel={item.external ? 'noopener noreferrer' : undefined}
+            >
+              {item.cta}
+            </a>
+          </article>
+        ))}
+      </div>
+
+      <div class="static-prose prose" style="margin-top: 24px;">
+        <h3>Billing &amp; Support</h3>
+        <p>
+          Payments, taxes, and invoicing for Solaris Labs paid software products are handled securely by our merchant of record, Lemon Squeezy.
+          For licensing, API integration, or support questions, email
+          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, or review our
+          <a href="/en/terms/">Terms of Service</a> and <a href="/en/privacy/">Privacy Policy</a>.
+        </p>
+      </div>
+    </section>
   </main>
 </BaseLayout>

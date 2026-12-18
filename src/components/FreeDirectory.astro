@@ -4,12 +4,15 @@ import { FREE_RESOURCES } from '../data/freeResources';
 
 interface Props {
   lang: Lang;
+  embedded?: boolean;
 }
 
-const { lang } = Astro.props;
+const { lang, embedded = false } = Astro.props;
 const isZh = lang === 'zh';
+const ShellTag = embedded ? 'div' : 'main';
+const TitleTag = embedded ? 'h2' : 'h1';
 const homeHref = isZh ? '/' : '/en/';
-const checkerHref = isZh ? '/tools/gemini-student-check/' : '/en/tools/gemini-student-check/';
+const checkerHref = isZh ? '/tools/?tab=checker' : '/en/tools/?tab=checker';
 const categoryKeys = Object.keys(CATEGORIES) as CategoryKey[];
 
 const ui = isZh
@@ -49,21 +52,23 @@ const ui = isZh
     };
 ---
 
-<main class="wrap free-dir-shell">
-  <a class="permalink-back" href={homeHref}>
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="m15 18-6-6 6-6" />
-    </svg>
-    <span>{ui.back}</span>
-  </a>
+<ShellTag class={embedded ? 'free-dir-shell free-dir-shell--embedded' : 'wrap free-dir-shell'}>
+  {!embedded && (
+    <a class="permalink-back" href={homeHref}>
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m15 18-6-6 6-6" />
+      </svg>
+      <span>{ui.back}</span>
+    </a>
+  )}
 
   <header class="free-dir-header">
     <p class="feed-kicker">{ui.kicker}</p>
-    <h1>{ui.title}</h1>
+    <TitleTag>{ui.title}</TitleTag>
     <p class="free-dir-sub">{ui.subtitle}</p>
     <div class="free-dir-banner">
       <span id="dir-visible-count">{FREE_RESOURCES.length} {ui.countUnit}</span>
-      <a href={checkerHref}>{ui.checkerCta}</a>
+      <a id="dir-jump-checker" href={checkerHref}>{ui.checkerCta}</a>
     </div>
   </header>
 
@@ -157,9 +162,9 @@ const ui = isZh
   <div class="empty-state" id="free-dir-empty" aria-live="polite">
     <p>{ui.empty}</p>
   </div>
-</main>
+</ShellTag>
 
-<script is:inline define:vars={{ countUnit: ui.countUnit }}>
+<script is:inline define:vars={{ countUnit: ui.countUnit, isEmbedded: embedded }}>
   (() => {
     const items = Array.from(document.querySelectorAll('[data-dir-item]'));
     const catBtns = Array.from(document.querySelectorAll('[data-dir-cat]'));
@@ -216,6 +221,13 @@ const ui = isZh
     searchInput?.addEventListener('input', (e) => {
       query = (e.target.value || '').trim().toLowerCase();
       applyFilters();
+    });
+
+    const jumpChecker = document.getElementById('dir-jump-checker');
+    jumpChecker?.addEventListener('click', (e) => {
+      if (!isEmbedded) return;
+      e.preventDefault();
+      window.dispatchEvent(new CustomEvent('solaris:tools-switch-tab', { detail: { tab: 'checker', scroll: true } }));
     });
   })();
 </script>

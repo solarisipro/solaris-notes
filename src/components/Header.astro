@@ -10,14 +10,11 @@ interface Props {
 const { lang, switchLangHref, showSearch = false } = Astro.props;
 const copy = SITE.copy[lang];
 const homeHref = lang === 'en' ? '/en/' : '/';
-const directoryHref = lang === 'en' ? '/en/tools/free-ai-directory/' : '/tools/free-ai-directory/';
-const checkerHref = lang === 'en' ? '/en/tools/gemini-student-check/' : '/tools/gemini-student-check/';
-const studioHref = lang === 'en' ? '/en/studio/' : '/studio/';
+const toolsHref = lang === 'en' ? '/en/tools/' : '/tools/';
 const aboutHref = lang === 'en' ? '/en/about/' : '/about/';
 const meHref = lang === 'en' ? '/en/me/' : '/me/';
-const directoryLabel = lang === 'en' ? 'Free Tiers' : '资源索引';
-const checkerLabel = lang === 'en' ? 'Checker' : '自检工具';
-const studioLabel = lang === 'en' ? 'Studio' : '工作室';
+const notesLabel = lang === 'en' ? 'Notes' : '文章';
+const toolsLabel = lang === 'en' ? 'Tools' : '工具台';
 const aboutLabel = lang === 'en' ? 'About' : '关于';
 const switchLabel = lang === 'zh' ? 'EN' : '中文';
 const signInLabel = lang === 'zh' ? '登录' : 'Sign in';
@@ -51,26 +48,19 @@ const signInLabel = lang === 'zh' ? '登录' : 'Sign in';
     )}
 
     <div class="header-actions">
-      <a class="nav-btn" href={directoryHref}>
+      <a class="nav-btn" href={homeHref}>
+        <span>{notesLabel}</span>
+      </a>
+      <a class="nav-btn" href={toolsHref}>
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
         </svg>
-        <span>{directoryLabel}</span>
+        <span>{toolsLabel}</span>
       </a>
-      <a class="nav-btn" href={checkerHref}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M9 11l3 3L22 4" />
-          <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
-        </svg>
-        <span>{checkerLabel}</span>
-      </a>
-      <a class="nav-btn hide-mobile" href={studioHref}>
-        <span>{studioLabel}</span>
-      </a>
-      <a class="nav-btn hide-mobile" href={aboutHref}>
+      <a class="nav-btn" href={aboutHref}>
         <span>{aboutLabel}</span>
       </a>
-      <a class="nav-btn" href={switchLangHref} title={copy.switchTranslation}>
+      <a class="nav-btn" id="header-lang-switch" href={switchLangHref} title={copy.switchTranslation}>
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="12" r="10" />
           <path d="M2 12h20" />

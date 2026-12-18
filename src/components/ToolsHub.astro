@@ -1,0 +1,256 @@
+---
+import type { Lang } from '../config/site';
+import VertexBridgeTool from './VertexBridgeTool.astro';
+import FreeDirectory from './FreeDirectory.astro';
+import GeminiStudentChecker from './GeminiStudentChecker.astro';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+const basePath = isZh ? '/tools/' : '/en/tools/';
+const altBasePath = isZh ? '/en/tools/' : '/tools/';
+
+const ui = isZh
+  ? {
+      kicker: 'SOLARIS NOTES · DEVELOPER TOOLS HUB',
+      title: '开发者免费工具台',
+      subtitle: '一站式汇集 GCP $300 免部署转 Key、18 项官方免费 AI 额度索引与 Gemini 学生认证 3 步排错工具。',
+      tabs: [
+        {
+          id: 'bridge',
+          label: 'Vertex Bridge',
+          sub: 'GCP $300 免部署转 Key',
+        },
+        {
+          id: 'directory',
+          label: '免费 AI 索引',
+          sub: '18 项免绑卡/学生额度',
+        },
+        {
+          id: 'checker',
+          label: '学生认证自检',
+          sub: '3 步排查 SheerID & 账单',
+        },
+      ],
+    }
+  : {
+      kicker: 'SOLARIS NOTES · DEVELOPER TOOLS HUB',
+      title: 'Developer Tools Hub',
+      subtitle: 'All-in-one workbench for GCP $300 zero-deploy OpenAI keys, 18 verified free AI tiers, and the 3-step Gemini student checker.',
+      tabs: [
+        {
+          id: 'bridge',
+          label: 'Vertex Bridge',
+          sub: 'GCP $300 to OpenAI Key',
+        },
+        {
+          id: 'directory',
+          label: 'Free AI Tiers',
+          sub: '18 Verified Free Tiers',
+        },
+        {
+          id: 'checker',
+          label: 'Student Checker',
+          sub: '3-Step Troubleshooter',
+        },
+      ],
+    };
+---
+
+<main class="wrap tools-hub-shell" id="tools-hub-top">
+  <header class="tools-hub-hero">
+    <p class="feed-kicker">{ui.kicker}</p>
+    <h1>{ui.title}</h1>
+    <p class="tools-hub-sub">{ui.subtitle}</p>
+  </header>
+
+  <nav class="tools-hub-tabs" role="tablist" aria-label={ui.title}>
+    {ui.tabs.map((tab, idx) => (
+      <button
+        type="button"
+        role="tab"
+        id={`tools-tab-${tab.id}`}
+        class={`tools-hub-tab${idx === 0 ? ' is-active' : ''}`}
+        data-hub-tab={tab.id}
+        aria-selected={idx === 0 ? 'true' : 'false'}
+        aria-controls={`tools-pane-${tab.id}`}
+      >
+        <span class="tools-hub-tab-title">{tab.label}</span>
+        <span class="tools-hub-tab-sub">{tab.sub}</span>
+      </button>
+    ))}
+  </nav>
+
+  <section id="tools-pane-bridge" class="tools-hub-pane" role="tabpanel" aria-labelledby="tools-tab-bridge" data-hub-pane="bridge">
+    <VertexBridgeTool lang={lang} embedded={true} />
+  </section>
+
+  <section id="tools-pane-directory" class="tools-hub-pane" role="tabpanel" aria-labelledby="tools-tab-directory" data-hub-pane="directory" hidden>
+    <FreeDirectory lang={lang} embedded={true} />
+  </section>
+
+  <section id="tools-pane-checker" class="tools-hub-pane" role="tabpanel" aria-labelledby="tools-tab-checker" data-hub-pane="checker" hidden>
+    <GeminiStudentChecker lang={lang} embedded={true} />
+  </section>
+</main>
+
+<style is:global>
+  .tools-hub-shell {
+    padding-top: 32px;
+    padding-bottom: 64px;
+  }
+  .tools-hub-shell .tools-hub-hero {
+    margin-bottom: 24px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid var(--border, #e8e4db);
+  }
+  .tools-hub-shell .tools-hub-hero h1 {
+    margin: 6px 0 10px;
+    font-family: var(--font-serif);
+    font-size: clamp(26px, 3.4vw, 36px);
+    font-weight: 600;
+    line-height: 1.28;
+    color: var(--text, #12141a);
+  }
+  .tools-hub-shell .tools-hub-sub {
+    margin: 0;
+    max-width: 72ch;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--text-secondary, #414651);
+  }
+  .tools-hub-shell .tools-hub-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+  .tools-hub-shell .tools-hub-tab {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 4px;
+    padding: 14px 18px;
+    border-radius: 8px;
+    border: 1px solid var(--border, #e8e4db);
+    background: var(--surface, #ffffff);
+    color: var(--text-secondary, #414651);
+    text-align: left;
+    cursor: pointer;
+    transition: border-color 150ms ease-out, background-color 150ms ease-out, box-shadow 150ms ease-out;
+  }
+  .tools-hub-shell .tools-hub-tab:hover {
+    border-color: var(--border-strong, #d6d1c5);
+    background: var(--bg-subtle, #f4f2ec);
+    color: var(--text, #12141a);
+  }
+  .tools-hub-shell .tools-hub-tab.is-active {
+    border-color: var(--primary, #1c3a5e);
+    background: var(--primary-soft, #e9eef3);
+    color: var(--primary, #1c3a5e);
+    box-shadow: inset 0 0 0 1px var(--primary, #1c3a5e);
+  }
+  .tools-hub-shell .tools-hub-tab-title {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--text, #12141a);
+  }
+  .tools-hub-shell .tools-hub-tab.is-active .tools-hub-tab-title {
+    color: var(--primary, #1c3a5e);
+  }
+  .tools-hub-shell .tools-hub-tab-sub {
+    font-size: 12px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    color: var(--text-tertiary, #71767f);
+    line-height: 1.4;
+  }
+  .tools-hub-shell .tools-hub-tab.is-active .tools-hub-tab-sub {
+    color: var(--primary, #1c3a5e);
+  }
+  .tools-hub-shell .tools-hub-pane {
+    min-width: 0;
+  }
+  .tools-hub-shell .tools-hub-pane[hidden] {
+    display: none;
+  }
+  @media (max-width: 760px) {
+    .tools-hub-shell {
+      padding-top: 20px;
+    }
+    .tools-hub-shell .tools-hub-tabs {
+      grid-template-columns: 1fr;
+      gap: 8px;
+    }
+    .tools-hub-shell .tools-hub-tab {
+      padding: 12px 14px;
+    }
+  }
+</style>
+
+<script is:inline define:vars={{ basePath, altBasePath }}>
+  (() => {
+    const VALID_TABS = new Set(['bridge', 'directory', 'checker']);
+    const tabBtns = Array.from(document.querySelectorAll('[data-hub-tab]'));
+    const tabPanes = Array.from(document.querySelectorAll('[data-hub-pane]'));
+    const shellEl = document.getElementById('tools-hub-top');
+    const langSwitchEl = document.getElementById('header-lang-switch');
+
+    function normalizeTab(raw) {
+      return VALID_TABS.has(raw) ? raw : 'bridge';
+    }
+
+    function activateTab(tabKey, { updateHistory = true, scroll = false } = {}) {
+      const target = normalizeTab(tabKey);
+
+      tabBtns.forEach((btn) => {
+        const active = btn.getAttribute('data-hub-tab') === target;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', active ? 'true' : 'false');
+      });
+
+      tabPanes.forEach((pane) => {
+        pane.hidden = pane.getAttribute('data-hub-pane') !== target;
+      });
+
+      if (langSwitchEl) {
+        langSwitchEl.setAttribute(
+          'href',
+          target === 'bridge' ? altBasePath : `${altBasePath}?tab=${target}`,
+        );
+      }
+
+      if (updateHistory) {
+        const nextUrl = target === 'bridge' ? basePath : `${basePath}?tab=${target}`;
+        const currentFull = `${window.location.pathname}${window.location.search}`;
+        if (currentFull !== nextUrl) {
+          window.history.replaceState(null, '', nextUrl);
+        }
+      }
+
+      if (scroll && shellEl) {
+        shellEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    }
+
+    tabBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-hub-tab');
+        if (key) activateTab(key, { updateHistory: true, scroll: false });
+      });
+    });
+
+    window.addEventListener('solaris:tools-switch-tab', (e) => {
+      const tab = e?.detail?.tab || 'bridge';
+      const scroll = e?.detail?.scroll !== false;
+      activateTab(tab, { updateHistory: true, scroll });
+    });
+
+    const params = new URLSearchParams(window.location.search);
+    const initialTab = normalizeTab(params.get('tab') || '');
+    activateTab(initialTab, { updateHistory: false, scroll: false });
+  })();
+</script>
