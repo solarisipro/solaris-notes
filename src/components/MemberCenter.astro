@@ -42,6 +42,7 @@ const copy = isZh
       loginBtn: '立即登录 / 注册',
       logoutBtn: '退出登录',
       adminBadge: '管理员',
+      adminConsole: '管理后台',
       tabBookmarks: '我的收藏',
       tabRecords: '自检记录',
       emptyBookmarks: '你还没有收藏任何笔记。打开任意笔记点击右上角「收藏笔记」即可加入这里。',
@@ -62,6 +63,7 @@ const copy = isZh
       loginBtn: 'Sign in',
       logoutBtn: 'Sign out',
       adminBadge: 'Admin',
+      adminConsole: 'Admin Console',
       tabBookmarks: 'Bookmarks',
       tabRecords: 'Checker Records',
       emptyBookmarks: 'No bookmarked notes yet. Open any note and click Bookmark to save it here.',
@@ -103,6 +105,7 @@ const copy = isZh
         </div>
       </div>
       <div class="member-profile-actions">
+        <a class="btn btn-primary" id="member-admin-link" href="/admin/" hidden>{copy.adminConsole}</a>
         <a class="btn btn-secondary" href={checkerHref}>{copy.goChecker}</a>
         <button type="button" class="btn btn-secondary" id="member-logout-btn">{copy.logoutBtn}</button>
       </div>
@@ -145,6 +148,7 @@ const copy = isZh
     const nameEl = document.getElementById('member-name');
     const emailEl = document.getElementById('member-email');
     const adminBadgeEl = document.getElementById('member-admin-badge');
+    const adminLinkEl = document.getElementById('member-admin-link');
 
     const tabBtns = Array.from(document.querySelectorAll('[data-member-tab]'));
     const paneBookmarks = document.getElementById('member-pane-bookmarks');
@@ -354,6 +358,7 @@ const copy = isZh
       if (nameEl) nameEl.textContent = user.name || user.email;
       if (emailEl) emailEl.textContent = user.email;
       if (adminBadgeEl) adminBadgeEl.hidden = !user.isAdmin;
+      if (adminLinkEl) adminLinkEl.hidden = !user.isAdmin;
 
       if (avatarEl && avatarFallbackEl) {
         if (user.avatarUrl) {

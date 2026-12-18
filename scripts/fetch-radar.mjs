@@ -87,15 +87,67 @@ const RADAR_SCHEMA = {
   },
 };
 
-async function enrichWithGemini(items) {
-  const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey || items.length === 0) return null;
+function stripJsonCodeFence(text) {
+  const raw = String(text || '').trim();
+  const match = raw.match(/^```(?:json)?\s*([\s\S]*?)\s*```$/i);
+  const candidate = match ? match[1].trim() : raw;
+  const firstBrace = candidate.indexOf('{');
+  const lastBrace = candidate.lastIndexOf('}');
+  if (firstBrace >= 0 && lastBrace > firstBrace) {
+    return candidate.slice(firstBrace, lastBrace + 1);
+  }
+  return candidate;
+}
 
-  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
-  const baseUrl = (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com').replace(
-    /\/+$/,
-    '',
+async function enrichViaSolarisProxy(prompt) {
+  const proxyUrl = (process.env.SOLARIS_AI_PROXY_URL || '').trim();
+  const internalToken = (process.env.SOLARIS_INTERNAL_AI_TOKEN || '').trim();
+  if (!proxyUrl || !internalToken) return null;
+
+  const res = await fetch(proxyUrl, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${internalToken}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      temperature: 0.25,
+      response_format: { type: 'json_object' },
+      messages: [
+        {
+          role: 'system',
+          content:
+            'You are the live news desk editor for Solaris Notes. Return ONLY one valid JSON object with key "items" as an array of {index, tag, zhTitle, zhSummary, enTitle, enSummary}.',
+        },
+        { role: 'user', content: prompt },
+      ],
+    }),
+    signal: AbortSignal.timeout(45000),
+  });
+
+  if (!res.ok) {
+    throw new Error(`Solaris AI Proxy HTTP ${res.status}: ${(await res.text()).slice(0, 200)}`);
+  }
+
+  const data = await res.json();
+  const raw = data?.choices?.[0]?.message?.content;
+  if (!raw) throw new Error('Empty Solaris AI Proxy radar response');
+  const parsed = JSON.parse(stripJsonCodeFence(raw));
+  const byIndex = new Map();
+  for (const row of parsed.items || []) {
+    byIndex.set(row.index, row);
+  }
+  return byIndex;
+}
+
+async function enrichWithGemini(items) {
+  if (items.length === 0) return null;
+
+  const hasProxy = Boolean(
+    (process.env.SOLARIS_AI_PROXY_URL || '').trim() && (process.env.SOLARIS_INTERNAL_AI_TOKEN || '').trim(),
   );
+  const apiKey = (process.env.GEMINI_API_KEY || '').trim();
+  if (!hasProxy && !apiKey) return null;
 
   const numberedList = items
     .map(
@@ -121,6 +173,24 @@ async function enrichWithGemini(items) {
     numberedList,
   ].join('\n');
 
+  if (hasProxy) {
+    try {
+      const proxyResult = await enrichViaSolarisProxy(prompt);
+      if (proxyResult) return proxyResult;
+    } catch (err) {
+      if (!apiKey) throw err;
+      console.warn(`[warn] Solaris AI Proxy radar enrichment failed, falling back to GEMINI_API_KEY: ${err.message}`);
+    }
+  }
+
+  if (!apiKey) return null;
+
+  const model = process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite';
+  const baseUrl = (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com').replace(
+    /\/+$/,
+    '',
+  );
+
   const res = await fetch(`${baseUrl}/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: {
@@ -145,7 +215,7 @@ async function enrichWithGemini(items) {
   const data = await res.json();
   const raw = data?.candidates?.[0]?.content?.parts?.[0]?.text;
   if (!raw) throw new Error('Empty Gemini radar response');
-  const parsed = JSON.parse(raw);
+  const parsed = JSON.parse(stripJsonCodeFence(raw));
   const byIndex = new Map();
   for (const row of parsed.items || []) {
     byIndex.set(row.index, row);

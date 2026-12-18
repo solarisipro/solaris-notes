@@ -11,6 +11,7 @@ export default defineConfig({
         return (
           pathname !== '/me/' &&
           pathname !== '/en/me/' &&
+          pathname !== '/admin/' &&
           pathname !== '/404/' &&
           pathname !== '/404.html'
         );

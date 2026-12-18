@@ -1,7 +1,7 @@
 import { getCurrentUser, jsonResponse } from '../../_lib/auth.js';
+import { callAiChatCompletions, hasConfiguredAiUpstream } from '../../_lib/ai-gateway.js';
 
 const FEATURE = 'gemini-diagnose';
-const DEFAULT_MODEL = 'gemini-3.8-flash';
 const GATE_HINTS = new Set(['gate1_sheerid', 'gate2_google_billing', 'account_conflict', 'unknown']);
 const MAX_ERROR_CHARS = 2000;
 const MIN_ERROR_CHARS = 10;
@@ -16,17 +16,6 @@ function readLimits(env) {
   const userLimit = Number.isFinite(userRaw) ? Math.min(Math.max(userRaw, 1), 100) : 5;
   const globalLimit = Number.isFinite(globalRaw) ? Math.min(Math.max(globalRaw, 1), 10000) : 400;
   return { userLimit, globalLimit };
-}
-
-function readGatewayConfig(env) {
-  const url = String(env?.VERTEX_GATEWAY_URL || '')
-    .trim()
-    .replace(/\/+$/, '')
-    .replace(/\/v1$/i, '');
-  const key = String(env?.VERTEX_GATEWAY_API_KEY || '').trim();
-  const model = String(env?.VERTEX_GATEWAY_MODEL || '').trim() || DEFAULT_MODEL;
-  if (!/^https?:\/\//i.test(url) || !key) return null;
-  return { url, key, model };
 }
 
 function stripCodeFence(text) {
@@ -80,46 +69,25 @@ function sanitizeResult(data) {
   return { gate, diagnosis, actionSteps, ticketSubject, ticketBody };
 }
 
-async function runDiagnosis({ config, lang, gateHint, school, errorText }) {
-  let response;
-  try {
-    response = await fetch(`${config.url}/v1/chat/completions`, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${config.key}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: config.model,
-        temperature: 0.3,
-        max_tokens: 4096,
-        messages: buildMessages({ lang, gateHint, school, errorText }),
-      }),
-      signal: AbortSignal.timeout(45000),
+async function runDiagnosis({ env, waitUntil, lang, gateHint, school, errorText }) {
+  const res = await callAiChatCompletions({
+    env,
+    waitUntil,
+    temperature: 0.3,
+    maxTokens: 4096,
+    messages: buildMessages({ lang, gateHint, school, errorText }),
+    timeoutMs: 45000,
+  });
+
+  if (!res.ok) {
+    throw Object.assign(new Error(res.error || 'Gateway request failed'), {
+      code: 'UPSTREAM_ERROR',
     });
-  } catch {
-    throw Object.assign(new Error('Gateway request failed'), { code: 'UPSTREAM_ERROR' });
-  }
-
-  if (!response.ok) {
-    throw Object.assign(new Error('Gateway returned an error'), { code: 'UPSTREAM_ERROR' });
-  }
-
-  let payload;
-  try {
-    payload = await response.json();
-  } catch {
-    throw Object.assign(new Error('Gateway returned invalid JSON'), { code: 'BAD_RESPONSE' });
-  }
-
-  const content = payload?.choices?.[0]?.message?.content;
-  if (!content) {
-    throw Object.assign(new Error('Gateway returned no content'), { code: 'BAD_RESPONSE' });
   }
 
   let parsed;
   try {
-    parsed = JSON.parse(stripCodeFence(content));
+    parsed = JSON.parse(stripCodeFence(res.content));
   } catch {
     throw Object.assign(new Error('Model returned invalid JSON'), { code: 'BAD_RESPONSE' });
   }
@@ -132,7 +100,7 @@ async function runDiagnosis({ config, lang, gateHint, school, errorText }) {
 }
 
 export async function onRequestGet({ request, env }) {
-  const config = readGatewayConfig(env);
+  const upstreamConfigured = await hasConfiguredAiUpstream(env);
   const { userLimit } = readLimits(env);
   const currentUser = await getCurrentUser(request, env);
 
@@ -151,7 +119,7 @@ export async function onRequestGet({ request, env }) {
   }
 
   return jsonResponse({
-    configured: Boolean(config && env?.DB),
+    configured: Boolean(upstreamConfigured && env?.DB),
     loggedIn: Boolean(currentUser),
     limit: userLimit,
     used,
@@ -159,9 +127,10 @@ export async function onRequestGet({ request, env }) {
   });
 }
 
-export async function onRequestPost({ request, env }) {
-  const config = readGatewayConfig(env);
-  if (!config) {
+export async function onRequestPost(context) {
+  const { request, env } = context;
+  const upstreamConfigured = await hasConfiguredAiUpstream(env);
+  if (!upstreamConfigured) {
     return jsonResponse({ error: 'AI_UNCONFIGURED' }, 503);
   }
   if (!env?.DB) {
@@ -287,7 +256,14 @@ export async function onRequestPost({ request, env }) {
   reserved.global = true;
 
   try {
-    const result = await runDiagnosis({ config, lang, gateHint, school, errorText });
+    const result = await runDiagnosis({
+      env,
+      waitUntil: context.waitUntil?.bind(context),
+      lang,
+      gateHint,
+      school,
+      errorText,
+    });
     const used = Number(userRow.count || 0);
     return jsonResponse({
       ok: true,

@@ -217,6 +217,70 @@ const GEMINI_SCHEMA = {
   },
 };
 
+async function callSolarisAiProxySynthesis(prompt) {
+  const proxyUrl = (process.env.SOLARIS_AI_PROXY_URL || '').trim();
+  const internalToken = (process.env.SOLARIS_INTERNAL_AI_TOKEN || '').trim();
+  if (!proxyUrl || !internalToken) {
+    throw new Error('SOLARIS_AI_PROXY_URL or SOLARIS_INTERNAL_AI_TOKEN is not configured');
+  }
+
+  let lastErr = null;
+  for (let attempt = 1; attempt <= 2; attempt += 1) {
+    try {
+      const res = await fetch(proxyUrl, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${internalToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          temperature: 0.35,
+          max_tokens: 8192,
+          response_format: { type: 'json_object' },
+          messages: [
+            {
+              role: 'system',
+              content:
+                'You are the chief editor of Solaris Notes. Return ONLY one valid raw JSON object matching the requested schema, with no markdown prose outside JSON.',
+            },
+            { role: 'user', content: prompt },
+          ],
+        }),
+        signal: AbortSignal.timeout(90000),
+      });
+
+      if (!res.ok) {
+        const errText = await res.text();
+        const err = new Error(`Solaris AI Proxy HTTP ${res.status}: ${errText.slice(0, 300)}`);
+        if (attempt < 2 && isRetryableStatus(res.status)) {
+          console.warn(`[warn] ${err.message}; retrying in 2s...`);
+          await sleepMs(2000);
+          lastErr = err;
+          continue;
+        }
+        throw err;
+      }
+
+      const data = await res.json();
+      const rawContent = data?.choices?.[0]?.message?.content;
+      if (!rawContent) {
+        throw new Error('Solaris AI Proxy returned empty message content');
+      }
+      return JSON.parse(stripJsonCodeFence(rawContent));
+    } catch (err) {
+      lastErr = err;
+      const retryableNetwork = /timeout|abort|fetch failed|ECONN|ETIMEDOUT/i.test(err?.message || '');
+      if (attempt < 2 && retryableNetwork) {
+        console.warn(`[warn] Solaris AI Proxy transient error (${err.message}); retrying in 2s...`);
+        await sleepMs(2000);
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr || new Error('Solaris AI Proxy synthesis failed');
+}
+
 async function callVertexGatewaySynthesis(prompt) {
   const gatewayUrl = (process.env.VERTEX_GATEWAY_URL || '').trim();
   const gatewayApiKey = (process.env.VERTEX_GATEWAY_API_KEY || '').trim();
@@ -401,17 +465,31 @@ async function synthesizeWithGemini(item) {
     .filter(Boolean)
     .join('\n');
 
-  const hasVertex = Boolean((process.env.VERTEX_GATEWAY_URL || '').trim() && (process.env.VERTEX_GATEWAY_API_KEY || '').trim());
+  const hasProxy = Boolean(
+    (process.env.SOLARIS_AI_PROXY_URL || '').trim() && (process.env.SOLARIS_INTERNAL_AI_TOKEN || '').trim(),
+  );
+  const hasVertex = Boolean(
+    (process.env.VERTEX_GATEWAY_URL || '').trim() && (process.env.VERTEX_GATEWAY_API_KEY || '').trim(),
+  );
   const hasAiStudio = Boolean((process.env.GEMINI_API_KEY || '').trim());
 
   let parsed = null;
   let primaryErr = null;
 
-  if (hasVertex) {
+  if (hasProxy) {
+    try {
+      parsed = await callSolarisAiProxySynthesis(prompt);
+    } catch (err) {
+      primaryErr = err;
+      console.warn(`[warn] Solaris AI Proxy synthesis failed, trying fallback if configured: ${err.message}`);
+    }
+  }
+
+  if (!parsed && hasVertex) {
     try {
       parsed = await callVertexGatewaySynthesis(prompt);
     } catch (err) {
-      primaryErr = err;
+      primaryErr = primaryErr || err;
       console.warn(`[warn] Vertex Gateway synthesis failed, trying fallback if configured: ${err.message}`);
     }
   }
@@ -574,10 +652,15 @@ async function main() {
     return;
   }
 
-  const hasVertex = Boolean((process.env.VERTEX_GATEWAY_URL || '').trim() && (process.env.VERTEX_GATEWAY_API_KEY || '').trim());
+  const hasProxy = Boolean(
+    (process.env.SOLARIS_AI_PROXY_URL || '').trim() && (process.env.SOLARIS_INTERNAL_AI_TOKEN || '').trim(),
+  );
+  const hasVertex = Boolean(
+    (process.env.VERTEX_GATEWAY_URL || '').trim() && (process.env.VERTEX_GATEWAY_API_KEY || '').trim(),
+  );
   const hasAiStudio = Boolean((process.env.GEMINI_API_KEY || '').trim());
-  if (!hasVertex && !hasAiStudio) {
-    console.error('Missing Vertex Gateway credentials and GEMINI_API_KEY.');
+  if (!hasProxy && !hasVertex && !hasAiStudio) {
+    console.error('Missing Solaris AI Proxy, Vertex Gateway credentials, and GEMINI_API_KEY.');
     process.exit(1);
   }
 

@@ -1,0 +1,932 @@
+---
+---
+<main class="wrap admin-shell">
+  <a class="permalink-back" href="/me/">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="m15 18-6-6 6-6" />
+    </svg>
+    <span>返回个人中心</span>
+  </a>
+
+  <section class="member-empty-card" id="admin-loading">
+    <h1>正在校验管理员权限…</h1>
+    <p>请稍候，正在加载当前登录状态与 AI 网关配置。</p>
+  </section>
+
+  <section class="member-empty-card" id="admin-signed-out" hidden>
+    <h1>需要管理员登录</h1>
+    <p>请使用管理员账号（Google 或邮箱验证码）登录后管理 AI 上游与密钥。</p>
+    <button type="button" class="btn btn-primary" id="admin-login-btn">立即登录</button>
+  </section>
+
+  <section class="member-empty-card" id="admin-forbidden" hidden>
+    <h1>无访问权限</h1>
+    <p>当前账号不是管理员，无法访问后台配置。</p>
+    <a class="btn btn-secondary" href="/">返回首页</a>
+  </section>
+
+  <div id="admin-workspace" hidden>
+    <header class="admin-header">
+      <div>
+        <div class="admin-title-row">
+          <h1>Solaris 管理后台</h1>
+          <span class="comment-badge is-admin">Admin</span>
+        </div>
+        <p class="admin-subtitle">热切换 AI 上游通道与加密 API Key，支持主/备自动降级与内部代理统一调度。</p>
+      </div>
+      <div class="admin-header-actions">
+        <button type="button" class="btn btn-secondary" id="admin-refresh-btn">刷新状态</button>
+        <button type="button" class="btn btn-primary" id="admin-add-btn">+ 新增 AI 档案</button>
+      </div>
+    </header>
+
+    <div class="admin-tabs" role="tablist" aria-label="后台模块">
+      <button type="button" class="filter-pill is-active" role="tab" aria-selected="true" data-admin-tab="ai">
+        AI 密钥与网关
+      </button>
+      <button type="button" class="filter-pill is-disabled" role="tab" aria-selected="false" disabled title="阶段 2 扩展预留">
+        订阅与到期看板（即将上线）
+      </button>
+    </div>
+
+    <div class="admin-toast" id="admin-toast" hidden role="status" aria-live="polite"></div>
+
+    <section class="admin-stats-grid" aria-label="网关概览">
+      <div class="admin-stat-card">
+        <span class="admin-stat-label">当前生效主线</span>
+        <strong class="admin-stat-val" id="stat-primary">—</strong>
+        <span class="admin-stat-sub" id="stat-primary-sub">未配置启用主线</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-label">可用备用线</span>
+        <strong class="admin-stat-val" id="stat-fallback">0</strong>
+        <span class="admin-stat-sub">主线遇 401/402/403/429/5xx 自动切换</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-label">环境变量兜底</span>
+        <strong class="admin-stat-val" id="stat-env">—</strong>
+        <span class="admin-stat-sub" id="stat-env-sub">D1 无启用档案时自动回退</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-label">内部代理 Token</span>
+        <strong class="admin-stat-val" id="stat-proxy">—</strong>
+        <span class="admin-stat-sub" id="stat-encrypt-sub">加密密钥校验中…</span>
+      </div>
+    </section>
+
+    <section class="admin-list-section">
+      <div class="admin-list-head">
+        <h2>已保存的 AI 通道档案</h2>
+        <span class="admin-list-count" id="admin-profile-count">0 个档案</span>
+      </div>
+      <div class="admin-profile-grid" id="admin-profile-list"></div>
+      <div class="member-empty-card" id="admin-empty-profiles" hidden>
+        <h2>还没有保存任何 AI 通道档案</h2>
+        <p>点击右上角「新增 AI 档案」粘贴任意通道的 API Key，保存并设为主用即可立即生效。</p>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="admin-modal-backdrop" id="admin-modal" hidden>
+  <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-modal-title">
+    <div class="admin-modal-head">
+      <h2 id="admin-modal-title">新增 AI 通道档案</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="admin-modal-close" aria-label="关闭">✕</button>
+    </div>
+
+    <form id="admin-profile-form" class="admin-form">
+      <input type="hidden" id="f-id" value="" />
+
+      <div class="admin-form-row">
+        <label for="f-provider-type">通道预设</label>
+        <select id="f-provider-type" required>
+          <option value="vertex_gateway">Vertex Gateway (Cloud Run)</option>
+          <option value="google_aistudio">Google AI Studio (OpenAI Compat)</option>
+          <option value="deepseek">DeepSeek API</option>
+          <option value="openrouter">OpenRouter</option>
+          <option value="openai_compat">OpenAI-Compatible Custom</option>
+        </select>
+      </div>
+
+      <div class="admin-form-row">
+        <label for="f-name">档案名称</label>
+        <input id="f-name" type="text" maxlength="80" placeholder="例如：GCP $300 主线 / AI Studio 备用" required />
+      </div>
+
+      <div class="admin-form-row">
+        <label for="f-base-url">Base URL</label>
+        <input id="f-base-url" type="url" maxlength="300" placeholder="https://..." required />
+      </div>
+
+      <div class="admin-form-row">
+        <label for="f-api-key">API Key <span class="admin-field-hint" id="f-key-hint">（服务端 AES-256-GCM 加密存储）</span></label>
+        <input id="f-api-key" type="password" autocomplete="new-password" placeholder="粘贴 API Key" />
+      </div>
+
+      <div class="admin-form-grid-2">
+        <div class="admin-form-row">
+          <label for="f-model">默认模型</label>
+          <input id="f-model" type="text" maxlength="120" placeholder="gemini-2.5-flash" required />
+        </div>
+        <div class="admin-form-row">
+          <label for="f-role">调度角色</label>
+          <select id="f-role">
+            <option value="primary">主用（Primary，全局唯一）</option>
+            <option value="fallback">备用（Fallback，自动降级）</option>
+            <option value="standby">待机（Standby，暂不参与）</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="admin-checkbox-row">
+        <input id="f-enabled" type="checkbox" checked />
+        <span>启用该档案（停用后不参与线上调度与降级）</span>
+      </label>
+
+      <div class="admin-test-box" id="admin-form-test-result" hidden></div>
+
+      <div class="admin-modal-foot">
+        <button type="button" class="btn btn-secondary" id="admin-form-test-btn">测试连通性</button>
+        <div class="admin-modal-foot-right">
+          <button type="button" class="btn btn-secondary" id="admin-form-cancel-btn">取消</button>
+          <button type="submit" class="btn btn-primary" id="admin-form-save-btn">保存档案</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<style>
+  .admin-shell {
+    padding-top: 24px;
+    padding-bottom: 64px;
+  }
+  .admin-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 20px;
+  }
+  .admin-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .admin-title-row h1 {
+    margin: 0;
+    font-size: 1.65rem;
+  }
+  .admin-subtitle {
+    margin: 6px 0 0;
+    color: var(--ink-muted, #64748b);
+    font-size: 0.94rem;
+  }
+  .admin-header-actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .admin-tabs {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .admin-tabs .is-disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .admin-toast {
+    padding: 12px 16px;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    font-size: 0.92rem;
+    border: 1px solid var(--border, #e2e8f0);
+    background: var(--surface, #fff);
+  }
+  .admin-toast.is-ok {
+    border-color: #86efac;
+    background: #f0fdf4;
+    color: #166534;
+  }
+  .admin-toast.is-error {
+    border-color: #fca5a5;
+    background: #fef2f2;
+    color: #991b1b;
+  }
+  .admin-stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 26px;
+  }
+  .admin-stat-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 16px;
+    padding: 16px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .admin-stat-label {
+    font-size: 0.8rem;
+    color: var(--ink-muted, #64748b);
+    font-weight: 600;
+  }
+  .admin-stat-val {
+    font-size: 1.15rem;
+    color: var(--ink, #0f172a);
+    word-break: break-word;
+  }
+  .admin-stat-sub {
+    font-size: 0.8rem;
+    color: var(--ink-muted, #64748b);
+  }
+  .admin-list-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 14px;
+  }
+  .admin-list-head h2 {
+    margin: 0;
+    font-size: 1.18rem;
+  }
+  .admin-list-count {
+    font-size: 0.85rem;
+    color: var(--ink-muted, #64748b);
+  }
+  .admin-profile-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+  }
+  .admin-profile-card {
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #e2e8f0);
+    border-radius: 16px;
+    padding: 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .admin-profile-card.is-primary {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.16);
+  }
+  .admin-profile-card.is-disabled-card {
+    opacity: 0.68;
+  }
+  .admin-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .admin-card-title {
+    margin: 0;
+    font-size: 1.05rem;
+  }
+  .admin-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .admin-pill {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 0.76rem;
+    font-weight: 600;
+    background: #f1f5f9;
+    color: #334155;
+  }
+  .admin-pill.role-primary {
+    background: #dbeafe;
+    color: #1d4ed8;
+  }
+  .admin-pill.role-fallback {
+    background: #fef3c7;
+    color: #92400e;
+  }
+  .admin-pill.status-ok {
+    background: #dcfce7;
+    color: #166534;
+  }
+  .admin-pill.status-error {
+    background: #fee2e2;
+    color: #991b1b;
+  }
+  .admin-meta-list {
+    display: grid;
+    gap: 5px;
+    font-size: 0.84rem;
+    color: var(--ink-muted, #475569);
+  }
+  .admin-meta-list code {
+    font-size: 0.8rem;
+    word-break: break-all;
+  }
+  .admin-err-box {
+    font-size: 0.8rem;
+    color: #991b1b;
+    background: #fef2f2;
+    border: 1px solid #fecaca;
+    border-radius: 10px;
+    padding: 8px 10px;
+    word-break: break-word;
+  }
+  .admin-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 6px;
+    border-top: 1px solid var(--border, #e2e8f0);
+  }
+  .admin-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.56);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    z-index: 120;
+  }
+  .admin-modal-backdrop[hidden] {
+    display: none;
+  }
+  .admin-modal-card {
+    width: 100%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    background: var(--surface, #fff);
+    border-radius: 18px;
+    padding: 22px;
+    box-shadow: 0 24px 60px rgba(15, 23, 42, 0.28);
+  }
+  .admin-modal-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+  }
+  .admin-modal-head h2 {
+    margin: 0;
+    font-size: 1.2rem;
+  }
+  .admin-form {
+    display: grid;
+    gap: 14px;
+  }
+  .admin-form-row {
+    display: grid;
+    gap: 6px;
+  }
+  .admin-form-row label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink, #0f172a);
+  }
+  .admin-field-hint {
+    font-weight: 400;
+    color: var(--ink-muted, #64748b);
+    font-size: 0.78rem;
+  }
+  .admin-form-row input,
+  .admin-form-row select {
+    width: 100%;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border, #cbd5e1);
+    font-size: 0.92rem;
+    background: var(--surface, #fff);
+    color: var(--ink, #0f172a);
+    box-sizing: border-box;
+  }
+  .admin-form-grid-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .admin-checkbox-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.88rem;
+    cursor: pointer;
+  }
+  .admin-test-box {
+    padding: 10px 12px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    border: 1px solid var(--border, #e2e8f0);
+  }
+  .admin-test-box.is-ok {
+    background: #f0fdf4;
+    border-color: #86efac;
+    color: #166534;
+  }
+  .admin-test-box.is-error {
+    background: #fef2f2;
+    border-color: #fca5a5;
+    color: #991b1b;
+  }
+  .admin-modal-foot {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding-top: 8px;
+  }
+  .admin-modal-foot-right {
+    display: flex;
+    gap: 8px;
+  }
+  @media (max-width: 640px) {
+    .admin-form-grid-2 {
+      grid-template-columns: 1fr;
+    }
+    .admin-profile-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const loadingEl = document.getElementById('admin-loading');
+    const signedOutEl = document.getElementById('admin-signed-out');
+    const forbiddenEl = document.getElementById('admin-forbidden');
+    const workspaceEl = document.getElementById('admin-workspace');
+    const toastEl = document.getElementById('admin-toast');
+    const listEl = document.getElementById('admin-profile-list');
+    const emptyEl = document.getElementById('admin-empty-profiles');
+    const countEl = document.getElementById('admin-profile-count');
+
+    const statPrimary = document.getElementById('stat-primary');
+    const statPrimarySub = document.getElementById('stat-primary-sub');
+    const statFallback = document.getElementById('stat-fallback');
+    const statEnv = document.getElementById('stat-env');
+    const statEnvSub = document.getElementById('stat-env-sub');
+    const statProxy = document.getElementById('stat-proxy');
+    const statEncryptSub = document.getElementById('stat-encrypt-sub');
+
+    const modalEl = document.getElementById('admin-modal');
+    const modalTitleEl = document.getElementById('admin-modal-title');
+    const formEl = document.getElementById('admin-profile-form');
+    const fId = document.getElementById('f-id');
+    const fProviderType = document.getElementById('f-provider-type');
+    const fName = document.getElementById('f-name');
+    const fBaseUrl = document.getElementById('f-base-url');
+    const fApiKey = document.getElementById('f-api-key');
+    const fKeyHint = document.getElementById('f-key-hint');
+    const fModel = document.getElementById('f-model');
+    const fRole = document.getElementById('f-role');
+    const fEnabled = document.getElementById('f-enabled');
+    const formTestBtn = document.getElementById('admin-form-test-btn');
+    const formTestResult = document.getElementById('admin-form-test-result');
+    const formSaveBtn = document.getElementById('admin-form-save-btn');
+
+    let stateData = { profiles: [], presets: {} };
+    let isEditing = false;
+
+    const ROLE_LABELS = { primary: '主用 Primary', fallback: '备用 Fallback', standby: '待机 Standby' };
+    const STATUS_LABELS = { ok: '正常', error: '异常', unknown: '未测' };
+
+    function showToast(msg, type = 'ok') {
+      if (!toastEl) return;
+      toastEl.textContent = msg;
+      toastEl.className = `admin-toast ${type === 'error' ? 'is-error' : 'is-ok'}`;
+      toastEl.hidden = false;
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => {
+        toastEl.hidden = true;
+      }, 4500);
+    }
+
+    function applyPresetDefaults(type, forceOverwrite = false) {
+      const preset = stateData.presets?.[type];
+      if (!preset) return;
+      if (forceOverwrite || !fBaseUrl.value.trim()) {
+        fBaseUrl.value = preset.baseUrl || '';
+      }
+      fBaseUrl.placeholder = preset.baseUrlPlaceholder || 'https://...';
+      if (forceOverwrite || !fModel.value.trim()) {
+        fModel.value = preset.defaultModel || '';
+      }
+    }
+
+    function openModal(profile = null) {
+      isEditing = Boolean(profile);
+      formTestResult.hidden = true;
+      formTestResult.textContent = '';
+
+      if (profile) {
+        modalTitleEl.textContent = `编辑档案：${profile.name}`;
+        fId.value = profile.id;
+        fProviderType.value = profile.providerType;
+        fName.value = profile.name;
+        fBaseUrl.value = profile.baseUrl;
+        fApiKey.value = '';
+        fApiKey.required = false;
+        fApiKey.placeholder = `当前已保存 ${profile.keyHint}，留空则保持不变`;
+        fKeyHint.textContent = `（留空保持原密钥 ${profile.keyHint}）`;
+        fModel.value = profile.defaultModel;
+        fRole.value = profile.role;
+        fEnabled.checked = Boolean(profile.enabled);
+      } else {
+        modalTitleEl.textContent = '新增 AI 通道档案';
+        fId.value = '';
+        fProviderType.value = 'google_aistudio';
+        fName.value = '';
+        fApiKey.value = '';
+        fApiKey.required = true;
+        fApiKey.placeholder = '粘贴 API Key（服务端 AES-256-GCM 加密存储）';
+        fKeyHint.textContent = '（服务端 AES-256-GCM 加密存储）';
+        fRole.value = stateData.profiles.some((p) => p.role === 'primary') ? 'fallback' : 'primary';
+        fEnabled.checked = true;
+        applyPresetDefaults('google_aistudio', true);
+      }
+      modalEl.hidden = false;
+    }
+
+    function closeModal() {
+      modalEl.hidden = true;
+    }
+
+    function renderOverview() {
+      const profiles = stateData.profiles || [];
+      const activePrimary = profiles.find((p) => p.role === 'primary' && p.enabled);
+      const activeFallbacks = profiles.filter((p) => p.role === 'fallback' && p.enabled);
+
+      if (activePrimary) {
+        statPrimary.textContent = activePrimary.name;
+        statPrimarySub.textContent = `${activePrimary.providerType} · ${activePrimary.defaultModel}`;
+      } else {
+        statPrimary.textContent = '未配置启用主线';
+        statPrimarySub.textContent = '当前将按备用线或环境变量兜底';
+      }
+
+      statFallback.textContent = `${activeFallbacks.length} 条`;
+
+      const ef = stateData.envFallback || {};
+      if (ef.configured) {
+        statEnv.textContent = '已就绪';
+        statEnvSub.textContent = `${ef.urlHost || 'Vertex'} · ${ef.keyHint}`;
+      } else {
+        statEnv.textContent = '未配置';
+        statEnvSub.textContent = 'VERTEX_GATEWAY_* 未设置';
+      }
+
+      statProxy.textContent = stateData.internalProxyConfigured ? '已启用' : '未配置';
+      statEncryptSub.textContent = stateData.encryptionConfigured
+        ? '密钥加密：AES-256-GCM 已就绪'
+        : '⚠️ 缺少加密密钥环境变量';
+    }
+
+    function renderProfiles() {
+      const profiles = stateData.profiles || [];
+      listEl.textContent = '';
+      countEl.textContent = `${profiles.length} 个档案`;
+      emptyEl.hidden = profiles.length > 0;
+
+      profiles.forEach((p) => {
+        const card = document.createElement('article');
+        card.className = `admin-profile-card ${p.role === 'primary' ? 'is-primary' : ''} ${p.enabled ? '' : 'is-disabled-card'}`;
+
+        const top = document.createElement('div');
+        top.className = 'admin-card-top';
+        const h3 = document.createElement('h3');
+        h3.className = 'admin-card-title';
+        h3.textContent = p.name;
+
+        const badges = document.createElement('div');
+        badges.className = 'admin-badges';
+
+        const roleBadge = document.createElement('span');
+        roleBadge.className = `admin-pill role-${p.role}`;
+        roleBadge.textContent = ROLE_LABELS[p.role] || p.role;
+        badges.appendChild(roleBadge);
+
+        const enableBadge = document.createElement('span');
+        enableBadge.className = `admin-pill ${p.enabled ? 'status-ok' : ''}`;
+        enableBadge.textContent = p.enabled ? '已启用' : '已停用';
+        badges.appendChild(enableBadge);
+
+        const statusBadge = document.createElement('span');
+        statusBadge.className = `admin-pill status-${p.lastStatus || 'unknown'}`;
+        const lat = typeof p.lastLatencyMs === 'number' ? ` · ${p.lastLatencyMs}ms` : '';
+        statusBadge.textContent = `${STATUS_LABELS[p.lastStatus] || '未测'}${lat}`;
+        badges.appendChild(statusBadge);
+
+        top.appendChild(h3);
+        top.appendChild(badges);
+        card.appendChild(top);
+
+        const meta = document.createElement('div');
+        meta.className = 'admin-meta-list';
+        const rows = [
+          ['通道', p.providerType],
+          ['模型', p.defaultModel],
+          ['密钥', p.keyHint],
+          ['地址', p.baseUrl],
+        ];
+        if (p.lastCheckedAt) {
+          rows.push(['最近检测', p.lastCheckedAt.slice(0, 19).replace('T', ' ') + ' UTC']);
+        }
+        rows.forEach(([k, v]) => {
+          const line = document.createElement('div');
+          const strong = document.createElement('strong');
+          strong.textContent = `${k}：`;
+          const code = document.createElement('code');
+          code.textContent = v;
+          line.appendChild(strong);
+          line.appendChild(code);
+          meta.appendChild(line);
+        });
+        card.appendChild(meta);
+
+        if (p.lastError) {
+          const errBox = document.createElement('div');
+          errBox.className = 'admin-err-box';
+          errBox.textContent = p.lastError;
+          card.appendChild(errBox);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'admin-card-actions';
+
+        const testBtn = document.createElement('button');
+        testBtn.type = 'button';
+        testBtn.className = 'btn btn-secondary btn-sm';
+        testBtn.textContent = '测通';
+        testBtn.addEventListener('click', async () => {
+          testBtn.disabled = true;
+          testBtn.textContent = '测试中…';
+          try {
+            const res = await fetch('/api/admin/ai-providers/test', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: p.id }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data?.result?.ok) {
+              showToast(`「${p.name}」连通成功（${data.result.latencyMs}ms · ${data.result.modelUsed}）`, 'ok');
+            } else {
+              showToast(`「${p.name}」测通失败：${data?.result?.error || data?.error || res.status}`, 'error');
+            }
+            await loadProfiles();
+          } catch (err) {
+            showToast(`「${p.name}」测通请求异常：${err?.message || '网络错误，请稍后重试'}`, 'error');
+          } finally {
+            testBtn.disabled = false;
+            testBtn.textContent = '测通';
+          }
+        });
+        actions.appendChild(testBtn);
+
+        if (p.role !== 'primary') {
+          const primaryBtn = document.createElement('button');
+          primaryBtn.type = 'button';
+          primaryBtn.className = 'btn btn-primary btn-sm';
+          primaryBtn.textContent = '设为主用';
+          primaryBtn.addEventListener('click', () => quickUpdateRole(p.id, { role: 'primary', enabled: true }, `已将「${p.name}」切为主用主线`));
+          actions.appendChild(primaryBtn);
+        }
+
+        if (p.role !== 'fallback') {
+          const fallbackBtn = document.createElement('button');
+          fallbackBtn.type = 'button';
+          fallbackBtn.className = 'btn btn-secondary btn-sm';
+          fallbackBtn.textContent = '设为备用';
+          fallbackBtn.addEventListener('click', () => quickUpdateRole(p.id, { role: 'fallback', enabled: true }, `已将「${p.name}」设为备用线`));
+          actions.appendChild(fallbackBtn);
+        }
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn btn-secondary btn-sm';
+        editBtn.textContent = '编辑';
+        editBtn.addEventListener('click', () => openModal(p));
+        actions.appendChild(editBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-secondary btn-sm';
+        delBtn.textContent = '删除';
+        delBtn.addEventListener('click', async () => {
+          if (!confirm(`确定删除档案「${p.name}」吗？此操作不可撤销。`)) return;
+          try {
+            const res = await fetch(`/api/admin/ai-providers/${encodeURIComponent(p.id)}`, { method: 'DELETE' });
+            if (res.ok) {
+              showToast(`已删除「${p.name}」`, 'ok');
+              await loadProfiles();
+            } else {
+              const data = await res.json().catch(() => ({}));
+              showToast(data.error || '删除失败', 'error');
+            }
+          } catch (err) {
+            showToast(`删除档案请求异常：${err?.message || '网络错误，请稍后重试'}`, 'error');
+          }
+        });
+        actions.appendChild(delBtn);
+
+        card.appendChild(actions);
+        listEl.appendChild(card);
+      });
+    }
+
+    async function quickUpdateRole(id, patch, successMsg) {
+      try {
+        const res = await fetch(`/api/admin/ai-providers/${encodeURIComponent(id)}`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(patch),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          showToast(successMsg, 'ok');
+          await loadProfiles();
+        } else {
+          showToast(data.error || '更新失败', 'error');
+        }
+      } catch (err) {
+        showToast(`切换角色请求异常：${err?.message || '网络错误，请稍后重试'}`, 'error');
+      }
+    }
+
+    async function loadProfiles() {
+      try {
+        const res = await fetch('/api/admin/ai-providers', { cache: 'no-store' });
+        if (res.status === 401) {
+          loadingEl.hidden = true;
+          signedOutEl.hidden = false;
+          forbiddenEl.hidden = true;
+          workspaceEl.hidden = true;
+          return;
+        }
+        if (res.status === 403) {
+          loadingEl.hidden = true;
+          signedOutEl.hidden = true;
+          forbiddenEl.hidden = false;
+          workspaceEl.hidden = true;
+          return;
+        }
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          loadingEl.hidden = true;
+          workspaceEl.hidden = false;
+          showToast(data.error || '加载配置失败', 'error');
+          return;
+        }
+        stateData = data;
+        loadingEl.hidden = true;
+        signedOutEl.hidden = true;
+        forbiddenEl.hidden = true;
+        workspaceEl.hidden = false;
+        renderOverview();
+        renderProfiles();
+      } catch (err) {
+        loadingEl.hidden = true;
+        workspaceEl.hidden = false;
+        showToast(`加载 AI 网关配置失败：${err?.message || '网络异常，请稍后重试'}`, 'error');
+      }
+    }
+
+    fProviderType.addEventListener('change', () => {
+      applyPresetDefaults(fProviderType.value, !isEditing);
+    });
+
+    formTestBtn.addEventListener('click', async () => {
+      formTestBtn.disabled = true;
+      formTestBtn.textContent = '测试中…';
+      formTestResult.hidden = false;
+      formTestResult.className = 'admin-test-box';
+      formTestResult.textContent = '正在向上游发送连通性测试请求…';
+      try {
+        const res = await fetch('/api/admin/ai-providers/test', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: fId.value || undefined,
+            providerType: fProviderType.value,
+            baseUrl: fBaseUrl.value.trim(),
+            apiKey: fApiKey.value.trim() || undefined,
+            defaultModel: fModel.value.trim(),
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.result?.ok) {
+          formTestResult.className = 'admin-test-box is-ok';
+          formTestResult.textContent = `✓ 连通成功（${data.result.latencyMs}ms · 模型：${data.result.modelUsed}${data.result.replyPreview ? ` · 回复：${data.result.replyPreview}` : ''}）`;
+        } else {
+          formTestResult.className = 'admin-test-box is-error';
+          formTestResult.textContent = `✗ 连通失败：${data?.result?.error || data?.error || `HTTP ${res.status}`}`;
+        }
+      } catch (err) {
+        formTestResult.hidden = false;
+        formTestResult.className = 'admin-test-box is-error';
+        formTestResult.textContent = `✗ 测试请求异常：${err?.message || '网络错误，请检查连接后重试'}`;
+      } finally {
+        formTestBtn.disabled = false;
+        formTestBtn.textContent = '测试连通性';
+      }
+    });
+
+    formEl.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      formSaveBtn.disabled = true;
+      formSaveBtn.textContent = '保存中…';
+      const payload = {
+        name: fName.value.trim(),
+        providerType: fProviderType.value,
+        baseUrl: fBaseUrl.value.trim(),
+        defaultModel: fModel.value.trim(),
+        role: fRole.value,
+        enabled: fEnabled.checked,
+      };
+      if (fApiKey.value.trim()) {
+        payload.apiKey = fApiKey.value.trim();
+      }
+      const id = fId.value.trim();
+      const url = id ? `/api/admin/ai-providers/${encodeURIComponent(id)}` : '/api/admin/ai-providers';
+      const method = id ? 'PATCH' : 'POST';
+
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          closeModal();
+          showToast(id ? '档案已更新' : '新档案已保存', 'ok');
+          await loadProfiles();
+        } else {
+          formTestResult.hidden = false;
+          formTestResult.className = 'admin-test-box is-error';
+          formTestResult.textContent = data.error || `保存失败（HTTP ${res.status}）`;
+        }
+      } catch (err) {
+        formTestResult.hidden = false;
+        formTestResult.className = 'admin-test-box is-error';
+        formTestResult.textContent = `保存请求异常：${err?.message || '网络错误，请稍后重试'}`;
+      } finally {
+        formSaveBtn.disabled = false;
+        formSaveBtn.textContent = '保存档案';
+      }
+    });
+
+    document.getElementById('admin-login-btn')?.addEventListener('click', () => {
+      window.SolarisAuth?.openLogin?.();
+    });
+    document.getElementById('admin-add-btn')?.addEventListener('click', () => openModal(null));
+    document.getElementById('admin-refresh-btn')?.addEventListener('click', () => loadProfiles());
+    document.getElementById('admin-modal-close')?.addEventListener('click', closeModal);
+    document.getElementById('admin-form-cancel-btn')?.addEventListener('click', closeModal);
+    modalEl?.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeModal();
+    });
+
+    function syncAuthState(detail) {
+      const state = detail || window.SolarisAuth?.getState?.();
+      if (!state?.loaded) return;
+      const user = state.user;
+      if (!user) {
+        loadingEl.hidden = true;
+        signedOutEl.hidden = false;
+        forbiddenEl.hidden = true;
+        workspaceEl.hidden = true;
+        return;
+      }
+      if (!user.isAdmin) {
+        loadingEl.hidden = true;
+        signedOutEl.hidden = true;
+        forbiddenEl.hidden = false;
+        workspaceEl.hidden = true;
+        return;
+      }
+      loadProfiles();
+    }
+
+    window.addEventListener('solaris:auth-change', (e) => syncAuthState(e.detail));
+    const initial = window.SolarisAuth?.getState?.();
+    if (initial?.loaded) {
+      syncAuthState(initial);
+    } else {
+      setTimeout(() => {
+        if (!loadingEl.hidden) loadProfiles();
+      }, 1200);
+    }
+  })();
+</script>
