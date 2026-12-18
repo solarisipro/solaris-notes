@@ -5,6 +5,8 @@ import {
   AI_PROVIDER_ROLES,
   AI_PROVIDER_TYPES,
   getEnvFallbackSummary,
+  normalizeVertexGatewayBaseUrl,
+  readEnvFallbackConfig,
   resolveChatCompletionsUrl,
   todayUtc,
 } from '../../_lib/ai-gateway.js';
@@ -163,11 +165,61 @@ export async function onRequestGet({ request, env }) {
     // Graceful fallback if ai_provider_usage_daily is not yet created
   }
 
+  const allTimeSummary = {
+    requests: 0,
+    promptTokens: 0,
+    completionTokens: 0,
+    errors: 0,
+  };
+  try {
+    const allRes = await env.DB.prepare(
+      `SELECT COALESCE(SUM(requests), 0) AS requests,
+              COALESCE(SUM(prompt_tokens), 0) AS prompt_tokens,
+              COALESCE(SUM(completion_tokens), 0) AS completion_tokens,
+              COALESCE(SUM(errors), 0) AS errors
+       FROM ai_provider_usage_daily`,
+    ).first();
+    if (allRes) {
+      allTimeSummary.requests = Number(allRes.requests || 0);
+      allTimeSummary.promptTokens = Number(allRes.prompt_tokens || 0);
+      allTimeSummary.completionTokens = Number(allRes.completion_tokens || 0);
+      allTimeSummary.errors = Number(allRes.errors || 0);
+    }
+  } catch {
+    // Graceful fallback if ai_provider_usage_daily is not yet created
+  }
+
+  const envCfg = readEnvFallbackConfig(env);
+  const envSummary = getEnvFallbackSummary(env);
+  let alreadyImported = false;
+  if (envCfg) {
+    const targetHint = maskApiKey(envCfg.apiKey);
+    const targetBase = normalizeVertexGatewayBaseUrl(envCfg.baseUrl);
+    alreadyImported = rows.some(
+      (r) =>
+        r.provider_type === 'vertex_gateway' &&
+        r.key_hint === targetHint &&
+        normalizeVertexGatewayBaseUrl(r.base_url) === targetBase,
+    );
+  }
+  const envTodayRaw = usageById.get('__env_fallback__') || null;
+  const envFallback = {
+    ...envSummary,
+    alreadyImported,
+    todayUsage: {
+      requests: Number(envTodayRaw?.requests || 0),
+      promptTokens: Number(envTodayRaw?.prompt_tokens || 0),
+      completionTokens: Number(envTodayRaw?.completion_tokens || 0),
+      errors: Number(envTodayRaw?.errors || 0),
+    },
+  };
+
   return jsonResponse({
     profiles: rows.map((row) => formatProfileRow(row, usageById.get(row.id) || null)),
     todaySummary,
+    allTimeSummary,
     presets: AI_PROVIDER_PRESETS,
-    envFallback: getEnvFallbackSummary(env),
+    envFallback,
     internalProxyConfigured: Boolean(String(env?.INTERNAL_AI_TOKEN || '').trim()),
     encryptionConfigured: Boolean(getEncryptionSecret(env)),
   });

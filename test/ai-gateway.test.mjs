@@ -9,7 +9,9 @@ import {
 } from '../functions/_lib/ai-crypto.js';
 import {
   callAiChatCompletions,
+  callAiChatCompletionsStream,
   fetchProviderModels,
+  normalizeVertexGatewayBaseUrl,
   fetchProviderRemoteBalance,
   resolveChatCompletionsUrl,
   resolveModelsUrl,
@@ -19,6 +21,8 @@ import {
 import { onRequestPost as internalChatCompletionsPost } from '../functions/api/internal/ai/chat/completions.js';
 import { onRequestGet as internalModelsGet } from '../functions/api/internal/ai/models.js';
 import { onRequestPost as adminModelsPost } from '../functions/api/admin/ai-providers/models.js';
+import { onRequestPost as adminImportEnvPost } from '../functions/api/admin/ai-providers/import-env.js';
+import { onRequestGet as adminProvidersGet } from '../functions/api/admin/ai-providers.js';
 import { SESSION_COOKIE_NAME, signToken } from '../functions/_lib/auth.js';
 
 function createMockDb(initialRows = [], initialDailyUsage = []) {
@@ -54,9 +58,20 @@ function createMockDb(initialRows = [], initialDailyUsage = []) {
             }
             return null;
           }
-          if (normalized.startsWith('SELECT * FROM ai_provider_profiles WHERE id = ?')) {
+          if (
+            normalized.startsWith('SELECT * FROM ai_provider_profiles WHERE id = ?') ||
+            (normalized.includes('FROM ai_provider_profiles WHERE id = ?') && normalized.startsWith('SELECT'))
+          ) {
             const [id] = bound;
             return rows.find((r) => r.id === id) || null;
+          }
+          if (normalized.includes('COALESCE(SUM(requests), 0)') && normalized.includes('FROM ai_provider_usage_daily')) {
+            return {
+              requests: dailyUsage.reduce((acc, u) => acc + Number(u.requests || 0), 0),
+              prompt_tokens: dailyUsage.reduce((acc, u) => acc + Number(u.prompt_tokens || 0), 0),
+              completion_tokens: dailyUsage.reduce((acc, u) => acc + Number(u.completion_tokens || 0), 0),
+              errors: dailyUsage.reduce((acc, u) => acc + Number(u.errors || 0), 0),
+            };
           }
           if (normalized.includes("role = 'primary'")) {
             return (
@@ -74,9 +89,36 @@ function createMockDb(initialRows = [], initialDailyUsage = []) {
           return null;
         },
         async all() {
-          if (normalized.startsWith('SELECT provider_id, requests FROM ai_provider_usage_daily WHERE day = ?')) {
+          if (
+            normalized.startsWith('SELECT provider_id, requests') &&
+            normalized.includes('FROM ai_provider_usage_daily WHERE day = ?')
+          ) {
             const [day] = bound;
             return { results: dailyUsage.filter((u) => u.day === day) };
+          }
+          if (
+            normalized.includes('FROM ai_provider_usage_daily') &&
+            normalized.includes("WHERE provider_id = '__env_fallback__'")
+          ) {
+            return { results: dailyUsage.filter((u) => u.provider_id === '__env_fallback__') };
+          }
+          if (
+            normalized.includes('FROM ai_provider_profiles') &&
+            normalized.includes("WHERE provider_type = 'vertex_gateway'")
+          ) {
+            return { results: rows.filter((r) => r.provider_type === 'vertex_gateway') };
+          }
+          if (
+            normalized.includes('FROM ai_provider_profiles') &&
+            normalized.includes("ORDER BY CASE role WHEN 'primary' THEN 0 WHEN 'fallback' THEN 1 ELSE 2 END")
+          ) {
+            const rank = (role) => (role === 'primary' ? 0 : role === 'fallback' ? 1 : 2);
+            const results = [...rows].sort((a, b) => {
+              const diff = rank(a.role) - rank(b.role);
+              if (diff !== 0) return diff;
+              return String(b.updated_at).localeCompare(String(a.updated_at));
+            });
+            return { results };
           }
           if (normalized.includes("role = 'fallback'")) {
             const results = rows
@@ -151,6 +193,17 @@ function createMockDb(initialRows = [], initialDailyUsage = []) {
             }
             return { success: true, meta: { changes: 0 } };
           }
+          if (normalized.startsWith('UPDATE ai_provider_profiles SET total_requests = COALESCE(total_requests, 0) + ?')) {
+            const [reqs, pTok, cTok, id] = bound;
+            const target = rows.find((r) => r.id === id);
+            if (target) {
+              target.total_requests = Number(target.total_requests || 0) + Number(reqs || 0);
+              target.total_prompt_tokens = Number(target.total_prompt_tokens || 0) + Number(pTok || 0);
+              target.total_completion_tokens = Number(target.total_completion_tokens || 0) + Number(cTok || 0);
+              return { success: true, meta: { changes: 1 } };
+            }
+            return { success: true, meta: { changes: 0 } };
+          }
           if (normalized.startsWith('UPDATE ai_provider_profiles SET total_requests =')) {
             const [pTok, cTok, id] = bound;
             const target = rows.find((r) => r.id === id);
@@ -161,6 +214,75 @@ function createMockDb(initialRows = [], initialDailyUsage = []) {
               return { success: true, meta: { changes: 1 } };
             }
             return { success: true, meta: { changes: 0 } };
+          }
+          if (normalized.startsWith('INSERT INTO ai_provider_profiles')) {
+            const [id, name, baseUrl, apiKeyEnc, keyHint, defaultModel, budgetNote, createdAt, updatedAt] = bound;
+            rows.push({
+              id,
+              name,
+              provider_type: 'vertex_gateway',
+              base_url: baseUrl,
+              api_key_enc: apiKeyEnc,
+              key_hint: keyHint,
+              default_model: defaultModel,
+              allow_model_override: 0,
+              role: 'primary',
+              enabled: 1,
+              daily_request_limit: null,
+              budget_note: budgetNote,
+              expires_at: null,
+              cooldown_until: null,
+              available_models_json: null,
+              models_fetched_at: null,
+              remote_balance_json: null,
+              total_requests: 0,
+              total_prompt_tokens: 0,
+              total_completion_tokens: 0,
+              last_status: 'unknown',
+              last_error: null,
+              last_latency_ms: null,
+              last_checked_at: null,
+              last_alerted_at: null,
+              created_at: createdAt,
+              updated_at: updatedAt,
+            });
+            return { success: true, meta: { changes: 1 } };
+          }
+          if (
+            normalized.startsWith('INSERT INTO ai_provider_usage_daily') &&
+            normalized.includes('requests = requests + excluded.requests')
+          ) {
+            const [providerId, day, reqs, pTok, cTok, errs, updatedAt] = bound;
+            let row = dailyUsage.find((u) => u.provider_id === providerId && u.day === day);
+            if (!row) {
+              row = {
+                provider_id: providerId,
+                day,
+                requests: Number(reqs || 0),
+                prompt_tokens: Number(pTok || 0),
+                completion_tokens: Number(cTok || 0),
+                errors: Number(errs || 0),
+                updated_at: updatedAt,
+              };
+              dailyUsage.push(row);
+            } else {
+              row.requests = Number(row.requests || 0) + Number(reqs || 0);
+              row.prompt_tokens = Number(row.prompt_tokens || 0) + Number(pTok || 0);
+              row.completion_tokens = Number(row.completion_tokens || 0) + Number(cTok || 0);
+              row.errors = Number(row.errors || 0) + Number(errs || 0);
+              row.updated_at = updatedAt;
+            }
+            return { success: true, meta: { changes: 1 } };
+          }
+          if (normalized.startsWith("DELETE FROM ai_provider_usage_daily WHERE provider_id = '__env_fallback__'")) {
+            let removed = 0;
+            for (let i = dailyUsage.length - 1; i >= 0; i -= 1) {
+              if (dailyUsage[i].provider_id === '__env_fallback__') {
+                dailyUsage.splice(i, 1);
+                removed += 1;
+              }
+            }
+            return { success: true, meta: { changes: removed } };
           }
           if (normalized.startsWith('UPDATE ai_provider_profiles SET available_models_json =')) {
             const [modelsJson, fetchedAt, id] = bound;
@@ -1200,4 +1322,209 @@ test('fetchProviderRemoteBalance: parses DeepSeek & OpenRouter balances and mark
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+
+test('__env_fallback__ accounting: non-stream, stream SSE usage & 429 errors recorded in ai_provider_usage_daily', async () => {
+  const db = createMockDb([]);
+  const env = {
+    DB: db,
+    VERTEX_GATEWAY_URL: 'https://env-gw.example.test/v1/',
+    VERTEX_GATEWAY_API_KEY: 'sk-env-fallback-9999',
+    VERTEX_GATEWAY_MODEL: 'gemini-3.8-flash',
+  };
+  assert.equal(normalizeVertexGatewayBaseUrl('https://ENV-GW.example.test/v1/'), 'https://env-gw.example.test');
+
+  const originalFetch = globalThis.fetch;
+  const pending = [];
+  let mode = 'nonstream';
+  const sseChunks = [
+    'data: {"id":"cmpl-env-s","choices":[{"delta":{"content":"Hi"}}]}\n\n',
+    'data: {"id":"cmpl-env-s","choices":[],"usage":{"prompt_tokens":40,"completion_tokens":15}}\n\n',
+    'data: [DONE]\n\n',
+  ];
+
+  globalThis.fetch = async (url) => {
+    assert.equal(url, 'https://env-gw.example.test/v1/chat/completions');
+    if (mode === 'nonstream') {
+      return new Response(
+        JSON.stringify({
+          id: 'cmpl-env-1',
+          model: 'gemini-3.8-flash',
+          choices: [{ message: { role: 'assistant', content: 'OK env' } }],
+          usage: { prompt_tokens: 100, completion_tokens: 25 },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (mode === 'stream') {
+      const encoder = new TextEncoder();
+      const stream = new ReadableStream({
+        start(controller) {
+          for (const chunk of sseChunks) controller.enqueue(encoder.encode(chunk));
+          controller.close();
+        },
+      });
+      return new Response(stream, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream; charset=utf-8' },
+      });
+    }
+    return new Response('Too many requests', { status: 429 });
+  };
+
+  try {
+    // 1. Non-stream success
+    const r1 = await callAiChatCompletions({
+      env,
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'ping 1' }],
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(r1.ok, true);
+    assert.equal(r1.providerId, '__env_fallback__');
+
+    // 2. Stream success
+    mode = 'stream';
+    const r2 = await callAiChatCompletionsStream({
+      env,
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'ping 2' }],
+    });
+    assert.equal(r2.ok, true);
+    const streamText = await new Response(r2.stream).text();
+    await Promise.all(pending.splice(0));
+    assert.equal(streamText, sseChunks.join(''));
+
+    // 3. 429 error
+    mode = 'error429';
+    const r3 = await callAiChatCompletions({
+      env,
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'ping 3' }],
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(r3.ok, false);
+    assert.equal(r3.status, 429);
+
+    const rec = db.dailyUsage.find((u) => u.provider_id === '__env_fallback__' && u.day === todayUtc());
+    assert.ok(rec, '__env_fallback__ daily usage record must exist');
+    assert.equal(rec.requests, 2);
+    assert.equal(rec.prompt_tokens, 140);
+    assert.equal(rec.completion_tokens, 40);
+    assert.equal(rec.errors, 1);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('POST /api/admin/ai-providers/import-env: imports env as primary, losslessly migrates usage without double counting, and deduplicates repeat calls', async () => {
+  const day = todayUtc();
+  const db = createMockDb(
+    [],
+    [
+      {
+        provider_id: '__env_fallback__',
+        day: '2026-12-16',
+        requests: 3,
+        prompt_tokens: 300,
+        completion_tokens: 90,
+        errors: 1,
+        updated_at: '2026-12-16T12:00:00.000Z',
+      },
+      {
+        provider_id: '__env_fallback__',
+        day,
+        requests: 2,
+        prompt_tokens: 200,
+        completion_tokens: 60,
+        errors: 0,
+        updated_at: `${day}T12:00:00.000Z`,
+      },
+    ],
+  );
+  const env = {
+    DB: db,
+    AI_KEY_ENCRYPTION_SECRET: 'test-secret-import-env',
+    SESSION_SECRET: 'test-session-secret-import-env',
+    ADMIN_EMAIL: 'admin@example.test',
+    VERTEX_GATEWAY_URL: 'https://gw-import.example.run.app/v1/',
+    VERTEX_GATEWAY_API_KEY: 'sk-vertex-import-key-8888',
+    VERTEX_GATEWAY_MODEL: 'gemini-3.8-flash',
+  };
+
+  const adminToken = await signToken(
+    { uid: 'admin-1', exp: Date.now() + 60_000 },
+    env.SESSION_SECRET,
+  );
+
+  // Check GET before import: alreadyImported=false, todayUsage reflects __env_fallback__, allTimeSummary=5
+  const preGetRes = await adminProvidersGet({
+    request: new Request('https://solaris-sub.xyz/api/admin/ai-providers', {
+      headers: { Cookie: `${SESSION_COOKIE_NAME}=${adminToken}` },
+    }),
+    env,
+  });
+  assert.equal(preGetRes.status, 200);
+  const preGet = await preGetRes.json();
+  assert.equal(preGet.envFallback.configured, true);
+  assert.equal(preGet.envFallback.alreadyImported, false);
+  assert.equal(preGet.envFallback.todayUsage.requests, 2);
+  assert.equal(preGet.allTimeSummary.requests, 5);
+  assert.equal(preGet.allTimeSummary.promptTokens, 500);
+
+  // First import -> 201 + lossless migration + no double counting
+  const res1 = await adminImportEnvPost({
+    request: new Request('https://solaris-sub.xyz/api/admin/ai-providers/import-env', {
+      method: 'POST',
+      headers: { Cookie: `${SESSION_COOKIE_NAME}=${adminToken}` },
+    }),
+    env,
+  });
+  assert.equal(res1.status, 201);
+  const body1 = await res1.json();
+  assert.equal(body1.imported, true);
+  assert.equal(body1.alreadyExists, false);
+  assert.equal(body1.profile.role, 'primary');
+  assert.equal(body1.profile.providerType, 'vertex_gateway');
+  assert.equal(body1.profile.keyHint, 'sk-v...8888');
+  assert.deepEqual(body1.migratedUsage, {
+    requests: 5,
+    promptTokens: 500,
+    completionTokens: 150,
+    errors: 1,
+  });
+  assert.equal(body1.profile.usage.totalRequests, 5);
+  assert.equal(body1.profile.usage.totalPromptTokens, 500);
+  assert.equal(body1.profile.usage.totalCompletionTokens, 150);
+  assert.equal(body1.profile.usage.todayRequests, 2);
+
+  // Verify old __env_fallback__ rows deleted (no double counting)
+  assert.equal(db.dailyUsage.filter((u) => u.provider_id === '__env_fallback__').length, 0);
+  assert.equal(db.dailyUsage.filter((u) => u.provider_id === body1.profile.id).length, 2);
+
+  // Check GET after import: alreadyImported=true, allTimeSummary still 5 (no double counting)
+  const postGetRes = await adminProvidersGet({
+    request: new Request('https://solaris-sub.xyz/api/admin/ai-providers', {
+      headers: { Cookie: `${SESSION_COOKIE_NAME}=${adminToken}` },
+    }),
+    env,
+  });
+  const postGet = await postGetRes.json();
+  assert.equal(postGet.envFallback.alreadyImported, true);
+  assert.equal(postGet.allTimeSummary.requests, 5);
+
+  // Second import -> 200 idempotent dedup
+  const res2 = await adminImportEnvPost({
+    request: new Request('https://solaris-sub.xyz/api/admin/ai-providers/import-env', {
+      method: 'POST',
+      headers: { Cookie: `${SESSION_COOKIE_NAME}=${adminToken}` },
+    }),
+    env,
+  });
+  assert.equal(res2.status, 200);
+  const body2 = await res2.json();
+  assert.equal(body2.imported, false);
+  assert.equal(body2.alreadyExists, true);
+  assert.equal(db.rows.length, 1);
 });

@@ -94,6 +94,25 @@ function assertValidUpstreamUrl(baseUrl) {
   return { raw, parsed };
 }
 
+export function normalizeVertexGatewayBaseUrl(url) {
+  const raw = String(url || '').trim();
+  if (!raw) return '';
+  try {
+    const parsed = new URL(raw);
+    const pathname = parsed.pathname
+      .replace(/\/+$/, '')
+      .replace(/\/v1$/i, '')
+      .replace(/\/+$/, '');
+    return `${parsed.origin}${pathname}`.toLowerCase();
+  } catch {
+    return raw
+      .replace(/\/+$/, '')
+      .replace(/\/v1$/i, '')
+      .replace(/\/+$/, '')
+      .toLowerCase();
+  }
+}
+
 export function resolveChatCompletionsUrl(providerType, baseUrl) {
   const { raw } = assertValidUpstreamUrl(baseUrl);
   const normalized = raw.replace(/\/+$/, '');
@@ -416,36 +435,38 @@ async function recordProfileHealth(
   id,
   { status, error = null, latencyMs = null, checkedAt, setCooldown = false },
 ) {
-  if (!env?.DB || !id || id === '__env_fallback__') return;
-  try {
-    if (status === 'ok') {
-      await env.DB.prepare(
-        `UPDATE ai_provider_profiles
-         SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?, cooldown_until = NULL
-         WHERE id = ?`,
-      )
-        .bind('ok', null, latencyMs, checkedAt, id)
-        .run();
-    } else if (setCooldown) {
-      const cooldownUntil = new Date(Date.now() + PROFILE_COOLDOWN_MS).toISOString();
-      await env.DB.prepare(
-        `UPDATE ai_provider_profiles
-         SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?, cooldown_until = ?
-         WHERE id = ?`,
-      )
-        .bind('error', error, latencyMs, checkedAt, cooldownUntil, id)
-        .run();
-    } else {
-      await env.DB.prepare(
-        `UPDATE ai_provider_profiles
-         SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?
-         WHERE id = ?`,
-      )
-        .bind(status, error, latencyMs, checkedAt, id)
-        .run();
+  if (!env?.DB || !id) return;
+  if (id !== '__env_fallback__') {
+    try {
+      if (status === 'ok') {
+        await env.DB.prepare(
+          `UPDATE ai_provider_profiles
+           SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?, cooldown_until = NULL
+           WHERE id = ?`,
+        )
+          .bind('ok', null, latencyMs, checkedAt, id)
+          .run();
+      } else if (setCooldown) {
+        const cooldownUntil = new Date(Date.now() + PROFILE_COOLDOWN_MS).toISOString();
+        await env.DB.prepare(
+          `UPDATE ai_provider_profiles
+           SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?, cooldown_until = ?
+           WHERE id = ?`,
+        )
+          .bind('error', error, latencyMs, checkedAt, cooldownUntil, id)
+          .run();
+      } else {
+        await env.DB.prepare(
+          `UPDATE ai_provider_profiles
+           SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?
+           WHERE id = ?`,
+        )
+          .bind(status, error, latencyMs, checkedAt, id)
+          .run();
+      }
+    } catch {
+      // Non-fatal telemetry update
     }
-  } catch {
-    // Non-fatal telemetry update
   }
 
   if (status === 'error' && setCooldown) {
@@ -473,7 +494,7 @@ export async function recordProviderUsage(
   providerId,
   { promptTokens = 0, completionTokens = 0 } = {},
 ) {
-  if (!env?.DB || !providerId || providerId === '__env_fallback__') return;
+  if (!env?.DB || !providerId) return;
   const pTokens = Math.max(0, Math.floor(Number(promptTokens) || 0));
   const cTokens = Math.max(0, Math.floor(Number(completionTokens) || 0));
   const nowIso = new Date().toISOString();
@@ -496,18 +517,20 @@ export async function recordProviderUsage(
     // Non-fatal if migration 0006 has not run yet
   }
 
-  try {
-    await env.DB.prepare(
-      `UPDATE ai_provider_profiles
-       SET total_requests = COALESCE(total_requests, 0) + 1,
-           total_prompt_tokens = COALESCE(total_prompt_tokens, 0) + ?,
-           total_completion_tokens = COALESCE(total_completion_tokens, 0) + ?
-       WHERE id = ?`,
-    )
-      .bind(pTokens, cTokens, providerId)
-      .run();
-  } catch {
-    // Non-fatal if migration 0006 has not run yet
+  if (providerId !== '__env_fallback__') {
+    try {
+      await env.DB.prepare(
+        `UPDATE ai_provider_profiles
+         SET total_requests = COALESCE(total_requests, 0) + 1,
+             total_prompt_tokens = COALESCE(total_prompt_tokens, 0) + ?,
+             total_completion_tokens = COALESCE(total_completion_tokens, 0) + ?
+         WHERE id = ?`,
+      )
+        .bind(pTokens, cTokens, providerId)
+        .run();
+    } catch {
+      // Non-fatal if migration 0006 has not run yet
+    }
   }
 }
 
@@ -850,7 +873,7 @@ export async function fetchProviderRemoteBalance({
 }
 
 function wrapStreamWithUsageAccounting(sourceStream, { env, waitUntil, providerId }) {
-  if (!sourceStream || !providerId || providerId === '__env_fallback__') {
+  if (!sourceStream || !providerId) {
     return sourceStream;
   }
 
@@ -1055,20 +1078,18 @@ export async function callAiChatCompletions({
           const errMsg = 'Upstream returned empty or invalid JSON content.';
           lastError = errMsg;
           lastStatus = 502;
-          if (!candidate.isEnvFallback) {
-            scheduleAsync(
-              waitUntil,
-              recordProfileHealth(env, candidate.id, {
-                status: 'error',
-                error: errMsg,
-                latencyMs,
-                checkedAt,
-                setCooldown: true,
-              }),
-            );
-            if (candidate.role === 'primary' && !primaryFailure) {
-              primaryFailure = { profile: candidate, error: errMsg };
-            }
+          scheduleAsync(
+            waitUntil,
+            recordProfileHealth(env, candidate.id, {
+              status: 'error',
+              error: errMsg,
+              latencyMs,
+              checkedAt,
+              setCooldown: true,
+            }),
+          );
+          if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+            primaryFailure = { profile: candidate, error: errMsg };
           }
           continue;
         }
@@ -1083,15 +1104,15 @@ export async function callAiChatCompletions({
               checkedAt,
             }),
           );
-          const usage = payload?.usage || {};
-          scheduleAsync(
-            waitUntil,
-            recordProviderUsage(env, candidate.id, {
-              promptTokens: usage.prompt_tokens || 0,
-              completionTokens: usage.completion_tokens || 0,
-            }),
-          );
         }
+        const usage = payload?.usage || {};
+        scheduleAsync(
+          waitUntil,
+          recordProviderUsage(env, candidate.id, {
+            promptTokens: usage.prompt_tokens || 0,
+            completionTokens: usage.completion_tokens || 0,
+          }),
+        );
 
         const crossedIntoFallback =
           Boolean(primaryFailure) && (candidate.role === 'fallback' || candidate.isEnvFallback);
@@ -1127,18 +1148,16 @@ export async function callAiChatCompletions({
       lastStatus = res.status;
 
       const failoverWorthy = isFailoverWorthy(res.status, null);
-      if (!candidate.isEnvFallback) {
-        scheduleAsync(
-          waitUntil,
-          recordProfileHealth(env, candidate.id, {
-            status: 'error',
-            error: errMsg,
-            latencyMs,
-            checkedAt,
-            setCooldown: failoverWorthy,
-          }),
-        );
-      }
+      scheduleAsync(
+        waitUntil,
+        recordProfileHealth(env, candidate.id, {
+          status: 'error',
+          error: errMsg,
+          latencyMs,
+          checkedAt,
+          setCooldown: failoverWorthy,
+        }),
+      );
 
       if (!failoverWorthy) {
         return {
@@ -1161,20 +1180,18 @@ export async function callAiChatCompletions({
       lastError = errMsg;
       lastStatus = 502;
 
-      if (!candidate.isEnvFallback) {
-        scheduleAsync(
-          waitUntil,
-          recordProfileHealth(env, candidate.id, {
-            status: 'error',
-            error: errMsg,
-            latencyMs,
-            checkedAt,
-            setCooldown: true,
-          }),
-        );
-        if (candidate.role === 'primary' && !primaryFailure) {
-          primaryFailure = { profile: candidate, error: errMsg };
-        }
+      scheduleAsync(
+        waitUntil,
+        recordProfileHealth(env, candidate.id, {
+          status: 'error',
+          error: errMsg,
+          latencyMs,
+          checkedAt,
+          setCooldown: true,
+        }),
+      );
+      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+        primaryFailure = { profile: candidate, error: errMsg };
       }
     }
   }
@@ -1378,18 +1395,16 @@ export async function callAiChatCompletionsStream({
       lastStatus = res.status;
 
       const failoverWorthy = isFailoverWorthy(res.status, null);
-      if (!candidate.isEnvFallback) {
-        scheduleAsync(
-          waitUntil,
-          recordProfileHealth(env, candidate.id, {
-            status: 'error',
-            error: errMsg,
-            latencyMs,
-            checkedAt,
-            setCooldown: failoverWorthy,
-          }),
-        );
-      }
+      scheduleAsync(
+        waitUntil,
+        recordProfileHealth(env, candidate.id, {
+          status: 'error',
+          error: errMsg,
+          latencyMs,
+          checkedAt,
+          setCooldown: failoverWorthy,
+        }),
+      );
 
       if (!failoverWorthy) {
         return {
@@ -1412,20 +1427,18 @@ export async function callAiChatCompletionsStream({
       lastError = errMsg;
       lastStatus = 502;
 
-      if (!candidate.isEnvFallback) {
-        scheduleAsync(
-          waitUntil,
-          recordProfileHealth(env, candidate.id, {
-            status: 'error',
-            error: errMsg,
-            latencyMs,
-            checkedAt,
-            setCooldown: true,
-          }),
-        );
-        if (candidate.role === 'primary' && !primaryFailure) {
-          primaryFailure = { profile: candidate, error: errMsg };
-        }
+      scheduleAsync(
+        waitUntil,
+        recordProfileHealth(env, candidate.id, {
+          status: 'error',
+          error: errMsg,
+          latencyMs,
+          checkedAt,
+          setCooldown: true,
+        }),
+      );
+      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+        primaryFailure = { profile: candidate, error: errMsg };
       }
     }
   }

@@ -71,6 +71,7 @@
         <span class="admin-stat-label">环境兜底 &amp; 代理</span>
         <strong class="admin-stat-val" id="stat-env">—</strong>
         <span class="admin-stat-sub" id="stat-env-sub">检测中…</span>
+        <button type="button" class="btn btn-secondary btn-sm admin-import-env-btn" id="stat-import-env-btn" hidden>一键导入环境变量 $300</button>
       </div>
     </section>
 
@@ -83,6 +84,7 @@
       <div class="member-empty-card" id="admin-empty-profiles" hidden>
         <h2>还没有保存任何 AI 通道档案</h2>
         <p>点击右上角「新增 AI 档案」粘贴任意通道的 API Key，加入主用池即可立即参与均衡调度。</p>
+        <button type="button" class="btn btn-primary admin-import-env-btn" id="empty-import-env-btn" hidden>一键导入环境变量 $300</button>
       </div>
     </section>
   </div>
@@ -274,6 +276,10 @@
   .admin-stat-sub {
     font-size: 0.8rem;
     color: var(--ink-muted, #64748b);
+  }
+  .admin-import-env-btn {
+    margin-top: 6px;
+    align-self: flex-start;
   }
   .admin-list-head {
     display: flex;
@@ -588,6 +594,8 @@
     const statUsageSub = document.getElementById('stat-usage-sub');
     const statEnv = document.getElementById('stat-env');
     const statEnvSub = document.getElementById('stat-env-sub');
+    const statImportEnvBtn = document.getElementById('stat-import-env-btn');
+    const emptyImportEnvBtn = document.getElementById('empty-import-env-btn');
 
     const modalEl = document.getElementById('admin-modal');
     const modalTitleEl = document.getElementById('admin-modal-title');
@@ -613,8 +621,9 @@
     const formTestResult = document.getElementById('admin-form-test-result');
     const formSaveBtn = document.getElementById('admin-form-save-btn');
 
-    let stateData = { profiles: [], presets: {}, todaySummary: null };
+    let stateData = { profiles: [], presets: {}, todaySummary: null, allTimeSummary: null };
     let isEditing = false;
+    let importingEnv = false;
     let draftModels = [];
 
     const ROLE_LABELS = { primary: '主用池 Primary', fallback: '备用池 Fallback', standby: '待机 Standby' };
@@ -777,16 +786,23 @@
 
       const summary = stateData.todaySummary || { requests: 0, promptTokens: 0, completionTokens: 0, errors: 0 };
       const totalTodayTokens = Number(summary.promptTokens || 0) + Number(summary.completionTokens || 0);
+      const allTime = stateData.allTimeSummary || { requests: 0, promptTokens: 0, completionTokens: 0, errors: 0 };
+      const totalAllTimeTokens = Number(allTime.promptTokens || 0) + Number(allTime.completionTokens || 0);
       statUsage.textContent = `${summary.requests || 0} 次`;
-      statUsageSub.textContent = `Tokens ${formatTokens(totalTodayTokens)} · 错误 ${summary.errors || 0}`;
+      statUsageSub.textContent = `今日 ${formatTokens(totalTodayTokens)} tokens · 今日错误 ${summary.errors || 0} · 历史累计 ${allTime.requests || 0} 次 / ${formatTokens(totalAllTimeTokens)} tokens`;
 
       const ef = stateData.envFallback || {};
       const envLabel = ef.configured ? '兜底就绪' : '无兜底';
       const proxyLabel = stateData.internalProxyConfigured ? '代理已启' : '代理未配';
       statEnv.textContent = `${envLabel} · ${proxyLabel}`;
+      const envTodayReqs = Number(ef.todayUsage?.requests || 0);
+      const envTodayPart = ef.configured && envTodayReqs > 0 ? ` · 兜底今日 ${envTodayReqs} 次` : '';
       statEnvSub.textContent = stateData.encryptionConfigured
-        ? `AES-256-GCM 已就绪${ef.configured ? ` · ${ef.urlHost || 'Vertex'}` : ''}`
+        ? `AES-256-GCM 已就绪${ef.configured ? ` · ${ef.urlHost || 'Vertex'}` : ''}${envTodayPart}`
         : '⚠️ 缺少加密密钥环境变量';
+      const showImportBtn = Boolean(ef.configured && !ef.alreadyImported);
+      if (statImportEnvBtn) statImportEnvBtn.hidden = !showImportBtn;
+      if (emptyImportEnvBtn) emptyImportEnvBtn.hidden = !showImportBtn;
     }
 
     function renderProfiles() {
@@ -1277,6 +1293,43 @@
     document.getElementById('admin-login-btn')?.addEventListener('click', () => {
       window.SolarisAuth?.openLogin?.();
     });
+    async function handleImportEnv() {
+      if (importingEnv) return;
+      importingEnv = true;
+      const btns = [statImportEnvBtn, emptyImportEnvBtn].filter(Boolean);
+      btns.forEach((b) => {
+        b.disabled = true;
+        b.textContent = '导入中…';
+      });
+      try {
+        const res = await fetch('/api/admin/ai-providers/import-env', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.imported) {
+          const migratedReqs = Number(data?.migratedUsage?.requests || 0);
+          const migratedNote = migratedReqs > 0 ? `，已无损迁移历史 ${migratedReqs} 次用量记录` : '';
+          showToast(`已成功导入环境变量为正式主用档案${migratedNote}`, 'ok');
+          await loadProfiles();
+        } else if (res.ok && data.alreadyExists) {
+          showToast('环境变量对应的档案已存在，无需重复导入', 'ok');
+          await loadProfiles();
+        } else {
+          showToast(data.error || `导入失败（HTTP ${res.status}）`, 'error');
+        }
+      } catch (err) {
+        showToast(`导入环境变量请求异常：${err?.message || '网络错误，请稍后重试'}`, 'error');
+      } finally {
+        importingEnv = false;
+        btns.forEach((b) => {
+          b.disabled = false;
+          b.textContent = '一键导入环境变量 $300';
+        });
+      }
+    }
+    statImportEnvBtn?.addEventListener('click', handleImportEnv);
+    emptyImportEnvBtn?.addEventListener('click', handleImportEnv);
     document.getElementById('admin-add-btn')?.addEventListener('click', () => openModal(null));
     document.getElementById('admin-refresh-btn')?.addEventListener('click', () => loadProfiles());
     document.getElementById('admin-modal-close')?.addEventListener('click', closeModal);
