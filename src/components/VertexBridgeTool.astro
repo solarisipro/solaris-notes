@@ -96,6 +96,56 @@ const ui = isZh
       fileReadError: '读取本地文件失败，请直接粘贴 JSON 内容。',
       reqUnit: '次',
       tokUnit: 'tokens',
+      beginnerGuide: {
+        badge: '推荐 · 0 代码小白一步步照做',
+        summary: '不会导出 Service Account JSON？点此展开 5 步纯鼠标保姆级教程（不需要写代码或开命令行）',
+        analogyLabel: '一句话搞懂原理：',
+        analogy:
+          'Google 的 $300 赠金不发普通 sk- 密钥，需要一张叫 Service Account JSON 的「专用电子门禁卡」。按下面 5 步把权限锁死在仅调用 AI（Vertex AI User），再上传 JSON，本站就立刻替你换发一把标准 sk-sn-... 短密钥。',
+        steps: [
+          {
+            title: '第 1 步：打开 Google Cloud 控制台选对项目',
+            detail:
+              '登录 console.cloud.google.com，看页面左上角（Google Cloud 图标右边）的下拉框，确认选中的是你已领取 $300 新手赠金的那个项目（通常是 My First Project）。',
+          },
+          {
+            title: '第 2 步：开启 Vertex AI API 总开关',
+            detail:
+              '点击页面正上方中间的大搜索框，输入 Vertex AI API 并进入，点击蓝色的「启用 / ENABLE」（若显示「管理 / MANAGE」说明已开启，跳过即可）。',
+          },
+          {
+            title: '第 3 步：新建 AI 专用服务账号',
+            detail:
+              '在顶部搜索框搜索「服务账号 / Service Accounts」，进入 IAM 和管理 -> 服务账号，点击「+ 创建服务账号 / + CREATE SERVICE ACCOUNT」，名称填 my-ai-key，点「创建并继续」。',
+          },
+          {
+            title: '第 4 步：只勾选 Vertex AI User 最小权限（最关键）',
+            detail:
+              '在「选择角色 / Select a role」筛选框输入并只点选 Vertex AI User（中文名：Vertex AI 用户，小字为 roles/aiplatform.user）。切勿选「所有者 / Owner」或「编辑者 / Editor」！然后点「继续」->「完成」。',
+          },
+          {
+            title: '第 5 步：导出电子门禁卡（.json 文件）',
+            detail:
+              '回到列表点进刚才建好的服务账号邮箱 -> 切换到顶部「密钥 / KEYS」->「添加密钥 / ADD KEY」->「创建新密钥 / Create new key」-> 选 JSON 点「创建」，浏览器会自动下载一个 .json 文件到电脑。回到本页下方点「从本地 JSON 文件读取」选中它即可！',
+          },
+        ],
+        consoleCta: '打开 Google Cloud 控制台',
+        faqTitle: '小白最关心的 3 个问题',
+        faqs: [
+          {
+            q: '1. 会不会偷偷扣我信用卡里的钱？',
+            a: '不会。GCP $300 试用期有硬上限，用完或 90 天到期会自动停机，只要你不手动点击“升级完整付费账号”就不会扣费；且只授予了 Vertex AI User 权限，拿不到你的账单或云主机权限。',
+          },
+          {
+            q: '2. 以后不想用了怎么彻底收回权限？',
+            a: '① 在本页点「彻底删除」物理销毁加密凭据；② 去上面第 5 步的 Google Cloud「密钥 / KEYS」页面点右侧垃圾桶删除密钥，1 秒内立即彻底失效。',
+          },
+          {
+            q: '3. 点「验证并生成」报错怎么排查？',
+            a: '最常见仅 2 个原因：① 刚启用 Vertex AI API 时 Google 同步需等 1~2 分钟；② 第 1 步左上角项目选成了未激活 $300 赠金的空项目。',
+          },
+        ],
+      },
     }
   : {
       back: 'Back to home',
@@ -180,6 +230,56 @@ const ui = isZh
       fileReadError: 'Failed to read local file. Please paste the JSON directly.',
       reqUnit: 'reqs',
       tokUnit: 'tokens',
+      beginnerGuide: {
+        badge: 'Recommended · Zero-Code Walkthrough',
+        summary: 'New to Service Account JSON? Click to expand the 5-step browser click-through guide (no CLI or coding)',
+        analogyLabel: 'How it works in plain English: ',
+        analogy:
+          'Google Cloud $300 trial does not issue static sk- keys—it uses a Service Account JSON file as a dedicated digital keycard. Follow the 5 clicks below to lock permissions strictly to AI inference (Vertex AI User), upload the JSON below, and receive a standard sk-sn-... key immediately.',
+        steps: [
+          {
+            title: 'Step 1: Open Google Cloud Console & pick the right project',
+            detail:
+              'Visit console.cloud.google.com and check the top-left project dropdown (next to the Google Cloud logo) to make sure your $300 free-trial project is selected (often My First Project).',
+          },
+          {
+            title: 'Step 2: Enable Vertex AI API',
+            detail:
+              'Type "Vertex AI API" in the top search bar, open it, and click the blue ENABLE button (if it already says MANAGE, it is enabled—move to Step 3).',
+          },
+          {
+            title: 'Step 3: Create a dedicated Service Account',
+            detail:
+              'Search "Service Accounts" in the top bar (IAM & Admin -> Service Accounts), click "+ CREATE SERVICE ACCOUNT", name it e.g. my-ai-key, and click CREATE AND CONTINUE.',
+          },
+          {
+            title: 'Step 4: Assign ONLY the Vertex AI User role (Critical)',
+            detail:
+              'Under "Select a role", search for and select ONLY "Vertex AI User" (roles/aiplatform.user). NEVER select Owner or Editor. Then click CONTINUE -> DONE.',
+          },
+          {
+            title: 'Step 5: Export the JSON keycard file',
+            detail:
+              'Click the newly created service account email -> open the KEYS tab -> ADD KEY -> Create new key -> choose JSON and click CREATE. Your browser downloads a .json file—simply load it below with "Load Local JSON File"!',
+          },
+        ],
+        consoleCta: 'Open Google Cloud Console',
+        faqTitle: '3 Quick Questions Beginners Ask',
+        faqs: [
+          {
+            q: '1. Will this quietly charge my credit card?',
+            a: 'No. The GCP $300 free trial has a hard stop and will not bill your card unless you manually upgrade to a full paid billing account. Limiting the role to Vertex AI User also prevents access to billing or compute.',
+          },
+          {
+            q: '2. How do I revoke access later?',
+            a: '(1) Click "Delete Permanently" below to erase the encrypted credential from our database; (2) delete the key inside Google Cloud Console -> Service Account -> KEYS for instant upstream revocation.',
+          },
+          {
+            q: '3. Why did credential verification fail?',
+            a: 'Two most common reasons: (1) Google takes 1–2 minutes to propagate right after you click ENABLE on Vertex AI API; (2) you exported the JSON from a blank project without the $300 trial attached.',
+          },
+        ],
+      },
     };
 ---
 
@@ -210,6 +310,47 @@ const ui = isZh
       ))}
     </div>
   </section>
+
+  <details class="vb-guide-accordion">
+    <summary class="vb-guide-summary">
+      <div class="vb-guide-summary-left">
+        <span class="vb-guide-badge">{ui.beginnerGuide.badge}</span>
+        <span class="vb-guide-summary-text">{ui.beginnerGuide.summary}</span>
+      </div>
+      <svg class="vb-guide-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </summary>
+    <div class="vb-guide-body">
+      <p class="vb-guide-analogy">
+        <strong>{ui.beginnerGuide.analogyLabel}</strong>{ui.beginnerGuide.analogy}
+      </p>
+      <ol class="vb-guide-step-list">
+        {ui.beginnerGuide.steps.map((item) => (
+          <li>
+            <strong>{item.title}</strong>
+            <p>{item.detail}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="vb-guide-cta-row">
+        <a class="btn btn-secondary btn-sm" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">
+          {ui.beginnerGuide.consoleCta} ↗
+        </a>
+      </div>
+      <div class="vb-guide-faq-box">
+        <h3>{ui.beginnerGuide.faqTitle}</h3>
+        <div class="vb-guide-faq-list">
+          {ui.beginnerGuide.faqs.map((f) => (
+            <div class="vb-guide-faq-item">
+              <strong>{f.q}</strong>
+              <p>{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </details>
 
   <section class="vb-security-card" aria-label={ui.secTitle}>
     <h2>{ui.secTitle}</h2>
@@ -391,6 +532,129 @@ const ui = isZh
     color: var(--text, #12141a);
   }
   .vb-shell .vb-step-card p {
+    margin: 0;
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text-secondary, #414651);
+  }
+  .vb-shell .vb-guide-accordion {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border-strong, #d6d1c5);
+    border-radius: 12px;
+    margin-bottom: 20px;
+    overflow: hidden;
+  }
+  .vb-shell .vb-guide-summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 18px;
+    cursor: pointer;
+    list-style: none;
+    background: var(--surface, #ffffff);
+    transition: background 150ms ease;
+  }
+  .vb-shell .vb-guide-summary::-webkit-details-marker {
+    display: none;
+  }
+  .vb-shell .vb-guide-summary:hover {
+    background: var(--bg, #fbfaf7);
+  }
+  .vb-shell .vb-guide-summary-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .vb-shell .vb-guide-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-size: 11px;
+    font-weight: 700;
+    background: var(--primary-soft, #e9eef3);
+    color: var(--primary, #1c3a5e);
+    white-space: nowrap;
+  }
+  .vb-shell .vb-guide-summary-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text, #12141a);
+  }
+  .vb-shell .vb-guide-chevron {
+    flex-shrink: 0;
+    color: var(--text-secondary, #414651);
+    transition: transform 180ms ease;
+  }
+  .vb-shell .vb-guide-accordion[open] .vb-guide-chevron {
+    transform: rotate(180deg);
+  }
+  .vb-shell .vb-guide-body {
+    border-top: 1px solid var(--border, #e8e4db);
+    padding: 18px 20px;
+    background: var(--bg, #fbfaf7);
+    display: grid;
+    gap: 16px;
+  }
+  .vb-shell .vb-guide-analogy {
+    margin: 0;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: var(--primary-soft, #e9eef3);
+    color: var(--text, #12141a);
+    font-size: 13px;
+    line-height: 1.65;
+  }
+  .vb-shell .vb-guide-step-list {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 10px;
+  }
+  .vb-shell .vb-guide-step-list li {
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--text-secondary, #414651);
+  }
+  .vb-shell .vb-guide-step-list li strong {
+    display: block;
+    color: var(--text, #12141a);
+    margin-bottom: 2px;
+  }
+  .vb-shell .vb-guide-step-list li p {
+    margin: 0;
+  }
+  .vb-shell .vb-guide-cta-row {
+    display: flex;
+    justify-content: flex-start;
+  }
+  .vb-shell .vb-guide-faq-box {
+    background: var(--surface, #ffffff);
+    border: 1px solid var(--border, #e8e4db);
+    border-radius: 10px;
+    padding: 14px 16px;
+    display: grid;
+    gap: 10px;
+  }
+  .vb-shell .vb-guide-faq-box h3 {
+    margin: 0;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text, #12141a);
+  }
+  .vb-shell .vb-guide-faq-list {
+    display: grid;
+    gap: 10px;
+  }
+  .vb-shell .vb-guide-faq-item strong {
+    display: block;
+    font-size: 13px;
+    color: var(--text, #12141a);
+    margin-bottom: 2px;
+  }
+  .vb-shell .vb-guide-faq-item p {
     margin: 0;
     font-size: 13px;
     line-height: 1.55;

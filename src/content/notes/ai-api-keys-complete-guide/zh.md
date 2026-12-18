@@ -1,6 +1,6 @@
 ---
 title: "2026 主流 AI API Key 申请与验收完全指南：从免绑卡免费额度到 GCP $300 Vertex AI 零摩擦接入"
-summary: "一文打通 6 大主流 AI API 渠道（Google AI Studio、GCP $300 Vertex AI、DeepSeek、OpenRouter、OpenAI 与兼容网关）的申请流程、Base URL、模型路由与 curl 验收命令，并附开源 Vertex OpenAI 网关 60 秒一键部署与 Service Account 免部署直连方案。"
+summary: "一文打通 6 大主流 AI API 渠道（Google AI Studio、GCP $300 Vertex AI、DeepSeek、OpenRouter、OpenAI 与兼容网关）的申请流程、Base URL、模型路由与 curl 验收命令，重点详解零代码 5 步鼠标通过 Vertex Bridge 领取 sk-sn-... 短 Key 的首选方案，并附开源 Cloud Run 网关与后端直连玩法。"
 date: 2026-12-18
 lang: zh
 translationKey: ai-api-keys-complete-guide
@@ -16,19 +16,19 @@ tags:
 cover: "/notes/ai-api-keys-complete-guide/cover.png"
 coverRatio: "16/9"
 dealStatus: evergreen
-benefitHighlight: "覆盖 6 大渠道：免绑卡免费起步 + GCP $300 赠金 60 秒自建兼容网关"
+benefitHighlight: "覆盖 6 大渠道：零代码 5 步领 GCP $300 短 Key + 60 秒自建兼容网关"
 cardRequired: no
 productCta: solaris-hub
 takeaways:
   - "零门槛起步优先选 Google AI Studio（免绑卡、原生兼容 OpenAI 协议），需要高并发与长文本额度时再接入 GCP $300 Vertex AI 赠金。"
-  - "Vertex AI 原生只认 1 小时 OAuth2 Token，给客户端用推荐 60 秒自建开源 vertex-openai-gateway，给自有后端用推荐最小权限 Service Account JSON 原生签发 RS256 JWT 免部署直连。"
+  - "新手小白解锁 GCP $300 首推免部署方案 Vertex Bridge（5 步纯鼠标导出最小权限 Vertex AI User JSON 即可秒领 sk-sn-...）；有自建或高并发需求可选 60 秒 Cloud Run 开源网关或后端直连 RS256 JWT。"
   - "拿到任何新 Key 后先跑 3 条通用 curl（/models、/chat/completions、余额查询），并组合多主用 Key 分流与 5 条安全红线防泄露、防超额。"
 sourceType: original
 ---
 
 对独立开发者和 AI 工具重度用户来说，最常卡住的往往不是写代码，而是「去哪申请稳定便宜的 AI API Key」「为什么 GCP 送了 $300 赠金却找不到 `sk-` 密钥」「换一家厂商是不是又要重写整套 SDK」。
 
-好消息是，如今主流大模型厂商几乎全部支持 **OpenAI Chat Completions 兼容协议**。只要理清各家渠道的注册门槛、Base URL 与默认模型，你完全可以用一套代码无缝切换不同上游。本文将完整拆解 6 大主流渠道的申请步骤、GCP \$300 Vertex AI 的两种零摩擦接入玩法、3 条通用 `curl` 验收命令，以及多 Key 防拥挤与安全红线。
+好消息是，如今主流大模型厂商几乎全部支持 **OpenAI Chat Completions 兼容协议**。只要理清各家渠道的注册门槛、Base URL 与默认模型，你完全可以用一套代码无缝切换不同上游。本文将完整拆解 6 大主流渠道的申请步骤、GCP \$300 Vertex AI 的三种零摩擦接入玩法（含最推荐的 5 步零代码小白方案）、3 条通用 `curl` 验收命令，以及多 Key 防拥挤与安全红线。
 
 ---
 
@@ -37,7 +37,7 @@ sourceType: original
 | 渠道 | 官方注册入口 | 绑卡门槛 | 免费 / 充值机制 | OpenAI 兼容 Base URL | 推荐默认模型 | 官方余额直查 |
 | --- | --- | --- | --- | --- | --- | --- |
 | **Google AI Studio** | `aistudio.google.com` | **免绑卡** | 免费档有每日/每分钟限流，可随时升级按量付费 | `https://generativelanguage.googleapis.com/v1beta/openai` | `gemini-2.5-flash` | 不支持 |
-| **GCP $300 Vertex AI** | `console.cloud.google.com` | 需国际信用卡/借记卡验证 | 新账号赠送 **$300 试用金（90 天）**，可按量扣抵 Vertex AI | 自建网关或 `https://<region>-aiplatform.googleapis.com` | `gemini-2.5-flash` / `gemini-2.5-pro` | 不支持（看 GCP Billing） |
+| **GCP $300 Vertex AI** | `console.cloud.google.com` | 需国际信用卡/借记卡验证 | 新账号赠送 **$300 试用金（90 天）**，可按量扣抵 Vertex AI | [Vertex Bridge](/tools/vertex-bridge/) `/api/v1` 或自建网关 | `gemini-2.5-flash` / `gemini-2.5-pro` | 不支持（看 GCP Billing） |
 | **DeepSeek API** | `platform.deepseek.com` | 支付宝 / 微信 / 国际卡均可 | 极低单价按量充值，支持错峰优惠 | `https://api.deepseek.com` | `deepseek-chat` | **支持**（`/user/balance`） |
 | **OpenRouter** | `openrouter.ai` | **免绑卡可用免费模型** | 提供多款 `:free` 免费模型；充值后可统一调用全网模型 | `https://openrouter.ai/api/v1` | `google/gemini-2.5-flash` | **支持**（`/api/v1/auth/key`） |
 | **OpenAI Platform** | `platform.openai.com` | 需国际信用卡预充值（最低 $5） | 预充值按量扣费，Tier 等级随历史消费提升 | `https://api.openai.com/v1` | `gpt-4o-mini` | 不支持（看 Dashboard） |
@@ -60,17 +60,35 @@ sourceType: original
 
 ---
 
-### 2. GCP $300 Vertex AI：为什么没有静态 `sk-` Key？两种零摩擦接入玩法
+### 2. GCP $300 Vertex AI：为什么没有静态 `sk-` Key？三种零摩擦接入玩法
 
-很多开发者领到 Google Cloud 新手 **\$300 赠金** 后，第一反应是在控制台到处找类似 `sk-xxxx` 的永久静态 API Key，结果翻遍菜单都找不到。
+很多用户领到 Google Cloud 新手 **\$300 赠金** 后，第一反应是在控制台到处找类似 `sk-xxxx` 的永久静态 API Key，结果翻遍菜单都找不到。
 
-原因在于 **Vertex AI 采用企业级 IAM 鉴权体系**：它原生不发放永久静态 `sk-` 密钥，而是要求调用方使用 **Service Account 私钥签发短期 RS256 JWT**，向 Google OAuth2 服务器换取有效期仅 **1 小时** 的 `Bearer ya29....` Access Token，再携带该 Token 请求 `aiplatform.googleapis.com`。
+原因在于 **Vertex AI 采用企业级 IAM 鉴权体系**：它原生不发放永久静态 `sk-` 密钥，而是要求调用方拿着一种叫 **Service Account JSON** 的凭据文件（你可以把它想象成一张**「专用电子门禁卡」**），先去向 Google OAuth2 服务器换取有效期仅 **1 小时** 的临时通行证，才能调用模型。
 
-为了彻底抹平这个门槛，根据你的使用场景（给桌面客户端/第三方工具用，还是给自有服务端用），有两种最实用的零摩擦玩法：
+如果你不想折腾命令行或服务器部署，直接用下面排在第一的 **「玩法 1（最推荐）」**，全程只在浏览器里点 5 分钟鼠标就能换取标准 `sk-sn-...` 短密钥。
 
-#### 玩法 1：给客户端 / Cursor / 第三方工具用 —— 60 秒自建开源网关
+#### 玩法 1（最推荐 / 零代码小白首选）：Vertex Bridge 在线生成 `sk-sn-...` 短 Key（全程鼠标 5 步搞定）
 
-如果你想在任意 OpenAI 客户端、脚本或 CLI 中直接像普通 API 一样使用固定 `Bearer <自定义 Token>`，可以直接部署我们开源的零维护中转网关 **[solarisipro/vertex-openai-gateway](https://github.com/solarisipro/vertex-openai-gateway)**。它运行在 Google Cloud Run 免费额度内，自动利用 Cloud Run 托管身份换取 Vertex Token，对外暴露标准 `/v1/chat/completions` 与 `/v1/models`。
+**不需要写一行代码、不需要装任何软件、也不用打开黑框命令行**。通过我们内置的自助桥接工具 **[Vertex Bridge（GCP \$300 免部署转 OpenAI Key）](/tools/vertex-bridge/)**，你在浏览器导出一个最小权限 JSON 文件上传，即可立刻领取标准 OpenAI 风格的 `sk-sn-...` 短密钥：
+
+> **前提**：你已经在 Google Cloud 激活了新手 \$300 试用赠金。以下同时标出 **中文界面 / 英文界面** 按钮名，照着点即可：
+
+1. **选对项目**：浏览器打开 [console.cloud.google.com](https://console.cloud.google.com/)，看页面**左上角**（Google Cloud 图标右边）的项目下拉框，确认选中的是你已领 \$300 赠金的项目（通常是 `My First Project`）。
+2. **开启 Vertex AI 总开关**：点击顶部大搜索框输入 `Vertex AI API`，点进结果页后点击蓝色的 **「启用 / ENABLE」**，等 5~10 秒即可（若按钮已显示「管理 / MANAGE」，说明早就开启过，跳过本步）。
+3. **新建 AI 专用服务账号**：再次搜索 `服务账号`（英文 `Service Accounts`）进入 **IAM 和管理 -> 服务账号（IAM & Admin -> Service Accounts）**，点击 **「+ 创建服务账号 / + CREATE SERVICE ACCOUNT」**，名称随便填（例如 `my-ai-key`），点击 **「创建并继续 / CREATE AND CONTINUE」**。
+4. **只勾选最小权限 `Vertex AI User`（最关键一步）**：点击 **「选择角色 / Select a role」** 下拉框，在筛选框输入并**只点选** **`Vertex AI User`**（中文界面显示 **Vertex AI 用户**，旁边小字是 `roles/aiplatform.user`）。**切勿**选择「所有者 / Owner」或「编辑者 / Editor」！之后点「继续 / CONTINUE」->「完成 / DONE」。
+5. **把「电子门禁卡（JSON）」下载到电脑**：回到列表点击刚才建好的服务账号邮箱 -> 切换到顶部 **「密钥 / KEYS」** -> **「添加密钥 / ADD KEY」** -> **「创建新密钥 / Create new key」** -> 保持默认 **JSON** 点 **「创建 / CREATE」**，浏览器会自动把一个 `.json` 文件保存到电脑「下载」文件夹。
+6. **10 秒领走你的 `sk-sn-...` 短密钥**：登录 **[Vertex Bridge 工具页](/tools/vertex-bridge/)**，在「新建托管桥接」直接点击 **「从本地 JSON 文件读取」** 选中刚才下载的文件（无需打开复制乱码），保持默认区域 `us-central1` 与模型 `gemini-2.5-flash`，点击 **「验证并生成 `sk-sn-...` 密钥」**，几秒后复制生成的 Base URL（`/api/v1`）和 `sk-sn-...` 填入 Cherry Studio、Cursor 或任意 OpenAI SDK 即可开聊。
+
+> **安全边界与小白必看 3 个问题**：
+> - **加密与账单隔离**：上传的 SA JSON 经服务端 AES-256-GCM 加密落库，所有请求直连你自己的 GCP 项目并扣抵你自己的 \$300 赠金（单账号最多托管 2 个桥接，默认每日 300 次防刷配额）；
+> - **会不会偷偷扣信用卡里的钱？** 不会。GCP \$300 新手试用期默认有硬上限，赠金用完或 90 天到期会自动停机，只要你不手动点击“升级完整付费账号”就不会扣费；且 `Vertex AI User` 权限只能调用 AI，动不了账单或云主机；
+> - **以后不想用了怎么彻底收回权限？** 双重保险：① 在 Vertex Bridge 页面点「彻底删除」物理销毁密文；② 回到第 5 步的 Google Cloud「密钥 / KEYS」页面点右侧垃圾桶删除密钥，1 秒内立即彻底失效。
+
+#### 玩法 2（进阶自建 / 不限每日配额）：60 秒自建开源网关（Cloud Run）
+
+如果你想突破托管桥接每日 300 次请求上限，或者需要在团队内高并发使用，可以直接部署我们开源的零维护中转网关 **[solarisipro/vertex-openai-gateway](https://github.com/solarisipro/vertex-openai-gateway)**。它运行在 Google Cloud Run 免费额度内，自动利用 Cloud Run 托管身份换取 Vertex Token，对外暴露标准 `/v1/chat/completions` 与 `/v1/models`。
 
 - **方式 A：点击一键部署按钮（Run on Google Cloud）**
   直接打开：[https://deploy.cloud.run/?git_repo=https://github.com/solarisipro/vertex-openai-gateway](https://deploy.cloud.run/?git_repo=https://github.com/solarisipro/vertex-openai-gateway)，选择已激活 \$300 赠金的项目即可自动构建上线。
@@ -89,26 +107,16 @@ bash deploy.sh
 > 1. **立即设置 3 档预算告警**：前往 **Billing -> Budgets & alerts**，按 **\$50 / \$150 / \$250** 设置邮件提醒，防止脚本死循环一夜烧光赠金；
 > 2. **警惕试用期区域 `403 PERMISSION_DENIED`**：部分新注册的试用账号在特定区域（如个别欧洲/亚太节点）调用预览版模型时会偶发 `403 PERMISSION_DENIED`，优先将区域固定在 `us-central1` 或 `global` 并确认已开启 `Vertex AI API`（`aiplatform.googleapis.com`）。
 
-#### 玩法 2：给自有后端服务用 —— 最小权限 Service Account JSON 免部署直连
+#### 玩法 3（开发者直连 / 自有后端服务）：最小权限 Service Account JSON 免部署直连
 
-如果你本身就有 Node.js、Cloudflare Workers 或 Python 后端，不想额外维护一个 Cloud Run 实例，完全可以在服务端直接接入 Vertex AI 的 OpenAI 兼容端点：
+如果你本身就有 Node.js、Cloudflare Workers 或 Python 后端，不想经过任何第三方中转或额外维护 Cloud Run 实例，也可以直接在自有服务端读取上面「玩法 1」第 1~5 步导出的最小权限 Service Account JSON（包含 `project_id`、`client_email`、`private_key`）：
 
-1. 在 GCP 控制台进入 **IAM & Admin -> Service Accounts**，点击 **Create Service Account**（例如命名为 `vertex-api-caller`）；
-2. 在权限（Grant this service account access to project）步骤中，**只授予最小权限 `Vertex AI User`（`roles/aiplatform.user`）**，切勿授予 `Owner` 或 `Editor`；
-3. 创建完成后点进该服务账号，切换到 **Keys -> Add Key -> Create new key -> JSON**，下载包含 `project_id`、`client_email`、`private_key` 的 JSON 文件；
-4. 在服务端使用 Web Crypto API（`crypto.subtle`）用 PKCS#8 `private_key` 签发 RS256 JWT，向 `https://oauth2.googleapis.com/token` 换取 1 小时 Access Token（内存中缓存 50 分钟），直接请求：
+1. 在服务端使用 Web Crypto API（`crypto.subtle`）用 PKCS#8 `private_key` 签发 RS256 JWT；
+2. 向 `https://oauth2.googleapis.com/token` 换取 1 小时 Access Token（内存中缓存 50 分钟）；
+3. 直接请求 Vertex AI 原生 OpenAI 兼容端点：
    `https://us-central1-aiplatform.googleapis.com/v1beta1/projects/<PROJECT_ID>/locations/us-central1/endpoints/openapi/chat/completions`（模型名带 `google/` 前缀，如 `google/gemini-2.5-flash`）。
 
 这种做法**零额外部署、零冷启动、换新 \$300 账号只需替换一份 JSON 凭据**，非常适合多账号轮换。
-
-#### 玩法 3：零基础小白免部署方案 —— 在线生成专属短 Key（Vertex Bridge）
-
-如果你既不想碰命令行、也不想自己维护 Cloud Run，可以直接使用我们内置的自助桥接工具 **[Vertex Bridge（GCP \$300 免部署转 OpenAI Key）](/tools/vertex-bridge/)**：
-
-1. 使用 Google 或邮箱登录站点；
-2. 按上面「玩法 2」第 1~3 步导出仅带 **`Vertex AI User`** 最小权限的 Service Account JSON 并上传；
-3. 系统使用 AES-256-GCM 加密托管凭据并立刻签发一把标准 `sk-sn-...` 短密钥，直接把 Base URL 指向本站 `/api/v1` 即可在 Cursor、Cherry Studio 或 OpenAI SDK 中开箱即用；
-4. 所有调用直连你自己的 GCP 项目并扣抵你自己的 \$300 赠金，支持随时一键重置 Key 或物理删除密文（单账号最多托管 2 个桥接，默认每日 300 次防刷配额）。
 
 ---
 
