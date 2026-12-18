@@ -63,17 +63,28 @@ export async function onRequestPost({ request, env }) {
     return jsonResponse({ error: err?.message || 'Invalid provider configuration.' }, 400);
   }
 
-  // Persist health check result when testing a saved profile directly
+  // Persist health check result when testing a saved profile directly; clear cooldown on success
   if (storedRow && !hasInlineFields && env?.DB) {
     const checkedAt = new Date().toISOString();
-    await env.DB.prepare(
-      `UPDATE ai_provider_profiles
-       SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?
-       WHERE id = ?`,
-    )
-      .bind(result.ok ? 'ok' : 'error', result.error, result.latencyMs, checkedAt, storedRow.id)
-      .run()
-      .catch(() => {});
+    if (result.ok) {
+      await env.DB.prepare(
+        `UPDATE ai_provider_profiles
+         SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?, cooldown_until = NULL
+         WHERE id = ?`,
+      )
+        .bind('ok', null, result.latencyMs, checkedAt, storedRow.id)
+        .run()
+        .catch(() => {});
+    } else {
+      await env.DB.prepare(
+        `UPDATE ai_provider_profiles
+         SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?
+         WHERE id = ?`,
+      )
+        .bind('error', result.error, result.latencyMs, checkedAt, storedRow.id)
+        .run()
+        .catch(() => {});
+    }
   }
 
   return jsonResponse({ result });

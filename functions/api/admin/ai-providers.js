@@ -6,9 +6,60 @@ import {
   AI_PROVIDER_TYPES,
   getEnvFallbackSummary,
   resolveChatCompletionsUrl,
+  todayUtc,
 } from '../../_lib/ai-gateway.js';
 
-function formatProfileRow(row) {
+function safeJsonParse(raw, fallback) {
+  if (!raw || typeof raw !== 'string') return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function parseDailyLimit(raw) {
+  if (raw === undefined || raw === null || raw === '') return { ok: true, value: null };
+  const num = Number(raw);
+  if (!Number.isInteger(num) || num < 1 || num > 1000000) {
+    return { ok: false, error: 'dailyRequestLimit must be an integer between 1 and 1000000.' };
+  }
+  return { ok: true, value: num };
+}
+
+function parseExpiresAt(raw) {
+  if (raw === undefined || raw === null || String(raw).trim() === '') {
+    return { ok: true, value: null };
+  }
+  const str = String(raw).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    return { ok: false, error: 'expiresAt must be in YYYY-MM-DD format.' };
+  }
+  const ts = Date.parse(`${str}T00:00:00Z`);
+  if (!Number.isFinite(ts) || new Date(ts).toISOString().slice(0, 10) !== str) {
+    return { ok: false, error: 'expiresAt is not a valid calendar date.' };
+  }
+  return { ok: true, value: str };
+}
+
+function sanitizeAvailableModels(raw) {
+  if (!Array.isArray(raw)) return null;
+  const seen = new Set();
+  const list = [];
+  for (const item of raw) {
+    const id = String(item || '').trim().slice(0, 120);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    list.push(id);
+    if (list.length >= 200) break;
+  }
+  return list;
+}
+
+function formatProfileRow(row, todayUsage = null) {
+  const models = safeJsonParse(row.available_models_json, []);
+  const balance = safeJsonParse(row.remote_balance_json, null);
   return {
     id: row.id,
     name: row.name,
@@ -19,6 +70,22 @@ function formatProfileRow(row) {
     allowModelOverride: Boolean(row.allow_model_override),
     role: row.role,
     enabled: Boolean(row.enabled),
+    dailyRequestLimit: row.daily_request_limit ?? null,
+    budgetNote: row.budget_note || null,
+    expiresAt: row.expires_at || null,
+    cooldownUntil: row.cooldown_until || null,
+    availableModels: Array.isArray(models) ? models : [],
+    modelsFetchedAt: row.models_fetched_at || null,
+    remoteBalance: balance && typeof balance === 'object' ? balance : null,
+    usage: {
+      todayRequests: Number(todayUsage?.requests || 0),
+      todayPromptTokens: Number(todayUsage?.prompt_tokens || 0),
+      todayCompletionTokens: Number(todayUsage?.completion_tokens || 0),
+      todayErrors: Number(todayUsage?.errors || 0),
+      totalRequests: Number(row.total_requests || 0),
+      totalPromptTokens: Number(row.total_prompt_tokens || 0),
+      totalCompletionTokens: Number(row.total_completion_tokens || 0),
+    },
     lastStatus: row.last_status || 'unknown',
     lastError: row.last_error || null,
     lastLatencyMs: row.last_latency_ms ?? null,
@@ -50,22 +117,55 @@ export async function onRequestGet({ request, env }) {
   let rows = [];
   try {
     const res = await env.DB.prepare(
-      `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override, role, enabled,
+      `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override,
+              role, enabled, daily_request_limit, budget_note, expires_at, cooldown_until,
+              available_models_json, models_fetched_at, remote_balance_json,
+              total_requests, total_prompt_tokens, total_completion_tokens,
               last_status, last_error, last_latency_ms, last_checked_at, last_alerted_at,
               created_at, updated_at
        FROM ai_provider_profiles
        ORDER BY CASE role WHEN 'primary' THEN 0 WHEN 'fallback' THEN 1 ELSE 2 END, updated_at DESC`,
     ).all();
     rows = res?.results || [];
-  } catch (err) {
+  } catch {
     return jsonResponse(
-      { error: 'AI provider table is not ready. Run migration 0004_ai_providers.sql first.' },
+      { error: 'AI provider table is not ready. Run migrations 0004-0006 first.' },
       503,
     );
   }
 
+  const day = todayUtc();
+  const usageById = new Map();
+  const todaySummary = {
+    day,
+    requests: 0,
+    promptTokens: 0,
+    completionTokens: 0,
+    errors: 0,
+  };
+
+  try {
+    const uRes = await env.DB.prepare(
+      `SELECT provider_id, requests, prompt_tokens, completion_tokens, errors
+       FROM ai_provider_usage_daily
+       WHERE day = ?`,
+    )
+      .bind(day)
+      .all();
+    for (const u of uRes?.results || []) {
+      usageById.set(u.provider_id, u);
+      todaySummary.requests += Number(u.requests || 0);
+      todaySummary.promptTokens += Number(u.prompt_tokens || 0);
+      todaySummary.completionTokens += Number(u.completion_tokens || 0);
+      todaySummary.errors += Number(u.errors || 0);
+    }
+  } catch {
+    // Graceful fallback if ai_provider_usage_daily is not yet created
+  }
+
   return jsonResponse({
-    profiles: rows.map(formatProfileRow),
+    profiles: rows.map((row) => formatProfileRow(row, usageById.get(row.id) || null)),
+    todaySummary,
     presets: AI_PROVIDER_PRESETS,
     envFallback: getEnvFallbackSummary(env),
     internalProxyConfigured: Boolean(String(env?.INTERNAL_AI_TOKEN || '').trim()),
@@ -99,6 +199,17 @@ export async function onRequestPost({ request, env }) {
   const role = AI_PROVIDER_ROLES.includes(body?.role) ? body.role : 'standby';
   const enabled = body?.enabled === false || body?.enabled === 0 ? 0 : 1;
 
+  const limitRes = parseDailyLimit(body?.dailyRequestLimit);
+  if (!limitRes.ok) return jsonResponse({ error: limitRes.error }, 400);
+
+  const expiresRes = parseExpiresAt(body?.expiresAt);
+  if (!expiresRes.ok) return jsonResponse({ error: expiresRes.error }, 400);
+
+  const rawBudgetNote = String(body?.budgetNote || '').trim().slice(0, 120);
+  const budgetNote = rawBudgetNote || null;
+
+  const modelsList = sanitizeAvailableModels(body?.availableModels);
+
   if (!name) return jsonResponse({ error: 'Profile name is required.' }, 400);
   if (!AI_PROVIDER_TYPES.includes(providerType)) {
     return jsonResponse({ error: 'Invalid providerType.' }, 400);
@@ -116,20 +227,15 @@ export async function onRequestPost({ request, env }) {
   const keyHint = maskApiKey(apiKey);
   const id = randomId('aip');
   const now = new Date().toISOString();
-
-  if (role === 'primary') {
-    await env.DB.prepare(
-      "UPDATE ai_provider_profiles SET role = 'standby', updated_at = ? WHERE role = 'primary'",
-    )
-      .bind(now)
-      .run();
-  }
+  const availableModelsJson = modelsList && modelsList.length > 0 ? JSON.stringify(modelsList) : null;
+  const modelsFetchedAt = availableModelsJson ? now : null;
 
   await env.DB.prepare(
     `INSERT INTO ai_provider_profiles (
        id, name, provider_type, base_url, api_key_enc, key_hint, default_model,
-       allow_model_override, role, enabled, last_status, created_at, updated_at
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'unknown', ?, ?)`,
+       allow_model_override, role, enabled, daily_request_limit, budget_note, expires_at,
+       available_models_json, models_fetched_at, last_status, created_at, updated_at
+     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'unknown', ?, ?)`,
   )
     .bind(
       id,
@@ -142,13 +248,21 @@ export async function onRequestPost({ request, env }) {
       allowModelOverride,
       role,
       enabled,
+      limitRes.value,
+      budgetNote,
+      expiresRes.value,
+      availableModelsJson,
+      modelsFetchedAt,
       now,
       now,
     )
     .run();
 
   const created = await env.DB.prepare(
-    `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override, role, enabled,
+    `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override,
+            role, enabled, daily_request_limit, budget_note, expires_at, cooldown_until,
+            available_models_json, models_fetched_at, remote_balance_json,
+            total_requests, total_prompt_tokens, total_completion_tokens,
             last_status, last_error, last_latency_ms, last_checked_at, last_alerted_at,
             created_at, updated_at
      FROM ai_provider_profiles WHERE id = ? LIMIT 1`,
@@ -156,5 +270,5 @@ export async function onRequestPost({ request, env }) {
     .bind(id)
     .first();
 
-  return jsonResponse({ profile: formatProfileRow(created) }, 201);
+  return jsonResponse({ profile: formatProfileRow(created, null) }, 201);
 }

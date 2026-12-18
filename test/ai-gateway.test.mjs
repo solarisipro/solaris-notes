@@ -9,17 +9,35 @@ import {
 } from '../functions/_lib/ai-crypto.js';
 import {
   callAiChatCompletions,
+  fetchProviderModels,
+  fetchProviderRemoteBalance,
   resolveChatCompletionsUrl,
+  resolveModelsUrl,
   resolveTargetModel,
+  todayUtc,
 } from '../functions/_lib/ai-gateway.js';
 import { onRequestPost as internalChatCompletionsPost } from '../functions/api/internal/ai/chat/completions.js';
 import { onRequestGet as internalModelsGet } from '../functions/api/internal/ai/models.js';
+import { onRequestPost as adminModelsPost } from '../functions/api/admin/ai-providers/models.js';
+import { SESSION_COOKIE_NAME, signToken } from '../functions/_lib/auth.js';
 
-function createMockDb(initialRows = []) {
-  const rows = initialRows.map((r) => ({ ...r }));
+function createMockDb(initialRows = [], initialDailyUsage = []) {
+  const rows = initialRows.map((r) => ({
+    total_requests: 0,
+    total_prompt_tokens: 0,
+    total_completion_tokens: 0,
+    cooldown_until: null,
+    daily_request_limit: null,
+    available_models_json: null,
+    models_fetched_at: null,
+    remote_balance_json: null,
+    ...r,
+  }));
+  const dailyUsage = initialDailyUsage.map((u) => ({ ...u }));
 
   return {
     rows,
+    dailyUsage,
     prepare(sql) {
       const normalized = sql.replace(/\s+/g, ' ').trim();
       let bound = [];
@@ -29,6 +47,17 @@ function createMockDb(initialRows = []) {
           return stmt;
         },
         async first() {
+          if (normalized.startsWith('SELECT id, email, name, avatar_url FROM users WHERE id = ?')) {
+            const [uid] = bound;
+            if (uid === 'admin-1') {
+              return { id: 'admin-1', email: 'admin@example.test', name: 'Admin', avatar_url: null };
+            }
+            return null;
+          }
+          if (normalized.startsWith('SELECT * FROM ai_provider_profiles WHERE id = ?')) {
+            const [id] = bound;
+            return rows.find((r) => r.id === id) || null;
+          }
           if (normalized.includes("role = 'primary'")) {
             return (
               rows
@@ -45,6 +74,10 @@ function createMockDb(initialRows = []) {
           return null;
         },
         async all() {
+          if (normalized.startsWith('SELECT provider_id, requests FROM ai_provider_usage_daily WHERE day = ?')) {
+            const [day] = bound;
+            return { results: dailyUsage.filter((u) => u.day === day) };
+          }
           if (normalized.includes("role = 'fallback'")) {
             const results = rows
               .filter((r) => r.enabled === 1 && r.role === 'fallback')
@@ -65,6 +98,32 @@ function createMockDb(initialRows = []) {
           return { results: [] };
         },
         async run() {
+          if (normalized.includes('SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?, cooldown_until = NULL')) {
+            const [status, error, latencyMs, checkedAt, id] = bound;
+            const target = rows.find((r) => r.id === id);
+            if (target) {
+              target.last_status = status;
+              target.last_error = error;
+              target.last_latency_ms = latencyMs;
+              target.last_checked_at = checkedAt;
+              target.cooldown_until = null;
+              return { success: true, meta: { changes: 1 } };
+            }
+            return { success: true, meta: { changes: 0 } };
+          }
+          if (normalized.includes('SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?, cooldown_until = ?')) {
+            const [status, error, latencyMs, checkedAt, cooldownUntil, id] = bound;
+            const target = rows.find((r) => r.id === id);
+            if (target) {
+              target.last_status = status;
+              target.last_error = error;
+              target.last_latency_ms = latencyMs;
+              target.last_checked_at = checkedAt;
+              target.cooldown_until = cooldownUntil;
+              return { success: true, meta: { changes: 1 } };
+            }
+            return { success: true, meta: { changes: 0 } };
+          }
           if (normalized.startsWith('UPDATE ai_provider_profiles SET last_status =')) {
             const [status, error, latencyMs, checkedAt, id] = bound;
             const target = rows.find((r) => r.id === id);
@@ -91,6 +150,61 @@ function createMockDb(initialRows = []) {
               return { success: true, meta: { changes: 1 } };
             }
             return { success: true, meta: { changes: 0 } };
+          }
+          if (normalized.startsWith('UPDATE ai_provider_profiles SET total_requests =')) {
+            const [pTok, cTok, id] = bound;
+            const target = rows.find((r) => r.id === id);
+            if (target) {
+              target.total_requests = Number(target.total_requests || 0) + 1;
+              target.total_prompt_tokens = Number(target.total_prompt_tokens || 0) + Number(pTok || 0);
+              target.total_completion_tokens = Number(target.total_completion_tokens || 0) + Number(cTok || 0);
+              return { success: true, meta: { changes: 1 } };
+            }
+            return { success: true, meta: { changes: 0 } };
+          }
+          if (normalized.startsWith('UPDATE ai_provider_profiles SET available_models_json =')) {
+            const [modelsJson, fetchedAt, id] = bound;
+            const target = rows.find((r) => r.id === id);
+            if (target) {
+              target.available_models_json = modelsJson;
+              target.models_fetched_at = fetchedAt;
+              return { success: true, meta: { changes: 1 } };
+            }
+            return { success: true, meta: { changes: 0 } };
+          }
+          if (normalized.startsWith('INSERT INTO ai_provider_usage_daily') && normalized.includes('errors = errors + 1')) {
+            const [providerId, day, updatedAt] = bound;
+            let row = dailyUsage.find((u) => u.provider_id === providerId && u.day === day);
+            if (!row) {
+              row = { provider_id: providerId, day, requests: 0, prompt_tokens: 0, completion_tokens: 0, errors: 1, updated_at: updatedAt };
+              dailyUsage.push(row);
+            } else {
+              row.errors = Number(row.errors || 0) + 1;
+              row.updated_at = updatedAt;
+            }
+            return { success: true, meta: { changes: 1 } };
+          }
+          if (normalized.startsWith('INSERT INTO ai_provider_usage_daily') && normalized.includes('requests = requests + 1')) {
+            const [providerId, day, pTok, cTok, updatedAt] = bound;
+            let row = dailyUsage.find((u) => u.provider_id === providerId && u.day === day);
+            if (!row) {
+              row = {
+                provider_id: providerId,
+                day,
+                requests: 1,
+                prompt_tokens: Number(pTok || 0),
+                completion_tokens: Number(cTok || 0),
+                errors: 0,
+                updated_at: updatedAt,
+              };
+              dailyUsage.push(row);
+            } else {
+              row.requests = Number(row.requests || 0) + 1;
+              row.prompt_tokens = Number(row.prompt_tokens || 0) + Number(pTok || 0);
+              row.completion_tokens = Number(row.completion_tokens || 0) + Number(cTok || 0);
+              row.updated_at = updatedAt;
+            }
+            return { success: true, meta: { changes: 1 } };
           }
           return { success: true, meta: { changes: 0 } };
         },
@@ -183,13 +297,10 @@ test('resolveTargetModel & callAiChatCompletions: seamless model takeover vs opt
     isEnvFallback: false,
   };
 
-  // Default allow_model_override = 0: always forces profile default_model
   assert.equal(
     resolveTargetModel({ candidate: lockedPrimary, isPrimaryAttempt: true, requestedModel: 'gpt-4o' }),
     'gemini-3.8-flash',
   );
-
-  // allow_model_override = 1: passes through explicit model, ignores virtual aliases, falls back on failover
   assert.equal(
     resolveTargetModel({ candidate: overridePrimary, isPrimaryAttempt: true, requestedModel: 'gpt-4o' }),
     'gpt-4o',
@@ -207,7 +318,6 @@ test('resolveTargetModel & callAiChatCompletions: seamless model takeover vs opt
     'gpt-4o-mini',
   );
 
-  // Integration check via callAiChatCompletions
   const secretEnv = { AI_KEY_ENCRYPTION_SECRET: 'test-secret-model-takeover' };
   const encKey = await encryptSecret('sk-deepseek-key-3333', secretEnv);
   const db = createMockDb([
@@ -246,7 +356,6 @@ test('resolveTargetModel & callAiChatCompletions: seamless model takeover vs opt
   };
 
   try {
-    // 1) Locked profile ignores external model='gpt-4o'
     const res1 = await callAiChatCompletions({
       env: { ...secretEnv, DB: db },
       messages: [{ role: 'user', content: 'hi' }],
@@ -255,7 +364,6 @@ test('resolveTargetModel & callAiChatCompletions: seamless model takeover vs opt
     assert.equal(res1.ok, true);
     assert.equal(sentBodies[0].model, 'deepseek-chat');
 
-    // 2) Override enabled passes through explicit model, but ignores 'solaris-default'
     db.rows[0].allow_model_override = 1;
     await callAiChatCompletions({
       env: { ...secretEnv, DB: db },
@@ -275,7 +383,7 @@ test('resolveTargetModel & callAiChatCompletions: seamless model takeover vs opt
   }
 });
 
-test('callAiChatCompletions: primary success records last_status=ok in D1', async () => {
+test('callAiChatCompletions: primary success records last_status=ok and usage tokens in D1', async () => {
   const secretEnv = { AI_KEY_ENCRYPTION_SECRET: 'test-secret-primary-ok' };
   const encKey = await encryptSecret('sk-primary-test-key-0001', secretEnv);
   const db = createMockDb([
@@ -309,6 +417,7 @@ test('callAiChatCompletions: primary success records last_status=ok in D1', asyn
         id: 'chatcmpl-1',
         model: 'gemini-3.8-flash',
         choices: [{ message: { role: 'assistant', content: 'OK from primary' } }],
+        usage: { prompt_tokens: 120, completion_tokens: 45 },
       }),
       { status: 200, headers: { 'Content-Type': 'application/json' } },
     );
@@ -329,6 +438,16 @@ test('callAiChatCompletions: primary success records last_status=ok in D1', asyn
     assert.equal(db.rows[0].last_status, 'ok');
     assert.equal(db.rows[0].last_error, null);
     assert.ok(db.rows[0].last_checked_at);
+
+    // Usage accounting assertions
+    assert.equal(db.rows[0].total_requests, 1);
+    assert.equal(db.rows[0].total_prompt_tokens, 120);
+    assert.equal(db.rows[0].total_completion_tokens, 45);
+    const todayRec = db.dailyUsage.find((u) => u.provider_id === 'prof-primary' && u.day === todayUtc());
+    assert.ok(todayRec);
+    assert.equal(todayRec.requests, 1);
+    assert.equal(todayRec.prompt_tokens, 120);
+    assert.equal(todayRec.completion_tokens, 45);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -425,6 +544,7 @@ test('callAiChatCompletions: 429/403 failover to fallback + Resend alert with at
     assert.equal(res1.failoveredFrom, 'GCP $300 Primary');
     assert.equal(db.rows[0].last_status, 'error');
     assert.match(db.rows[0].last_error, /HTTP 429/);
+    assert.ok(db.rows[0].cooldown_until, '429 must set 60s cooldown_until');
     assert.equal(db.rows[1].last_status, 'ok');
     assert.ok(db.rows[0].last_alerted_at, 'last_alerted_at should be recorded');
     assert.equal(resendCalls.length, 1);
@@ -444,6 +564,164 @@ test('callAiChatCompletions: 429/403 failover to fallback + Resend alert with at
     assert.equal(res2.failoveredFrom, 'GCP $300 Primary');
     assert.match(db.rows[0].last_error, /HTTP 403/);
     assert.equal(resendCalls.length, 1, '24h alert dedup must prevent duplicate Resend emails');
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('callAiChatCompletions: tiered multi-active balancing, daily limit skip, 60s cooldown bypass & cross-pool alert boundary', async () => {
+  const secretEnv = {
+    AI_KEY_ENCRYPTION_SECRET: 'test-secret-pool-lb',
+    RESEND_API_KEY: 're_test_pool_key',
+    ADMIN_EMAIL: 'admin@example.test',
+  };
+  const encA = await encryptSecret('sk-primary-a-1111', secretEnv);
+  const encB = await encryptSecret('sk-primary-b-2222', secretEnv);
+  const encF = await encryptSecret('sk-fallback-c-3333', secretEnv);
+  const day = todayUtc();
+
+  const db = createMockDb(
+    [
+      {
+        id: 'primary-a',
+        name: '主线 A',
+        provider_type: 'vertex_gateway',
+        base_url: 'https://primary-a.example.test',
+        api_key_enc: encA,
+        key_hint: 'sk-p...1111',
+        default_model: 'gemini-3.8-flash',
+        role: 'primary',
+        enabled: 1,
+        daily_request_limit: 10,
+        updated_at: '2026-12-17T02:00:00.000Z',
+      },
+      {
+        id: 'primary-b',
+        name: '主线 B',
+        provider_type: 'google_aistudio',
+        base_url: 'https://primary-b.example.test/v1beta/openai',
+        api_key_enc: encB,
+        key_hint: 'sk-p...2222',
+        default_model: 'gemini-2.5-flash',
+        role: 'primary',
+        enabled: 1,
+        daily_request_limit: 2,
+        updated_at: '2026-12-17T01:00:00.000Z',
+      },
+      {
+        id: 'fallback-c',
+        name: '付费备用 C',
+        provider_type: 'openai',
+        base_url: 'https://api.openai.com/v1',
+        api_key_enc: encF,
+        key_hint: 'sk-f...3333',
+        default_model: 'gpt-4o-mini',
+        role: 'fallback',
+        enabled: 1,
+        updated_at: '2026-12-17T00:00:00.000Z',
+      },
+    ],
+    [
+      { provider_id: 'primary-a', day, requests: 5, prompt_tokens: 0, completion_tokens: 0, errors: 0, updated_at: '2026-12-17T00:00:00.000Z' },
+      { provider_id: 'primary-b', day, requests: 1, prompt_tokens: 0, completion_tokens: 0, errors: 0, updated_at: '2026-12-17T00:00:00.000Z' },
+    ],
+  );
+
+  const originalFetch = globalThis.fetch;
+  const resendCalls = [];
+  const calledUrls = [];
+  const pending = [];
+  let failPrimaryA = false;
+  let failPrimaryB = false;
+
+  globalThis.fetch = async (url, init) => {
+    if (url === 'https://api.resend.com/emails') {
+      resendCalls.push(JSON.parse(init.body));
+      return new Response(JSON.stringify({ id: 'email-pool' }), { status: 200 });
+    }
+    calledUrls.push(url);
+    if (url === 'https://primary-a.example.test/v1/chat/completions') {
+      if (failPrimaryA) return new Response('429 primary A', { status: 429 });
+      return new Response(
+        JSON.stringify({ choices: [{ message: { content: 'from A' } }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (url === 'https://primary-b.example.test/v1beta/openai/chat/completions') {
+      if (failPrimaryB) return new Response('429 primary B', { status: 429 });
+      return new Response(
+        JSON.stringify({ choices: [{ message: { content: 'from B' } }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (url === 'https://api.openai.com/v1/chat/completions') {
+      return new Response(
+        JSON.stringify({ choices: [{ message: { content: 'from fallback C' } }] }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    throw new Error(`Unexpected URL: ${url}`);
+  };
+
+  try {
+    // 1. B has fewer today requests (1 vs 5), so B must be picked first
+    const r1 = await callAiChatCompletions({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'req 1' }],
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(r1.ok, true);
+    assert.equal(r1.providerId, 'primary-b');
+
+    // 2. Now B has 2 requests == daily_request_limit(2), so B is skipped and A is picked
+    const r2 = await callAiChatCompletions({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'req 2' }],
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(r2.ok, true);
+    assert.equal(r2.providerId, 'primary-a');
+
+    // 3. Raise B's daily limit so both A and B are eligible; make B fail 429 -> intra-pool switch to A
+    // Must set cooldown on B, succeed on A, and NOT send a Resend alert!
+    db.rows.find((r) => r.id === 'primary-b').daily_request_limit = 100;
+    failPrimaryB = true;
+    const r3 = await callAiChatCompletions({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'req 3' }],
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(r3.ok, true);
+    assert.equal(r3.providerId, 'primary-a');
+    assert.ok(db.rows.find((r) => r.id === 'primary-b').cooldown_until, 'B must enter 60s cooldown');
+    assert.equal(resendCalls.length, 0, 'intra-pool primary->primary switch must NOT send Resend alert');
+
+    // 4. Next request must bypass cooled B and hit healthy A directly (first URL called is A)
+    calledUrls.length = 0;
+    const r4 = await callAiChatCompletions({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'req 4' }],
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(r4.ok, true);
+    assert.equal(r4.providerId, 'primary-a');
+    assert.equal(calledUrls[0], 'https://primary-a.example.test/v1/chat/completions');
+
+    // 5. Now BOTH primary A and primary B fail 429 -> cross-pool failover to fallback C -> MUST send 1 Resend alert
+    failPrimaryA = true;
+    const r5 = await callAiChatCompletions({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'req 5' }],
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(r5.ok, true);
+    assert.equal(r5.providerId, 'fallback-c');
+    assert.equal(resendCalls.length, 1, 'cross-pool failover to fallback MUST send Resend alert');
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -576,7 +854,7 @@ test('internal proxy onRequestPost: handles Chinese profile name without ByteStr
   }
 });
 
-test('internal proxy onRequestPost (stream: true): fails over on 429 and streams SSE chunks', async () => {
+test('internal proxy onRequestPost (stream: true): fails over on 429, streams SSE chunks intact, and records usage tokens', async () => {
   const secretEnv = {
     AI_KEY_ENCRYPTION_SECRET: 'test-secret-stream',
     INTERNAL_AI_TOKEN: 'stream-token-abc',
@@ -628,6 +906,7 @@ test('internal proxy onRequestPost (stream: true): fails over on 429 and streams
   const sseChunks = [
     'data: {"id":"cmpl-1","choices":[{"delta":{"content":"Hello "}}]}\n\n',
     'data: {"id":"cmpl-1","choices":[{"delta":{"content":"Solaris"}}]}\n\n',
+    'data: {"id":"cmpl-1","choices":[],"usage":{"prompt_tokens":88,"completion_tokens":34}}\n\n',
     'data: [DONE]\n\n',
   ];
 
@@ -639,7 +918,6 @@ test('internal proxy onRequestPost (stream: true): fails over on 429 and streams
       return new Response('Rate limit exceeded', { status: 429 });
     }
     if (url === 'https://api.openai.com/v1/chat/completions') {
-      // Failover must always use fallback's default_model even if caller passed gpt-4o
       assert.equal(parsedBody.model, 'gpt-4o-mini');
       const encoder = new TextEncoder();
       const stream = new ReadableStream({
@@ -677,7 +955,6 @@ test('internal proxy onRequestPost (stream: true): fails over on 429 and streams
       env: { ...secretEnv, DB: db },
       waitUntil: (p) => pending.push(p),
     });
-    await Promise.all(pending.splice(0));
 
     assert.equal(res.status, 200);
     assert.match(res.headers.get('Content-Type') || '', /text\/event-stream/);
@@ -686,9 +963,23 @@ test('internal proxy onRequestPost (stream: true): fails over on 429 and streams
     assert.equal(res.headers.get('X-Solaris-Failover'), 'true');
 
     const text = await res.text();
+    await Promise.all(pending.splice(0));
+
     assert.equal(text, sseChunks.join(''));
     assert.equal(db.rows[0].last_status, 'error');
     assert.equal(db.rows[1].last_status, 'ok');
+
+    // Streaming usage accounting assertions
+    assert.equal(db.rows[1].total_requests, 1);
+    assert.equal(db.rows[1].total_prompt_tokens, 88);
+    assert.equal(db.rows[1].total_completion_tokens, 34);
+    const fbDaily = db.dailyUsage.find(
+      (u) => u.provider_id === 'prof-stream-fallback' && u.day === todayUtc(),
+    );
+    assert.ok(fbDaily);
+    assert.equal(fbDaily.requests, 1);
+    assert.equal(fbDaily.prompt_tokens, 88);
+    assert.equal(fbDaily.completion_tokens, 34);
   } finally {
     globalThis.fetch = originalFetch;
   }
@@ -723,7 +1014,6 @@ test('internal models onRequestGet: rejects invalid token with 401 and lists ali
   ]);
   const env = { DB: db, INTERNAL_AI_TOKEN: 'models-token-secret' };
 
-  // Wrong token -> 401
   const badRes = await internalModelsGet({
     request: new Request('https://solaris-sub.xyz/api/internal/ai/models', {
       headers: { Authorization: 'Bearer wrong-token' },
@@ -732,7 +1022,6 @@ test('internal models onRequestGet: rejects invalid token with 401 and lists ali
   });
   assert.equal(badRes.status, 401);
 
-  // Valid token -> 200 with OpenAI list format
   const okRes = await internalModelsGet({
     request: new Request('https://solaris-sub.xyz/api/internal/ai/models', {
       headers: { Authorization: 'Bearer models-token-secret' },
@@ -747,4 +1036,168 @@ test('internal models onRequestGet: rejects invalid token with 401 and lists ali
   assert.equal(payload.data[0].owned_by, 'solaris-gateway');
   assert.equal(payload.data[2].owned_by, 'vertex_gateway');
   assert.equal(payload.data[3].owned_by, 'openai');
+});
+
+test('real model discovery: resolveModelsUrl (all 6 presets), fetchProviderModels & POST /api/admin/ai-providers/models', async () => {
+  assert.equal(
+    resolveModelsUrl('vertex_gateway', 'https://gw.example.run.app/'),
+    'https://gw.example.run.app/v1/models',
+  );
+  assert.equal(
+    resolveModelsUrl('openai', 'https://api.openai.com/v1'),
+    'https://api.openai.com/v1/models',
+  );
+  assert.equal(
+    resolveModelsUrl('google_aistudio', 'https://generativelanguage.googleapis.com/v1beta/openai'),
+    'https://generativelanguage.googleapis.com/v1beta/openai/models',
+  );
+  assert.equal(
+    resolveModelsUrl('deepseek', 'https://api.deepseek.com'),
+    'https://api.deepseek.com/models',
+  );
+  assert.equal(
+    resolveModelsUrl('openrouter', 'https://openrouter.ai/api/v1'),
+    'https://openrouter.ai/api/v1/models',
+  );
+  assert.equal(
+    resolveModelsUrl('openai_compat', 'https://custom.example.com/v1/chat/completions'),
+    'https://custom.example.com/v1/models',
+  );
+
+  const secretEnv = {
+    AI_KEY_ENCRYPTION_SECRET: 'test-secret-models-endpoint',
+    SESSION_SECRET: 'test-session-secret-models',
+    ADMIN_EMAIL: 'admin@example.test',
+  };
+  const encKey = await encryptSecret('sk-openai-models-5555', secretEnv);
+  const db = createMockDb([
+    {
+      id: 'prof-oai',
+      name: 'OpenAI Official',
+      provider_type: 'openai',
+      base_url: 'https://api.openai.com/v1',
+      api_key_enc: encKey,
+      key_hint: 'sk-o...5555',
+      default_model: 'gpt-4o-mini',
+      role: 'primary',
+      enabled: 1,
+      updated_at: '2026-12-17T00:00:00.000Z',
+    },
+  ]);
+
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init) => {
+    assert.equal(url, 'https://api.openai.com/v1/models');
+    assert.equal(init.headers.Authorization, 'Bearer sk-openai-models-5555');
+    return new Response(
+      JSON.stringify({
+        data: [
+          { id: 'gpt-4o' },
+          { id: 'gpt-4o-mini' },
+          { id: 'gpt-4o' }, // duplicate
+          { id: 'o3-mini' },
+        ],
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    );
+  };
+
+  try {
+    // Direct helper check
+    const direct = await fetchProviderModels({
+      providerType: 'openai',
+      baseUrl: 'https://api.openai.com/v1',
+      apiKey: 'sk-openai-models-5555',
+    });
+    assert.equal(direct.ok, true);
+    assert.deepEqual(direct.models, ['gpt-4o', 'gpt-4o-mini', 'o3-mini']);
+
+    // Admin endpoint check + D1 persistence
+    const adminToken = await signToken(
+      { uid: 'admin-1', exp: Date.now() + 60_000 },
+      secretEnv.SESSION_SECRET,
+    );
+    const req = new Request('https://solaris-sub.xyz/api/admin/ai-providers/models', {
+      method: 'POST',
+      headers: {
+        Cookie: `${SESSION_COOKIE_NAME}=${adminToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ id: 'prof-oai' }),
+    });
+    const res = await adminModelsPost({ request: req, env: { ...secretEnv, DB: db } });
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.result.ok, true);
+    assert.deepEqual(body.result.models, ['gpt-4o', 'gpt-4o-mini', 'o3-mini']);
+    assert.deepEqual(JSON.parse(db.rows[0].available_models_json), ['gpt-4o', 'gpt-4o-mini', 'o3-mini']);
+    assert.ok(db.rows[0].models_fetched_at);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
+});
+
+test('fetchProviderRemoteBalance: parses DeepSeek & OpenRouter balances and marks unsupported providers', async () => {
+  const originalFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    if (url === 'https://api.deepseek.com/user/balance') {
+      return new Response(
+        JSON.stringify({
+          is_available: true,
+          balance_infos: [
+            { currency: 'CNY', total_balance: '12.50' },
+            { currency: 'USD', total_balance: '1.80' },
+          ],
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (url === 'https://openrouter.ai/api/v1/auth/key') {
+      return new Response(
+        JSON.stringify({
+          data: { usage: 1.234, limit_remaining: 8.766, limit: 10 },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    throw new Error(`Unexpected balance URL: ${url}`);
+  };
+
+  try {
+    const ds = await fetchProviderRemoteBalance({
+      providerType: 'deepseek',
+      baseUrl: 'https://api.deepseek.com',
+      apiKey: 'sk-ds-test-1234',
+    });
+    assert.equal(ds.ok, true);
+    assert.equal(ds.supported, true);
+    assert.equal(ds.display, 'CNY 12.50 / USD 1.80');
+
+    const or = await fetchProviderRemoteBalance({
+      providerType: 'openrouter',
+      baseUrl: 'https://openrouter.ai/api/v1',
+      apiKey: 'sk-or-test-1234',
+    });
+    assert.equal(or.ok, true);
+    assert.equal(or.supported, true);
+    assert.equal(or.display, '已用 $1.23 / 剩余 $8.77');
+
+    const oai = await fetchProviderRemoteBalance({
+      providerType: 'openai',
+      baseUrl: 'https://api.openai.com/v1',
+      apiKey: 'sk-oai-test-1234',
+    });
+    assert.equal(oai.ok, true);
+    assert.equal(oai.supported, false);
+
+    const vg = await fetchProviderRemoteBalance({
+      providerType: 'vertex_gateway',
+      baseUrl: 'https://gw.example.run.app',
+      apiKey: 'sk-vg-test-1234',
+    });
+    assert.equal(vg.ok, true);
+    assert.equal(vg.supported, false);
+  } finally {
+    globalThis.fetch = originalFetch;
+  }
 });

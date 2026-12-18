@@ -32,7 +32,7 @@
           <h1>Solaris 管理后台</h1>
           <span class="comment-badge is-admin">Admin</span>
         </div>
-        <p class="admin-subtitle">热切换 AI 上游通道与加密 API Key，支持主/备自动降级与内部代理统一调度。</p>
+        <p class="admin-subtitle">分层多活池负载均衡、60s 故障冷却避让、用量额度看板与真实模型拉取。</p>
       </div>
       <div class="admin-header-actions">
         <button type="button" class="btn btn-secondary" id="admin-refresh-btn">刷新状态</button>
@@ -53,24 +53,24 @@
 
     <section class="admin-stats-grid" aria-label="网关概览">
       <div class="admin-stat-card">
-        <span class="admin-stat-label">当前生效主线</span>
+        <span class="admin-stat-label">主用多活池</span>
         <strong class="admin-stat-val" id="stat-primary">—</strong>
         <span class="admin-stat-sub" id="stat-primary-sub">未配置启用主线</span>
       </div>
       <div class="admin-stat-card">
-        <span class="admin-stat-label">可用备用线</span>
-        <strong class="admin-stat-val" id="stat-fallback">0</strong>
-        <span class="admin-stat-sub">主线遇 401/402/403/429/5xx 自动切换</span>
+        <span class="admin-stat-label">备用兜底池</span>
+        <strong class="admin-stat-val" id="stat-fallback">0 条</strong>
+        <span class="admin-stat-sub">仅在主用池全部不可用时跨池降级</span>
       </div>
       <div class="admin-stat-card">
-        <span class="admin-stat-label">环境变量兜底</span>
+        <span class="admin-stat-label">今日全站用量</span>
+        <strong class="admin-stat-val" id="stat-usage">0 次</strong>
+        <span class="admin-stat-sub" id="stat-usage-sub">Tokens 0 · 错误 0</span>
+      </div>
+      <div class="admin-stat-card">
+        <span class="admin-stat-label">环境兜底 &amp; 代理</span>
         <strong class="admin-stat-val" id="stat-env">—</strong>
-        <span class="admin-stat-sub" id="stat-env-sub">D1 无启用档案时自动回退</span>
-      </div>
-      <div class="admin-stat-card">
-        <span class="admin-stat-label">内部代理 Token</span>
-        <strong class="admin-stat-val" id="stat-proxy">—</strong>
-        <span class="admin-stat-sub" id="stat-encrypt-sub">加密密钥校验中…</span>
+        <span class="admin-stat-sub" id="stat-env-sub">检测中…</span>
       </div>
     </section>
 
@@ -82,7 +82,7 @@
       <div class="admin-profile-grid" id="admin-profile-list"></div>
       <div class="member-empty-card" id="admin-empty-profiles" hidden>
         <h2>还没有保存任何 AI 通道档案</h2>
-        <p>点击右上角「新增 AI 档案」粘贴任意通道的 API Key，保存并设为主用即可立即生效。</p>
+        <p>点击右上角「新增 AI 档案」粘贴任意通道的 API Key，加入主用池即可立即参与均衡调度。</p>
       </div>
     </section>
   </div>
@@ -125,18 +125,41 @@
         <input id="f-api-key" type="password" autocomplete="new-password" placeholder="粘贴 API Key" />
       </div>
 
+      <div class="admin-form-row">
+        <label for="f-model">默认模型</label>
+        <div class="admin-inline-input">
+          <input id="f-model" type="text" maxlength="120" placeholder="gemini-2.5-flash" required />
+          <button type="button" class="btn btn-secondary btn-sm" id="admin-form-fetch-models-btn">拉取真实模型</button>
+        </div>
+        <div class="admin-model-picker" id="admin-form-models-wrap" hidden>
+          <input id="admin-form-models-search" type="search" placeholder="搜索过滤模型 ID（点击即填入）…" />
+          <div class="admin-model-pills" id="admin-form-models-list"></div>
+        </div>
+      </div>
+
       <div class="admin-form-grid-2">
         <div class="admin-form-row">
-          <label for="f-model">默认模型</label>
-          <input id="f-model" type="text" maxlength="120" placeholder="gemini-2.5-flash" required />
-        </div>
-        <div class="admin-form-row">
-          <label for="f-role">调度角色</label>
+          <label for="f-role">调度池角色</label>
           <select id="f-role">
-            <option value="primary">主用（Primary，全局唯一）</option>
-            <option value="fallback">备用（Fallback，自动降级）</option>
+            <option value="primary">主用池（Primary，支持多活均衡分流）</option>
+            <option value="fallback">备用池（Fallback，主用全挂时兜底）</option>
             <option value="standby">待机（Standby，暂不参与）</option>
           </select>
+        </div>
+        <div class="admin-form-row">
+          <label for="f-daily-limit">日请求上限（选填）</label>
+          <input id="f-daily-limit" type="number" min="1" max="1000000" step="1" placeholder="留空表示不限" />
+        </div>
+      </div>
+
+      <div class="admin-form-grid-2">
+        <div class="admin-form-row">
+          <label for="f-expires-at">到期日（选填）</label>
+          <input id="f-expires-at" type="date" />
+        </div>
+        <div class="admin-form-row">
+          <label for="f-budget-note">预算/额度备注（选填）</label>
+          <input id="f-budget-note" type="text" maxlength="120" placeholder="例如：$300 赠金 / 按量充值" />
         </div>
       </div>
 
@@ -268,7 +291,7 @@
   }
   .admin-profile-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
     gap: 16px;
   }
   .admin-profile-card {
@@ -324,9 +347,14 @@
     background: #dcfce7;
     color: #166534;
   }
-  .admin-pill.status-error {
+  .admin-pill.status-error,
+  .admin-pill.is-danger {
     background: #fee2e2;
     color: #991b1b;
+  }
+  .admin-pill.is-warn {
+    background: #fef3c7;
+    color: #92400e;
   }
   .admin-meta-list {
     display: grid;
@@ -337,6 +365,59 @@
   .admin-meta-list code {
     font-size: 0.8rem;
     word-break: break-all;
+  }
+  .admin-models-box {
+    display: grid;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    background: #f8fafc;
+    border: 1px solid var(--border, #e2e8f0);
+    font-size: 0.82rem;
+  }
+  .admin-models-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .admin-models-toggle {
+    background: none;
+    border: none;
+    padding: 0;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #2563eb;
+    cursor: pointer;
+    text-align: left;
+  }
+  .admin-model-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    max-height: 150px;
+    overflow-y: auto;
+    padding-top: 2px;
+  }
+  .admin-model-chip {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 8px;
+    border-radius: 999px;
+    font-size: 0.74rem;
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    background: #e2e8f0;
+    color: #1e293b;
+    border: none;
+  }
+  .admin-model-chip.is-clickable {
+    cursor: pointer;
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #bfdbfe;
+  }
+  .admin-model-chip.is-clickable:hover {
+    background: #dbeafe;
   }
   .admin-err-box {
     font-size: 0.8rem;
@@ -370,8 +451,8 @@
   }
   .admin-modal-card {
     width: 100%;
-    max-width: 560px;
-    max-height: 90vh;
+    max-width: 600px;
+    max-height: 92vh;
     overflow-y: auto;
     background: var(--surface, #fff);
     border-radius: 18px;
@@ -390,7 +471,7 @@
   }
   .admin-form {
     display: grid;
-    gap: 14px;
+    gap: 13px;
   }
   .admin-form-row {
     display: grid;
@@ -416,6 +497,28 @@
     background: var(--surface, #fff);
     color: var(--ink, #0f172a);
     box-sizing: border-box;
+  }
+  .admin-inline-input {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .admin-inline-input input {
+    flex: 1;
+  }
+  .admin-inline-input button {
+    white-space: nowrap;
+  }
+  .admin-model-picker {
+    display: grid;
+    gap: 8px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border, #cbd5e1);
+    background: #f8fafc;
+  }
+  .admin-model-picker[hidden] {
+    display: none;
   }
   .admin-form-grid-2 {
     display: grid;
@@ -481,10 +584,10 @@
     const statPrimary = document.getElementById('stat-primary');
     const statPrimarySub = document.getElementById('stat-primary-sub');
     const statFallback = document.getElementById('stat-fallback');
+    const statUsage = document.getElementById('stat-usage');
+    const statUsageSub = document.getElementById('stat-usage-sub');
     const statEnv = document.getElementById('stat-env');
     const statEnvSub = document.getElementById('stat-env-sub');
-    const statProxy = document.getElementById('stat-proxy');
-    const statEncryptSub = document.getElementById('stat-encrypt-sub');
 
     const modalEl = document.getElementById('admin-modal');
     const modalTitleEl = document.getElementById('admin-modal-title');
@@ -497,17 +600,51 @@
     const fKeyHint = document.getElementById('f-key-hint');
     const fModel = document.getElementById('f-model');
     const fRole = document.getElementById('f-role');
+    const fDailyLimit = document.getElementById('f-daily-limit');
+    const fExpiresAt = document.getElementById('f-expires-at');
+    const fBudgetNote = document.getElementById('f-budget-note');
     const fEnabled = document.getElementById('f-enabled');
     const fAllowModelOverride = document.getElementById('f-allow-model-override');
+    const formFetchModelsBtn = document.getElementById('admin-form-fetch-models-btn');
+    const formModelsWrap = document.getElementById('admin-form-models-wrap');
+    const formModelsSearch = document.getElementById('admin-form-models-search');
+    const formModelsList = document.getElementById('admin-form-models-list');
     const formTestBtn = document.getElementById('admin-form-test-btn');
     const formTestResult = document.getElementById('admin-form-test-result');
     const formSaveBtn = document.getElementById('admin-form-save-btn');
 
-    let stateData = { profiles: [], presets: {} };
+    let stateData = { profiles: [], presets: {}, todaySummary: null };
     let isEditing = false;
+    let draftModels = [];
 
-    const ROLE_LABELS = { primary: '主用 Primary', fallback: '备用 Fallback', standby: '待机 Standby' };
+    const ROLE_LABELS = { primary: '主用池 Primary', fallback: '备用池 Fallback', standby: '待机 Standby' };
     const STATUS_LABELS = { ok: '正常', error: '异常', unknown: '未测' };
+
+    function formatTokens(n) {
+      const val = Number(n || 0);
+      if (val >= 1_000_000) return `${(val / 1_000_000).toFixed(2)}M`;
+      if (val >= 1_000) return `${(val / 1_000).toFixed(1)}k`;
+      return String(val);
+    }
+
+    function getCooldownRemainingSec(cooldownUntil) {
+      if (!cooldownUntil) return 0;
+      const diff = Date.parse(cooldownUntil) - Date.now();
+      return Number.isFinite(diff) && diff > 0 ? Math.ceil(diff / 1000) : 0;
+    }
+
+    function getExpiryBadgeInfo(expiresAt) {
+      if (!expiresAt) return null;
+      const todayMs = Date.parse(`${new Date().toISOString().slice(0, 10)}T00:00:00Z`);
+      const expMs = Date.parse(`${expiresAt}T00:00:00Z`);
+      if (!Number.isFinite(expMs)) return null;
+      const days = Math.round((expMs - todayMs) / 86_400_000);
+      if (days < 0) return { text: `已过期 ${Math.abs(days)} 天`, level: 'is-danger' };
+      if (days === 0) return { text: '今日到期', level: 'is-danger' };
+      if (days <= 3) return { text: `剩余 ${days} 天到期`, level: 'is-danger' };
+      if (days <= 7) return { text: `剩余 ${days} 天到期`, level: 'is-warn' };
+      return null;
+    }
 
     function showToast(msg, type = 'ok') {
       if (!toastEl) return;
@@ -532,10 +669,44 @@
       }
     }
 
+    function renderDraftModelPicker() {
+      if (!formModelsList || !formModelsWrap) return;
+      if (!Array.isArray(draftModels) || draftModels.length === 0) {
+        formModelsWrap.hidden = true;
+        formModelsList.textContent = '';
+        return;
+      }
+      formModelsWrap.hidden = false;
+      const q = String(formModelsSearch?.value || '').trim().toLowerCase();
+      const filtered = q
+        ? draftModels.filter((id) => id.toLowerCase().includes(q))
+        : draftModels;
+      formModelsList.textContent = '';
+      if (filtered.length === 0) {
+        const emptySpan = document.createElement('span');
+        emptySpan.className = 'admin-field-hint';
+        emptySpan.textContent = '无匹配模型';
+        formModelsList.appendChild(emptySpan);
+        return;
+      }
+      filtered.forEach((modelId) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'admin-model-chip is-clickable';
+        btn.textContent = modelId;
+        btn.addEventListener('click', () => {
+          fModel.value = modelId;
+          showToast(`已填入模型：${modelId}`, 'ok');
+        });
+        formModelsList.appendChild(btn);
+      });
+    }
+
     function openModal(profile = null) {
       isEditing = Boolean(profile);
       formTestResult.hidden = true;
       formTestResult.textContent = '';
+      if (formModelsSearch) formModelsSearch.value = '';
 
       if (profile) {
         modalTitleEl.textContent = `编辑档案：${profile.name}`;
@@ -549,8 +720,12 @@
         fKeyHint.textContent = `（留空保持原密钥 ${profile.keyHint}）`;
         fModel.value = profile.defaultModel;
         fRole.value = profile.role;
+        fDailyLimit.value = profile.dailyRequestLimit ? String(profile.dailyRequestLimit) : '';
+        fExpiresAt.value = profile.expiresAt || '';
+        fBudgetNote.value = profile.budgetNote || '';
         fEnabled.checked = Boolean(profile.enabled);
         fAllowModelOverride.checked = Boolean(profile.allowModelOverride);
+        draftModels = Array.isArray(profile.availableModels) ? [...profile.availableModels] : [];
       } else {
         modalTitleEl.textContent = '新增 AI 通道档案';
         fId.value = '';
@@ -560,11 +735,16 @@
         fApiKey.required = true;
         fApiKey.placeholder = '粘贴 API Key（服务端 AES-256-GCM 加密存储）';
         fKeyHint.textContent = '（服务端 AES-256-GCM 加密存储）';
-        fRole.value = stateData.profiles.some((p) => p.role === 'primary') ? 'fallback' : 'primary';
+        fRole.value = 'primary';
+        fDailyLimit.value = '';
+        fExpiresAt.value = '';
+        fBudgetNote.value = '';
         fEnabled.checked = true;
         fAllowModelOverride.checked = false;
+        draftModels = [];
         applyPresetDefaults('google_aistudio', true);
       }
+      renderDraftModelPicker();
       modalEl.hidden = false;
     }
 
@@ -574,31 +754,38 @@
 
     function renderOverview() {
       const profiles = stateData.profiles || [];
-      const activePrimary = profiles.find((p) => p.role === 'primary' && p.enabled);
+      const activePrimaries = profiles.filter((p) => p.role === 'primary' && p.enabled);
+      const healthyPrimaries = activePrimaries.filter((p) => {
+        const cooling = getCooldownRemainingSec(p.cooldownUntil) > 0;
+        const limitHit = p.dailyRequestLimit && (p.usage?.todayRequests || 0) >= p.dailyRequestLimit;
+        return !cooling && !limitHit;
+      });
       const activeFallbacks = profiles.filter((p) => p.role === 'fallback' && p.enabled);
 
-      if (activePrimary) {
-        statPrimary.textContent = activePrimary.name;
-        statPrimarySub.textContent = `${activePrimary.providerType} · ${activePrimary.defaultModel}`;
+      if (activePrimaries.length > 0) {
+        statPrimary.textContent = `健康 ${healthyPrimaries.length} / 总计 ${activePrimaries.length} 条`;
+        statPrimarySub.textContent =
+          activePrimaries.length > 1
+            ? '已启用多活自动均衡分流与 60s 冷却避让'
+            : `${activePrimaries[0].name} · ${activePrimaries[0].defaultModel}`;
       } else {
-        statPrimary.textContent = '未配置启用主线';
-        statPrimarySub.textContent = '当前将按备用线或环境变量兜底';
+        statPrimary.textContent = '0 条启用主线';
+        statPrimarySub.textContent = '当前将按备用池或环境变量兜底';
       }
 
       statFallback.textContent = `${activeFallbacks.length} 条`;
 
-      const ef = stateData.envFallback || {};
-      if (ef.configured) {
-        statEnv.textContent = '已就绪';
-        statEnvSub.textContent = `${ef.urlHost || 'Vertex'} · ${ef.keyHint}`;
-      } else {
-        statEnv.textContent = '未配置';
-        statEnvSub.textContent = 'VERTEX_GATEWAY_* 未设置';
-      }
+      const summary = stateData.todaySummary || { requests: 0, promptTokens: 0, completionTokens: 0, errors: 0 };
+      const totalTodayTokens = Number(summary.promptTokens || 0) + Number(summary.completionTokens || 0);
+      statUsage.textContent = `${summary.requests || 0} 次`;
+      statUsageSub.textContent = `Tokens ${formatTokens(totalTodayTokens)} · 错误 ${summary.errors || 0}`;
 
-      statProxy.textContent = stateData.internalProxyConfigured ? '已启用' : '未配置';
-      statEncryptSub.textContent = stateData.encryptionConfigured
-        ? '密钥加密：AES-256-GCM 已就绪'
+      const ef = stateData.envFallback || {};
+      const envLabel = ef.configured ? '兜底就绪' : '无兜底';
+      const proxyLabel = stateData.internalProxyConfigured ? '代理已启' : '代理未配';
+      statEnv.textContent = `${envLabel} · ${proxyLabel}`;
+      statEnvSub.textContent = stateData.encryptionConfigured
+        ? `AES-256-GCM 已就绪${ef.configured ? ` · ${ef.urlHost || 'Vertex'}` : ''}`
         : '⚠️ 缺少加密密钥环境变量';
     }
 
@@ -637,19 +824,53 @@
         statusBadge.textContent = `${STATUS_LABELS[p.lastStatus] || '未测'}${lat}`;
         badges.appendChild(statusBadge);
 
+        const cooldownSec = getCooldownRemainingSec(p.cooldownUntil);
+        if (cooldownSec > 0) {
+          const coolBadge = document.createElement('span');
+          coolBadge.className = 'admin-pill is-warn';
+          coolBadge.textContent = `冷却中 ${cooldownSec}s`;
+          badges.appendChild(coolBadge);
+        }
+
+        const expInfo = getExpiryBadgeInfo(p.expiresAt);
+        if (expInfo) {
+          const expBadge = document.createElement('span');
+          expBadge.className = `admin-pill ${expInfo.level}`;
+          expBadge.textContent = expInfo.text;
+          badges.appendChild(expBadge);
+        }
+
         top.appendChild(h3);
         top.appendChild(badges);
         card.appendChild(top);
+
+        const usage = p.usage || {};
+        const todayTok = Number(usage.todayPromptTokens || 0) + Number(usage.todayCompletionTokens || 0);
+        const totalTok = Number(usage.totalPromptTokens || 0) + Number(usage.totalCompletionTokens || 0);
+        const todayReqText = p.dailyRequestLimit
+          ? `${usage.todayRequests || 0} / ${p.dailyRequestLimit} 次`
+          : `${usage.todayRequests || 0} 次`;
 
         const meta = document.createElement('div');
         meta.className = 'admin-meta-list';
         const rows = [
           ['通道', p.providerType],
-          ['模型', p.defaultModel],
+          ['默认模型', p.defaultModel],
           ['模型路由', p.allowModelOverride ? '允许透传指定模型' : '强制默认（无感切换）'],
+          ['今日用量', `${todayReqText} · ${formatTokens(todayTok)} tok · 错误 ${usage.todayErrors || 0}`],
+          ['累计用量', `${usage.totalRequests || 0} 次 · ${formatTokens(totalTok)} tok`],
           ['密钥', p.keyHint],
           ['地址', p.baseUrl],
         ];
+        if (p.remoteBalance?.display) {
+          rows.splice(5, 0, ['官方余额', p.remoteBalance.display]);
+        }
+        if (p.budgetNote) {
+          rows.splice(5, 0, ['预算备注', p.budgetNote]);
+        }
+        if (p.expiresAt) {
+          rows.push(['到期日', p.expiresAt]);
+        }
         if (p.lastCheckedAt) {
           rows.push(['最近检测', p.lastCheckedAt.slice(0, 19).replace('T', ' ') + ' UTC']);
         }
@@ -664,6 +885,46 @@
           meta.appendChild(line);
         });
         card.appendChild(meta);
+
+        // Expandable cached models section
+        const modelsBox = document.createElement('div');
+        modelsBox.className = 'admin-models-box';
+        const modelsBar = document.createElement('div');
+        modelsBar.className = 'admin-models-bar';
+        const cachedModels = Array.isArray(p.availableModels) ? p.availableModels : [];
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = 'admin-models-toggle';
+        toggleBtn.textContent =
+          cachedModels.length > 0
+            ? `支持 ${cachedModels.length} 个模型（点击展开）`
+            : '尚未同步模型列表';
+        const pillsWrap = document.createElement('div');
+        pillsWrap.className = 'admin-model-pills';
+        pillsWrap.hidden = true;
+        cachedModels.forEach((m) => {
+          const chip = document.createElement('span');
+          chip.className = 'admin-model-chip';
+          chip.textContent = m;
+          pillsWrap.appendChild(chip);
+        });
+        if (cachedModels.length > 0) {
+          toggleBtn.addEventListener('click', () => {
+            const expanded = !pillsWrap.hidden;
+            pillsWrap.hidden = expanded;
+            toggleBtn.textContent = expanded
+              ? `支持 ${cachedModels.length} 个模型（点击展开）`
+              : `支持 ${cachedModels.length} 个模型（点击收起）`;
+          });
+        } else {
+          toggleBtn.disabled = true;
+        }
+        modelsBar.appendChild(toggleBtn);
+        modelsBox.appendChild(modelsBar);
+        if (cachedModels.length > 0) {
+          modelsBox.appendChild(pillsWrap);
+        }
+        card.appendChild(modelsBox);
 
         if (p.lastError) {
           const errBox = document.createElement('div');
@@ -704,12 +965,72 @@
         });
         actions.appendChild(testBtn);
 
+        const syncModelsBtn = document.createElement('button');
+        syncModelsBtn.type = 'button';
+        syncModelsBtn.className = 'btn btn-secondary btn-sm';
+        syncModelsBtn.textContent = '同步模型';
+        syncModelsBtn.addEventListener('click', async () => {
+          syncModelsBtn.disabled = true;
+          syncModelsBtn.textContent = '同步中…';
+          try {
+            const res = await fetch('/api/admin/ai-providers/models', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ id: p.id }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data?.result?.ok) {
+              showToast(`「${p.name}」已同步 ${data.result.count} 个模型`, 'ok');
+              await loadProfiles();
+            } else {
+              showToast(`「${p.name}」同步模型失败：${data?.result?.error || data?.error || res.status}`, 'error');
+            }
+          } catch (err) {
+            showToast(`同步模型请求异常：${err?.message || '网络错误，请稍后重试'}`, 'error');
+          } finally {
+            syncModelsBtn.disabled = false;
+            syncModelsBtn.textContent = '同步模型';
+          }
+        });
+        actions.appendChild(syncModelsBtn);
+
+        if (p.providerType === 'deepseek' || p.providerType === 'openrouter') {
+          const balBtn = document.createElement('button');
+          balBtn.type = 'button';
+          balBtn.className = 'btn btn-secondary btn-sm';
+          balBtn.textContent = '查余额';
+          balBtn.addEventListener('click', async () => {
+            balBtn.disabled = true;
+            balBtn.textContent = '查询中…';
+            try {
+              const res = await fetch('/api/admin/ai-providers/balance', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ id: p.id }),
+              });
+              const data = await res.json().catch(() => ({}));
+              if (res.ok && data?.result?.ok && data.result.supported) {
+                showToast(`「${p.name}」余额：${data.result.display}`, 'ok');
+                await loadProfiles();
+              } else {
+                showToast(`「${p.name}」查余额失败：${data?.result?.error || data?.result?.reason || data?.error || res.status}`, 'error');
+              }
+            } catch (err) {
+              showToast(`查余额请求异常：${err?.message || '网络错误，请稍后重试'}`, 'error');
+            } finally {
+              balBtn.disabled = false;
+              balBtn.textContent = '查余额';
+            }
+          });
+          actions.appendChild(balBtn);
+        }
+
         if (p.role !== 'primary') {
           const primaryBtn = document.createElement('button');
           primaryBtn.type = 'button';
           primaryBtn.className = 'btn btn-primary btn-sm';
-          primaryBtn.textContent = '设为主用';
-          primaryBtn.addEventListener('click', () => quickUpdateRole(p.id, { role: 'primary', enabled: true }, `已将「${p.name}」切为主用主线`));
+          primaryBtn.textContent = '加入主用池';
+          primaryBtn.addEventListener('click', () => quickUpdateRole(p.id, { role: 'primary', enabled: true }, `已将「${p.name}」加入主用多活池`));
           actions.appendChild(primaryBtn);
         }
 
@@ -717,9 +1038,18 @@
           const fallbackBtn = document.createElement('button');
           fallbackBtn.type = 'button';
           fallbackBtn.className = 'btn btn-secondary btn-sm';
-          fallbackBtn.textContent = '设为备用';
-          fallbackBtn.addEventListener('click', () => quickUpdateRole(p.id, { role: 'fallback', enabled: true }, `已将「${p.name}」设为备用线`));
+          fallbackBtn.textContent = '移至备用';
+          fallbackBtn.addEventListener('click', () => quickUpdateRole(p.id, { role: 'fallback', enabled: true }, `已将「${p.name}」移至备用兜底池`));
           actions.appendChild(fallbackBtn);
+        }
+
+        if (p.role !== 'standby') {
+          const standbyBtn = document.createElement('button');
+          standbyBtn.type = 'button';
+          standbyBtn.className = 'btn btn-secondary btn-sm';
+          standbyBtn.textContent = '移至待机';
+          standbyBtn.addEventListener('click', () => quickUpdateRole(p.id, { role: 'standby' }, `已将「${p.name}」移至待机`));
+          actions.appendChild(standbyBtn);
         }
 
         const editBtn = document.createElement('button');
@@ -816,6 +1146,45 @@
       applyPresetDefaults(fProviderType.value, !isEditing);
     });
 
+    formModelsSearch?.addEventListener('input', renderDraftModelPicker);
+
+    formFetchModelsBtn?.addEventListener('click', async () => {
+      formFetchModelsBtn.disabled = true;
+      formFetchModelsBtn.textContent = '拉取中…';
+      formTestResult.hidden = false;
+      formTestResult.className = 'admin-test-box';
+      formTestResult.textContent = '正在向上游拉取可用模型列表…';
+      try {
+        const res = await fetch('/api/admin/ai-providers/models', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: fId.value || undefined,
+            providerType: fProviderType.value,
+            baseUrl: fBaseUrl.value.trim(),
+            apiKey: fApiKey.value.trim() || undefined,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data?.result?.ok) {
+          draftModels = Array.isArray(data.result.models) ? data.result.models : [];
+          renderDraftModelPicker();
+          formTestResult.className = 'admin-test-box is-ok';
+          formTestResult.textContent = `✓ 成功拉取 ${draftModels.length} 个模型（${data.result.latencyMs}ms），点击下方标签即可填入默认模型。`;
+        } else {
+          formTestResult.className = 'admin-test-box is-error';
+          formTestResult.textContent = `✗ 拉取模型失败：${data?.result?.error || data?.error || `HTTP ${res.status}`}`;
+        }
+      } catch (err) {
+        formTestResult.hidden = false;
+        formTestResult.className = 'admin-test-box is-error';
+        formTestResult.textContent = `✗ 拉取模型请求异常：${err?.message || '网络错误，请稍后重试'}`;
+      } finally {
+        formFetchModelsBtn.disabled = false;
+        formFetchModelsBtn.textContent = '拉取真实模型';
+      }
+    });
+
     formTestBtn.addEventListener('click', async () => {
       formTestBtn.disabled = true;
       formTestBtn.textContent = '测试中…';
@@ -856,6 +1225,7 @@
       e.preventDefault();
       formSaveBtn.disabled = true;
       formSaveBtn.textContent = '保存中…';
+      const limitStr = fDailyLimit.value.trim();
       const payload = {
         name: fName.value.trim(),
         providerType: fProviderType.value,
@@ -864,7 +1234,13 @@
         role: fRole.value,
         enabled: fEnabled.checked,
         allowModelOverride: Boolean(fAllowModelOverride.checked),
+        dailyRequestLimit: limitStr ? Number.parseInt(limitStr, 10) : null,
+        expiresAt: fExpiresAt.value.trim() || null,
+        budgetNote: fBudgetNote.value.trim() || null,
       };
+      if (draftModels.length > 0) {
+        payload.availableModels = draftModels;
+      }
       if (fApiKey.value.trim()) {
         payload.apiKey = fApiKey.value.trim();
       }

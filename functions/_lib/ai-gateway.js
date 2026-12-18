@@ -1,7 +1,8 @@
 /**
  * Unified AI upstream dispatcher, preset registry, connection tester,
- * automatic primary -> fallback failover (non-streaming & streaming),
- * seamless model takeover, model listing, and 24h atomic deduplicated Resend alerts.
+ * tiered multi-active pool load balancing with 60s cooldown & daily quota enforcement,
+ * non-streaming & streaming failover, precise usage/token accounting,
+ * real model discovery, remote balance lookup, and 24h atomic deduplicated Resend alerts.
  */
 
 import { getAdminEmail } from './auth.js';
@@ -64,10 +65,15 @@ export const AI_PROVIDER_PRESETS = {
 };
 
 const ALERT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
+const PROFILE_COOLDOWN_MS = 60 * 1000;
 const VIRTUAL_DEFAULT_MODELS = new Set(['auto', 'default', 'solaris-default']);
 const MODELS_CREATED_TS = 1734480000;
 
-export function resolveChatCompletionsUrl(providerType, baseUrl) {
+export function todayUtc(now = new Date()) {
+  return now.toISOString().slice(0, 10);
+}
+
+function assertValidUpstreamUrl(baseUrl) {
   const raw = String(baseUrl || '').trim();
   if (!raw) {
     throw new Error('Base URL is required.');
@@ -85,7 +91,11 @@ export function resolveChatCompletionsUrl(providerType, baseUrl) {
   if (parsed.protocol !== 'https:' && !isLocalHttp) {
     throw new Error('Base URL must use https:// (or http://localhost for local debugging).');
   }
+  return { raw, parsed };
+}
 
+export function resolveChatCompletionsUrl(providerType, baseUrl) {
+  const { raw } = assertValidUpstreamUrl(baseUrl);
   const normalized = raw.replace(/\/+$/, '');
   if (/\/chat\/completions$/i.test(normalized)) {
     return normalized;
@@ -95,6 +105,22 @@ export function resolveChatCompletionsUrl(providerType, baseUrl) {
     return `${stripped}/v1/chat/completions`;
   }
   return `${normalized}/chat/completions`;
+}
+
+export function resolveModelsUrl(providerType, baseUrl) {
+  const { raw } = assertValidUpstreamUrl(baseUrl);
+  const normalized = raw.replace(/\/+$/, '');
+  if (/\/models$/i.test(normalized)) {
+    return normalized;
+  }
+  if (/\/chat\/completions$/i.test(normalized)) {
+    return normalized.replace(/\/chat\/completions$/i, '/models');
+  }
+  if (providerType === 'vertex_gateway') {
+    const stripped = normalized.replace(/\/v1$/i, '');
+    return `${stripped}/v1/models`;
+  }
+  return `${normalized}/models`;
 }
 
 export function resolveTargetModel({ candidate, isPrimaryAttempt, requestedModel }) {
@@ -291,23 +317,77 @@ export async function listAvailableModels(env) {
   return models;
 }
 
+function sortTierPool(rows, nowMs) {
+  const healthy = [];
+  const cooling = [];
+  for (const row of rows) {
+    const cooldownMs = row.cooldown_until ? Date.parse(row.cooldown_until) : NaN;
+    if (Number.isFinite(cooldownMs) && cooldownMs > nowMs) {
+      cooling.push({ row, cooldownMs });
+    } else {
+      healthy.push({ row, reqs: Number(row.today_requests || 0), tie: Math.random() });
+    }
+  }
+
+  healthy.sort((a, b) => {
+    if (a.reqs !== b.reqs) return a.reqs - b.reqs;
+    return a.tie - b.tie;
+  });
+
+  cooling.sort((a, b) => a.cooldownMs - b.cooldownMs);
+
+  return [...healthy.map((x) => x.row), ...cooling.map((x) => x.row)];
+}
+
 async function loadCandidateChain(env) {
   const candidates = [];
+  const nowMs = Date.now();
+  const day = todayUtc(new Date(nowMs));
+
   if (env?.DB) {
     try {
-      const primaryRow = await env.DB.prepare(
-        "SELECT * FROM ai_provider_profiles WHERE enabled = 1 AND role = 'primary' ORDER BY updated_at DESC LIMIT 1",
-      ).first();
-      if (primaryRow) {
-        candidates.push({ ...primaryRow, isEnvFallback: false });
+      const profilesRes = await env.DB.prepare(
+        "SELECT * FROM ai_provider_profiles WHERE enabled = 1 AND role IN ('primary', 'fallback') ORDER BY updated_at DESC",
+      ).all();
+      const rawRows = profilesRes?.results || [];
+
+      const usageMap = new Map();
+      if (rawRows.length > 0) {
+        try {
+          const usageRes = await env.DB.prepare(
+            'SELECT provider_id, requests FROM ai_provider_usage_daily WHERE day = ?',
+          )
+            .bind(day)
+            .all();
+          for (const u of usageRes?.results || []) {
+            usageMap.set(u.provider_id, Number(u.requests || 0));
+          }
+        } catch {
+          // Table may not exist yet before migration 0006; default today_requests to 0
+        }
       }
 
-      const fallbackRes = await env.DB.prepare(
-        "SELECT * FROM ai_provider_profiles WHERE enabled = 1 AND role = 'fallback' ORDER BY updated_at DESC",
-      ).all();
-      for (const row of fallbackRes?.results || []) {
-        candidates.push({ ...row, isEnvFallback: false });
+      const primaries = [];
+      const fallbacks = [];
+
+      for (const row of rawRows) {
+        const todayReqs =
+          row.today_requests !== undefined
+            ? Number(row.today_requests || 0)
+            : Number(usageMap.get(row.id) || 0);
+        const limit = Number(row.daily_request_limit || 0);
+        if (limit > 0 && todayReqs >= limit) {
+          continue;
+        }
+        const enriched = { ...row, today_requests: todayReqs, isEnvFallback: false };
+        if (row.role === 'primary') {
+          primaries.push(enriched);
+        } else if (row.role === 'fallback') {
+          fallbacks.push(enriched);
+        }
       }
+
+      candidates.push(...sortTierPool(primaries, nowMs), ...sortTierPool(fallbacks, nowMs));
     } catch {
       // If table does not exist yet, fall back to env
     }
@@ -331,18 +411,103 @@ function scheduleAsync(waitUntil, promise) {
   }
 }
 
-async function recordProfileHealth(env, id, { status, error = null, latencyMs = null, checkedAt }) {
+async function recordProfileHealth(
+  env,
+  id,
+  { status, error = null, latencyMs = null, checkedAt, setCooldown = false },
+) {
   if (!env?.DB || !id || id === '__env_fallback__') return;
+  try {
+    if (status === 'ok') {
+      await env.DB.prepare(
+        `UPDATE ai_provider_profiles
+         SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?, cooldown_until = NULL
+         WHERE id = ?`,
+      )
+        .bind('ok', null, latencyMs, checkedAt, id)
+        .run();
+    } else if (setCooldown) {
+      const cooldownUntil = new Date(Date.now() + PROFILE_COOLDOWN_MS).toISOString();
+      await env.DB.prepare(
+        `UPDATE ai_provider_profiles
+         SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?, cooldown_until = ?
+         WHERE id = ?`,
+      )
+        .bind('error', error, latencyMs, checkedAt, cooldownUntil, id)
+        .run();
+    } else {
+      await env.DB.prepare(
+        `UPDATE ai_provider_profiles
+         SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?
+         WHERE id = ?`,
+      )
+        .bind(status, error, latencyMs, checkedAt, id)
+        .run();
+    }
+  } catch {
+    // Non-fatal telemetry update
+  }
+
+  if (status === 'error' && setCooldown) {
+    const day = todayUtc();
+    const nowIso = checkedAt || new Date().toISOString();
+    try {
+      await env.DB.prepare(
+        `INSERT INTO ai_provider_usage_daily (
+           provider_id, day, requests, prompt_tokens, completion_tokens, errors, updated_at
+         ) VALUES (?, ?, 0, 0, 0, 1, ?)
+         ON CONFLICT(provider_id, day) DO UPDATE SET
+           errors = errors + 1,
+           updated_at = excluded.updated_at`,
+      )
+        .bind(id, day, nowIso)
+        .run();
+    } catch {
+      // Non-fatal if migration 0006 has not run yet
+    }
+  }
+}
+
+export async function recordProviderUsage(
+  env,
+  providerId,
+  { promptTokens = 0, completionTokens = 0 } = {},
+) {
+  if (!env?.DB || !providerId || providerId === '__env_fallback__') return;
+  const pTokens = Math.max(0, Math.floor(Number(promptTokens) || 0));
+  const cTokens = Math.max(0, Math.floor(Number(completionTokens) || 0));
+  const nowIso = new Date().toISOString();
+  const day = todayUtc();
+
+  try {
+    await env.DB.prepare(
+      `INSERT INTO ai_provider_usage_daily (
+         provider_id, day, requests, prompt_tokens, completion_tokens, errors, updated_at
+       ) VALUES (?, ?, 1, ?, ?, 0, ?)
+       ON CONFLICT(provider_id, day) DO UPDATE SET
+         requests = requests + 1,
+         prompt_tokens = prompt_tokens + excluded.prompt_tokens,
+         completion_tokens = completion_tokens + excluded.completion_tokens,
+         updated_at = excluded.updated_at`,
+    )
+      .bind(providerId, day, pTokens, cTokens, nowIso)
+      .run();
+  } catch {
+    // Non-fatal if migration 0006 has not run yet
+  }
+
   try {
     await env.DB.prepare(
       `UPDATE ai_provider_profiles
-       SET last_status = ?, last_error = ?, last_latency_ms = ?, last_checked_at = ?
+       SET total_requests = COALESCE(total_requests, 0) + 1,
+           total_prompt_tokens = COALESCE(total_prompt_tokens, 0) + ?,
+           total_completion_tokens = COALESCE(total_completion_tokens, 0) + ?
        WHERE id = ?`,
     )
-      .bind(status, error, latencyMs, checkedAt, id)
+      .bind(pTokens, cTokens, providerId)
       .run();
   } catch {
-    // Non-fatal telemetry update
+    // Non-fatal if migration 0006 has not run yet
   }
 }
 
@@ -387,8 +552,8 @@ async function maybeSendFailoverAlert({
   const fromAddr = env.RESEND_FROM || 'Solaris Notes <noreply@solaris-sub.xyz>';
   const adminUrl = `${String(env.SITE_URL || 'https://solaris-sub.xyz').replace(/\/+$/, '')}/admin/`;
   const subject = succeededFallback
-    ? `[Solaris Notes] AI 主线已降级：${primaryProfile.name} -> ${succeededFallback.name}`
-    : `[Solaris Notes] AI 主线及所有备用线均失败：${primaryProfile.name}`;
+    ? `[Solaris Notes] AI 主用池已降级：${primaryProfile.name} -> ${succeededFallback.name}`
+    : `[Solaris Notes] AI 主用池及所有备用线均失败：${primaryProfile.name}`;
 
   const text = [
     'Solaris Notes AI 上游故障告警',
@@ -396,8 +561,8 @@ async function maybeSendFailoverAlert({
     `失败主线：${primaryProfile.name} (${primaryProfile.provider_type})`,
     `错误摘要：${primaryError}`,
     succeededFallback
-      ? `降级结果：已自动切换至备用线「${succeededFallback.name}」(${succeededFallback.provider_type}) 并成功响应。`
-      : '降级结果：所有可用备用线均失败，在线 AI 工具与代理接口当前不可用。',
+      ? `降级结果：主用池不可用，已自动切换至备用线「${succeededFallback.name}」(${succeededFallback.provider_type}) 并成功响应。`
+      : '降级结果：主用池及所有可用备用线均失败，在线 AI 工具与代理接口当前不可用。',
     '',
     `管理后台直达：${adminUrl}`,
     `告警时间 (UTC)：${nowIso}`,
@@ -485,6 +650,277 @@ export async function testProviderConnection({
   }
 }
 
+export async function fetchProviderModels({
+  providerType,
+  baseUrl,
+  apiKey,
+  timeoutMs = 15000,
+}) {
+  const preset = AI_PROVIDER_PRESETS[providerType] || AI_PROVIDER_PRESETS.openai_compat;
+  const resolvedUrl = resolveModelsUrl(providerType, baseUrl || preset.baseUrl);
+  const startedAt = Date.now();
+
+  try {
+    const res = await fetch(resolvedUrl, {
+      method: 'GET',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        Accept: 'application/json',
+      },
+      signal: AbortSignal.timeout(timeoutMs),
+    });
+    const latencyMs = Date.now() - startedAt;
+    if (!res.ok) {
+      const errText = await res.text().catch(() => '');
+      return {
+        ok: false,
+        status: res.status,
+        latencyMs,
+        models: [],
+        count: 0,
+        error: sanitizeErrorMessage(`HTTP ${res.status}: ${errText}`, [apiKey]),
+      };
+    }
+
+    const payload = await res.json().catch(() => null);
+    const rawList = Array.isArray(payload?.data)
+      ? payload.data
+      : Array.isArray(payload)
+        ? payload
+        : [];
+    const seen = new Set();
+    const models = [];
+    for (const item of rawList) {
+      const id = typeof item === 'string' ? item.trim() : String(item?.id || '').trim();
+      if (!id || seen.has(id)) continue;
+      seen.add(id);
+      models.push(id);
+    }
+    models.sort((a, b) => a.localeCompare(b));
+    const capped = models.slice(0, 200);
+
+    return {
+      ok: true,
+      status: res.status,
+      latencyMs,
+      models: capped,
+      count: capped.length,
+      error: null,
+    };
+  } catch (err) {
+    const latencyMs = Date.now() - startedAt;
+    return {
+      ok: false,
+      status: 0,
+      latencyMs,
+      models: [],
+      count: 0,
+      error: sanitizeErrorMessage(err?.message || 'Network or timeout error', [apiKey]),
+    };
+  }
+}
+
+export async function fetchProviderRemoteBalance({
+  providerType,
+  baseUrl,
+  apiKey,
+  timeoutMs = 15000,
+}) {
+  const checkedAt = new Date().toISOString();
+
+  if (providerType === 'deepseek') {
+    const origin = baseUrl ? assertValidUpstreamUrl(baseUrl).parsed.origin : 'https://api.deepseek.com';
+    const endpoint = `${origin}/user/balance`;
+    try {
+      const res = await fetch(endpoint, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        return {
+          ok: false,
+          supported: true,
+          display: '',
+          rawSummary: null,
+          checkedAt,
+          error: sanitizeErrorMessage(`HTTP ${res.status}: ${errText}`, [apiKey]),
+        };
+      }
+      const data = await res.json().catch(() => null);
+      const infos = Array.isArray(data?.balance_infos) ? data.balance_infos : [];
+      const parts = infos
+        .map((b) => {
+          const cur = String(b?.currency || '').trim();
+          const total = String(b?.total_balance ?? '').trim();
+          return cur && total ? `${cur} ${total}` : '';
+        })
+        .filter(Boolean);
+      const availPrefix = data?.is_available === false ? '不可用 · ' : '';
+      const display = parts.length > 0 ? `${availPrefix}${parts.join(' / ')}` : availPrefix || '已连通（无余额明细）';
+      return {
+        ok: true,
+        supported: true,
+        display,
+        rawSummary: { is_available: Boolean(data?.is_available), balance_infos: infos },
+        checkedAt,
+        error: null,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        supported: true,
+        display: '',
+        rawSummary: null,
+        checkedAt,
+        error: sanitizeErrorMessage(err?.message || 'Network or timeout error', [apiKey]),
+      };
+    }
+  }
+
+  if (providerType === 'openrouter') {
+    const origin = baseUrl ? assertValidUpstreamUrl(baseUrl).parsed.origin : 'https://openrouter.ai';
+    const endpoint = `${origin}/api/v1/auth/key`;
+    try {
+      const res = await fetch(endpoint, {
+        method: 'GET',
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+          Accept: 'application/json',
+        },
+        signal: AbortSignal.timeout(timeoutMs),
+      });
+      if (!res.ok) {
+        const errText = await res.text().catch(() => '');
+        return {
+          ok: false,
+          supported: true,
+          display: '',
+          rawSummary: null,
+          checkedAt,
+          error: sanitizeErrorMessage(`HTTP ${res.status}: ${errText}`, [apiKey]),
+        };
+      }
+      const payload = await res.json().catch(() => null);
+      const d = payload?.data || {};
+      const usageNum = typeof d.usage === 'number' ? d.usage : null;
+      const remNum = typeof d.limit_remaining === 'number' ? d.limit_remaining : null;
+      const limitNum = typeof d.limit === 'number' ? d.limit : null;
+
+      let display = '已连通';
+      if (usageNum !== null && remNum !== null) {
+        display = `已用 $${usageNum.toFixed(2)} / 剩余 $${remNum.toFixed(2)}`;
+      } else if (usageNum !== null && limitNum === null) {
+        display = `已用 $${usageNum.toFixed(2)}（无硬上限）`;
+      } else if (remNum !== null) {
+        display = `剩余 $${remNum.toFixed(2)}`;
+      }
+
+      return {
+        ok: true,
+        supported: true,
+        display,
+        rawSummary: { usage: usageNum, limit_remaining: remNum, limit: limitNum },
+        checkedAt,
+        error: null,
+      };
+    } catch (err) {
+      return {
+        ok: false,
+        supported: true,
+        display: '',
+        rawSummary: null,
+        checkedAt,
+        error: sanitizeErrorMessage(err?.message || 'Network or timeout error', [apiKey]),
+      };
+    }
+  }
+
+  return {
+    ok: true,
+    supported: false,
+    display: '',
+    reason: '该厂商推理 Key 暂不提供官方余额查询接口，请参考网关统计用量与预算备注',
+    checkedAt,
+  };
+}
+
+function wrapStreamWithUsageAccounting(sourceStream, { env, waitUntil, providerId }) {
+  if (!sourceStream || !providerId || providerId === '__env_fallback__') {
+    return sourceStream;
+  }
+
+  const decoder = new TextDecoder('utf-8');
+  let tail = '';
+  let promptTokens = 0;
+  let completionTokens = 0;
+
+  const inspectLine = (line) => {
+    const trimmed = line.trim();
+    if (!trimmed.startsWith('data:')) return;
+    const dataStr = trimmed.slice(5).trim();
+    if (!dataStr || dataStr === '[DONE]' || !dataStr.includes('"usage"')) return;
+    try {
+      const parsed = JSON.parse(dataStr);
+      const usage = parsed?.usage;
+      if (usage && typeof usage === 'object') {
+        if (typeof usage.prompt_tokens === 'number') {
+          promptTokens = usage.prompt_tokens;
+        }
+        if (typeof usage.completion_tokens === 'number') {
+          completionTokens = usage.completion_tokens;
+        }
+      }
+    } catch {
+      // Ignore partial/malformed JSON lines without impacting stream delivery
+    }
+  };
+
+  const transform = new TransformStream({
+    transform(chunk, controller) {
+      controller.enqueue(chunk);
+      try {
+        const text = decoder.decode(chunk, { stream: true });
+        if (text) {
+          tail += text;
+          const lines = tail.split('\n');
+          tail = lines.pop() || '';
+          if (tail.length > 65536) {
+            tail = tail.slice(-16384);
+          }
+          for (const line of lines) {
+            inspectLine(line);
+          }
+        }
+      } catch {
+        // Never disrupt streaming output
+      }
+    },
+    flush() {
+      try {
+        const finalTail = tail + decoder.decode();
+        if (finalTail) {
+          for (const line of finalTail.split('\n')) {
+            inspectLine(line);
+          }
+        }
+      } catch {
+        // Ignore decode tail errors
+      }
+      scheduleAsync(
+        waitUntil,
+        recordProviderUsage(env, providerId, { promptTokens, completionTokens }),
+      );
+    },
+  });
+
+  return sourceStream.pipeThrough(transform);
+}
+
 export async function callAiChatCompletions({
   env,
   waitUntil,
@@ -540,9 +976,10 @@ export async function callAiChatCompletions({
             error: errMsg,
             latencyMs: 0,
             checkedAt,
+            setCooldown: true,
           }),
         );
-        if (candidate.role === 'primary') {
+        if (candidate.role === 'primary' && !primaryFailure) {
           primaryFailure = { profile: candidate, error: errMsg };
         }
       }
@@ -565,9 +1002,10 @@ export async function callAiChatCompletions({
             error: errMsg,
             latencyMs: 0,
             checkedAt,
+            setCooldown: true,
           }),
         );
-        if (candidate.role === 'primary') {
+        if (candidate.role === 'primary' && !primaryFailure) {
           primaryFailure = { profile: candidate, error: errMsg };
         }
       }
@@ -625,9 +1063,10 @@ export async function callAiChatCompletions({
                 error: errMsg,
                 latencyMs,
                 checkedAt,
+                setCooldown: true,
               }),
             );
-            if (candidate.role === 'primary') {
+            if (candidate.role === 'primary' && !primaryFailure) {
               primaryFailure = { profile: candidate, error: errMsg };
             }
           }
@@ -644,9 +1083,19 @@ export async function callAiChatCompletions({
               checkedAt,
             }),
           );
+          const usage = payload?.usage || {};
+          scheduleAsync(
+            waitUntil,
+            recordProviderUsage(env, candidate.id, {
+              promptTokens: usage.prompt_tokens || 0,
+              completionTokens: usage.completion_tokens || 0,
+            }),
+          );
         }
 
-        if (primaryFailure) {
+        const crossedIntoFallback =
+          Boolean(primaryFailure) && (candidate.role === 'fallback' || candidate.isEnvFallback);
+        if (crossedIntoFallback) {
           await maybeSendFailoverAlert({
             env,
             waitUntil,
@@ -677,6 +1126,7 @@ export async function callAiChatCompletions({
       lastError = errMsg;
       lastStatus = res.status;
 
+      const failoverWorthy = isFailoverWorthy(res.status, null);
       if (!candidate.isEnvFallback) {
         scheduleAsync(
           waitUntil,
@@ -685,11 +1135,12 @@ export async function callAiChatCompletions({
             error: errMsg,
             latencyMs,
             checkedAt,
+            setCooldown: failoverWorthy,
           }),
         );
       }
 
-      if (!isFailoverWorthy(res.status, null)) {
+      if (!failoverWorthy) {
         return {
           ok: false,
           status: res.status,
@@ -698,7 +1149,7 @@ export async function callAiChatCompletions({
         };
       }
 
-      if (!candidate.isEnvFallback && candidate.role === 'primary') {
+      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
         primaryFailure = { profile: candidate, error: errMsg };
       }
     } catch (err) {
@@ -718,9 +1169,10 @@ export async function callAiChatCompletions({
             error: errMsg,
             latencyMs,
             checkedAt,
+            setCooldown: true,
           }),
         );
-        if (candidate.role === 'primary') {
+        if (candidate.role === 'primary' && !primaryFailure) {
           primaryFailure = { profile: candidate, error: errMsg };
         }
       }
@@ -801,9 +1253,10 @@ export async function callAiChatCompletionsStream({
             error: errMsg,
             latencyMs: 0,
             checkedAt,
+            setCooldown: true,
           }),
         );
-        if (candidate.role === 'primary') {
+        if (candidate.role === 'primary' && !primaryFailure) {
           primaryFailure = { profile: candidate, error: errMsg };
         }
       }
@@ -826,9 +1279,10 @@ export async function callAiChatCompletionsStream({
             error: errMsg,
             latencyMs: 0,
             checkedAt,
+            setCooldown: true,
           }),
         );
-        if (candidate.role === 'primary') {
+        if (candidate.role === 'primary' && !primaryFailure) {
           primaryFailure = { profile: candidate, error: errMsg };
         }
       }
@@ -884,7 +1338,9 @@ export async function callAiChatCompletionsStream({
           );
         }
 
-        if (primaryFailure) {
+        const crossedIntoFallback =
+          Boolean(primaryFailure) && (candidate.role === 'fallback' || candidate.isEnvFallback);
+        if (crossedIntoFallback) {
           await maybeSendFailoverAlert({
             env,
             waitUntil,
@@ -898,9 +1354,15 @@ export async function callAiChatCompletionsStream({
           });
         }
 
+        const wrappedStream = wrapStreamWithUsageAccounting(res.body, {
+          env,
+          waitUntil,
+          providerId: candidate.id,
+        });
+
         return {
           ok: true,
-          stream: res.body,
+          stream: wrappedStream,
           contentType: res.headers.get('content-type') || 'text/event-stream; charset=utf-8',
           providerId: candidate.id,
           providerName,
@@ -915,6 +1377,7 @@ export async function callAiChatCompletionsStream({
       lastError = errMsg;
       lastStatus = res.status;
 
+      const failoverWorthy = isFailoverWorthy(res.status, null);
       if (!candidate.isEnvFallback) {
         scheduleAsync(
           waitUntil,
@@ -923,11 +1386,12 @@ export async function callAiChatCompletionsStream({
             error: errMsg,
             latencyMs,
             checkedAt,
+            setCooldown: failoverWorthy,
           }),
         );
       }
 
-      if (!isFailoverWorthy(res.status, null)) {
+      if (!failoverWorthy) {
         return {
           ok: false,
           status: res.status,
@@ -936,7 +1400,7 @@ export async function callAiChatCompletionsStream({
         };
       }
 
-      if (!candidate.isEnvFallback && candidate.role === 'primary') {
+      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
         primaryFailure = { profile: candidate, error: errMsg };
       }
     } catch (err) {
@@ -956,9 +1420,10 @@ export async function callAiChatCompletionsStream({
             error: errMsg,
             latencyMs,
             checkedAt,
+            setCooldown: true,
           }),
         );
-        if (candidate.role === 'primary') {
+        if (candidate.role === 'primary' && !primaryFailure) {
           primaryFailure = { profile: candidate, error: errMsg };
         }
       }

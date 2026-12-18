@@ -6,7 +6,57 @@ import {
   resolveChatCompletionsUrl,
 } from '../../../_lib/ai-gateway.js';
 
+function safeJsonParse(raw, fallback) {
+  if (!raw || typeof raw !== 'string') return fallback;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function parseDailyLimit(raw) {
+  if (raw === null || raw === '') return { ok: true, value: null };
+  const num = Number(raw);
+  if (!Number.isInteger(num) || num < 1 || num > 1000000) {
+    return { ok: false, error: 'dailyRequestLimit must be an integer between 1 and 1000000.' };
+  }
+  return { ok: true, value: num };
+}
+
+function parseExpiresAt(raw) {
+  if (raw === null || String(raw).trim() === '') {
+    return { ok: true, value: null };
+  }
+  const str = String(raw).trim();
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(str)) {
+    return { ok: false, error: 'expiresAt must be in YYYY-MM-DD format.' };
+  }
+  const ts = Date.parse(`${str}T00:00:00Z`);
+  if (!Number.isFinite(ts) || new Date(ts).toISOString().slice(0, 10) !== str) {
+    return { ok: false, error: 'expiresAt is not a valid calendar date.' };
+  }
+  return { ok: true, value: str };
+}
+
+function sanitizeAvailableModels(raw) {
+  if (!Array.isArray(raw)) return null;
+  const seen = new Set();
+  const list = [];
+  for (const item of raw) {
+    const id = String(item || '').trim().slice(0, 120);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    list.push(id);
+    if (list.length >= 200) break;
+  }
+  return list;
+}
+
 function formatProfileRow(row) {
+  const models = safeJsonParse(row.available_models_json, []);
+  const balance = safeJsonParse(row.remote_balance_json, null);
   return {
     id: row.id,
     name: row.name,
@@ -17,6 +67,22 @@ function formatProfileRow(row) {
     allowModelOverride: Boolean(row.allow_model_override),
     role: row.role,
     enabled: Boolean(row.enabled),
+    dailyRequestLimit: row.daily_request_limit ?? null,
+    budgetNote: row.budget_note || null,
+    expiresAt: row.expires_at || null,
+    cooldownUntil: row.cooldown_until || null,
+    availableModels: Array.isArray(models) ? models : [],
+    modelsFetchedAt: row.models_fetched_at || null,
+    remoteBalance: balance && typeof balance === 'object' ? balance : null,
+    usage: {
+      todayRequests: 0,
+      todayPromptTokens: 0,
+      todayCompletionTokens: 0,
+      todayErrors: 0,
+      totalRequests: Number(row.total_requests || 0),
+      totalPromptTokens: Number(row.total_prompt_tokens || 0),
+      totalCompletionTokens: Number(row.total_completion_tokens || 0),
+    },
     lastStatus: row.last_status || 'unknown',
     lastError: row.last_error || null,
     lastLatencyMs: row.last_latency_ms ?? null,
@@ -85,6 +151,36 @@ export async function onRequestPatch({ request, env, params }) {
   const nextEnabled =
     body?.enabled !== undefined ? (body.enabled ? 1 : 0) : Number(existing.enabled);
 
+  let nextDailyLimit = existing.daily_request_limit ?? null;
+  if (body?.dailyRequestLimit !== undefined) {
+    const parsedLimit = parseDailyLimit(body.dailyRequestLimit);
+    if (!parsedLimit.ok) return jsonResponse({ error: parsedLimit.error }, 400);
+    nextDailyLimit = parsedLimit.value;
+  }
+
+  let nextExpiresAt = existing.expires_at ?? null;
+  if (body?.expiresAt !== undefined) {
+    const parsedExp = parseExpiresAt(body.expiresAt);
+    if (!parsedExp.ok) return jsonResponse({ error: parsedExp.error }, 400);
+    nextExpiresAt = parsedExp.value;
+  }
+
+  const nextBudgetNote =
+    body?.budgetNote !== undefined
+      ? String(body.budgetNote || '').trim().slice(0, 120) || null
+      : existing.budget_note ?? null;
+
+  const now = new Date().toISOString();
+  let nextAvailableModelsJson = existing.available_models_json ?? null;
+  let nextModelsFetchedAt = existing.models_fetched_at ?? null;
+  if (body?.availableModels !== undefined) {
+    const sanitized = sanitizeAvailableModels(body.availableModels);
+    if (sanitized && sanitized.length > 0) {
+      nextAvailableModelsJson = JSON.stringify(sanitized);
+      nextModelsFetchedAt = now;
+    }
+  }
+
   if (!nextName) return jsonResponse({ error: 'Profile name cannot be empty.' }, 400);
   if (!AI_PROVIDER_TYPES.includes(nextProviderType)) {
     return jsonResponse({ error: 'Invalid providerType.' }, 400);
@@ -111,19 +207,12 @@ export async function onRequestPatch({ request, env, params }) {
     nextKeyHint = maskApiKey(rawNewKey);
   }
 
-  const now = new Date().toISOString();
-  if (nextRole === 'primary' && existing.role !== 'primary') {
-    await env.DB.prepare(
-      "UPDATE ai_provider_profiles SET role = 'standby', updated_at = ? WHERE role = 'primary' AND id != ?",
-    )
-      .bind(now, id)
-      .run();
-  }
-
   await env.DB.prepare(
     `UPDATE ai_provider_profiles
      SET name = ?, provider_type = ?, base_url = ?, api_key_enc = ?, key_hint = ?,
-         default_model = ?, allow_model_override = ?, role = ?, enabled = ?, updated_at = ?
+         default_model = ?, allow_model_override = ?, role = ?, enabled = ?,
+         daily_request_limit = ?, budget_note = ?, expires_at = ?,
+         available_models_json = ?, models_fetched_at = ?, updated_at = ?
      WHERE id = ?`,
   )
     .bind(
@@ -136,13 +225,21 @@ export async function onRequestPatch({ request, env, params }) {
       nextAllowModelOverride,
       nextRole,
       nextEnabled,
+      nextDailyLimit,
+      nextBudgetNote,
+      nextExpiresAt,
+      nextAvailableModelsJson,
+      nextModelsFetchedAt,
       now,
       id,
     )
     .run();
 
   const updated = await env.DB.prepare(
-    `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override, role, enabled,
+    `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override,
+            role, enabled, daily_request_limit, budget_note, expires_at, cooldown_until,
+            available_models_json, models_fetched_at, remote_balance_json,
+            total_requests, total_prompt_tokens, total_completion_tokens,
             last_status, last_error, last_latency_ms, last_checked_at, last_alerted_at,
             created_at, updated_at
      FROM ai_provider_profiles WHERE id = ? LIMIT 1`,
