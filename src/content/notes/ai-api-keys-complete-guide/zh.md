@@ -79,7 +79,7 @@ sourceType: original
 3. **新建 AI 专用服务账号**：再次搜索 `服务账号`（英文 `Service Accounts`）进入 **IAM 和管理 -> 服务账号（IAM & Admin -> Service Accounts）**，点击 **「+ 创建服务账号 / + CREATE SERVICE ACCOUNT」**，名称随便填（例如 `my-ai-key`），点击 **「创建并继续 / CREATE AND CONTINUE」**。
 4. **只勾选最小权限 `Vertex AI User`（最关键一步）**：点击 **「选择角色 / Select a role」** 下拉框，在筛选框输入并**只点选** **`Vertex AI User`**（中文界面显示 **Vertex AI 用户**，旁边小字是 `roles/aiplatform.user`）。**切勿**选择「所有者 / Owner」或「编辑者 / Editor」！之后点「继续 / CONTINUE」->「完成 / DONE」。
 5. **把「电子门禁卡（JSON）」下载到电脑**：回到列表点击刚才建好的服务账号邮箱 -> 切换到顶部 **「密钥 / KEYS」** -> **「添加密钥 / ADD KEY」** -> **「创建新密钥 / Create new key」** -> 保持默认 **JSON** 点 **「创建 / CREATE」**，浏览器会自动把一个 `.json` 文件保存到电脑「下载」文件夹。
-6. **10 秒领走你的 `sk-sn-...` 短密钥**：登录 **[Vertex Bridge 工具页](/tools/vertex-bridge/)**，在「新建托管桥接」直接点击 **「从本地 JSON 文件读取」** 选中刚才下载的文件（无需打开复制乱码），保持默认区域 `us-central1` 与默认模型 `gemini-4-hydrogen`，点击 **「验证并生成 `sk-sn-...` 密钥」**，几秒后复制生成的 Base URL（`/api/v1`）和 `sk-sn-...` 填入 Cherry Studio、Cursor 或任意 OpenAI SDK 即可开聊。
+6. **10 秒领走你的 `sk-sn-...` 短密钥**：登录 **[Vertex Bridge 工具页](/tools/vertex-bridge/)**，在「新建托管桥接」直接点击 **「从本地 JSON 文件读取」** 选中刚才下载的文件（无需打开复制乱码），保持默认区域 `global` 与默认模型 `gemini-4-hydrogen`，点击 **「验证并生成 `sk-sn-...` 密钥」**，几秒后复制生成的 Base URL（`/api/v1`）和 `sk-sn-...` 填入 Cherry Studio、Cursor 或任意 OpenAI SDK 即可开聊。
 
 > **安全边界与小白必看 3 个问题**：
 > - **加密与账单隔离**：上传的 SA JSON 经服务端 AES-256-GCM 加密落库，所有请求直连你自己的 GCP 项目并扣抵你自己的 \$300 赠金（单账号最多托管 2 个桥接，默认每日 300 次防刷配额）；
@@ -105,7 +105,7 @@ bash deploy.sh
 
 > **GCP \$300 必做避坑项**：
 > 1. **立即设置 3 档预算告警**：前往 **Billing -> Budgets & alerts**，按 **\$50 / \$150 / \$250** 设置邮件提醒，防止脚本死循环一夜烧光赠金；
-> 2. **警惕试用期区域 `403 PERMISSION_DENIED`**：部分新注册的试用账号在特定区域（如个别欧洲/亚太节点）调用预览版模型时会偶发 `403 PERMISSION_DENIED`，优先将区域固定在 `us-central1` 或 `global` 并确认已开启 `Vertex AI API`（`aiplatform.googleapis.com`）。
+> 2. **警惕试用期区域 `404` / `403 PERMISSION_DENIED`**：当前 Gemini 4 / 3.x 模型统一通过 **`global`** 端点开放（`us-central1` 等单区域会报 `404`），请优先将区域固定在 **`global`** 并确认已开启 `Vertex AI API`（`aiplatform.googleapis.com`）；同时部分旗舰模型（如 `gemini-4-carbon`）或高频试用请求仍可能触发 `403 PERMISSION_DENIED`，推荐优先使用 `gemini-4-hydrogen` 或 `gemini-4-neon`。
 
 #### 玩法 3（开发者直连 / 自有后端服务）：最小权限 Service Account JSON 免部署直连
 
@@ -114,7 +114,7 @@ bash deploy.sh
 1. 在服务端使用 Web Crypto API（`crypto.subtle`）用 PKCS#8 `private_key` 签发 RS256 JWT；
 2. 向 `https://oauth2.googleapis.com/token` 换取 1 小时 Access Token（内存中缓存 50 分钟）；
 3. 直接请求 Vertex AI 原生 OpenAI 兼容端点：
-   `https://us-central1-aiplatform.googleapis.com/v1beta1/projects/<PROJECT_ID>/locations/us-central1/endpoints/openapi/chat/completions`（模型名带 `google/` 前缀，如 `google/gemini-4-hydrogen`）。
+   `https://aiplatform.googleapis.com/v1beta1/projects/<PROJECT_ID>/locations/global/endpoints/openapi/chat/completions`（模型名带 `google/` 前缀，如 `google/gemini-4-hydrogen`）。
 
 这种做法**零额外部署、零冷启动、换新 \$300 账号只需替换一份 JSON 凭据**，非常适合多账号轮换。
 

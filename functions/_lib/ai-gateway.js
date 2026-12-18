@@ -37,9 +37,9 @@ export const AI_PROVIDER_PRESETS = {
   vertex_sa: {
     type: 'vertex_sa',
     label: 'GCP Vertex AI 直连 (Service Account JSON，免部署)',
-    baseUrl: 'https://us-central1-aiplatform.googleapis.com',
+    baseUrl: 'https://aiplatform.googleapis.com',
     defaultModel: 'gemini-4-hydrogen',
-    baseUrlPlaceholder: 'https://us-central1-aiplatform.googleapis.com',
+    baseUrlPlaceholder: 'https://aiplatform.googleapis.com',
   },
   openai: {
     type: 'openai',

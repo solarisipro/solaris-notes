@@ -420,8 +420,8 @@ const ui = isZh
           <div class="vb-field">
             <label for="vb-f-region">{ui.fRegionLabel}</label>
             <select id="vb-f-region">
-              <option value="https://us-central1-aiplatform.googleapis.com">us-central1 (推荐 / Recommended)</option>
-              <option value="https://aiplatform.googleapis.com">global</option>
+              <option value="https://aiplatform.googleapis.com">global (推荐 / Recommended — 支持 Gemini 4)</option>
+              <option value="https://us-central1-aiplatform.googleapis.com">us-central1</option>
               <option value="https://us-east4-aiplatform.googleapis.com">us-east4</option>
               <option value="https://europe-west4-aiplatform.googleapis.com">europe-west4</option>
               <option value="https://asia-northeast1-aiplatform.googleapis.com">asia-northeast1</option>
@@ -431,11 +431,11 @@ const ui = isZh
             <label for="vb-f-model">{ui.fModelLabel}</label>
             <input id="vb-f-model" type="text" list="vb-model-suggestions" maxlength="120" value="gemini-4-hydrogen" required />
             <datalist id="vb-model-suggestions">
-              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen (默认主力 · 推荐)</option>
-              <option value="gemini-4-neon">Gemini 4 Neon (均衡旗舰)</option>
-              <option value="gemini-4-carbon">Gemini 4 Carbon (最强推理)</option>
-              <option value="gemini-3.8-flash">Gemini 3.8 Flash (上一代高速)</option>
-              <option value="gemini-2.5-flash">Gemini 2.5 Flash (高兼容兜底)</option>
+              <option value="gemini-4-hydrogen">Gemini 4 Hydrogen · 推荐默认</option>
+              <option value="gemini-4-neon">Gemini 4 Neon · 均衡旗舰</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash · 高速</option>
+              <option value="gemini-3.5-flash">Gemini 3.5 Flash · 高速</option>
+              <option value="gemini-4-carbon">Gemini 4 Carbon · 需正式付费账号</option>
             </datalist>
           </div>
         </div>
@@ -1360,7 +1360,7 @@ const ui = isZh
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: fName?.value.trim() || undefined,
-            baseUrl: fRegion?.value || 'https://us-central1-aiplatform.googleapis.com',
+            baseUrl: fRegion?.value || 'https://aiplatform.googleapis.com',
             defaultModel: fModel?.value.trim() || 'gemini-4-hydrogen',
             saJson: fSaJson?.value.trim() || '',
           }),

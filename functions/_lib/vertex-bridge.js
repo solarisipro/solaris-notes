@@ -23,7 +23,7 @@ import {
 
 export const MAX_BRIDGES_PER_USER = 2;
 export const DEFAULT_BRIDGE_DAILY_LIMIT = 300;
-export const DEFAULT_BRIDGE_BASE_URL = 'https://us-central1-aiplatform.googleapis.com';
+export const DEFAULT_BRIDGE_BASE_URL = 'https://aiplatform.googleapis.com';
 export const DEFAULT_BRIDGE_MODEL = 'gemini-4-hydrogen';
 export const BRIDGE_PUBLIC_BASE_URL = 'https://solaris-sub.xyz/api/v1';
 
@@ -31,9 +31,9 @@ const VIRTUAL_DEFAULT_MODELS = new Set(['auto', 'default', 'solaris-default']);
 const BRIDGE_STANDARD_MODELS = [
   'gemini-4-hydrogen',
   'gemini-4-neon',
-  'gemini-4-carbon',
   'gemini-3.8-flash',
-  'gemini-2.5-flash',
+  'gemini-3.5-flash',
+  'gemini-4-carbon',
 ];
 
 export {
@@ -90,7 +90,7 @@ export function formatBridgeRow(row, todayUsage = null) {
     id: row.id,
     name: row.name,
     projectId: row.project_id,
-    location: row.location || 'us-central1',
+    location: row.location || 'global',
     baseUrl: row.base_url,
     defaultModel: row.default_model || DEFAULT_BRIDGE_MODEL,
     tokenHint: row.token_hint,

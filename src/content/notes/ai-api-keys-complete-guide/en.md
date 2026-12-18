@@ -79,7 +79,7 @@ If you do not want to touch a terminal or maintain a server, start with **Option
 3. **Create a dedicated Service Account**: Search `Service Accounts` (**IAM & Admin -> Service Accounts**), click **+ CREATE SERVICE ACCOUNT**, enter a friendly name (e.g., `my-ai-key`), and click **CREATE AND CONTINUE**.
 4. **Assign ONLY `Vertex AI User` (Critical)**: Under **Select a role**, search for and pick **only** **`Vertex AI User`** (`roles/aiplatform.user`). **NEVER** select `Owner` or `Editor`. Then click **CONTINUE** -> **DONE**.
 5. **Download the JSON keycard**: Click your new service account email -> open the **KEYS** tab -> **ADD KEY** -> **Create new key** -> leave **JSON** selected and click **CREATE**. Your browser downloads a `.json` file automatically.
-6. **Mint your `sk-sn-...` key in 10 seconds**: Sign in at **[Vertex Bridge](/en/tools/vertex-bridge/)**, click **Load Local JSON File** to select the `.json` file you just downloaded (no need to open or copy raw text), keep `us-central1` and `gemini-4-hydrogen`, and click **Verify & Mint `sk-sn-...` Key**. Copy the `/api/v1` Base URL and `sk-sn-...` key straight into Cursor, Cherry Studio, or any OpenAI SDK.
+6. **Mint your `sk-sn-...` key in 10 seconds**: Sign in at **[Vertex Bridge](/en/tools/vertex-bridge/)**, click **Load Local JSON File** to select the `.json` file you just downloaded (no need to open or copy raw text), keep `global` and `gemini-4-hydrogen`, and click **Verify & Mint `sk-sn-...` Key**. Copy the `/api/v1` Base URL and `sk-sn-...` key straight into Cursor, Cherry Studio, or any OpenAI SDK.
 
 > **Security & Beginner FAQ**:
 > - **Encrypted & isolated**: Your SA JSON is encrypted with AES-256-GCM at rest, and every request hits your own GCP project using only your own \$300 credit (up to 2 hosted bridges per account, 300 requests/day per bridge).
@@ -105,7 +105,7 @@ The script enables the required APIs, generates a secure random client token, an
 
 > **Two Essential GCP \$300 Safeguards:**
 > 1. **Create 3 budget alerts right away**: Go to **Billing -> Budgets & alerts** and configure email alerts at **\$50 / \$150 / \$250** so a runaway script never drains your credits silently.
-> 2. **Watch for trial-account `403 PERMISSION_DENIED` region quirks**: Newly created trial projects occasionally hit `403 PERMISSION_DENIED` on certain preview models or non-US regions. Stick to `us-central1` or `global` first and confirm `Vertex AI API` (`aiplatform.googleapis.com`) is enabled.
+> 2. **Always prefer the `global` endpoint**: Current Gemini 4 / 3.x models are served through **`global`** (`us-central1` returns `404` on current models). Stick to **`global`** with `Vertex AI API` (`aiplatform.googleapis.com`) enabled, and note that flagship models like `gemini-4-carbon` or burst trial traffic may return `403 PERMISSION_DENIED`—prefer `gemini-4-hydrogen` or `gemini-4-neon`.
 
 #### Option 3 (Backend Developers): Zero-Deployment Direct Service Account RS256 JWT
 
@@ -114,7 +114,7 @@ If you already run a Node.js, Cloudflare Workers, or Python backend and do not w
 1. Import the PKCS#8 `private_key` via Web Crypto (`crypto.subtle`) and sign a short-lived RS256 JWT;
 2. Exchange it at `https://oauth2.googleapis.com/token` for a 1-hour Access Token (caching in memory for 50 minutes);
 3. Call Vertex AI's native OpenAI-compatible endpoint:
-   `https://us-central1-aiplatform.googleapis.com/v1beta1/projects/<PROJECT_ID>/locations/us-central1/endpoints/openapi/chat/completions` (prefix model names with `google/`, e.g., `google/gemini-4-hydrogen`).
+   `https://aiplatform.googleapis.com/v1beta1/projects/<PROJECT_ID>/locations/global/endpoints/openapi/chat/completions` (prefix model names with `google/`, e.g., `google/gemini-4-hydrogen`).
 
 This gives you **zero extra infrastructure, zero cold starts, and instant credential rotation** whenever you move to a new GCP account.
 
