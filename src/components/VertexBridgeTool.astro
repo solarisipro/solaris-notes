@@ -58,7 +58,6 @@ const ui = isZh
       createLimitReached: '你已达到单账号上限（2 / 2）。如需接入新 GCP 账号，请先彻底删除下方任一已有桥接。',
       fNameLabel: '桥接名称',
       fNamePlaceholder: '例如：我的 GCP $300 主力号',
-      fRegionLabel: 'Vertex AI 区域',
       fModelLabel: '默认模型',
       fSaLabel: 'GCP Service Account JSON',
       fSaFileBtn: '从本地 JSON 文件读取',
@@ -192,7 +191,6 @@ const ui = isZh
       createLimitReached: 'You have reached the per-account limit (2 / 2). Delete an existing bridge below before creating a new one.',
       fNameLabel: 'Bridge Name',
       fNamePlaceholder: 'e.g. My GCP $300 Primary',
-      fRegionLabel: 'Vertex AI Region',
       fModelLabel: 'Default Model',
       fSaLabel: 'GCP Service Account JSON',
       fSaFileBtn: 'Load Local JSON File',
@@ -412,20 +410,10 @@ const ui = isZh
       <p class="vb-limit-alert" id="vb-limit-alert" hidden>{ui.createLimitReached}</p>
 
       <form id="vb-create-form" class="vb-form">
-        <div class="vb-form-grid-3">
+        <div class="vb-form-grid-2">
           <div class="vb-field">
             <label for="vb-f-name">{ui.fNameLabel}</label>
             <input id="vb-f-name" type="text" maxlength="80" placeholder={ui.fNamePlaceholder} />
-          </div>
-          <div class="vb-field">
-            <label for="vb-f-region">{ui.fRegionLabel}</label>
-            <select id="vb-f-region">
-              <option value="https://aiplatform.googleapis.com">global (推荐 / Recommended — 支持 Gemini 4)</option>
-              <option value="https://us-central1-aiplatform.googleapis.com">us-central1</option>
-              <option value="https://us-east4-aiplatform.googleapis.com">us-east4</option>
-              <option value="https://europe-west4-aiplatform.googleapis.com">europe-west4</option>
-              <option value="https://asia-northeast1-aiplatform.googleapis.com">asia-northeast1</option>
-            </select>
           </div>
           <div class="vb-field">
             <label for="vb-f-model">{ui.fModelLabel}</label>
@@ -830,9 +818,9 @@ const ui = isZh
     display: grid;
     gap: 14px;
   }
-  .vb-shell .vb-form-grid-3 {
+  .vb-shell .vb-form-grid-2 {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 12px;
   }
   .vb-shell .vb-field {
@@ -1004,7 +992,7 @@ const ui = isZh
     font-size: 14px;
   }
   @media (max-width: 720px) {
-    .vb-shell .vb-form-grid-3 {
+    .vb-shell .vb-form-grid-2 {
       grid-template-columns: 1fr;
     }
     .vb-shell .vb-bridge-grid {
@@ -1029,7 +1017,6 @@ const ui = isZh
     const limitAlertEl = document.getElementById('vb-limit-alert');
     const createForm = document.getElementById('vb-create-form');
     const fName = document.getElementById('vb-f-name');
-    const fRegion = document.getElementById('vb-f-region');
     const fModel = document.getElementById('vb-f-model');
     const fSaJson = document.getElementById('vb-f-sa-json');
     const saFileBtn = document.getElementById('vb-sa-file-btn');
@@ -1360,7 +1347,7 @@ const ui = isZh
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             name: fName?.value.trim() || undefined,
-            baseUrl: fRegion?.value || 'https://aiplatform.googleapis.com',
+            baseUrl: 'https://aiplatform.googleapis.com',
             defaultModel: fModel?.value.trim() || 'gemini-4-hydrogen',
             saJson: fSaJson?.value.trim() || '',
           }),

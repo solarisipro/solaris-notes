@@ -236,12 +236,17 @@ export async function resolveUpstreamRequestConfig({
   };
 }
 
-export function resolveTargetModel({ candidate, isPrimaryAttempt, requestedModel }) {
+export function resolveTargetModel({
+  candidate,
+  isPrimaryAttempt,
+  requestedModel,
+  callerAllowOverride = false,
+}) {
   const defaultModel = String(candidate?.default_model || candidate?.defaultModel || '').trim();
   if (!isPrimaryAttempt || candidate?.isEnvFallback) {
     return defaultModel;
   }
-  if (Number(candidate?.allow_model_override || 0) !== 1) {
+  if (Number(candidate?.allow_model_override || 0) !== 1 && callerAllowOverride !== true) {
     return defaultModel;
   }
   const req = String(requestedModel || '').trim();
@@ -1071,6 +1076,7 @@ export async function callAiChatCompletions({
   waitUntil,
   messages,
   model,
+  callerAllowOverride = false,
   temperature,
   maxTokens,
   maxCompletionTokens,
@@ -1135,6 +1141,7 @@ export async function callAiChatCompletions({
       candidate,
       isPrimaryAttempt: i === 0,
       requestedModel: model,
+      callerAllowOverride,
     });
 
     let reqCfg;
@@ -1344,6 +1351,7 @@ export async function callAiChatCompletionsStream({
   waitUntil,
   messages,
   model,
+  callerAllowOverride = false,
   temperature,
   maxTokens,
   maxCompletionTokens,
@@ -1409,6 +1417,7 @@ export async function callAiChatCompletionsStream({
       candidate,
       isPrimaryAttempt: i === 0,
       requestedModel: model,
+      callerAllowOverride,
     });
 
     let reqCfg;

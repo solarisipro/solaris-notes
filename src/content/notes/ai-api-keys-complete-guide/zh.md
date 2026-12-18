@@ -79,7 +79,7 @@ sourceType: original
 3. **新建 AI 专用服务账号**：再次搜索 `服务账号`（英文 `Service Accounts`）进入 **IAM 和管理 -> 服务账号（IAM & Admin -> Service Accounts）**，点击 **「+ 创建服务账号 / + CREATE SERVICE ACCOUNT」**，名称随便填（例如 `my-ai-key`），点击 **「创建并继续 / CREATE AND CONTINUE」**。
 4. **只勾选最小权限 `Vertex AI User`（最关键一步）**：点击 **「选择角色 / Select a role」** 下拉框，在筛选框输入并**只点选** **`Vertex AI User`**（中文界面显示 **Vertex AI 用户**，旁边小字是 `roles/aiplatform.user`）。**切勿**选择「所有者 / Owner」或「编辑者 / Editor」！之后点「继续 / CONTINUE」->「完成 / DONE」。
 5. **把「电子门禁卡（JSON）」下载到电脑**：回到列表点击刚才建好的服务账号邮箱 -> 切换到顶部 **「密钥 / KEYS」** -> **「添加密钥 / ADD KEY」** -> **「创建新密钥 / Create new key」** -> 保持默认 **JSON** 点 **「创建 / CREATE」**，浏览器会自动把一个 `.json` 文件保存到电脑「下载」文件夹。
-6. **10 秒领走你的 `sk-sn-...` 短密钥**：登录 **[Vertex Bridge 工具页](/tools/vertex-bridge/)**，在「新建托管桥接」直接点击 **「从本地 JSON 文件读取」** 选中刚才下载的文件（无需打开复制乱码），保持默认区域 `global` 与默认模型 `gemini-4-hydrogen`，点击 **「验证并生成 `sk-sn-...` 密钥」**，几秒后复制生成的 Base URL（`/api/v1`）和 `sk-sn-...` 填入 Cherry Studio、Cursor 或任意 OpenAI SDK 即可开聊。
+6. **10 秒领走你的 `sk-sn-...` 短密钥**：登录 **[Vertex Bridge 工具页](/tools/vertex-bridge/)**，在「新建托管桥接」直接点击 **「从本地 JSON 文件读取」** 选中刚才下载的文件（无需打开复制乱码），保持默认模型 `gemini-4-hydrogen`，点击 **「验证并生成 `sk-sn-...` 密钥」**，几秒后复制生成的 Base URL（`/api/v1`）和 `sk-sn-...` 填入 Cherry Studio、Cursor 或任意 OpenAI SDK 即可开聊。
 
 > **安全边界与小白必看 3 个问题**：
 > - **加密与账单隔离**：上传的 SA JSON 经服务端 AES-256-GCM 加密落库，所有请求直连你自己的 GCP 项目并扣抵你自己的 \$300 赠金（单账号最多托管 2 个桥接，默认每日 300 次防刷配额）；

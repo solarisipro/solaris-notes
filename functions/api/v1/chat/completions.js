@@ -1,6 +1,18 @@
 import {
+  authenticateTeamClientKey,
+  isTeamClientKeyToken,
+  recordTeamKeyCompletionUsage,
+  reserveTeamKeyDailyQuota,
+  wrapTeamKeyStreamWithUsageAccounting,
+} from '../../../_lib/ai-client-keys.js';
+import {
+  callAiChatCompletions,
+  callAiChatCompletionsStream,
+} from '../../../_lib/ai-gateway.js';
+import {
   authenticateBridgeRequest,
   buildOpenAiErrorResponse,
+  extractBridgeApiKey,
   forwardBridgeChatCompletion,
   getBridgeCorsHeaders,
   reserveBridgeDailyQuota,
@@ -13,8 +25,156 @@ export async function onRequestOptions() {
   });
 }
 
+async function handleTeamClientCompletion(context) {
+  const { request, env } = context;
+  const waitUntil = context.waitUntil?.bind(context);
+
+  const auth = await authenticateTeamClientKey(request, env);
+  if (!auth.ok) {
+    return buildOpenAiErrorResponse(auth.error, auth.status, {
+      type: auth.status === 401 ? 'authentication_error' : 'permission_error',
+      code: auth.code || (auth.status === 401 ? 'invalid_api_key' : 'key_disabled'),
+    });
+  }
+
+  let body;
+  try {
+    body = await request.json();
+  } catch {
+    return buildOpenAiErrorResponse('Invalid JSON request body.', 400, {
+      type: 'invalid_request_error',
+      code: 'invalid_json',
+    });
+  }
+
+  if (!Array.isArray(body?.messages) || body.messages.length === 0) {
+    return buildOpenAiErrorResponse('messages array is required.', 400, {
+      type: 'invalid_request_error',
+      code: 'missing_messages',
+    });
+  }
+
+  const quota = await reserveTeamKeyDailyQuota(env, auth.clientKey.id, auth.clientKey.daily_limit);
+  if (!quota.allowed) {
+    return buildOpenAiErrorResponse(
+      `Daily request limit (${auth.clientKey.daily_limit}) reached for this team access key. Quota resets at 00:00 UTC.`,
+      429,
+      {
+        type: 'rate_limit_error',
+        code: 'daily_limit_exceeded',
+      },
+    );
+  }
+
+  const allowOverride = Number(auth.clientKey.allow_model_override || 0) === 1;
+  const forwardModel = allowOverride ? body.model : undefined;
+  const commonParams = {
+    env,
+    waitUntil,
+    messages: body.messages,
+    model: forwardModel,
+    callerAllowOverride: allowOverride,
+    temperature: typeof body.temperature === 'number' ? body.temperature : undefined,
+    maxTokens: typeof body.max_tokens === 'number' ? body.max_tokens : undefined,
+    maxCompletionTokens:
+      typeof body.max_completion_tokens === 'number' ? body.max_completion_tokens : undefined,
+    responseFormat: body.response_format,
+    topP: typeof body.top_p === 'number' ? body.top_p : undefined,
+    stop: body.stop,
+    presencePenalty:
+      typeof body.presence_penalty === 'number' ? body.presence_penalty : undefined,
+    frequencyPenalty:
+      typeof body.frequency_penalty === 'number' ? body.frequency_penalty : undefined,
+    tools: Array.isArray(body.tools) ? body.tools : undefined,
+    toolChoice: body.tool_choice,
+    timeoutMs: 60000,
+  };
+
+  if (body.stream === true) {
+    const result = await callAiChatCompletionsStream({
+      ...commonParams,
+      streamOptions:
+        body.stream_options && typeof body.stream_options === 'object'
+          ? body.stream_options
+          : undefined,
+    });
+
+    if (!result.ok) {
+      await recordTeamKeyCompletionUsage(env, auth.clientKey.id, {
+        ok: false,
+        error: result.error,
+      });
+      return buildOpenAiErrorResponse(result.error, result.status || 502, {
+        type: 'upstream_error',
+        code: result.code || 'upstream_error',
+      });
+    }
+
+    const wrappedStream = wrapTeamKeyStreamWithUsageAccounting(result.stream, {
+      env,
+      waitUntil,
+      keyId: auth.clientKey.id,
+    });
+
+    return new Response(wrappedStream, {
+      status: 200,
+      headers: {
+        ...getBridgeCorsHeaders(),
+        'Content-Type': result.contentType || 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache, no-transform',
+        'X-Solaris-Key-Scope': 'team',
+        'X-Solaris-Provider': String(result.providerType || ''),
+        'X-Solaris-Provider-Id': String(result.providerId || ''),
+        'X-Solaris-Failover': result.failoveredFrom ? 'true' : 'false',
+      },
+    });
+  }
+
+  const result = await callAiChatCompletions(commonParams);
+  if (!result.ok) {
+    await recordTeamKeyCompletionUsage(env, auth.clientKey.id, {
+      ok: false,
+      error: result.error,
+    });
+    return buildOpenAiErrorResponse(result.error, result.status || 502, {
+      type: 'upstream_error',
+      code: result.code || 'upstream_error',
+    });
+  }
+
+  const usage = result.payload?.usage || {};
+  const recordPromise = recordTeamKeyCompletionUsage(env, auth.clientKey.id, {
+    ok: true,
+    promptTokens: usage.prompt_tokens || 0,
+    completionTokens: usage.completion_tokens || 0,
+  });
+  if (typeof waitUntil === 'function') {
+    waitUntil(recordPromise.catch(() => {}));
+  } else {
+    await recordPromise;
+  }
+
+  return new Response(JSON.stringify(result.payload), {
+    status: 200,
+    headers: {
+      ...getBridgeCorsHeaders(),
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Solaris-Key-Scope': 'team',
+      'X-Solaris-Provider': String(result.providerType || ''),
+      'X-Solaris-Provider-Id': String(result.providerId || ''),
+      'X-Solaris-Failover': result.failoveredFrom ? 'true' : 'false',
+    },
+  });
+}
+
 export async function onRequestPost(context) {
   const { request, env } = context;
+
+  const token = extractBridgeApiKey(request);
+  if (isTeamClientKeyToken(token)) {
+    return handleTeamClientCompletion(context);
+  }
 
   const auth = await authenticateBridgeRequest(request, env);
   if (!auth.ok) {
