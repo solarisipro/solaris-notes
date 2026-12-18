@@ -24,14 +24,16 @@ import {
 export const MAX_BRIDGES_PER_USER = 2;
 export const DEFAULT_BRIDGE_DAILY_LIMIT = 300;
 export const DEFAULT_BRIDGE_BASE_URL = 'https://us-central1-aiplatform.googleapis.com';
-export const DEFAULT_BRIDGE_MODEL = 'gemini-2.5-flash';
+export const DEFAULT_BRIDGE_MODEL = 'gemini-4-hydrogen';
 export const BRIDGE_PUBLIC_BASE_URL = 'https://solaris-sub.xyz/api/v1';
 
 const VIRTUAL_DEFAULT_MODELS = new Set(['auto', 'default', 'solaris-default']);
 const BRIDGE_STANDARD_MODELS = [
+  'gemini-4-hydrogen',
+  'gemini-4-neon',
+  'gemini-4-carbon',
+  'gemini-3.8-flash',
   'gemini-2.5-flash',
-  'gemini-2.5-pro',
-  'gemini-2.0-flash',
 ];
 
 export {

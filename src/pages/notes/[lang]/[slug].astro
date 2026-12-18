@@ -44,7 +44,6 @@ const dealStatus = entry.data.dealStatus || 'evergreen';
 const statusLabel = DEAL_STATUS_LABELS[dealStatus][lang];
 const cardReqLabel = entry.data.cardRequired ? CARD_REQ_LABELS[entry.data.cardRequired][lang] : '';
 const translation = findTranslation(allNotes, entry);
-const homeHref = lang === 'en' ? '/en/' : '/';
 const switchHref = translation ? getNotePermalink(translation) : lang === 'en' ? '/' : '/en/';
 const canonicalPath = getNotePermalink(entry);
 
@@ -78,13 +77,6 @@ const snapLabels = lang === 'zh'
   switchLangHref={switchHref}
 >
   <main class="wrap permalink-shell">
-    <a class="permalink-back" href={homeHref}>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="m15 18-6-6 6-6" />
-      </svg>
-      <span>{copy.backToFeed}</span>
-    </a>
-
     <article class="permalink-article">
       <header class="article-header">
         <div class="detail-top">
