@@ -1,12 +1,13 @@
 ---
-import { CARD_REQ_LABELS, DEAL_STATUS_LABELS, type CardReqKey, type DealStatusKey, type Lang } from '../config/site';
+import { CARD_REQ_LABELS, DEAL_STATUS_LABELS, type CardReqKey, type CategoryKey, type DealStatusKey, type Lang } from '../config/site';
 
 interface Props {
   slug: string;
-  category: string;
+  issue?: string;
+  category: CategoryKey;
   searchIndex: string;
   permalink: string;
-  cover?: string;
+  cover: string;
   title: string;
   summary: string;
   categoryLabel: string;
@@ -14,15 +15,16 @@ interface Props {
   cardRequired?: CardReqKey;
   benefitHighlight?: string;
   deadline?: string;
-  sourceType: 'original' | 'digest';
-  sourceLabel: string;
+  sourceType?: 'evergreen' | 'digest';
+  sourceLabel?: string;
   dateStr: string;
-  issueNo?: string;
   lang: Lang;
+  isFeaturedDuplicate?: boolean;
 }
 
 const {
   slug,
+  issue,
   category,
   searchIndex,
   permalink,
@@ -32,63 +34,63 @@ const {
   categoryLabel,
   dealStatus = 'evergreen',
   cardRequired,
-  benefitHighlight,
-  deadline,
-  sourceType,
-  sourceLabel,
+  sourceType = 'digest',
   dateStr,
-  issueNo = '',
   lang,
+  isFeaturedDuplicate = false,
 } = Astro.props;
 
-const statusLabel = DEAL_STATUS_LABELS[dealStatus][lang];
-const cardReqLabel = cardRequired ? CARD_REQ_LABELS[cardRequired][lang] : '';
+// Strict <= 2 badges per card: 1 primary status/requirement badge + 1 category badge (zero emoji)
+let primaryBadgeText = DEAL_STATUS_LABELS[dealStatus][lang];
+let primaryBadgeClass = 'deal-badge--evergreen';
+
+if (dealStatus === 'limited') {
+  primaryBadgeClass = 'deal-badge--limited';
+} else if (dealStatus === 'alert') {
+  primaryBadgeClass = 'deal-badge--expired';
+} else if (cardRequired === 'no') {
+  primaryBadgeText = CARD_REQ_LABELS.no[lang];
+  primaryBadgeClass = 'deal-badge--card-no';
+} else if (cardRequired === 'student') {
+  primaryBadgeText = CARD_REQ_LABELS.student[lang];
+  primaryBadgeClass = 'deal-badge--primary';
+}
+
+const issueLabel = issue ? `NO.${issue}` : '';
 ---
 <article
-  class="note-card"
-  data-note-card={slug}
-  data-category={category}
-  data-note-type={sourceType === 'digest' ? 'digest' : 'evergreen'}
-  data-note-date={dateStr}
+  class:list={['note-card', { 'is-featured-dup': isFeaturedDuplicate }]}
+  data-note-card
+  data-slug={slug}
+  data-cat={category}
+  data-note-type={sourceType}
   data-search={searchIndex}
 >
-  <a class="card-link" href={permalink}>
-    <div class="card-media ratio-16-9">
-      {cover ? (
-        <img src={cover} alt={title} loading="lazy" />
-      ) : (
-        <div class="card-media-fallback" aria-hidden="true">
-          <span class="fallback-kicker">{categoryLabel}</span>
-          <span class="fallback-title">{title}</span>
-        </div>
-      )}
+  <a class="note-card-link" href={permalink}>
+    <div class="note-cover-wrap">
+      <img
+        class="note-cover"
+        src={cover}
+        alt={title}
+        width="1280"
+        height="720"
+        loading="lazy"
+        decoding="async"
+      />
     </div>
-
-    <div class="card-body">
-      <div class="deal-badges">
-        <span class={`deal-badge deal-badge--${dealStatus}`}>{statusLabel}</span>
-        {cardReqLabel && (
-          <span class={`deal-badge deal-badge--card-${cardRequired}`}>{cardReqLabel}</span>
-        )}
-        {deadline && <span class="deal-deadline">⏳ {deadline}</span>}
+    <div class="note-body">
+      <div class="note-badges">
+        <span class={`deal-badge ${primaryBadgeClass}`}>{primaryBadgeText}</span>
+        <span class="deal-badge">{categoryLabel}</span>
       </div>
-
-      <h3 class="card-title">{title}</h3>
-      {benefitHighlight && <p class="benefit-callout">{benefitHighlight}</p>}
-      <p class="card-summary">{summary}</p>
-
-      <div class="card-meta">
-        <div class="card-meta-tags">
-          <span class="cat-tag">{categoryLabel}</span>
-          {sourceType === 'digest' && (
-            <span class="digest-pill">{sourceLabel}</span>
-          )}
-        </div>
-        <div class="card-stats">
-          {issueNo && <span class="card-no">NO.{issueNo}</span>}
-          <span class="card-views" data-view-count={slug} hidden></span>
-          <time class="card-date" datetime={dateStr}>{dateStr}</time>
-        </div>
+      <h3 class="note-title">{title}</h3>
+      <p class="note-summary">{summary}</p>
+      <div class="note-foot">
+        <span class="note-foot-left">
+          {issueLabel && <span class="note-issue">{issueLabel}</span>}
+          <span class="note-views" data-view-count={slug} hidden></span>
+        </span>
+        <time datetime={dateStr}>{dateStr}</time>
       </div>
     </div>
   </a>

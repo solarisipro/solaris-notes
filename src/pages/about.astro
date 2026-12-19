@@ -1,130 +1,96 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { SITE } from '../config/site';
+import { PRODUCT_CTAS, SITE } from '../config/site';
 
-const products = [
-  {
-    name: 'Solaris Notes',
-    status: '已上线',
-    statusClass: 'deal-badge--evergreen',
-    desc: '中英双语 AI 开发工具、云架构与独立开发实战指南站，附统一工具台（Vertex Bridge、免费 AI 额度索引与学生认证排错）。',
-    href: '/',
-    cta: '浏览文章 →',
-    external: false,
-  },
-  {
-    name: 'CultuCore',
-    status: '已上线',
-    statusClass: 'deal-badge--evergreen',
-    desc: '中英双语东方幻想世界观与游戏资产生成 REST API——宗门、功法、法宝与境界体系，支持一键导出至 Godot、Unity 与 Unreal。',
-    href: 'https://cultucore.solaris-sub.xyz',
-    cta: '访问产品 →',
-    external: true,
-  },
-  {
-    name: 'RedditLead',
-    status: '已上线',
-    statusClass: 'deal-badge--evergreen',
-    desc: '面向出海开发者的 Reddit 社交聆听与 AI 回复助手——自动发现高意向讨论帖并保持品牌语境，减少人工刷帖成本。',
-    href: 'https://reddit-lead-seven.vercel.app',
-    cta: '访问产品 →',
-    external: true,
-  },
-  {
-    name: 'Chrome Extension Starter Kit',
-    status: '可获取',
-    statusClass: 'deal-badge--card-no',
-    desc: '生产级 Manifest V3 浏览器插件工程脚手架，内置鉴权、消息通信、打包构建配置与商店审核模板。',
-    href: 'https://redditlead.lemonsqueezy.com',
-    cta: '查看套件 →',
-    external: true,
-  },
+const studioItems = [
+  PRODUCT_CTAS.cultucore,
+  PRODUCT_CTAS.redditlead,
+  PRODUCT_CTAS['mv3-kit'],
 ];
 ---
 <BaseLayout
-  title={`关于 Solaris Labs、产品矩阵与出版标准 — ${SITE.brand} ${SITE.subBrand}`}
-  description="了解 Solaris Labs 独立软件工作室的团队背景、产品矩阵（Solaris Notes、CultuCore、RedditLead、Chrome Extension Starter Kit）、内容实测流程与信息校对标准。"
+  title={`关于云创元枢 — ${SITE.brand} ${SITE.subBrand}`}
+  description="了解云创元枢（YunChuang）：专注官方免费 AI 额度、免部署开发者工具与可复现云架构实战指南的技术分享平台。"
   lang="zh"
   canonicalPath="/about/"
   switchLangHref="/en/about/"
 >
   <main class="wrap static-shell">
     <header class="static-hero">
-      <p class="feed-kicker">ABOUT · SOLARIS NOTES &amp; STUDIO</p>
-      <h1>关于 Solaris Notes 与 Solaris Labs</h1>
+      <p class="feed-kicker">ABOUT · 云创元枢</p>
+      <h1>让高门槛 AI 与云开发资源，人人可免费上手</h1>
       <p class="static-lead">
-        Solaris Notes 是由独立软件工作室 Solaris Labs 维护的中英双语技术出版站，专注 AI 开发工具、云服务免费额度评估、无服务器架构实践与独立开发工程复盘。
+        云创元枢（YunChuang）是一个面向独立开发者、高校学生与全栈工程师的免费技术分享与开源工具平台。我们只发布经实测验证的官方免费方案、免部署小工具与可复现工程指南。
       </p>
-      <div class="static-actions">
-        <a class="btn btn-primary" href="/tools/">打开开发者工具台 →</a>
-        <a class="btn btn-secondary" href="#studio">查看工作室产品矩阵</a>
-        <a class="btn btn-secondary" href="/contact/">联系我们</a>
-      </div>
     </header>
 
-    <article class="static-doc prose">
-      <h2>1. 站点定位与作者背景</h2>
+    <section class="studio-grid" aria-label="核心免费工具">
+      <article class="studio-card">
+        <span class="deal-badge deal-badge--evergreen">免部署工具</span>
+        <h3>Vertex Bridge</h3>
+        <p>将 Google Cloud 新手 $300 赠金或 Vertex AI Service Account JSON 直接转为标准 OpenAI 兼容密钥，零服务器接入 Cursor、Cline 与各类 IDE。</p>
+        <a class="studio-card-link" href="/tools/?tab=bridge">立即使用 Vertex Bridge →</a>
+      </article>
+
+      <article class="studio-card">
+        <span class="deal-badge deal-badge--card-no">实时维护</span>
+        <h3>免费 AI 额度索引</h3>
+        <p>持续校对 18+ 项官方免费 AI API 额度、免绑卡通道与学生教育优惠，标注速率上限与防扣费注意事项。</p>
+        <a class="studio-card-link" href="/tools/?tab=directory">查看完整索引 →</a>
+      </article>
+
+      <article class="studio-card">
+        <span class="deal-badge deal-badge--primary">交互排查</span>
+        <h3>Gemini 学生认证自检</h3>
+        <p>3 步定位 SheerID 审核卡顿、账单地区冲突与校园邮箱资格问题，并自动生成规范的英文客服申诉信。</p>
+        <a class="studio-card-link" href="/tools/?tab=checker">开始 3 步自检 →</a>
+      </article>
+    </section>
+
+    <article class="static-doc prose" style="margin-top: 32px;">
+      <h2>一、免费技术分享理念</h2>
       <p>
-        Solaris Labs 由一线全栈与游戏后端工程师发起并维护，日常围绕大模型 API 工程接入、Cloudflare 无服务器栈、Chrome 扩展开发以及独立 SaaS 工具构建进行实践。
-        在推进 <a href="#studio">CultuCore、RedditLead 等自有产品</a> 的过程中，我们积累了大量关于模型成本测算、OAuth 登录改造、边缘数据库部署与教育/开发者权益申请的实测记录。
-      </p>
-      <p>
-        Solaris Notes 旨在把这些经过验证的配置模板、命令行脚本、成本对比表与真实踩坑日志整理成结构化指南，帮助独立开发者与高校研究者在可控成本内快速完成从原型到上线的完整闭环。
+        大模型与云原生工具的迭代极快，但许多真正对个人开发者和学生友好的官方免费额度散落在冗长的英文文档与计费细则里。云创元枢致力于把这些信息提炼成结构清晰、步骤完整、附带实测截图与排错方案的中英双语手册，帮助开发者用最低成本搭建生产级项目。
       </p>
 
-      <h2>2. 内容实测与校对标准</h2>
+      <h2>二、实测与校对标准</h2>
       <ul>
-        <li><strong>官方一手来源优先</strong>：所有免费 API 配额、学生开发者计划、云服务永久免费层与价格变动均核对自官方文档或控制台实测，不转载未经核实的二手传闻。</li>
-        <li><strong>可复现代码与配置</strong>：工程类文章均提供可直接运行的命令、代码片段或配置模板，并标注测试时的环境变量与版本边界。</li>
-        <li><strong>明确风险与合规边界</strong>：严格区分官方免费层、教育优惠与付费方案，不提供任何绕过验证、盗刷、黑卡代充或违反服务条款的操作建议；对需要绑定支付方式的试用项目，统一提示取消自动续订与预算告警设置。</li>
-        <li><strong>持续修订与过期标注</strong>：每篇文章均标明发布或核验日期，并在资源索引页以状态徽章区分「长期有效 / 限时截止 / 变动提醒」。</li>
+        <li><strong>只推官方合规渠道</strong>：所有免费额度、教育优惠与云赠金均来自厂商官方政策，不提供灰色账号或违规绕过手段。</li>
+        <li><strong>亲手跑通再发布</strong>：每篇实战指南与工具配置都经过真实环境验证，明确标出是否需要绑卡、是否存在自动续费风险及如何设置预算告警。</li>
+        <li><strong>持续追踪失效变动</strong>：一旦厂商调整免费配额或截止日期，我们会第一时间更新卡片状态并在归档中留存记录。</li>
       </ul>
 
-      <h2>3. 商业模式与独立性声明</h2>
+      <h2>三、开源与免费运维说明</h2>
       <p>
-        Solaris Notes 对所有读者免费开放，站点托管与维护成本由工作室自有软件产品及 Google AdSense 展示广告支持。广告展示不会影响我们的技术评测结论与资源筛选标准。
+        本站全部文章与在线工具均免费向公众开放，站点构建与静态托管基于 Cloudflare Pages 与边缘 D1 数据库。为了长期覆盖域名与边缘计算成本，本站可能会在合规范围内展示 Google AdSense 广告，但广告展示绝不影响我们的内容独立性与技术判断。
       </p>
 
-      <h2>4. 参与纠错与交流</h2>
+      <h2>四、交流、投稿与纠错</h2>
       <p>
-        云厂商与 AI 平台的定价和配额规则变动较快。如果你在阅读过程中发现某项命令失效、额度调整或文档链接变更，欢迎在文章底部留言，或通过
-        <a href="/contact/">联系我们页面</a> 发送邮件反馈，我们通常会在 2 个工作日内核验并更新。
+        如果你发现某项免费额度已变更、代码片段存在报错，或者希望补充新的开源工具与教育优惠线索，欢迎发送邮件至
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>，或直接在
+        <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub 仓库</a> 提交 Issue，也可前往
+        <a href="/contact/">联系与纠错页</a> 查看详细反馈格式。
       </p>
     </article>
 
-    <section id="studio" class="static-section about-studio-section" aria-labelledby="studio-heading">
-      <h2 id="studio-heading">Solaris Labs 工作室产品矩阵</h2>
-      <p class="static-sub">
-        每款产品独立演进与托管，以下汇总 Solaris Labs 当前维护的全部对外项目与开发者工具。
-      </p>
-
+    <details class="more-projects-fold" id="studio">
+      <summary>
+        <span>更多独立开发实验项目（Solaris Labs Archive）</span>
+        <span style="font-family: var(--font-mono); font-size: 12px; color: var(--text-tertiary);">展开查看</span>
+      </summary>
       <div class="studio-grid">
-        {products.map((item) => (
+        {studioItems.map((item) => (
           <article class="studio-card">
-            <span class={`deal-badge ${item.statusClass}`}>{item.status}</span>
+            <span class="deal-badge">{item.badge.zh}</span>
             <h3>{item.name}</h3>
-            <p>{item.desc}</p>
-            <a
-              class="studio-card-link"
-              href={item.href}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noopener noreferrer' : undefined}
-            >
-              {item.cta}
+            <p>{item.desc.zh}</p>
+            <a class="studio-card-link" href={item.href} target="_blank" rel="noopener noreferrer">
+              {item.ctaLabel.zh} →
             </a>
           </article>
         ))}
       </div>
-
-      <div class="static-prose prose" style="margin-top: 24px;">
-        <h3>结算与技术支持</h3>
-        <p>
-          Solaris Labs 旗下付费软件与数字套件的全球收款、税务合规与发票均由官方 Merchant of Record（Lemon Squeezy）托管处理。
-          如果您对产品授权、API 接入或退款政策有疑问，请直接发送邮件至
-          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>，或查阅本站
-          <a href="/terms/">服务条款</a> 与 <a href="/privacy/">隐私政策</a>。
-        </p>
-      </div>
-    </section>
+    </details>
   </main>
 </BaseLayout>

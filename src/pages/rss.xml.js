@@ -6,8 +6,8 @@ import { getNotePermalink, sortNotesByDateDesc } from '../utils/notes';
 export async function GET(context) {
   const notes = sortNotesByDateDesc(await getCollection('notes'));
   return rss({
-    title: `${SITE.brand} ${SITE.subBrand}`,
-    description: SITE.copy.en.description,
+    title: `${SITE.brand} · ${SITE.subBrand}`,
+    description: SITE.copy.zh.description,
     site: context.site ?? SITE.siteUrl,
     items: notes.map((note) => ({
       title: note.data.title,

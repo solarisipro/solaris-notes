@@ -102,6 +102,7 @@ const ui = isZh
           {group.items.map((item) => (
             <NoteCard
               slug={item.slug}
+              issue={item.entry.data.issue}
               category={item.entry.data.category}
               searchIndex={item.searchIndex}
               permalink={item.permalink}

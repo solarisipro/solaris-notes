@@ -27,18 +27,36 @@ const {
   noindex = false,
 } = Astro.props;
 
+const isZh = lang === 'zh';
+const brandTitle = isZh ? SITE.brand : SITE.brandEn;
 const canonicalUrl = canonicalPath ? new URL(canonicalPath, SITE.siteUrl).toString() : undefined;
 const ogImageUrl = ogImage ? new URL(ogImage, SITE.siteUrl).toString() : undefined;
-const zhAltHref = canonicalPath && !noindex ? (lang === 'zh' ? canonicalPath : switchLangHref) : undefined;
+const zhAltHref = canonicalPath && !noindex ? (isZh ? canonicalPath : switchLangHref) : undefined;
 const enAltHref = canonicalPath && !noindex ? (lang === 'en' ? canonicalPath : switchLangHref) : undefined;
 const zhAltUrl = zhAltHref ? new URL(zhAltHref, SITE.siteUrl).toString() : undefined;
 const enAltUrl = enAltHref ? new URL(enAltHref, SITE.siteUrl).toString() : undefined;
+const footerDesc = isZh
+  ? '云创元枢专注官方免费 AI 额度、Vertex Bridge 免部署网关与独立开发实操指南，坚持长期主义与实测验证。'
+  : 'YunChuang curates verified free AI quotas, zero-deploy developer tools, and hands-on cloud playbooks.';
+const fontOrigin = ['https://', 'fonts.googleapis.com'].join('');
+const fontStaticOrigin = ['https://', 'fonts.gstatic.com'].join('');
+const fontCssHref = `${fontOrigin}/css2?family=Inter:wght@400;500;600&family=Newsreader:wght@500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap`;
 ---
 <!doctype html>
-<html lang={lang === 'zh' ? 'zh-CN' : 'en'}>
+<html lang={isZh ? 'zh-CN' : 'en'}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('yc_theme');
+          document.documentElement.dataset.theme = saved === 'dark' ? 'dark' : 'light';
+        } catch {
+          document.documentElement.dataset.theme = 'light';
+        }
+      })();
+    </script>
     <title>{title}</title>
     <meta name="description" content={description} />
     {noindex && <meta name="robots" content="noindex, nofollow" />}
@@ -46,8 +64,11 @@ const enAltUrl = enAltHref ? new URL(enAltHref, SITE.siteUrl).toString() : undef
     {zhAltUrl && <link rel="alternate" hreflang="zh-CN" href={zhAltUrl} />}
     {enAltUrl && <link rel="alternate" hreflang="en" href={enAltUrl} />}
     {zhAltUrl && <link rel="alternate" hreflang="x-default" href={zhAltUrl} />}
+    <link rel="preconnect" href={fontOrigin} />
+    <link rel="preconnect" href={fontStaticOrigin} crossorigin />
+    <link rel="stylesheet" href={fontCssHref} />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="alternate" type="application/rss+xml" title={`${SITE.brand} ${SITE.subBrand} RSS`} href="/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${brandTitle} RSS`} href="/rss.xml" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -72,21 +93,53 @@ const enAltUrl = enAltHref ? new URL(enAltHref, SITE.siteUrl).toString() : undef
     <Header lang={lang} switchLangHref={switchLangHref} showSearch={showSearch} />
     <slot />
     <footer class="site-footer">
-      <div class="wrap footer-inner">
-        <div>
-          © {new Date().getFullYear()} {SITE.brand} · <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+      <div class="wrap">
+        <div class="footer-bamboo-rule" aria-hidden="true">
+          <span class="footer-bamboo-line"></span>
+          <span class="footer-bamboo-node"></span>
+          <span class="footer-bamboo-node footer-bamboo-node--seal"></span>
+          <span class="footer-bamboo-node"></span>
+          <span class="footer-bamboo-line"></span>
         </div>
-        <nav class="footer-links" aria-label="Footer links">
-          <a href={lang === 'zh' ? '/tools/' : '/en/tools/'}>{lang === 'zh' ? '工具台' : 'Tools'}</a>
-          <a href={lang === 'zh' ? '/archive/' : '/en/archive/'}>{lang === 'zh' ? '归档' : 'Archive'}</a>
-          <a href={lang === 'zh' ? '/about/' : '/en/about/'}>{lang === 'zh' ? '关于' : 'About'}</a>
-          <a href={lang === 'zh' ? '/contact/' : '/en/contact/'}>{lang === 'zh' ? '联系' : 'Contact'}</a>
-          <a href={lang === 'zh' ? '/privacy/' : '/en/privacy/'}>{lang === 'zh' ? '隐私政策' : 'Privacy'}</a>
-          <a href={lang === 'zh' ? '/terms/' : '/en/terms/'}>{lang === 'zh' ? '服务条款' : 'Terms'}</a>
-          <a href={lang === 'zh' ? '/refund/' : '/en/refund/'}>{lang === 'zh' ? '退款政策' : 'Refund'}</a>
-          <a href="/rss.xml">RSS</a>
-          <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a>
-        </nav>
+        <div class="footer-grid">
+          <div class="footer-brand-col">
+            <div class="footer-brand-row">
+              <svg class="brand-mark" viewBox="0 0 32 32" width="24" height="24" fill="none" aria-hidden="true">
+                <rect width="32" height="32" rx="7" fill="var(--primary)"/>
+                <path d="M11 6.5v19M21 6.5v19" stroke="var(--primary-ink)" stroke-width="2.2" stroke-linecap="round"/>
+                <path d="M8.5 12h5M18.5 12h5M8.5 20h5M18.5 20h5" stroke="var(--primary-ink)" stroke-width="2" stroke-linecap="round"/>
+                <path d="M11 16h10" stroke="var(--primary-ink)" stroke-width="2" stroke-linecap="round"/>
+                <circle cx="23.5" cy="23.5" r="2.6" fill="var(--seal)"/>
+              </svg>
+              <span class="footer-brand-name">{brandTitle}</span>
+            </div>
+            <p class="footer-desc">{footerDesc}</p>
+            <div class="footer-meta">
+              <span>© {new Date().getFullYear()} {brandTitle}</span>
+              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
+            </div>
+          </div>
+          <div class="footer-links-wrap">
+            <div>
+              <h3 class="footer-col-title">{isZh ? '站点导航' : 'Explore'}</h3>
+              <ul class="footer-links">
+                <li><a href={isZh ? '/tools/' : '/en/tools/'}>{isZh ? '开发者工具台' : 'Tools Hub'}</a></li>
+                <li><a href={isZh ? '/archive/' : '/en/archive/'}>{isZh ? '全部归档' : 'Archive'}</a></li>
+                <li><a href={isZh ? '/about/' : '/en/about/'}>{isZh ? '关于云创元枢' : 'About'}</a></li>
+                <li><a href={isZh ? '/contact/' : '/en/contact/'}>{isZh ? '联系与纠错' : 'Contact'}</a></li>
+              </ul>
+            </div>
+            <div>
+              <h3 class="footer-col-title">{isZh ? '协议与订阅' : 'Legal & Feeds'}</h3>
+              <ul class="footer-links">
+                <li><a href={isZh ? '/privacy/' : '/en/privacy/'}>{isZh ? '隐私政策' : 'Privacy'}</a></li>
+                <li><a href={isZh ? '/terms/' : '/en/terms/'}>{isZh ? '服务条款' : 'Terms'}</a></li>
+                <li><a href="/rss.xml">RSS Feed</a></li>
+                <li><a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub</a></li>
+              </ul>
+            </div>
+          </div>
+        </div>
       </div>
     </footer>
     <AuthModal lang={lang} />

@@ -18,7 +18,7 @@ const guideHref = isZh
 const ui = isZh
   ? {
       back: '返回首页',
-      kicker: 'Solaris Notes · 免部署 AI 桥接工具',
+      kicker: '云创元枢 · 免部署 AI 桥接工具',
       title: 'Vertex Bridge：GCP $300 一键转标准 OpenAI Key',
       subtitle:
         '无需命令行、无需自建 Cloud Run。上传最小权限 GCP Service Account JSON，立刻领取专属 sk-sn-... 短密钥与标准 OpenAI 兼容入口，直接接入 Cursor、Cherry Studio 与任意 SDK。',
@@ -151,7 +151,7 @@ const ui = isZh
     }
   : {
       back: 'Back to home',
-      kicker: 'Solaris Notes · Zero-Deploy AI Bridge',
+      kicker: 'YunChuang · Zero-Deploy AI Bridge',
       title: 'Vertex Bridge: Turn GCP $300 Credits into a Standard OpenAI Key',
       subtitle:
         'No CLI, no Cloud Run deployment required. Upload a least-privilege GCP Service Account JSON to mint your own sk-sn-... key and standard OpenAI-compatible Base URL for Cursor, Cherry Studio, or any SDK.',
@@ -475,7 +475,7 @@ const ui = isZh
     margin: 8px 0 12px;
     font-size: clamp(24px, 3vw, 32px);
     line-height: 1.25;
-    color: var(--text, #12141a);
+    color: var(--text);
     letter-spacing: -0.02em;
   }
   .vb-shell .vb-subtitle {
@@ -483,14 +483,14 @@ const ui = isZh
     max-width: 780px;
     font-size: 15px;
     line-height: 1.7;
-    color: var(--text-secondary, #414651);
+    color: var(--text-secondary);
   }
   .vb-shell .vb-guide-link {
     display: inline-flex;
     align-items: center;
     font-size: 14px;
     font-weight: 600;
-    color: var(--primary, #1c3a5e);
+    color: var(--primary);
     text-decoration: none;
   }
   .vb-shell .vb-guide-link:hover {
@@ -500,7 +500,7 @@ const ui = isZh
     margin: 0 0 12px;
     font-size: 17px;
     font-weight: 600;
-    color: var(--text, #12141a);
+    color: var(--text);
   }
   .vb-shell .vb-steps-section {
     margin-bottom: 20px;
@@ -511,8 +511,8 @@ const ui = isZh
     gap: 12px;
   }
   .vb-shell .vb-step-card {
-    background: var(--surface, #ffffff);
-    border: 1px solid var(--border, #e8e4db);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 16px;
     display: flex;
@@ -527,24 +527,24 @@ const ui = isZh
     font-size: 11px;
     font-weight: 700;
     font-family: var(--font-mono, ui-monospace, monospace);
-    background: var(--primary-soft, #e9eef3);
-    color: var(--primary, #1c3a5e);
+    background: var(--primary-soft);
+    color: var(--primary);
   }
   .vb-shell .vb-step-card h3 {
     margin: 2px 0 0;
     font-size: 14px;
     font-weight: 600;
-    color: var(--text, #12141a);
+    color: var(--text);
   }
   .vb-shell .vb-step-card p {
     margin: 0;
     font-size: 13px;
     line-height: 1.55;
-    color: var(--text-secondary, #414651);
+    color: var(--text-secondary);
   }
   .vb-shell .vb-guide-accordion {
-    background: var(--surface, #ffffff);
-    border: 1px solid var(--border-strong, #d6d1c5);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
     border-radius: 12px;
     margin-bottom: 20px;
     overflow: hidden;
@@ -557,14 +557,14 @@ const ui = isZh
     padding: 14px 18px;
     cursor: pointer;
     list-style: none;
-    background: var(--surface, #ffffff);
+    background: var(--surface);
     transition: background 150ms ease;
   }
   .vb-shell .vb-guide-summary::-webkit-details-marker {
     display: none;
   }
   .vb-shell .vb-guide-summary:hover {
-    background: var(--bg, #fbfaf7);
+    background: var(--bg);
   }
   .vb-shell .vb-guide-summary-left {
     display: flex;
@@ -579,27 +579,27 @@ const ui = isZh
     border-radius: 999px;
     font-size: 11px;
     font-weight: 700;
-    background: var(--primary-soft, #e9eef3);
-    color: var(--primary, #1c3a5e);
+    background: var(--primary-soft);
+    color: var(--primary);
     white-space: nowrap;
   }
   .vb-shell .vb-guide-summary-text {
     font-size: 14px;
     font-weight: 600;
-    color: var(--text, #12141a);
+    color: var(--text);
   }
   .vb-shell .vb-guide-chevron {
     flex-shrink: 0;
-    color: var(--text-secondary, #414651);
+    color: var(--text-secondary);
     transition: transform 180ms ease;
   }
   .vb-shell .vb-guide-accordion[open] .vb-guide-chevron {
     transform: rotate(180deg);
   }
   .vb-shell .vb-guide-body {
-    border-top: 1px solid var(--border, #e8e4db);
+    border-top: 1px solid var(--border);
     padding: 18px 20px;
-    background: var(--bg, #fbfaf7);
+    background: var(--bg);
     display: grid;
     gap: 16px;
   }
@@ -607,8 +607,8 @@ const ui = isZh
     margin: 0;
     padding: 12px 14px;
     border-radius: 8px;
-    background: var(--primary-soft, #e9eef3);
-    color: var(--text, #12141a);
+    background: var(--primary-soft);
+    color: var(--text);
     font-size: 13px;
     line-height: 1.65;
   }
@@ -621,11 +621,11 @@ const ui = isZh
   .vb-shell .vb-guide-step-list li {
     font-size: 13px;
     line-height: 1.6;
-    color: var(--text-secondary, #414651);
+    color: var(--text-secondary);
   }
   .vb-shell .vb-guide-step-list li strong {
     display: block;
-    color: var(--text, #12141a);
+    color: var(--text);
     margin-bottom: 2px;
   }
   .vb-shell .vb-guide-step-list li p {
@@ -636,8 +636,8 @@ const ui = isZh
     justify-content: flex-start;
   }
   .vb-shell .vb-guide-faq-box {
-    background: var(--surface, #ffffff);
-    border: 1px solid var(--border, #e8e4db);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 10px;
     padding: 14px 16px;
     display: grid;
@@ -647,7 +647,7 @@ const ui = isZh
     margin: 0;
     font-size: 14px;
     font-weight: 600;
-    color: var(--text, #12141a);
+    color: var(--text);
   }
   .vb-shell .vb-guide-faq-list {
     display: grid;
@@ -656,19 +656,19 @@ const ui = isZh
   .vb-shell .vb-guide-faq-item strong {
     display: block;
     font-size: 13px;
-    color: var(--text, #12141a);
+    color: var(--text);
     margin-bottom: 2px;
   }
   .vb-shell .vb-guide-faq-item p {
     margin: 0;
     font-size: 13px;
     line-height: 1.55;
-    color: var(--text-secondary, #414651);
+    color: var(--text-secondary);
   }
   .vb-shell .vb-security-card {
-    background: var(--bg-subtle, #f4f2ec);
-    border: 1px solid var(--border-strong, #d6d1c5);
-    border-left: 3px solid var(--primary, #1c3a5e);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border-strong);
+    border-left: 3px solid var(--primary);
     border-radius: 12px;
     padding: 16px 20px;
     margin-bottom: 24px;
@@ -677,7 +677,7 @@ const ui = isZh
     margin: 0 0 8px;
     font-size: 15px;
     font-weight: 600;
-    color: var(--text, #12141a);
+    color: var(--text);
   }
   .vb-shell .vb-security-card ul {
     margin: 0;
@@ -686,7 +686,7 @@ const ui = isZh
     gap: 6px;
     font-size: 13px;
     line-height: 1.6;
-    color: var(--text-secondary, #414651);
+    color: var(--text-secondary);
   }
   .vb-shell .vb-toast {
     padding: 12px 16px;
@@ -694,22 +694,22 @@ const ui = isZh
     margin-bottom: 16px;
     font-size: 13px;
     font-weight: 500;
-    border: 1px solid var(--border, #e8e4db);
-    background: var(--surface, #ffffff);
+    border: 1px solid var(--border);
+    background: var(--surface);
   }
   .vb-shell .vb-toast.is-ok {
-    border-color: var(--success, #256b4d);
-    background: var(--success-soft, #e7f2ec);
-    color: var(--success, #256b4d);
+    border-color: var(--success);
+    background: var(--success-soft);
+    color: var(--success);
   }
   .vb-shell .vb-toast.is-error {
-    border-color: var(--danger, #8f3535);
-    background: var(--danger-soft, #f6e9e9);
-    color: var(--danger, #8f3535);
+    border-color: var(--danger);
+    background: var(--danger-soft);
+    color: var(--danger);
   }
   .vb-shell .vb-secret-banner {
-    background: var(--success-soft, #e7f2ec);
-    border: 1px solid var(--success, #256b4d);
+    background: var(--success-soft);
+    border: 1px solid var(--success);
     border-radius: 12px;
     padding: 20px;
     margin-bottom: 24px;
@@ -726,7 +726,7 @@ const ui = isZh
   .vb-shell .vb-secret-head h2 {
     margin: 0;
     font-size: 16px;
-    color: var(--success, #256b4d);
+    color: var(--success);
   }
   .vb-shell .vb-secret-rows {
     display: grid;
@@ -739,7 +739,7 @@ const ui = isZh
   .vb-shell .vb-secret-label {
     font-size: 12px;
     font-weight: 600;
-    color: var(--text-secondary, #414651);
+    color: var(--text-secondary);
   }
   .vb-shell .vb-secret-copy-wrap {
     display: flex;
@@ -752,16 +752,16 @@ const ui = isZh
     min-width: 220px;
     padding: 8px 12px;
     border-radius: 8px;
-    background: var(--surface, #ffffff);
-    border: 1px solid var(--border-strong, #d6d1c5);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: 13px;
-    color: var(--text, #12141a);
+    color: var(--text);
     word-break: break-all;
   }
   .vb-shell .vb-snippet-wrap {
-    background: var(--surface, #ffffff);
-    border: 1px solid var(--border, #e8e4db);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 8px;
     padding: 12px;
     display: grid;
@@ -773,22 +773,22 @@ const ui = isZh
     align-items: center;
     font-size: 12px;
     font-weight: 600;
-    color: var(--text-secondary, #414651);
+    color: var(--text-secondary);
   }
   .vb-shell .vb-snippet-pre {
     margin: 0;
     padding: 10px 12px;
     border-radius: 6px;
-    background: var(--bg, #fbfaf7);
+    background: var(--bg);
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: 12px;
     line-height: 1.55;
     overflow-x: auto;
-    color: var(--text, #12141a);
+    color: var(--text);
   }
   .vb-shell .vb-create-card {
-    background: var(--surface, #ffffff);
-    border: 1px solid var(--border, #e8e4db);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 20px 24px;
     margin-bottom: 28px;
@@ -804,7 +804,7 @@ const ui = isZh
     margin: 0;
     font-size: 18px;
     font-weight: 600;
-    color: var(--text, #12141a);
+    color: var(--text);
   }
   .vb-shell .vb-quota-badge {
     padding: 3px 10px;
@@ -812,17 +812,17 @@ const ui = isZh
     font-size: 12px;
     font-weight: 600;
     font-family: var(--font-mono, ui-monospace, monospace);
-    background: var(--primary-soft, #e9eef3);
-    color: var(--primary, #1c3a5e);
+    background: var(--primary-soft);
+    color: var(--primary);
   }
   .vb-shell .vb-limit-alert {
     margin: 0 0 14px;
     padding: 10px 12px;
     border-radius: 8px;
     font-size: 13px;
-    background: var(--warning-soft, #f7eee2);
-    color: var(--warning, #a3621c);
-    border: 1px solid var(--warning, #a3621c);
+    background: var(--warning-soft);
+    color: var(--warning);
+    border: 1px solid var(--warning);
   }
   .vb-shell .vb-form {
     display: grid;
@@ -840,7 +840,7 @@ const ui = isZh
   .vb-shell .vb-field label {
     font-size: 13px;
     font-weight: 600;
-    color: var(--text, #12141a);
+    color: var(--text);
   }
   .vb-shell .vb-label-row {
     display: flex;
@@ -855,9 +855,9 @@ const ui = isZh
     width: 100%;
     padding: 9px 12px;
     border-radius: 8px;
-    border: 1px solid var(--border-strong, #d6d1c5);
-    background: var(--surface, #ffffff);
-    color: var(--text, #12141a);
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    color: var(--text);
     font-size: 13px;
     box-sizing: border-box;
   }
@@ -876,8 +876,8 @@ const ui = isZh
     gap: 16px;
   }
   .vb-shell .vb-bridge-card {
-    background: var(--surface, #ffffff);
-    border: 1px solid var(--border, #e8e4db);
+    background: var(--surface);
+    border: 1px solid var(--border);
     border-radius: 12px;
     padding: 20px;
     display: flex;
@@ -886,7 +886,7 @@ const ui = isZh
   }
   .vb-shell .vb-bridge-card.is-disabled {
     opacity: 0.78;
-    background: var(--bg, #fbfaf7);
+    background: var(--bg);
   }
   .vb-shell .vb-bridge-top {
     display: flex;
@@ -898,7 +898,7 @@ const ui = isZh
     margin: 0;
     font-size: 16px;
     font-weight: 600;
-    color: var(--text, #12141a);
+    color: var(--text);
   }
   .vb-shell .vb-pill {
     display: inline-flex;
@@ -907,21 +907,21 @@ const ui = isZh
     border-radius: 999px;
     font-size: 12px;
     font-weight: 500;
-    background: var(--bg-subtle, #f4f2ec);
-    color: var(--text-secondary, #414651);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
     white-space: nowrap;
   }
   .vb-shell .vb-pill.is-ok {
-    background: var(--success-soft, #e7f2ec);
-    color: var(--success, #256b4d);
+    background: var(--success-soft);
+    color: var(--success);
   }
   .vb-shell .vb-pill.is-error {
-    background: var(--danger-soft, #f6e9e9);
-    color: var(--danger, #8f3535);
+    background: var(--danger-soft);
+    color: var(--danger);
   }
   .vb-shell .vb-progress-box {
-    background: var(--bg, #fbfaf7);
-    border: 1px solid var(--border, #e8e4db);
+    background: var(--bg);
+    border: 1px solid var(--border);
     border-radius: 8px;
     padding: 12px;
     display: grid;
@@ -931,25 +931,25 @@ const ui = isZh
     display: flex;
     justify-content: space-between;
     font-size: 12px;
-    color: var(--text-secondary, #414651);
+    color: var(--text-secondary);
   }
   .vb-shell .vb-progress-track {
     height: 7px;
     border-radius: 999px;
-    background: var(--border, #e8e4db);
+    background: var(--border);
     overflow: hidden;
   }
   .vb-shell .vb-progress-bar {
     height: 100%;
     border-radius: 999px;
-    background: var(--primary, #1c3a5e);
+    background: var(--primary);
     transition: width 200ms ease-out;
   }
   .vb-shell .vb-progress-bar.is-warn {
-    background: var(--warning, #a3621c);
+    background: var(--warning);
   }
   .vb-shell .vb-progress-bar.is-full {
-    background: var(--danger, #8f3535);
+    background: var(--danger);
   }
   .vb-shell .vb-kv-list {
     display: grid;
@@ -962,21 +962,21 @@ const ui = isZh
     gap: 10px;
   }
   .vb-shell .vb-kv-row span {
-    color: var(--text-tertiary, #71767f);
+    color: var(--text-tertiary);
   }
   .vb-shell .vb-kv-row code {
     font-family: var(--font-mono, ui-monospace, monospace);
     font-size: 12px;
-    color: var(--text, #12141a);
-    background: var(--bg-subtle, #f4f2ec);
+    color: var(--text);
+    background: var(--bg-subtle);
     padding: 2px 6px;
     border-radius: 6px;
   }
   .vb-shell .vb-err-box {
     font-size: 12px;
-    color: var(--danger, #8f3535);
-    background: var(--danger-soft, #f6e9e9);
-    border: 1px solid var(--danger, #8f3535);
+    color: var(--danger);
+    background: var(--danger-soft);
+    border: 1px solid var(--danger);
     border-radius: 8px;
     padding: 8px 10px;
     word-break: break-word;
@@ -987,18 +987,18 @@ const ui = isZh
     gap: 8px;
     margin-top: auto;
     padding-top: 10px;
-    border-top: 1px solid var(--border, #e8e4db);
+    border-top: 1px solid var(--border);
   }
   .vb-shell .vb-btn-danger {
-    color: var(--danger, #8f3535);
-    border-color: var(--border, #e8e4db);
+    color: var(--danger);
+    border-color: var(--border);
   }
   .vb-shell .vb-btn-danger:hover {
-    background: var(--danger-soft, #f6e9e9);
-    border-color: var(--danger, #8f3535);
+    background: var(--danger-soft);
+    border-color: var(--danger);
   }
   .vb-shell .vb-empty-hint {
-    color: var(--text-tertiary, #71767f);
+    color: var(--text-tertiary);
     font-size: 14px;
   }
   @media (max-width: 720px) {

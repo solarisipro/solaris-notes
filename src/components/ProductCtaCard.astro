@@ -2,34 +2,32 @@
 import { PRODUCT_CTAS, SITE, type Lang, type ProductCtaKey } from '../config/site';
 
 interface Props {
-  ctaKey: ProductCtaKey;
+  productKey?: ProductCtaKey;
   lang: Lang;
 }
 
-const { ctaKey, lang } = Astro.props;
-const product = PRODUCT_CTAS[ctaKey] ?? PRODUCT_CTAS['solaris-hub'];
-const prefix = SITE.copy[lang].ctaPrefix;
-const isInternal = product.href.startsWith('/');
-const resolvedHref = isInternal && lang === 'en' ? `/en${product.href}` : product.href;
+const { productKey = 'solaris-hub', lang } = Astro.props;
+const cta = PRODUCT_CTAS[productKey] ?? PRODUCT_CTAS['solaris-hub'];
+const isExternal = cta.href.startsWith('http');
+const href = !isExternal && lang === 'en' && cta.href === '/tools/' ? '/en/tools/' : cta.href;
+const title = lang === 'en' && cta.nameEn ? cta.nameEn : cta.name;
 ---
-<aside class="cta-card" aria-label={prefix}>
-  <div class="cta-card-info">
-    <div class="cta-card-head">
-      <strong>{product.name}</strong>
-      <span class="cta-card-badge">{product.badge[lang]}</span>
-    </div>
-    <p class="cta-card-desc">{product.desc[lang]}</p>
+<aside class="cta-card" aria-label={SITE.copy[lang].ctaPrefix}>
+  <div class="cta-card-body">
+    <p class="cta-kicker">{SITE.copy[lang].ctaPrefix} · {cta.badge[lang]}</p>
+    <h3 class="cta-title">{title}</h3>
+    <p class="cta-desc">{cta.desc[lang]}</p>
   </div>
   <a
     class="btn btn-primary"
-    href={resolvedHref}
-    target={isInternal ? undefined : '_blank'}
-    rel={isInternal ? undefined : 'noopener noreferrer'}
+    href={href}
+    target={isExternal ? '_blank' : undefined}
+    rel={isExternal ? 'noopener noreferrer' : undefined}
   >
-    <span>{product.ctaLabel[lang]}</span>
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-      <path d="M7 17 17 7" />
-      <path d="M7 7h10v10" />
+    <span>{cta.ctaLabel[lang]}</span>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M5 12h14"/>
+      <path d="m12 5 7 7-7 7"/>
     </svg>
   </a>
 </aside>

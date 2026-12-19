@@ -3,83 +3,137 @@ import { SITE, type Lang } from '../config/site';
 
 interface Props {
   lang: Lang;
-  switchLangHref: string;
+  switchLangHref?: string;
   showSearch?: boolean;
 }
 
-const { lang, switchLangHref, showSearch = false } = Astro.props;
+const {
+  lang,
+  switchLangHref = lang === 'en' ? '/' : '/en/',
+  showSearch = false,
+} = Astro.props;
+
+const isZh = lang === 'zh';
+const homeHref = isZh ? '/' : '/en/';
+const toolsHref = isZh ? '/tools/' : '/en/tools/';
+const archiveHref = isZh ? '/archive/' : '/en/archive/';
+const aboutHref = isZh ? '/about/' : '/en/about/';
+const meHref = isZh ? '/me/' : '/en/me/';
+
+const pathname = Astro.url.pathname;
+const isTools = pathname.startsWith('/tools') || pathname.startsWith('/en/tools');
+const isArchive = pathname.startsWith('/archive') || pathname.startsWith('/en/archive');
+const isAbout = pathname.startsWith('/about') || pathname.startsWith('/en/about');
+const isHome = pathname === '/' || pathname === '/en/' || pathname === '/en';
+
+const brandTitle = isZh ? SITE.brand : SITE.brandEn;
+const brandSub = isZh ? SITE.subBrand : SITE.subBrandEn;
 const copy = SITE.copy[lang];
-const homeHref = lang === 'en' ? '/en/' : '/';
-const toolsHref = lang === 'en' ? '/en/tools/' : '/tools/';
-const aboutHref = lang === 'en' ? '/en/about/' : '/about/';
-const meHref = lang === 'en' ? '/en/me/' : '/me/';
-const notesLabel = lang === 'en' ? 'Notes' : '文章';
-const toolsLabel = lang === 'en' ? 'Tools' : '工具台';
-const aboutLabel = lang === 'en' ? 'About' : '关于';
-const switchLabel = lang === 'zh' ? 'EN' : '中文';
-const signInLabel = lang === 'zh' ? '登录' : 'Sign in';
+
+const navItems = [
+  { href: homeHref, label: isZh ? '首页' : 'Home', active: isHome },
+  { href: toolsHref, label: isZh ? '工具台' : 'Tools', active: isTools },
+  { href: archiveHref, label: isZh ? '归档' : 'Archive', active: isArchive },
+  { href: aboutHref, label: isZh ? '关于' : 'About', active: isAbout },
+];
 ---
 <header class="site-header">
   <div class="wrap header-inner">
-    <a class="brand" href={homeHref}>
-      <span class="brand-mark" aria-hidden="true">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M4 6h16M4 12h11M4 18h7" />
-        </svg>
+    <a class="brand" href={homeHref} aria-label={brandTitle}>
+      <svg class="brand-mark" viewBox="0 0 32 32" width="30" height="30" fill="none" aria-hidden="true">
+        <rect width="32" height="32" rx="7" fill="var(--primary)"/>
+        <path d="M11 6.5v19M21 6.5v19" stroke="var(--primary-ink)" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M8.5 12h5M18.5 12h5M8.5 20h5M18.5 20h5" stroke="var(--primary-ink)" stroke-width="2" stroke-linecap="round"/>
+        <path d="M11 16h10" stroke="var(--primary-ink)" stroke-width="2" stroke-linecap="round"/>
+        <circle cx="23.5" cy="23.5" r="2.6" fill="var(--seal)"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">{brandTitle}</span>
+        <span class="brand-sub">{brandSub}</span>
       </span>
-      <span>{SITE.brand}</span>
-      <span class="brand-sub">{SITE.subBrand}</span>
     </a>
 
-    {showSearch && (
-      <div class="header-search">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="11" cy="11" r="8" />
-          <path d="m21 21-4.3-4.3" />
-        </svg>
-        <input
-          id="note-search-input"
-          class="search-input"
-          type="search"
-          placeholder={copy.searchPlaceholder}
-          aria-label={copy.searchPlaceholder}
-        />
-      </div>
-    )}
+    <nav class="site-nav" aria-label={isZh ? '主导航' : 'Primary navigation'}>
+      {navItems.map((item) => (
+        <a
+          class:list={['nav-link', { 'is-active': item.active }]}
+          href={item.href}
+          aria-current={item.active ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+    </nav>
 
-    <div class="header-actions">
-      <a class="nav-btn" href={homeHref}>
-        <span>{notesLabel}</span>
-      </a>
-      <a class="nav-btn" href={toolsHref}>
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" />
+    <div class="header-right">
+      {showSearch && (
+        <label class="header-search">
+          <span class="sr-only">{copy.searchPlaceholder}</span>
+          <svg class="header-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/>
+            <path d="m21 21-4.3-4.3"/>
+          </svg>
+          <input
+            id="note-search"
+            type="search"
+            placeholder={copy.searchPlaceholder}
+            autocomplete="off"
+          />
+        </label>
+      )}
+
+      <button
+        type="button"
+        class="icon-btn"
+        id="header-theme-toggle"
+        aria-label={isZh ? '切换深浅色主题' : 'Toggle color theme'}
+        title={isZh ? '切换深浅色主题' : 'Toggle color theme'}
+      >
+        <svg class="theme-icon-moon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
         </svg>
-        <span>{toolsLabel}</span>
-      </a>
-      <a class="nav-btn" href={aboutHref}>
-        <span>{aboutLabel}</span>
-      </a>
-      <a class="nav-btn" id="header-lang-switch" href={switchLangHref} title={copy.switchTranslation}>
-        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <circle cx="12" cy="12" r="10" />
-          <path d="M2 12h20" />
-          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z" />
+        <svg class="theme-icon-sun" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="4"/>
+          <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
         </svg>
-        <span>{switchLabel}</span>
-      </a>
-      <button type="button" class="nav-btn nav-btn-auth" id="header-login-btn">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
-          <circle cx="12" cy="7" r="4" />
-        </svg>
-        <span>{signInLabel}</span>
       </button>
-      <a class="nav-btn nav-btn-user" id="header-user-link" href={meHref} hidden>
-        <img class="nav-user-avatar" id="header-user-avatar" src="" alt="" hidden />
-        <span class="nav-user-initial" id="header-user-initial" hidden></span>
-        <span class="nav-user-name" id="header-user-name"></span>
+
+      <a
+        class="lang-switch-btn"
+        id="header-lang-switch"
+        href={switchLangHref}
+        title={isZh ? 'Switch to English' : '切换到中文'}
+      >
+        {isZh ? 'EN' : '中文'}
+      </a>
+
+      <button type="button" class="header-login-btn" id="header-login-btn">
+        {isZh ? '登录' : 'Sign in'}
+      </button>
+
+      <a class="header-user-pill" id="header-user-link" href={meHref} hidden>
+        <img class="header-user-avatar" id="header-user-avatar" src="" alt="" hidden />
+        <span class="header-user-initial" id="header-user-initial">U</span>
+        <span class="header-user-name" id="header-user-name">Me</span>
       </a>
     </div>
   </div>
 </header>
+
+<script is:inline>
+  (() => {
+    const btn = document.getElementById('header-theme-toggle');
+    if (!btn || btn.dataset.bound === '1') return;
+    btn.dataset.bound = '1';
+    btn.addEventListener('click', () => {
+      const root = document.documentElement;
+      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = next;
+      try {
+        localStorage.setItem('yc_theme', next);
+      } catch {
+        // Ignore storage errors in private mode
+      }
+    });
+  })();
+</script>

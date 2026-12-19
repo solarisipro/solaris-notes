@@ -1,131 +1,96 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { SITE } from '../../config/site';
+import { PRODUCT_CTAS, SITE } from '../../config/site';
 
-const products = [
-  {
-    name: 'Solaris Notes',
-    status: 'Live',
-    statusClass: 'deal-badge--evergreen',
-    desc: 'Bilingual AI developer playbooks, serverless cloud architecture guides, and our unified Tools Hub (Vertex Bridge, verified free-tier directory, and student troubleshooter).',
-    href: '/en/',
-    cta: 'Browse Notes →',
-    external: false,
-  },
-  {
-    name: 'CultuCore',
-    status: 'Live',
-    statusClass: 'deal-badge--evergreen',
-    desc: 'A bilingual oriental-fantasy lore & game-asset generation REST API — sects, techniques, artifacts, and cultivation realms exportable to Godot, Unity, and Unreal.',
-    href: 'https://cultucore.solaris-sub.xyz',
-    cta: 'Visit CultuCore →',
-    external: true,
-  },
-  {
-    name: 'RedditLead',
-    status: 'Live',
-    statusClass: 'deal-badge--evergreen',
-    desc: 'Social listening and an AI reply copilot for Reddit — find high-intent conversations and respond in your brand voice without manual scrolling.',
-    href: 'https://reddit-lead-seven.vercel.app',
-    cta: 'Visit RedditLead →',
-    external: true,
-  },
-  {
-    name: 'Chrome Extension Starter Kit',
-    status: 'Available',
-    statusClass: 'deal-badge--card-no',
-    desc: 'A production-ready Manifest V3 scaffold shipping auth, messaging, build configuration, and Chrome Web Store review templates out of the box.',
-    href: 'https://redditlead.lemonsqueezy.com',
-    cta: 'Get the Kit →',
-    external: true,
-  },
+const studioItems = [
+  PRODUCT_CTAS.cultucore,
+  PRODUCT_CTAS.redditlead,
+  PRODUCT_CTAS['mv3-kit'],
 ];
 ---
 <BaseLayout
-  title={`About Solaris Labs, Products & Editorial Standards — ${SITE.brand} ${SITE.subBrand}`}
-  description="Learn about Solaris Labs, our product portfolio (Solaris Notes, CultuCore, RedditLead, Chrome Extension Starter Kit), editorial methodology, and hands-on verification standards."
+  title={`About YunChuang — ${SITE.brandEn} ${SITE.subBrandEn}`}
+  description="About YunChuang: free developer tools, verified official AI quotas, and reproducible bilingual cloud architecture playbooks."
   lang="en"
   canonicalPath="/en/about/"
   switchLangHref="/about/"
 >
   <main class="wrap static-shell">
     <header class="static-hero">
-      <p class="feed-kicker">ABOUT · SOLARIS NOTES &amp; STUDIO</p>
-      <h1>About Solaris Notes &amp; Solaris Labs</h1>
+      <p class="feed-kicker">ABOUT · YUNCHUANG</p>
+      <h1>Practical Free AI &amp; Cloud Tools for Everyday Builders</h1>
       <p class="static-lead">
-        Solaris Notes is a bilingual developer publication maintained by Solaris Labs, covering AI API engineering, verified free cloud tiers, serverless architecture, and indie software playbooks.
+        YunChuang is an open bilingual publication and free developer tools hub built for indie builders, students, and full-stack engineers. Every guide and utility is hands-on tested before publication.
       </p>
-      <div class="static-actions">
-        <a class="btn btn-primary" href="/en/tools/">Open Developer Tools Hub →</a>
-        <a class="btn btn-secondary" href="#studio">Explore Studio Products</a>
-        <a class="btn btn-secondary" href="/en/contact/">Contact</a>
-      </div>
     </header>
 
-    <article class="static-doc prose">
-      <h2>1. Who We Are</h2>
+    <section class="studio-grid" aria-label="Core free tools">
+      <article class="studio-card">
+        <span class="deal-badge deal-badge--evergreen">Zero Deploy</span>
+        <h3>Vertex Bridge</h3>
+        <p>Turn Google Cloud $300 trial credits or a Vertex AI Service Account JSON into a standard OpenAI-compatible API key for Cursor, Cline, and SDKs—with zero server setup.</p>
+        <a class="studio-card-link" href="/en/tools/?tab=bridge">Launch Vertex Bridge →</a>
+      </article>
+
+      <article class="studio-card">
+        <span class="deal-badge deal-badge--card-no">Curated</span>
+        <h3>Free AI Tier Directory</h3>
+        <p>18+ verified official free AI API quotas, no-card developer tiers, and student programs with transparent rate limits and billing-safety notes.</p>
+        <a class="studio-card-link" href="/en/tools/?tab=directory">Browse directory →</a>
+      </article>
+
+      <article class="studio-card">
+        <span class="deal-badge deal-badge--primary">Interactive</span>
+        <h3>Gemini Student Checker</h3>
+        <p>A 3-step diagnostic for SheerID verification errors, billing region mismatches, and campus email eligibility—complete with an appeal letter builder.</p>
+        <a class="studio-card-link" href="/en/tools/?tab=checker">Run 3-step check →</a>
+      </article>
+    </section>
+
+    <article class="static-doc prose" style="margin-top: 32px;">
+      <h2>1. Our Open-Sharing Philosophy</h2>
       <p>
-        Solaris Labs is an independent software studio run by full-stack and backend engineers building practical developer tools — including
-        <a href="#studio">CultuCore, RedditLead, and the Chrome Extension Starter Kit</a>.
-        Along the way, we benchmark LLM APIs, deploy production workloads on Cloudflare Workers and D1, integrate OAuth and transactional email, and document what actually works in production.
-      </p>
-      <p>
-        Solaris Notes turns those field notes into reproducible guides with working code snippets, cost breakdowns, and real error-handling logs for solo developers, students, and small engineering teams.
+        AI models and cloud platforms evolve weekly, yet the most helpful official free tiers are often buried deep inside pricing docs. YunChuang distills those official programs into reproducible bilingual playbooks and lightweight browser tools so anyone can prototype without unnecessary paywalls.
       </p>
 
-      <h2>2. Editorial &amp; Verification Standards</h2>
+      <h2>2. Verification Standards</h2>
       <ul>
-        <li><strong>Primary-source verification</strong>: Every free API quota, student perk, and always-free cloud limit is checked against official vendor documentation or direct console testing.</li>
-        <li><strong>Reproducible artifacts</strong>: Technical guides include copy-ready configuration templates, CLI commands, and explicit assumptions rather than generic summaries.</li>
-        <li><strong>Strict policy compliance</strong>: We only cover official free tiers, legitimate educational programs, and open-source alternatives. We never publish workarounds for bypassing verification or violating vendor terms of service.</li>
-        <li><strong>Clear freshness signals</strong>: Articles display publication dates and explicit status tags (Evergreen, Limited Time, Policy Alert) so readers know what may change.</li>
+        <li><strong>Official programs only</strong>: Every listed quota, cloud credit, or education perk comes strictly from official vendor programs.</li>
+        <li><strong>Tested end-to-end</strong>: We verify card requirements, rate limits, and budget alerts first-hand before publishing.</li>
+        <li><strong>Continuously maintained</strong>: When a provider changes free-tier terms, we update the card status and preserve historical context in the archive.</li>
       </ul>
 
-      <h2>3. Sustainability &amp; Independence</h2>
+      <h2>3. Sustainability &amp; Editorial Independence</h2>
       <p>
-        All guides and interactive tools on Solaris Notes are free to read. Hosting and ongoing maintenance are supported by Solaris Labs software products and Google AdSense display advertising. Advertising has no influence on our technical recommendations or resource listings.
+        All articles and developer utilities on YunChuang are free to use and hosted on Cloudflare Pages and D1. To cover domain and edge infrastructure costs, the site may display Google AdSense ads; ad placements never influence our technical recommendations.
       </p>
 
       <h2>4. Corrections &amp; Feedback</h2>
       <p>
-        AI pricing and cloud quotas evolve rapidly. If you spot an outdated limit, broken command, or factual error, leave a note in the article discussion or reach out via our
-        <a href="/en/contact/">Contact page</a>. We review corrections within two business days.
+        Spotted an outdated quota, broken command, or new official free tier? Email us at
+        <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, open an issue on our
+        <a href={SITE.repoUrl} target="_blank" rel="noopener noreferrer">GitHub repository</a>, or visit the
+        <a href="/en/contact/">Contact page</a>.
       </p>
     </article>
 
-    <section id="studio" class="static-section about-studio-section" aria-labelledby="studio-heading">
-      <h2 id="studio-heading">Solaris Labs Studio &amp; Products</h2>
-      <p class="static-sub">
-        Each product runs independently; this section brings the Solaris Labs portfolio together under one roof.
-      </p>
-
+    <details class="more-projects-fold" id="studio">
+      <summary>
+        <span>Additional Indie Experiments (Solaris Labs Archive)</span>
+        <span style="font-family: var(--font-mono); font-size: 12px; color: var(--text-tertiary);">Expand</span>
+      </summary>
       <div class="studio-grid">
-        {products.map((item) => (
+        {studioItems.map((item) => (
           <article class="studio-card">
-            <span class={`deal-badge ${item.statusClass}`}>{item.status}</span>
+            <span class="deal-badge">{item.badge.en}</span>
             <h3>{item.name}</h3>
-            <p>{item.desc}</p>
-            <a
-              class="studio-card-link"
-              href={item.href}
-              target={item.external ? '_blank' : undefined}
-              rel={item.external ? 'noopener noreferrer' : undefined}
-            >
-              {item.cta}
+            <p>{item.desc.en}</p>
+            <a class="studio-card-link" href={item.href} target="_blank" rel="noopener noreferrer">
+              {item.ctaLabel.en} →
             </a>
           </article>
         ))}
       </div>
-
-      <div class="static-prose prose" style="margin-top: 24px;">
-        <h3>Billing &amp; Support</h3>
-        <p>
-          Payments, taxes, and invoicing for Solaris Labs paid software products are handled securely by our merchant of record, Lemon Squeezy.
-          For licensing, API integration, or support questions, email
-          <a href={`mailto:${SITE.email}`}>{SITE.email}</a>, or review our
-          <a href="/en/terms/">Terms of Service</a> and <a href="/en/privacy/">Privacy Policy</a>.
-        </p>
-      </div>
-    </section>
+    </details>
   </main>
 </BaseLayout>

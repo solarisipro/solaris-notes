@@ -1,50 +1,131 @@
+/* 云创元枢 · 天青竹影 v2 Design Tokens
+   Light default: 天青竹影 (Celadon Paper & Ink Bamboo)
+   Dark mode: 墨竹夜雨 (Deep Bamboo Night) via :root[data-theme="dark"]
+   Palette <= 5 hues | Radii <= 3 levels (6px / 10px / 999px) | 8pt spacing scale
+*/
+
 :root {
-  /* Surfaces — warm paper, not cool grey */
-  --bg: #fbfaf7;
+  /* === Light Mode: 天青竹影 === */
+  --bg: #f5f8f6;
   --surface: #ffffff;
-  --bg-subtle: #f4f2ec;
-  --bg-muted: #ece9e1;
+  --surface-elevated: #ffffff;
+  --bg-subtle: #ecf3ef;
+  --bg-muted: #e0ece6;
+  --header-bg: rgba(245, 248, 246, 0.86);
 
-  /* Typography */
-  --text: #12141a;
-  --text-secondary: #414651;
-  --text-tertiary: #71767f;
+  --text: #14201b;
+  --text-secondary: #41534b;
+  --text-tertiary: #6e8178;
 
-  /* Borders — hairlines */
-  --border: #e8e4db;
-  --border-strong: #d6d1c5;
+  --border: #dce7e1;
+  --border-strong: #c4d7ce;
 
-  /* Brand — ink blue */
-  --primary: #1c3a5e;
-  --primary-hover: #12283f;
-  --primary-soft: #e9eef3;
+  /* 墨竹主色 */
+  --primary: #1f6b56;
+  --primary-hover: #165242;
+  --primary-soft: #e3f1ec;
+  --primary-ink: #f7fbf9;
 
-  /* Semantic accents (desaturated) */
-  --success: #256b4d;
-  --success-soft: #e7f2ec;
-  --warning: #a3621c;
-  --warning-soft: #f7eee2;
-  --danger: #8f3535;
-  --danger-soft: #f6e9e9;
+  /* 旗舰工具卡片深竹底（始终深底白字） */
+  --bamboo-deep: #163b31;
+  --bamboo-deep-2: #1f5445;
+  --bamboo-deep-text: #f3faf7;
+  --bamboo-deep-muted: #b8d5cb;
+  --bamboo-deep-border: rgba(255, 255, 255, 0.14);
 
-  /* Editorial marker */
-  --mark: #a3621c;
+  /* 朱砂印章（仅限 1% 微点缀） */
+  --seal: #b64833;
+  --seal-soft: #f9ebe8;
 
-  /* Radii — near-square */
-  --r-control: 2px;
-  --r-card: 2px;
+  /* 语义色（克制） */
+  --success: #1f6b56;
+  --success-soft: #e3f1ec;
+  --warning: #a66a24;
+  --warning-soft: #f8efe2;
+  --danger: #b64833;
+  --danger-soft: #f9ebe8;
+  --mark: #b64833;
+
+  /* 代码块 */
+  --code-bg: #13221d;
+  --code-border: #233b33;
+  --code-text: #e3efe9;
+  --code-inline-bg: #e7f1ec;
+  --code-inline-text: #184e3f;
+
+  /* 遮罩与轻阴影 */
+  --backdrop: rgba(12, 20, 17, 0.48);
+  --shadow-sm: 0 1px 2px rgba(20, 32, 27, 0.05);
+  --shadow-md: 0 8px 24px rgba(20, 32, 27, 0.07);
+  --shadow-lg: 0 20px 48px rgba(20, 32, 27, 0.14);
+
+  /* 排版字体栈 */
+  --font-serif: "Noto Serif SC", "Newsreader", "Songti SC", "STSong", "PingFang SC", Georgia, serif;
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+
+  /* 圆角体系（严格 3 档） */
+  --r-control: 6px;
+  --r-card: 10px;
   --r-pill: 999px;
 
-  /* Shadows — paper uses lines, not elevation */
-  --shadow-card: 0 0 0 0 transparent;
-  --shadow-float: 0 24px 64px rgba(15, 17, 21, 0.28);
-
-  /* Fonts */
-  --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", Georgia, serif;
-  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
-  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", Menlo, Consolas, monospace;
-
-  /* Layout */
+  /* 布局与动效 */
   --maxw: 1200px;
   --measure: 66ch;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur: 180ms;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  /* === Dark Mode: 墨竹夜雨 === */
+  --bg: #0c1411;
+  --surface: #121e1a;
+  --surface-elevated: #172722;
+  --bg-subtle: #182822;
+  --bg-muted: #20342d;
+  --header-bg: rgba(12, 20, 17, 0.86);
+
+  --text: #e7f0ec;
+  --text-secondary: #a4b7af;
+  --text-tertiary: #70867d;
+
+  --border: #22352d;
+  --border-strong: #2e473d;
+
+  --primary: #4db898;
+  --primary-hover: #66cbae;
+  --primary-soft: rgba(77, 184, 152, 0.14);
+  --primary-ink: #0a1511;
+
+  --bamboo-deep: #143229;
+  --bamboo-deep-2: #1c473b;
+  --bamboo-deep-text: #eef7f3;
+  --bamboo-deep-muted: #9fc2b5;
+  --bamboo-deep-border: rgba(77, 184, 152, 0.24);
+
+  --seal: #d96b55;
+  --seal-soft: rgba(217, 107, 85, 0.16);
+
+  --success: #4db898;
+  --success-soft: rgba(77, 184, 152, 0.14);
+  --warning: #dfa04e;
+  --warning-soft: rgba(223, 160, 78, 0.15);
+  --danger: #e0725c;
+  --danger-soft: rgba(224, 114, 92, 0.16);
+  --mark: #d96b55;
+
+  --code-bg: #080f0d;
+  --code-border: #1e312a;
+  --code-text: #dceae4;
+  --code-inline-bg: #1a2d26;
+  --code-inline-text: #7dd3b7;
+
+  --backdrop: rgba(4, 8, 6, 0.72);
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.28);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.36);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.52);
+
+  color-scheme: dark;
 }

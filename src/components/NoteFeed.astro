@@ -1,290 +1,481 @@
 ---
+import type { CollectionEntry } from 'astro:content';
 import { CATEGORIES, SITE, type CategoryKey, type Lang } from '../config/site';
-import {
-  formatNoteDate,
-  getNotePermalink,
-  getNoteSlug,
-  type NoteEntry,
-} from '../utils/notes';
+import { formatNoteDate, getNotePermalink, getNoteSlug } from '../utils/notes';
 import NoteCard from './NoteCard.astro';
 
 interface Props {
-  notes: NoteEntry[];
-  allNotes: NoteEntry[];
+  notes: CollectionEntry<'notes'>[];
+  allNotes: CollectionEntry<'notes'>[];
   lang: Lang;
 }
 
 const { notes, lang } = Astro.props;
+const isZh = lang === 'zh';
 const copy = SITE.copy[lang];
-const categoryKeys = Object.keys(CATEGORIES) as CategoryKey[];
-const archiveHref = lang === 'zh' ? '/archive/' : '/en/archive/';
-const bridgeHref = lang === 'zh' ? '/tools/' : '/en/tools/';
-const directoryHref = lang === 'zh' ? '/tools/?tab=directory' : '/en/tools/?tab=directory';
-const checkerHref = lang === 'zh' ? '/tools/?tab=checker' : '/en/tools/?tab=checker';
+const toolsHref = isZh ? '/tools/' : '/en/tools/';
+const archiveHref = isZh ? '/archive/' : '/en/archive/';
 
-const preparedNotes = notes.map((entry) => {
+const categoryEntries = Object.entries(CATEGORIES) as [CategoryKey, { zh: string; en: string }][];
+
+const issueMap = new Map<string, string>();
+notes
+  .slice()
+  .sort((a, b) => a.data.date.getTime() - b.data.date.getTime() || getNoteSlug(a).localeCompare(getNoteSlug(b)))
+  .forEach((entry, idx) => {
+    issueMap.set(getNoteSlug(entry), String(idx + 1).padStart(3, '0'));
+  });
+
+const enriched = notes.map((entry) => {
   const slug = getNoteSlug(entry);
-  const permalink = getNotePermalink(entry);
-  const dateStr = formatNoteDate(entry.data.date);
-  const categoryLabel = CATEGORIES[entry.data.category][lang];
-  const searchIndex = [
-    entry.data.title,
-    entry.data.summary,
-    entry.data.benefitHighlight || '',
-    categoryLabel,
-    ...entry.data.tags,
-  ]
-    .join(' ')
-    .toLowerCase();
-
   return {
     entry,
     slug,
-    permalink,
-    dateStr,
-    categoryLabel,
-    searchIndex,
+    issue: issueMap.get(slug),
+    permalink: getNotePermalink(entry),
+    dateStr: formatNoteDate(entry.data.date),
+    categoryLabel: CATEGORIES[entry.data.category][lang],
+    searchIndex: [
+      entry.data.title,
+      entry.data.summary,
+      entry.data.benefitHighlight || '',
+      CATEGORIES[entry.data.category][lang],
+      ...entry.data.tags,
+    ]
+      .join(' ')
+      .toLowerCase(),
   };
 });
 
-// 刊号：按时间正序给每篇编号（NO.001 为最早）
-const issueMap = new Map<string, string>();
-preparedNotes
-  .slice()
-  .sort((a, b) => a.entry.data.date.getTime() - b.entry.data.date.getTime())
-  .forEach((item, index) => issueMap.set(item.slug, String(index + 1).padStart(3, '0')));
+const latestItem = enriched[0];
+const digestItems = enriched.filter((item) => item.entry.data.sourceType === 'digest');
+const evergreenItems = enriched.filter((item) => item.entry.data.sourceType !== 'digest');
 
-const evergreenNotes = preparedNotes.filter((item) => item.entry.data.sourceType !== 'digest');
-const digestNotes = preparedNotes.filter((item) => item.entry.data.sourceType === 'digest');
+const featuredItem = latestItem;
 
-const ui = lang === 'zh'
+const ui = isZh
   ? {
-      kicker: 'Solaris Notes · AI 开发工具与云架构实战指南',
-      heroTitle: '面向开发者的 AI 额度、云架构与独立开发实战手册',
-      heroSub: '聚焦官方免费 AI 模型与 API 额度、高校教育开发者优惠、无服务器云服务与开源工具实践。每篇均附可运行配置与避坑记录。',
-      vbBadge: 'GCP $300 免部署 · OpenAI 兼容',
-      vbTitle: 'Vertex Bridge 一键领 Key',
-      vbDesc: '上传最小权限 Service Account JSON，零命令行换发标准 sk-sn-... 短密钥，直连 Cursor 与 Cherry Studio。',
-      vbBtn: '进入 Vertex Bridge →',
-      dirBadge: '18 项官方资源 · 持续核验',
-      dirTitle: '免费 AI 额度 & 开发者资源索引',
-      dirDesc: '按「免绑卡 / 学生专属 / 需绑卡」一键筛选，直达 Google AI Studio、GitHub 学生包、Cloudflare 免费全栈等官方入口。',
-      dirBtn: '打开资源索引 →',
-      chkBadge: '纯前端自检 · 附英文工单',
-      chkTitle: 'Gemini 学生认证 3 步排错工具',
-      chkDesc: '针对 SheerID 审核卡死、Play 国家冲突与家庭组锁区，快速诊断并生成英文申诉邮件。',
-      chkBtn: '开始排错自检 →',
-      evergreenTitle: '置顶推荐 · 长期有效实战指南',
-      evergreenSub: '经过实操验证的低成本技术路线与无服务器架构，持续更新维护。',
-      digestTitle: '最新免费额度与开源方案速报',
-      digestSub: '精选具备明确免费额度、架构价值或降本意义的开发者工具与模型动态。',
-      archiveLink: '全部历史归档',
+      heroKicker: '云创元枢 · 免费技术分享与开发者工具',
+      heroTitle: '免费、实测、可复现的 AI 与云架构实战指南',
+      heroLead: '汇集免部署的 Vertex Bridge 网关、18 项官方免费 AI 额度索引、学生认证排查工具，以及持续更新的双语硬核实战手册。',
+      primaryCta: '打开免费工具台',
+      secondaryCta: '浏览实战指南',
+      m1Val: '100%',
+      m1Label: '免费开放',
+      m2Val: '3 项',
+      m2Label: '在线实用工具',
+      m3Val: `${enriched.length} 篇`,
+      m3Label: '实测双语手册',
+      cardEyebrow: '云创元枢 · 实时概览',
+      bentoTitle: '免费开发者工具台',
+      bentoMore: '进入完整工作台 →',
+      flagshipBadge: 'FLAGSHIP · ZERO DEPLOY',
+      flagshipTitle: 'Vertex Bridge · GCP $300 转标准 OpenAI Key',
+      flagshipDesc: '无需购买服务器、无需自建 Docker。上传 GCP Service Account JSON，一键签发 sk-sn 专属密钥，直接接入 Cursor、Cline、Roo Code 与 OpenAI SDK。',
+      flagshipCta: '立即免费使用 →',
+      flagshipNote: 'AES-GCM 加密托管 · 随时可一键吊销',
+      steps: [
+        { num: '01', label: '上传 SA JSON' },
+        { num: '02', label: '签发 sk-sn Key' },
+        { num: '03', label: '直连 Cursor / IDE' },
+      ],
+      dirTitle: '免费 AI 额度索引',
+      dirDesc: '18 项官方免费 API 额度与免绑卡开发者通道，按门槛与模型实时筛选。',
+      dirCta: '查看额度总榜 →',
+      chkTitle: 'Gemini 学生认证自检',
+      chkDesc: '3 步排查 SheerID 审核、账单地区与资格报错，一键生成英文申诉信。',
+      chkCta: '开始 3 步自检 →',
+      featuredKicker: '置顶精选 · FEATURED',
+      readFull: '阅读全文 →',
+      digestHeading: '最新深度速报',
+      digestSub: '紧跟官方额度变动与新工具实测',
+      evergreenHeading: '长期有效实战指南',
+      evergreenSub: '经久耐用的云架构、学生认证与降本手册',
+      dividerLabel: '常青实战手册 · EVERGREEN',
+      archiveLink: '全部历史归档 →',
+      countUnit: '篇匹配',
       viewsSuffix: '阅读',
     }
   : {
-      kicker: 'Solaris Notes · Free AI Tiers & Dev Perks',
-      heroTitle: 'Practical guides to free AI quotas, student perks & zero-cost dev tools.',
-      heroSub: 'Curated official free AI APIs, educational discounts, always-free cloud stacks, and open-source alternatives — high signal, zero filler.',
-      vbBadge: 'Zero-Deploy · OpenAI Compatible',
-      vbTitle: 'Vertex Bridge (GCP $300 to Key)',
-      vbDesc: 'Upload a least-privilege Service Account JSON to mint a standard sk-sn-... key for Cursor, Cherry Studio, or any SDK.',
-      vbBtn: 'Open Vertex Bridge →',
-      dirBadge: '18+ Verified Resources',
-      dirTitle: 'Free AI Tiers & Dev Perks Directory',
-      dirDesc: 'Filter by No-Card, Student-Only, or Always-Free Cloud to reach Google AI Studio, GitHub Student Pack, Cloudflare, and more.',
-      dirBtn: 'Open Directory →',
-      chkBadge: 'Interactive Tool · Appeal Builder',
-      chkTitle: 'Gemini Student Offer 3-Step Troubleshooter',
-      chkDesc: 'Diagnose SheerID loops, Google Play region mismatches, and generate a ready-to-send support ticket.',
-      chkBtn: 'Run Checker →',
-      evergreenTitle: 'Flagship Evergreen Playbooks',
-      evergreenSub: 'Step-by-step free access routes and $0 infrastructure setups.',
-      digestTitle: 'Latest Free Tiers & Cost-Saving Intel',
-      digestSub: 'Filtered daily for genuine free quotas, perks, and open-source cost breakthroughs.',
-      archiveLink: 'Full Archive',
+      heroKicker: 'YUNCHUANG · FREE TECH & DEV TOOLS',
+      heroTitle: 'Verified, Reproducible Playbooks for Free AI & Cloud Stacks',
+      heroLead: 'Zero-deploy Vertex Bridge for GCP credits, a curated directory of 18 official free AI quotas, student verification diagnostics, and bilingual hands-on engineering guides.',
+      primaryCta: 'Open Tools Hub',
+      secondaryCta: 'Browse Playbooks',
+      m1Val: '100%',
+      m1Label: 'Free & Open',
+      m2Val: '3',
+      m2Label: 'Online Dev Tools',
+      m3Val: `${enriched.length}`,
+      m3Label: 'Verified Guides',
+      cardEyebrow: 'YUNCHUANG · LIVE SNAPSHOT',
+      bentoTitle: 'Free Developer Tools Hub',
+      bentoMore: 'Open full workspace →',
+      flagshipBadge: 'FLAGSHIP · ZERO DEPLOY',
+      flagshipTitle: 'Vertex Bridge · Turn GCP $300 into an OpenAI Key',
+      flagshipDesc: 'No VPS, no Docker proxy to maintain. Upload your GCP Service Account JSON to mint a scoped sk-sn API key ready for Cursor, Cline, Roo Code, and OpenAI SDKs.',
+      flagshipCta: 'Launch Free Bridge →',
+      flagshipNote: 'AES-GCM encrypted · Revoke anytime',
+      steps: [
+        { num: '01', label: 'Upload SA JSON' },
+        { num: '02', label: 'Mint sk-sn Key' },
+        { num: '03', label: 'Connect IDE' },
+      ],
+      dirTitle: 'Free AI Tier Directory',
+      dirDesc: '18 verified official free API quotas and no-card developer tiers, filterable by model and gate.',
+      dirCta: 'Browse directory →',
+      chkTitle: 'Gemini Student Checker',
+      chkDesc: '3-step SheerID & billing region diagnostic with an automatic English appeal generator.',
+      chkCta: 'Run 3-step check →',
+      featuredKicker: 'FEATURED PLAYBOOK',
+      readFull: 'Read full guide →',
+      digestHeading: 'Latest Intel & Alerts',
+      digestSub: 'Fresh official quota shifts and hands-on field reports',
+      evergreenHeading: 'Evergreen Developer Playbooks',
+      evergreenSub: 'Durable cloud stacks, student perks, and zero-cost workflows',
+      dividerLabel: 'EVERGREEN GUIDES',
+      archiveLink: 'Full Archive →',
+      countUnit: 'guides',
       viewsSuffix: 'views',
     };
 ---
-
-<main class="wrap">
-  <section class="feed-toolbar" aria-label="Feed filters">
-    <div class="feed-intro">
-      <p class="feed-kicker">{ui.kicker}</p>
-      <h1>{ui.heroTitle}</h1>
-      <p>{ui.heroSub}</p>
+<main class="wrap portal-shell">
+  <!-- 1. Asymmetric 12-Column Hero -->
+  <section class="portal-hero" aria-labelledby="portal-hero-title">
+    <div class="hero-copy">
+      <p class="hero-kicker">
+        <span class="hero-kicker-dot" aria-hidden="true"></span>
+        <span>{ui.heroKicker}</span>
+      </p>
+      <h1 class="hero-title" id="portal-hero-title">{ui.heroTitle}</h1>
+      <p class="hero-lead">{ui.heroLead}</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href={toolsHref}>
+          <span>{ui.primaryCta}</span>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M5 12h14"/>
+            <path d="m12 5 7 7-7 7"/>
+          </svg>
+        </a>
+        <a class="btn btn-secondary" href="#feed-content">{ui.secondaryCta}</a>
+      </div>
+      <div class="hero-metrics" aria-label={isZh ? '平台概览' : 'Platform highlights'}>
+        <span class="hero-metric-item"><strong>{ui.m1Val}</strong> {ui.m1Label}</span>
+        <span class="hero-metric-item"><strong>{ui.m2Val}</strong> {ui.m2Label}</span>
+        <span class="hero-metric-item"><strong>{ui.m3Val}</strong> {ui.m3Label}</span>
+      </div>
     </div>
 
-    <div class="pinned-tools" aria-label="Pinned tools">
-      <a class="pinned-tool-card pinned-tool-card--primary" href={bridgeHref}>
-        <span class="pinned-tool-badge">{ui.vbBadge}</span>
-        <h2>{ui.vbTitle}</h2>
-        <p>{ui.vbDesc}</p>
-        <span class="pinned-tool-cta">{ui.vbBtn}</span>
-      </a>
-      <a class="pinned-tool-card" href={directoryHref}>
-        <span class="pinned-tool-badge">{ui.dirBadge}</span>
-        <h2>{ui.dirTitle}</h2>
-        <p>{ui.dirDesc}</p>
-        <span class="pinned-tool-cta">{ui.dirBtn}</span>
-      </a>
-      <a class="pinned-tool-card" href={checkerHref}>
-        <span class="pinned-tool-badge">{ui.chkBadge}</span>
-        <h2>{ui.chkTitle}</h2>
-        <p>{ui.chkDesc}</p>
-        <span class="pinned-tool-cta">{ui.chkBtn}</span>
-      </a>
+    <aside class="hero-visual-card" aria-label={ui.cardEyebrow}>
+      <!-- Original minimalist geometric bamboo stalks & leaves SVG -->
+      <svg class="hero-bamboo-art" viewBox="0 0 200 220" fill="none" aria-hidden="true">
+        <path d="M126 14v196M156 36v174M180 64v146" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M119 52h14M119 102h14M119 152h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M149 78h14M149 130h14M149 176h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        <path d="M174 108h12M174 156h12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="M126 52c-18-8-34-4-44 6 16 4 32 2 44-6Z" fill="currentColor"/>
+        <path d="M156 78c-16-10-30-8-40 2 14 5 28 4 40-2Z" fill="currentColor"/>
+        <path d="M156 130c14-12 26-14 38-8-10 10-22 14-38 8Z" fill="currentColor"/>
+      </svg>
+
+      <div class="hero-card-top">
+        <span class="hero-card-eyebrow">{ui.cardEyebrow}</span>
+        {latestItem && (
+          <a class="hero-latest-link" href={latestItem.permalink}>
+            <span class="hero-latest-issue">
+              {latestItem.issue ? `NO.${latestItem.issue}` : 'NEW'} · {latestItem.dateStr}
+            </span>
+            <h2 class="hero-latest-title">{latestItem.entry.data.title}</h2>
+            <p class="hero-latest-summary">{latestItem.entry.data.summary}</p>
+          </a>
+        )}
+      </div>
+
+      <div class="hero-quick-links">
+        <a class="hero-quick-row" href={`${toolsHref}?tab=bridge`}>
+          <span>Vertex Bridge (GCP $300 → OpenAI)</span>
+          <span class="hero-quick-tag">API →</span>
+        </a>
+        <a class="hero-quick-row" href={`${toolsHref}?tab=directory`}>
+          <span>{ui.dirTitle}</span>
+          <span class="hero-quick-tag">18+ →</span>
+        </a>
+        <a class="hero-quick-row" href={`${toolsHref}?tab=checker`}>
+          <span>{ui.chkTitle}</span>
+          <span class="hero-quick-tag">3-STEP →</span>
+        </a>
+      </div>
+    </aside>
+  </section>
+
+  <!-- 2. Asymmetric Bento Free Tools Matrix (7 + 5) -->
+  <section class="bento-section" aria-labelledby="bento-heading">
+    <div class="bento-head">
+      <h2 id="bento-heading">{ui.bentoTitle}</h2>
+      <a class="bento-head-link" href={toolsHref}>{ui.bentoMore}</a>
     </div>
 
-    <div class="pill-bar" role="tablist" aria-label="Categories">
-      <button type="button" class="filter-pill is-active" data-cat="all" role="tab" aria-selected="true">
-        {copy.allCategories}
-      </button>
-      {categoryKeys.map((key) => (
-        <button type="button" class="filter-pill" data-cat={key} role="tab" aria-selected="false">
-          {CATEGORIES[key][lang]}
-        </button>
-      ))}
+    <div class="bento-grid">
+      <article class="bento-primary">
+        <div>
+          <span class="bento-badge">{ui.flagshipBadge}</span>
+          <h3>{ui.flagshipTitle}</h3>
+          <p>{ui.flagshipDesc}</p>
+        </div>
+
+        <div class="bento-steps" aria-label={isZh ? '三步接入流程' : '3-step workflow'}>
+          {ui.steps.map((s) => (
+            <div class="bento-step">
+              <span class="bento-step-num">{s.num}</span>
+              <span class="bento-step-label">{s.label}</span>
+            </div>
+          ))}
+        </div>
+
+        <div class="bento-primary-foot">
+          <a class="btn btn-on-deep" href={`${toolsHref}?tab=bridge`}>{ui.flagshipCta}</a>
+          <span class="bento-primary-note">{ui.flagshipNote}</span>
+        </div>
+      </article>
+
+      <div class="bento-stack">
+        <a class="bento-subcard" href={`${toolsHref}?tab=directory`}>
+          <div class="bento-sub-head">
+            <span class="bento-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="6" rx="2"/>
+                <rect x="3" y="14" width="18" height="6" rx="2"/>
+                <path d="M7 7h.01M7 17h.01"/>
+              </svg>
+            </span>
+            <h3>{ui.dirTitle}</h3>
+          </div>
+          <p>{ui.dirDesc}</p>
+          <span class="bento-sub-foot">
+            <span>{ui.dirCta}</span>
+          </span>
+        </a>
+
+        <a class="bento-subcard" href={`${toolsHref}?tab=checker`}>
+          <div class="bento-sub-head">
+            <span class="bento-icon" aria-hidden="true">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 10v6M2 10l10-5 10 5-10 5z"/>
+                <path d="M6 12v5c3 3 9 3 12 0v-5"/>
+              </svg>
+            </span>
+            <h3>{ui.chkTitle}</h3>
+          </div>
+          <p>{ui.chkDesc}</p>
+          <span class="bento-sub-foot">
+            <span>{ui.chkCta}</span>
+          </span>
+        </a>
+      </div>
     </div>
   </section>
 
-  {digestNotes.length > 0 && (
-    <section class="feed-section" id="digest-section" aria-label={ui.digestTitle}>
-      <div class="feed-section-head">
-        <div>
-          <h2>{ui.digestTitle}</h2>
-          <p>{ui.digestSub}</p>
-        </div>
-        <a class="btn btn-secondary btn-sm" href={archiveHref}>
-          <span>{ui.archiveLink}</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M5 12h14" />
-            <path d="m12 5 7 7-7 7" />
-          </svg>
-        </a>
-      </div>
-
-      <div class="timeline-cards-grid" id="digest-grid">
-        {digestNotes.map((item) => (
-          <NoteCard
-            slug={item.slug}
-            category={item.entry.data.category}
-            searchIndex={item.searchIndex}
-            permalink={item.permalink}
-            cover={item.entry.data.cover}
-            title={item.entry.data.title}
-            summary={item.entry.data.summary}
-            categoryLabel={item.categoryLabel}
-            dealStatus={item.entry.data.dealStatus}
-            cardRequired={item.entry.data.cardRequired}
-            benefitHighlight={item.entry.data.benefitHighlight}
-            deadline={item.entry.data.deadline}
-            sourceType={item.entry.data.sourceType}
-            sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
-            dateStr={item.dateStr}
-            issueNo={issueMap.get(item.slug)}
-            lang={lang}
-          />
+  <!-- 3. Magazine Feed (Filter Bar + Featured Card + 3-Col Grid) -->
+  <section class="feed-section" id="feed-content" aria-label={isZh ? '技术实战文章流' : 'Technical guides feed'}>
+    <div class="feed-toolbar">
+      <div class="pill-bar" role="tablist" aria-label={isZh ? '文章分类筛选' : 'Filter by category'}>
+        <button type="button" class="filter-pill is-active" data-cat="all" role="tab" aria-selected="true">
+          {copy.allCategories}
+        </button>
+        {categoryEntries.map(([key, labels]) => (
+          <button type="button" class="filter-pill" data-cat={key} role="tab" aria-selected="false">
+            {labels[lang]}
+          </button>
         ))}
       </div>
-    </section>
-  )}
 
-  {evergreenNotes.length > 0 && (
-    <section class="feed-section" id="evergreen-section" aria-label={ui.evergreenTitle}>
-      <div class="feed-section-head">
-        <div>
-          <h2>{ui.evergreenTitle}</h2>
-          <p>{ui.evergreenSub}</p>
+      <div class="feed-toolbar-right">
+        <span class="feed-count" id="feed-match-count">{enriched.length} {ui.countUnit}</span>
+        <a class="feed-archive-link" href={archiveHref}>{ui.archiveLink}</a>
+      </div>
+    </div>
+
+    {featuredItem && (
+      <a
+        class="featured-card"
+        id="featured-editorial-card"
+        href={featuredItem.permalink}
+        data-featured-slug={featuredItem.slug}
+      >
+        <div class="featured-cover-wrap">
+          <img
+            class="featured-cover"
+            src={featuredItem.entry.data.cover}
+            alt={featuredItem.entry.data.title}
+            width="1280"
+            height="720"
+            loading="eager"
+          />
+        </div>
+        <div class="featured-body">
+          <div>
+            <span class="featured-kicker">
+              {ui.featuredKicker}
+              {featuredItem.issue && ` · NO.${featuredItem.issue}`}
+            </span>
+            <h2 class="featured-title">{featuredItem.entry.data.title}</h2>
+            <p class="featured-summary">{featuredItem.entry.data.summary}</p>
+          </div>
+          <div class="featured-foot">
+            <span>{featuredItem.categoryLabel} · {featuredItem.dateStr}</span>
+            <span style="color: var(--primary); font-weight: 500;">{ui.readFull}</span>
+          </div>
+        </div>
+      </a>
+    )}
+
+    {digestItems.length > 0 && (
+      <div class="feed-section-block" id="digest-section">
+        <div class="feed-section-head">
+          <h2>{ui.digestHeading}</h2>
+          <span class="feed-section-sub">{ui.digestSub}</span>
+        </div>
+        <div class="notes-grid">
+          {digestItems.map((item) => (
+            <NoteCard
+              slug={item.slug}
+              issue={item.issue}
+              category={item.entry.data.category}
+              searchIndex={item.searchIndex}
+              permalink={item.permalink}
+              cover={item.entry.data.cover}
+              title={item.entry.data.title}
+              summary={item.entry.data.summary}
+              categoryLabel={item.categoryLabel}
+              dealStatus={item.entry.data.dealStatus}
+              cardRequired={item.entry.data.cardRequired}
+              benefitHighlight={item.entry.data.benefitHighlight}
+              deadline={item.entry.data.deadline}
+              sourceType="digest"
+              sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
+              dateStr={item.dateStr}
+              lang={lang}
+              isFeaturedDuplicate={featuredItem?.slug === item.slug}
+            />
+          ))}
         </div>
       </div>
+    )}
 
-      <div class="evergreen-grid" id="evergreen-grid">
-        {evergreenNotes.map((item) => (
-          <NoteCard
-            slug={item.slug}
-            category={item.entry.data.category}
-            searchIndex={item.searchIndex}
-            permalink={item.permalink}
-            cover={item.entry.data.cover}
-            title={item.entry.data.title}
-            summary={item.entry.data.summary}
-            categoryLabel={item.categoryLabel}
-            dealStatus={item.entry.data.dealStatus}
-            cardRequired={item.entry.data.cardRequired}
-            benefitHighlight={item.entry.data.benefitHighlight}
-            deadline={item.entry.data.deadline}
-            sourceType={item.entry.data.sourceType}
-            sourceLabel={item.entry.data.sourceLabel || copy.digestBadge}
-            dateStr={item.dateStr}
-            issueNo={issueMap.get(item.slug)}
-            lang={lang}
-          />
-        ))}
+    {digestItems.length > 0 && evergreenItems.length > 0 && (
+      <div class="section-bamboo-divider" id="feed-bamboo-divider" aria-hidden="true">
+        <span class="section-bamboo-mark">{ui.dividerLabel}</span>
       </div>
-    </section>
-  )}
+    )}
 
-  <div class="empty-state" id="notes-empty" aria-live="polite">
-    <h2>{copy.emptyTitle}</h2>
-    <p>{copy.emptyDesc}</p>
-  </div>
+    {evergreenItems.length > 0 && (
+      <div class="feed-section-block" id="evergreen-section">
+        <div class="feed-section-head">
+          <h2>{ui.evergreenHeading}</h2>
+          <span class="feed-section-sub">{ui.evergreenSub}</span>
+        </div>
+        <div class="notes-grid">
+          {evergreenItems.map((item) => (
+            <NoteCard
+              slug={item.slug}
+              issue={item.issue}
+              category={item.entry.data.category}
+              searchIndex={item.searchIndex}
+              permalink={item.permalink}
+              cover={item.entry.data.cover}
+              title={item.entry.data.title}
+              summary={item.entry.data.summary}
+              categoryLabel={item.categoryLabel}
+              dealStatus={item.entry.data.dealStatus}
+              cardRequired={item.entry.data.cardRequired}
+              benefitHighlight={item.entry.data.benefitHighlight}
+              deadline={item.entry.data.deadline}
+              sourceType="evergreen"
+              dateStr={item.dateStr}
+              lang={lang}
+              isFeaturedDuplicate={featuredItem?.slug === item.slug}
+            />
+          ))}
+        </div>
+      </div>
+    )}
+
+    <div class="empty-state" id="feed-empty-state" hidden>
+      <strong>{copy.emptyTitle}</strong>
+      <p style="margin: 6px 0 0;">{copy.emptyDesc}</p>
+    </div>
+  </section>
 </main>
 
-<script is:inline define:vars={{ viewsSuffix: ui.viewsSuffix }}>
+<script is:inline define:vars={{ countUnit: ui.countUnit, viewsSuffix: ui.viewsSuffix }}>
   (() => {
-    const cards = Array.from(document.querySelectorAll('[data-note-card]'));
-    const evergreenSection = document.getElementById('evergreen-section');
-    const digestSection = document.getElementById('digest-section');
-    const pills = Array.from(document.querySelectorAll('.filter-pill[data-cat]'));
-    const searchInput = document.getElementById('note-search-input');
-    const emptyEl = document.getElementById('notes-empty');
+    const pills = Array.from(document.querySelectorAll('.feed-toolbar [data-cat]'));
+    const cards = Array.from(document.querySelectorAll('#feed-content [data-note-card]'));
+    const searchInput = document.getElementById('note-search');
+    const featuredCard = document.getElementById('featured-editorial-card');
+    const digestSec = document.getElementById('digest-section');
+    const evergreenSec = document.getElementById('evergreen-section');
+    const divider = document.getElementById('feed-bamboo-divider');
+    const countEl = document.getElementById('feed-match-count');
+    const emptyEl = document.getElementById('feed-empty-state');
 
-    let activeCategory = 'all';
-    let searchTerm = '';
+    let activeCat = 'all';
+    let query = '';
 
     function applyFilters() {
-      let totalVisible = 0;
-      let evergreenVisible = 0;
+      const isDefaultView = activeCat === 'all' && !query;
+      if (featuredCard) {
+        featuredCard.classList.toggle('is-hidden', !isDefaultView);
+      }
+
+      let visibleTotal = 0;
       let digestVisible = 0;
+      let evergreenVisible = 0;
 
       cards.forEach((card) => {
-        const cat = card.getAttribute('data-category') || '';
-        const text = card.getAttribute('data-search') || '';
-        const type = card.getAttribute('data-note-type') || 'evergreen';
-        const show =
-          (activeCategory === 'all' || cat === activeCategory) &&
-          (!searchTerm || text.includes(searchTerm));
-        card.classList.toggle('is-hidden', !show);
-        if (show) {
-          totalVisible += 1;
-          if (type === 'digest') digestVisible += 1;
+        const cat = card.getAttribute('data-cat') || '';
+        const haystack = card.getAttribute('data-search') || '';
+        const isFeatDup = card.classList.contains('is-featured-dup');
+        const matchesCat = activeCat === 'all' || cat === activeCat;
+        const matchesQuery = !query || haystack.includes(query);
+        const matched = matchesCat && matchesQuery;
+
+        if (matched) visibleTotal += 1;
+
+        const hideCard = !matched || (isDefaultView && isFeatDup);
+        card.classList.toggle('is-hidden', hideCard);
+
+        if (!hideCard) {
+          if (card.getAttribute('data-note-type') === 'digest') digestVisible += 1;
           else evergreenVisible += 1;
         }
       });
 
-      if (evergreenSection) evergreenSection.hidden = evergreenVisible === 0;
-      if (digestSection) digestSection.hidden = digestVisible === 0;
-      if (emptyEl) emptyEl.classList.toggle('is-visible', totalVisible === 0);
+      if (digestSec) digestSec.hidden = digestVisible === 0;
+      if (evergreenSec) evergreenSec.hidden = evergreenVisible === 0;
+      if (divider) divider.hidden = digestVisible === 0 || evergreenVisible === 0;
+      if (countEl) countEl.textContent = `${visibleTotal} ${countUnit}`;
+      if (emptyEl) emptyEl.hidden = visibleTotal > 0;
     }
 
     pills.forEach((pill) => {
       pill.addEventListener('click', () => {
-        activeCategory = pill.getAttribute('data-cat') || 'all';
+        activeCat = pill.getAttribute('data-cat') || 'all';
         pills.forEach((p) => {
-          const selected = p === pill;
-          p.classList.toggle('is-active', selected);
-          p.setAttribute('aria-selected', selected ? 'true' : 'false');
+          const active = p === pill;
+          p.classList.toggle('is-active', active);
+          p.setAttribute('aria-selected', active ? 'true' : 'false');
         });
         applyFilters();
       });
     });
 
-    if (searchInput) {
-      searchInput.addEventListener('input', (e) => {
-        searchTerm = (e.target.value || '').trim().toLowerCase();
-        applyFilters();
-      });
-    }
+    searchInput?.addEventListener('input', (e) => {
+      query = String(e.target?.value || '').trim().toLowerCase();
+      applyFilters();
+    });
+
+    applyFilters();
 
     fetch('/api/views', { cache: 'no-store' })
       .then((res) => (res.ok ? res.json() : null))

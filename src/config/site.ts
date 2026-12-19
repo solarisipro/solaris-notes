@@ -5,23 +5,26 @@ export type CardReqKey = 'no' | 'yes' | 'student';
 export type ProductCtaKey = 'solaris-hub' | 'cultucore' | 'redditlead' | 'mv3-kit';
 
 export const SITE = {
-  brand: 'Solaris Labs',
-  subBrand: 'Notes',
+  brand: '云创元枢',
+  brandEn: 'YunChuang',
+  subBrand: '开源工具 · 实战指南',
+  subBrandEn: 'Open Tech & Tools',
   siteUrl: 'https://solaris-sub.xyz',
   hubUrl: '/about/#studio',
   email: 'solaris.ipro@gmail.com',
   repo: 'solarisipro/solaris-notes',
   repoUrl: 'https://github.com/solarisipro/solaris-notes',
   author: {
-    name: 'Solaris Labs',
+    name: '云创元枢',
+    nameEn: 'YunChuang',
     handle: '@solarisipro',
-    roleZh: 'AI 开发工具与独立开发实战指南',
-    roleEn: 'AI Tools, Cloud & Indie Dev Playbooks',
+    roleZh: '开源工具 · 实战指南',
+    roleEn: 'Open Tech & Tools',
   },
   copy: {
     zh: {
-      title: 'Solaris Notes — AI 开发工具、云服务与独立开发实战指南',
-      description: '专注官方免费 AI 模型与 API 额度、高校开发者教育优惠、无服务器云架构与开源工具实战指南，附资源索引与排错自检工具。',
+      title: '云创元枢 — 免费 AI 额度、开源工具与独立开发实战指南',
+      description: '云创元枢专注官方免费 AI 模型与 API 额度、Vertex Bridge 免部署转换、高校开发者教育优惠、无服务器云架构与开源工具实战指南。',
       searchPlaceholder: '搜索免费 AI、API 额度、学生优惠或云架构…',
       allCategories: '全部',
       emptyTitle: '没有找到匹配的文章',
@@ -34,14 +37,14 @@ export const SITE = {
       commentsHeading: '讨论与留言',
       commentsNote: '支持 Google 或邮箱验证码登录后发表，也可免登录填写昵称直接留言（由 Cloudflare D1 托管）。',
       backToFeed: '返回文章列表',
-      ctaPrefix: '关联工具',
+      ctaPrefix: '推荐工具',
       digestBadge: '深度速报',
       sourceNote: '整理自官方文档与实测记录，具体额度与条款请以官方页面实时说明为准。',
       sourceLink: '官方 / 原帖入口',
     },
     en: {
-      title: 'Solaris Notes — Free AI Tiers, Cloud Architecture & Indie Dev Playbooks',
-      description: 'Practical developer playbooks covering official free AI model & API quotas, student discounts, serverless cloud stacks, and open-source tools.',
+      title: 'YunChuang — Free AI Tiers, Open Tools & Developer Playbooks',
+      description: 'Practical bilingual playbooks and free developer tools covering official AI quotas, Vertex Bridge, student discounts, serverless cloud stacks, and open-source alternatives.',
       searchPlaceholder: 'Search free AI tiers, API quotas, cloud stacks…',
       allCategories: 'All',
       emptyTitle: 'No matching guides',
@@ -54,7 +57,7 @@ export const SITE = {
       commentsHeading: 'Discussion',
       commentsNote: 'Sign in with Google or email OTP, or post directly as a guest with a nickname (powered by Cloudflare D1).',
       backToFeed: 'Back to all guides',
-      ctaPrefix: 'Related Tool',
+      ctaPrefix: 'Featured Tool',
       digestBadge: 'Intel',
       sourceNote: 'Distilled from official docs and verified hands-on tests. Always confirm current terms on the official page.',
       sourceLink: 'Official / Source Link',
@@ -83,6 +86,7 @@ export const CARD_REQ_LABELS: Record<CardReqKey, { zh: string; en: string }> = {
 
 export interface ProductCtaInfo {
   name: string;
+  nameEn?: string;
   href: string;
   badge: { zh: string; en: string };
   desc: { zh: string; en: string };
@@ -91,12 +95,13 @@ export interface ProductCtaInfo {
 
 export const PRODUCT_CTAS: Record<ProductCtaKey, ProductCtaInfo> = {
   'solaris-hub': {
-    name: 'Solaris 工具台 & Vertex Bridge',
+    name: '云创元枢 · 免费工具台',
+    nameEn: 'YunChuang Tools Hub',
     href: '/tools/',
     badge: { zh: '免费工具台', en: 'Tools Hub' },
     desc: {
-      zh: '免部署转 GCP $300 为标准 OpenAI Key，并汇集免费 AI 额度索引与学生认证自检工具。',
-      en: 'Turn GCP $300 into a standard OpenAI key with zero deployment, plus 18 verified free AI tiers and the student troubleshooter.',
+      zh: '免部署将 GCP $300 转为标准 OpenAI Key（Vertex Bridge），并汇集 18 项官方免费 AI 额度索引与 Gemini 学生认证自检工具。',
+      en: 'Turn GCP $300 into a standard OpenAI key with zero deployment (Vertex Bridge), plus 18 verified free AI tiers and the student troubleshooter.',
     },
     ctaLabel: { zh: '打开工具台', en: 'Open Tools Hub' },
   },
