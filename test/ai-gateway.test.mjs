@@ -35,7 +35,7 @@ import {
   normalizeVertexSaBaseUrl,
   parseVertexServiceAccountJson,
 } from '../functions/_lib/vertex-sa-auth.js';
-import { SESSION_COOKIE_NAME, signToken } from '../functions/_lib/auth.js';
+import { SESSION_COOKIE_NAME, SESSION_TOKEN_VERSION, signToken } from '../functions/_lib/auth.js';
 
 function createMockDb(initialRows = [], initialDailyUsage = []) {
   const rows = initialRows.map((r) => ({
@@ -1285,7 +1285,7 @@ test('real model discovery: resolveModelsUrl (all 6 presets), fetchProviderModel
 
     // Admin endpoint check + D1 persistence
     const adminToken = await signToken(
-      { uid: 'admin-1', exp: Date.now() + 60_000 },
+      { v: SESSION_TOKEN_VERSION, uid: 'admin-1', exp: Date.now() + 60_000 },
       secretEnv.SESSION_SECRET,
     );
     const req = new Request('https://solaris-sub.xyz/api/admin/ai-providers/models', {
@@ -1503,7 +1503,7 @@ test('POST /api/admin/ai-providers/import-env: imports env as primary, losslessl
   };
 
   const adminToken = await signToken(
-    { uid: 'admin-1', exp: Date.now() + 60_000 },
+    { v: SESSION_TOKEN_VERSION, uid: 'admin-1', exp: Date.now() + 60_000 },
     env.SESSION_SECRET,
   );
 
@@ -1782,7 +1782,7 @@ test('POST /api/admin/ai-providers (vertex_sa): rejects invalid JSON with 400 an
     ADMIN_EMAIL: 'admin@example.test',
   };
   const adminToken = await signToken(
-    { uid: 'admin-1', exp: Date.now() + 60_000 },
+    { v: SESSION_TOKEN_VERSION, uid: 'admin-1', exp: Date.now() + 60_000 },
     env.SESSION_SECRET,
   );
 

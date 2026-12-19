@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 
-import { signToken, SESSION_COOKIE_NAME } from '../functions/_lib/auth.js';
+import { signToken, SESSION_COOKIE_NAME, SESSION_TOKEN_VERSION } from '../functions/_lib/auth.js';
 import { encryptSecret } from '../functions/_lib/ai-crypto.js';
 import { clearVertexSaTokenCache } from '../functions/_lib/vertex-sa-auth.js';
 import {
@@ -431,7 +431,10 @@ function createMockDb({ users = [], providers = [] } = {}) {
 }
 
 async function makeSessionCookie(userId, secret) {
-  const token = await signToken({ uid: userId, exp: Date.now() + 60_000 }, secret);
+  const token = await signToken(
+    { v: SESSION_TOKEN_VERSION, uid: userId, exp: Date.now() + 60_000 },
+    secret,
+  );
   return `${SESSION_COOKIE_NAME}=${encodeURIComponent(token)}`;
 }
 

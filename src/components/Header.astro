@@ -120,20 +120,63 @@ const navItems = [
   </div>
 </header>
 
-<script is:inline>
+<script is:inline define:vars={{ meHref }}>
   (() => {
     const btn = document.getElementById('header-theme-toggle');
-    if (!btn || btn.dataset.bound === '1') return;
-    btn.dataset.bound = '1';
-    btn.addEventListener('click', () => {
-      const root = document.documentElement;
-      const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
-      root.dataset.theme = next;
-      try {
-        localStorage.setItem('yc_theme', next);
-      } catch {
-        // Ignore storage errors in private mode
+    if (btn && btn.dataset.bound !== '1') {
+      btn.dataset.bound = '1';
+      btn.addEventListener('click', () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        root.dataset.theme = next;
+        try {
+          localStorage.setItem('yc_theme', next);
+        } catch {
+          // Ignore storage errors in private mode
+        }
+      });
+    }
+
+    // Hydrate header auth pill synchronously from short-TTL sessionStorage snapshot to avoid page-switch flicker
+    try {
+      const raw = sessionStorage.getItem('yc_auth_ui_v2');
+      if (raw) {
+        const cached = JSON.parse(raw);
+        if (
+          cached &&
+          cached.user &&
+          typeof cached.validUntil === 'number' &&
+          Date.now() < cached.validUntil
+        ) {
+          const loginBtn = document.getElementById('header-login-btn');
+          const userLink = document.getElementById('header-user-link');
+          const userAvatar = document.getElementById('header-user-avatar');
+          const userInitial = document.getElementById('header-user-initial');
+          const userName = document.getElementById('header-user-name');
+          if (loginBtn && userLink) {
+            loginBtn.hidden = true;
+            userLink.hidden = false;
+            userLink.href = meHref;
+            const displayName = String(cached.user.name || 'Me');
+            if (userName) userName.textContent = displayName;
+            if (userAvatar && userInitial) {
+              if (cached.user.avatarUrl) {
+                userAvatar.src = String(cached.user.avatarUrl);
+                userAvatar.hidden = false;
+                userInitial.hidden = true;
+              } else {
+                userAvatar.hidden = true;
+                userInitial.hidden = false;
+                userInitial.textContent = displayName.slice(0, 1).toUpperCase();
+              }
+            }
+          }
+        } else {
+          sessionStorage.removeItem('yc_auth_ui_v2');
+        }
       }
-    });
+    } catch {
+      // Ignore storage errors in private mode
+    }
   })();
 </script>

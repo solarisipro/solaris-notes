@@ -144,7 +144,67 @@ const copy = isZh
       cooldownTimer: null,
       turnstileToken: '',
       turnstileWidgetId: null,
+      lastCheckedAt: 0,
+      sessionExpiresAt: null,
     };
+
+    const AUTH_UI_CACHE_KEY = 'yc_auth_ui_v2';
+    const AUTH_UI_CACHE_TTL_MS = 5 * 60 * 1000;
+
+    function readAuthUiCache() {
+      try {
+        const raw = sessionStorage.getItem(AUTH_UI_CACHE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (
+          parsed &&
+          parsed.user &&
+          typeof parsed.validUntil === 'number' &&
+          Date.now() < parsed.validUntil
+        ) {
+          return parsed;
+        }
+        sessionStorage.removeItem(AUTH_UI_CACHE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+      return null;
+    }
+
+    function writeAuthUiCache(user, sessionExpiresAt) {
+      if (!user) {
+        clearAuthUiCache();
+        return;
+      }
+      const cap = Number(sessionExpiresAt) || Date.now() + AUTH_UI_CACHE_TTL_MS;
+      const validUntil = Math.min(Date.now() + AUTH_UI_CACHE_TTL_MS, cap);
+      if (validUntil <= Date.now()) {
+        clearAuthUiCache();
+        return;
+      }
+      try {
+        sessionStorage.setItem(
+          AUTH_UI_CACHE_KEY,
+          JSON.stringify({
+            user: {
+              name: user.name || 'Me',
+              avatarUrl: user.avatarUrl || null,
+            },
+            validUntil,
+          }),
+        );
+      } catch {
+        // Ignore storage errors
+      }
+    }
+
+    function clearAuthUiCache() {
+      try {
+        sessionStorage.removeItem(AUTH_UI_CACHE_KEY);
+      } catch {
+        // Ignore storage errors
+      }
+    }
 
     let turnstileLoader = null;
     function loadTurnstileScript() {
@@ -277,20 +337,31 @@ const copy = isZh
 
     async function refreshSession() {
       try {
-        const res = await fetch('/api/auth/me', { cache: 'no-store' });
+        const res = await fetch('/api/auth/me', { cache: 'no-store', credentials: 'same-origin' });
         if (res.ok) {
           const data = await res.json();
           state.user = data.user || null;
+          state.sessionExpiresAt = typeof data.sessionExpiresAt === 'number' ? data.sessionExpiresAt : null;
           state.providers = data.providers || state.providers;
+          state.lastCheckedAt = Date.now();
+          if (state.user) {
+            writeAuthUiCache(state.user, state.sessionExpiresAt);
+          } else {
+            clearAuthUiCache();
+          }
         }
       } catch {
-        // Keep anonymous defaults silently
+        if (!readAuthUiCache()) {
+          clearAuthUiCache();
+          state.user = null;
+          state.sessionExpiresAt = null;
+        }
       }
 
       state.bookmarks.clear();
       if (state.user) {
         try {
-          const bRes = await fetch('/api/bookmarks', { cache: 'no-store' });
+          const bRes = await fetch('/api/bookmarks', { cache: 'no-store', credentials: 'same-origin' });
           if (bRes.ok) {
             const bData = await bRes.json();
             (bData.slugs || []).forEach((s) => state.bookmarks.add(s));
@@ -486,8 +557,17 @@ const copy = isZh
       mountTurnstile,
       syncBookmarks: updateBookmarkButtons,
       async logout() {
-        await fetch('/api/auth/logout', { method: 'POST' });
-        await refreshSession();
+        clearAuthUiCache();
+        try {
+          await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+        } catch {
+          // Continue clearing local state even on network failure
+        }
+        state.user = null;
+        state.sessionExpiresAt = null;
+        state.bookmarks.clear();
+        state.lastCheckedAt = Date.now();
+        emitAuthChange();
       },
       async saveToolRecord({ toolKey, title, payload }) {
         if (!state.user) {
@@ -513,6 +593,15 @@ const copy = isZh
         : window.location.pathname;
       history.replaceState(null, '', cleaned);
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState !== 'visible') return;
+      const stale = Date.now() - state.lastCheckedAt > 60_000;
+      const expired = Boolean(state.sessionExpiresAt && Date.now() >= state.sessionExpiresAt);
+      if (stale || expired) {
+        refreshSession();
+      }
+    });
 
     refreshSession().then(() => {
       if (authErr) {

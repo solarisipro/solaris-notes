@@ -8,7 +8,8 @@ const textDecoder = new TextDecoder();
 
 export const SESSION_COOKIE_NAME = 'sn_session';
 export const OAUTH_STATE_COOKIE_NAME = 'sn_oauth_state';
-export const SESSION_TTL_SEC = 60 * 60 * 24 * 30; // 30 days
+export const SESSION_TTL_SEC = 60 * 60 * 12; // 12 hours absolute cap
+export const SESSION_TOKEN_VERSION = 2;
 export const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 export function jsonResponse(data, status = 200, extraHeaders = {}) {
@@ -128,13 +129,15 @@ export function buildCookie(name, value, maxAgeSec, request) {
     'Path=/',
     'HttpOnly',
     'SameSite=Lax',
-    `Max-Age=${Math.max(0, Math.floor(maxAgeSec))}`,
   ];
+  if (typeof maxAgeSec === 'number' && Number.isFinite(maxAgeSec)) {
+    attrs.push(`Max-Age=${Math.max(0, Math.floor(maxAgeSec))}`);
+  }
   if (isHttps) attrs.push('Secure');
   return attrs.join('; ');
 }
 
-export function buildSessionCookie(token, request, maxAgeSec = SESSION_TTL_SEC) {
+export function buildSessionCookie(token, request, maxAgeSec = null) {
   return buildCookie(SESSION_COOKIE_NAME, token, maxAgeSec, request);
 }
 
@@ -198,23 +201,45 @@ export function formatUser(row, env) {
   };
 }
 
-export async function getCurrentUser(request, env) {
-  if (!env?.DB || !env?.SESSION_SECRET) return null;
+export async function getCurrentSession(request, env) {
   const cookies = parseCookies(request);
   const rawToken = cookies[SESSION_COOKIE_NAME];
-  if (!rawToken) return null;
+  if (!rawToken) return { user: null, expiresAt: null, hasInvalidCookie: false };
+  if (!env?.DB || !env?.SESSION_SECRET) {
+    return { user: null, expiresAt: null, hasInvalidCookie: false };
+  }
+  const now = Date.now();
   const payload = await verifyToken(rawToken, env.SESSION_SECRET);
-  if (!payload?.uid) return null;
+  if (
+    !payload ||
+    payload.v !== SESSION_TOKEN_VERSION ||
+    !payload.uid ||
+    typeof payload.exp !== 'number' ||
+    !Number.isFinite(payload.exp) ||
+    payload.exp <= now ||
+    payload.exp > now + SESSION_TTL_SEC * 1000 + 60_000
+  ) {
+    return { user: null, expiresAt: null, hasInvalidCookie: true };
+  }
   try {
     const row = await env.DB.prepare(
       'SELECT id, email, name, avatar_url FROM users WHERE id = ? LIMIT 1',
     )
       .bind(payload.uid)
       .first();
-    return formatUser(row, env);
+    const user = formatUser(row, env);
+    if (!user) {
+      return { user: null, expiresAt: null, hasInvalidCookie: true };
+    }
+    return { user, expiresAt: payload.exp, hasInvalidCookie: false };
   } catch {
-    return null;
+    return { user: null, expiresAt: null, hasInvalidCookie: false };
   }
+}
+
+export async function getCurrentUser(request, env) {
+  const session = await getCurrentSession(request, env);
+  return session.user;
 }
 
 export async function upsertUser(env, { email, name, avatarUrl = null, googleSub = null }) {
@@ -255,11 +280,12 @@ export async function upsertUser(env, { email, name, avatarUrl = null, googleSub
 }
 
 export async function createSessionForUser(userId, request, env) {
+  const now = Date.now();
   const token = await signToken(
-    { uid: userId, exp: Date.now() + SESSION_TTL_SEC * 1000 },
+    { v: SESSION_TOKEN_VERSION, uid: userId, iat: now, exp: now + SESSION_TTL_SEC * 1000 },
     env.SESSION_SECRET,
   );
-  return buildSessionCookie(token, request, SESSION_TTL_SEC);
+  return buildSessionCookie(token, request, null);
 }
 
 export function sanitizeReturnTo(raw) {
