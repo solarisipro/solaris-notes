@@ -1,0 +1,156 @@
+{
+  "updatedAt": "2026-12-19T12:16:32.239Z",
+  "sourcesCount": 8,
+  "items": [
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "model",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yn4xut/mistral_nemochonk_95ba7b_422ba24b/",
+      "publishedAt": "2026-12-17T15:10:25.000Z",
+      "zh": {
+        "title": "Mistral 社区曝出 NemoChonk 95BA7B 与 422BA24B 模型权重",
+        "summary": "社区讨论揭露了 Mistral NemoChonk 架构下的 95BA7B 与 422BA24B 两种参数规格模型。"
+      },
+      "en": {
+        "title": "Mistral NemoChonk 95BA7B & 422BA24B Model Checkpoints Surface",
+        "summary": "Community discussions surface Mistral NemoChonk 95BA7B and 422BA24B model variants."
+      }
+    },
+    {
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "tool",
+      "url": "https://github.com/stefaniaeth2/uncensored-ai-photo-video-generator",
+      "publishedAt": "2026-12-18T16:12:00Z",
+      "zh": {
+        "title": "开源项目 uncensored-ai-photo-video-generator 汇集免费生图生视频工具",
+        "summary": "该仓库提供无需付费的图像与视频生成链接和接口，支持多模态媒体生成开发尝试。"
+      },
+      "en": {
+        "title": "GitHub Repo Shares Uncensored AI Image and Video Generation Tooling",
+        "summary": "An open-source repository curates tools and API endpoints for free AI image and video creation."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "agent",
+      "url": "https://t.me/githubtrending/16114",
+      "publishedAt": "2026-12-19T12:00:04.000Z",
+      "zh": {
+        "title": "本地优先知识库 Knolo 结合 MCP 协议构建 Gemini 智能体技能",
+        "summary": "项目基于确定性搜索与 MCP 协议扩展，为 Gemini CLI 及多智能体系统提供本地优先知识库。"
+      },
+      "en": {
+        "title": "Knolo Leverages MCP Server and Deterministic Search for Agent Skills",
+        "summary": "Knolo integrates MCP servers and deterministic search to power local-first AI agent workflows."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/18/search-open-data-portals/",
+      "publishedAt": "2026-12-18T21:31:00.000Z",
+      "zh": {
+        "title": "Datasette 发布新插件：支持从开放数据平台通过 URL 快速导入数据",
+        "summary": "Simon Willison 推出新插件，允许用户在界面中直接粘贴 CSV、TSV 或 JSON 的远程 URL 进行数据导入分析。"
+      },
+      "en": {
+        "title": "Datasette Adds Plugin to Import CSV, TSV, and JSON Directly via URL",
+        "summary": "Datasette introduces datasette-import-from-url to let users ingest remote open data through web URLs."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9i",
+      "source": "Cloudflare",
+      "tag": "industry",
+      "url": "https://blog.cloudflare.com/bgp-during-rpki-outage/",
+      "publishedAt": "2026-12-18T16:45:08.000Z",
+      "zh": {
+        "title": "Cloudflare 复盘 RPKI 故障对 BGP 路由的影响与缓解策略",
+        "summary": "记录了 RIPE NCC 信任锚证书更新引发的 RPKI 宕机对全球 BGP 的冲击，并为网络管理员给出应对防护方案。"
+      },
+      "en": {
+        "title": "Cloudflare Analyzes BGP Impacts and Mitigations During RPKI Outage",
+        "summary": "Cloudflare examines how a renewed RPKI Trust Anchor certificate affected global BGP routing."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9i",
+      "source": "Google AI",
+      "tag": "industry",
+      "url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/",
+      "publishedAt": "2026-12-18T16:00:00.000Z",
+      "zh": {
+        "title": "谷歌发布 2026 年度研究回顾：聚焦智能体时代的核心技术突破",
+        "summary": "全面盘点过去一年在工作协同与复杂问题求解领域的突破，展示 AI 系统向高自主性 Agent 的演化路径。"
+      },
+      "en": {
+        "title": "Google AI 2026 Year in Review: Research Breakthroughs for Agentic Era",
+        "summary": "Google recaps annual AI breakthroughs reshaping productivity and problem-solving in the agentic era."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9v",
+      "source": "OpenAI",
+      "tag": "agent",
+      "url": "https://openai.com/index/human-oversight-of-ai-research",
+      "publishedAt": "2026-12-18T11:30:00.000Z",
+      "zh": {
+        "title": "OpenAI 评估智能体自主科研中的人类监督：追踪 Codex 实验决策",
+        "summary": "量化评估研究人员能否准确识别 Codex 编写实验时的自主决策，以确保关键科研中人类对智能体的有效把控。"
+      },
+      "en": {
+        "title": "OpenAI Measures Human Oversight in Agent-Mediated AI Research",
+        "summary": "OpenAI tracks how well researchers detect and validate automated experimental decisions made by Codex."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9o",
+      "source": "HuggingFace",
+      "tag": "model",
+      "url": "https://huggingface.co/blog/nvidia/nemotron-transcribe-arabic-prompts",
+      "publishedAt": "2026-12-18T05:00:13.000Z",
+      "zh": {
+        "title": "英伟达 Nemotron 3.5 Transcribe 阿拉伯语 ASR 提示词语言影响分析",
+        "summary": "测试表明，在使用 Nemotron 3.5 进行阿拉伯语语音转录时，选择合适的系统提示词语言对准确率有显著影响。"
+      },
+      "en": {
+        "title": "Arabic ASR on Nemotron 3.5 Transcribe: Why Prompt Language Matters",
+        "summary": "Hugging Face highlights how system prompt language selection impacts Arabic transcription accuracy."
+      }
+    },
+    {
+      "id": "reddit-aHR0cHM6Ly93",
+      "source": "Reddit",
+      "tag": "oss",
+      "url": "https://www.reddit.com/r/LocalLLaMA/comments/1yn5gq1/llamacpp_build_failed_on_airgapped_host/",
+      "publishedAt": "2026-12-17T15:32:47.000Z",
+      "zh": {
+        "title": "llama.cpp 在隔离环境构建失败，引发对构建脚本自动联网的讨论",
+        "summary": "开发者指出 llama.cpp 在离线主机上因自动拉取外部资源导致构建中断，呼吁支持零网络依赖的纯离线编译。"
+      },
+      "en": {
+        "title": "llama.cpp Build Fails on Airgapped Host, Raising Build Dependency Concerns",
+        "summary": "Developers report airgapped build failures in llama.cpp caused by unexpected network download requests."
+      }
+    },
+    {
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "oss",
+      "url": "https://github.com/nekt0/free-trading-apis",
+      "publishedAt": "2026-12-18T16:54:16Z",
+      "zh": {
+        "title": "OpenTape 开源免费交易 API：覆盖现货、订单簿与链上数据",
+        "summary": "提供 42 个免认证公共端点，支持在终端或浏览器中快捷调用加密货币行情、资金费率和链上交易数据。"
+      },
+      "en": {
+        "title": "OpenTape Launches Free Trading APIs for Spot, Order Book, and On-Chain Data",
+        "summary": "OpenTape offers 42 public endpoints to query crypto prices, order books, and funding rates for free."
+      }
+    }
+  ]
+}
