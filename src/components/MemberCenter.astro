@@ -42,8 +42,9 @@ const copy = isZh
       signedOutDesc: '支持 Google 一键登录或邮箱 6 位验证码（QQ / 163 / Gmail），数据安全保存在云端。',
       loginBtn: '立即登录 / 注册',
       logoutBtn: '退出登录',
-      adminBadge: '管理员',
-      adminConsole: '管理后台',
+      adminBadge: 'Super Admin',
+      collaboratorBadge: '协作者',
+      adminConsole: '进入管理工作台',
       tabBookmarks: '我的收藏',
       tabRecords: '自检记录',
       emptyBookmarks: '你还没有收藏任何笔记。打开任意笔记点击右上角「收藏笔记」即可加入这里。',
@@ -64,7 +65,8 @@ const copy = isZh
       signedOutDesc: 'Use Google or a 6-digit email verification code to sync across devices.',
       loginBtn: 'Sign in',
       logoutBtn: 'Sign out',
-      adminBadge: 'Admin',
+      adminBadge: 'Super Admin',
+      collaboratorBadge: 'Collaborator',
       adminConsole: 'Admin Console',
       tabBookmarks: 'Bookmarks',
       tabRecords: 'Checker Records',
@@ -361,8 +363,12 @@ const copy = isZh
       if (signedInEl) signedInEl.hidden = false;
       if (nameEl) nameEl.textContent = user.name || user.email;
       if (emailEl) emailEl.textContent = user.email;
-      if (adminBadgeEl) adminBadgeEl.hidden = !user.isAdmin;
-      if (adminLinkEl) adminLinkEl.hidden = !user.isAdmin;
+      const canAccessConsole = Boolean(user.isSuperAdmin || user.hasConsoleAccess || user.isAdmin);
+      if (adminBadgeEl) {
+        adminBadgeEl.hidden = !canAccessConsole;
+        adminBadgeEl.textContent = user.isSuperAdmin || user.isAdmin ? mCopy.adminBadge : mCopy.collaboratorBadge;
+      }
+      if (adminLinkEl) adminLinkEl.hidden = !canAccessConsole;
 
       if (avatarEl && avatarFallbackEl) {
         if (user.avatarUrl) {

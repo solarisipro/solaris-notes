@@ -3,6 +3,8 @@
  * for Solaris Notes Cloudflare Pages Functions.
  */
 
+import { resolveUserAccess } from './rbac.js';
+
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
 
@@ -192,12 +194,17 @@ export async function verifyTurnstile(token, request, env) {
 export function formatUser(row, env) {
   if (!row) return null;
   const email = String(row.email || '').toLowerCase();
+  const isSuperAdmin = email === getAdminEmail(env);
   return {
     id: row.id,
     email: row.email,
     name: row.name,
     avatarUrl: row.avatar_url || null,
-    isAdmin: email === getAdminEmail(env),
+    isAdmin: isSuperAdmin,
+    isSuperAdmin,
+    hasConsoleAccess: isSuperAdmin,
+    permissions: [],
+    allowedOpsLinkIds: [],
   };
 }
 
@@ -227,10 +234,19 @@ export async function getCurrentSession(request, env) {
     )
       .bind(payload.uid)
       .first();
-    const user = formatUser(row, env);
-    if (!user) {
+    const baseUser = formatUser(row, env);
+    if (!baseUser) {
       return { user: null, expiresAt: null, hasInvalidCookie: true };
     }
+    const access = await resolveUserAccess(baseUser, env);
+    const user = {
+      ...baseUser,
+      isSuperAdmin: access.isSuperAdmin,
+      isAdmin: access.isSuperAdmin,
+      hasConsoleAccess: access.hasConsoleAccess,
+      permissions: access.permissions,
+      allowedOpsLinkIds: access.allowedOpsLinkIds,
+    };
     return { user, expiresAt: payload.exp, hasInvalidCookie: false };
   } catch {
     return { user: null, expiresAt: null, hasInvalidCookie: false };

@@ -1,15 +1,11 @@
-import { getCurrentUser, jsonResponse } from '../../_lib/auth.js';
+import { jsonResponse } from '../../_lib/auth.js';
+import { requireConsoleAuth } from '../../_lib/rbac.js';
 import { formatBridgeRow, todayUtc } from '../../_lib/vertex-bridge.js';
 
 export async function onRequestGet(context) {
   const { request, env } = context;
-  const user = await getCurrentUser(request, env);
-  if (!user) {
-    return jsonResponse({ error: 'Authentication required.' }, 401);
-  }
-  if (!user.isAdmin) {
-    return jsonResponse({ error: 'Admin access required.' }, 403);
-  }
+  const auth = await requireConsoleAuth(request, env, 'vertex_bridges');
+  if (auth.errorResponse) return auth.errorResponse;
   if (!env?.DB) {
     return jsonResponse({ error: 'Database is not configured.' }, 503);
   }

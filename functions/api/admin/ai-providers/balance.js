@@ -1,16 +1,12 @@
-import { getCurrentUser, jsonResponse } from '../../../_lib/auth.js';
+import { jsonResponse } from '../../../_lib/auth.js';
+import { requireConsoleAuth } from '../../../_lib/rbac.js';
 import { decryptSecret } from '../../../_lib/ai-crypto.js';
 import { fetchProviderRemoteBalance } from '../../../_lib/ai-gateway.js';
 
 async function requireAdmin(request, env) {
-  const user = await getCurrentUser(request, env);
-  if (!user) {
-    return { error: jsonResponse({ error: 'Authentication required.' }, 401) };
-  }
-  if (!user.isAdmin) {
-    return { error: jsonResponse({ error: 'Admin permission required.' }, 403) };
-  }
-  return { user };
+  const auth = await requireConsoleAuth(request, env, 'ai_gateway');
+  if (auth.errorResponse) return { error: auth.errorResponse };
+  return { user: auth.user };
 }
 
 export async function onRequestPost({ request, env }) {

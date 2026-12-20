@@ -30,28 +30,31 @@
       <div>
         <div class="admin-title-row">
           <h1>云创元枢 · 管理后台</h1>
-          <span class="comment-badge is-admin">Admin</span>
+          <span class="comment-badge is-admin" id="admin-role-badge">Super Admin</span>
         </div>
-        <p class="admin-subtitle">分层多活池负载均衡、60s 故障冷却避让、用量额度看板与真实模型拉取。</p>
+        <p class="admin-subtitle">分层多活池负载均衡、团队访问 Key、加密运维入口看板与细粒度分权协作。</p>
       </div>
       <div class="admin-header-actions">
         <button type="button" class="btn btn-secondary" id="admin-refresh-btn">刷新状态</button>
-        <button type="button" class="btn btn-primary" id="admin-add-btn">+ 新增 AI 档案</button>
+        <button type="button" class="btn btn-primary" id="admin-add-btn" hidden>+ 新增 AI 档案</button>
       </div>
     </header>
 
     <div class="admin-tabs" role="tablist" aria-label="后台模块">
-      <button type="button" class="filter-pill is-active" role="tab" aria-selected="true" data-admin-tab="ai">
+      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="ai" hidden>
         AI 密钥与网关
       </button>
-      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="client-keys">
+      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="client-keys" hidden>
         团队访问 Key
       </button>
-      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="bridges">
+      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="bridges" hidden>
         用户托管桥接
       </button>
-      <button type="button" class="filter-pill is-disabled" role="tab" aria-selected="false" disabled title="阶段 3 扩展预留">
-        订阅与到期看板（即将上线）
+      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="ops-links" hidden>
+        运维入口 &amp; 到期
+      </button>
+      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="members" hidden>
+        成员权限
       </button>
     </div>
 
@@ -195,6 +198,72 @@
         <div class="member-empty-card" id="admin-empty-bridges" hidden>
           <h2>暂无用户托管桥接</h2>
           <p>登录用户通过 /tools/ 上传最小权限 Service Account JSON 后，将自动出现在此监控列表中。</p>
+        </div>
+      </section>
+    </div>
+
+    <div id="admin-pane-ops-links" hidden>
+      <section class="admin-stats-grid" aria-label="运维入口概览">
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">已授权运维入口</span>
+          <strong class="admin-stat-val" id="ops-stat-total">0 条</strong>
+          <span class="admin-stat-sub">名称、地址、备注与 SSO 密钥全链路 AES-256-GCM 加密存库</span>
+        </div>
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">7 天内即将到期</span>
+          <strong class="admin-stat-val admin-stat-danger" id="ops-stat-expiring">0 条</strong>
+          <span class="admin-stat-sub" id="ops-stat-expiring-sub">≤ 7 天标红提醒 · ≤ 30 天标黄预警</span>
+        </div>
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">支持一键免密 SSO</span>
+          <strong class="admin-stat-val" id="ops-stat-sso">0 条</strong>
+          <span class="admin-stat-sub">30 秒一次性 HMAC-SHA256 票据（URL Hash 传递防留痕）</span>
+        </div>
+      </section>
+
+      <section class="admin-list-section">
+        <div class="admin-list-head">
+          <h2>加密运维入口与到期看板</h2>
+          <span class="admin-list-count" id="admin-ops-count">0 条入口</span>
+        </div>
+        <div class="admin-ck-toolbar">
+          <div class="admin-ck-filters" id="admin-ops-group-filters" role="group" aria-label="按分组筛选"></div>
+          <div class="admin-ck-filters" role="group" aria-label="排序方式">
+            <button type="button" class="filter-pill is-active" data-ops-sort="expiry">临近到期优先</button>
+            <button type="button" class="filter-pill" data-ops-sort="default">默认排序</button>
+          </div>
+        </div>
+        <div class="admin-profile-grid" id="admin-ops-list"></div>
+        <div class="member-empty-card" id="admin-empty-ops" hidden>
+          <h2>暂无可见的运维入口</h2>
+          <p id="admin-empty-ops-desc">点击右上角「+ 新增运维入口」登记外部控制台、云资源或订阅到期日，并可选配置 30 秒一次性免密 SSO。</p>
+        </div>
+      </section>
+    </div>
+
+    <div id="admin-pane-members" hidden>
+      <section class="admin-stats-grid" aria-label="成员权限概览">
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">超级管理员</span>
+          <strong class="admin-stat-val admin-ck-url-val" id="mem-stat-super">—</strong>
+          <span class="admin-stat-sub">永久全权且不可降权，独享成员权限与运维入口管理</span>
+        </div>
+        <div class="admin-stat-card">
+          <span class="admin-stat-label">已授权协作者</span>
+          <strong class="admin-stat-val" id="mem-stat-total">0 人</strong>
+          <span class="admin-stat-sub" id="mem-stat-sub">启用中 0 · 已停用 0</span>
+        </div>
+      </section>
+
+      <section class="admin-list-section">
+        <div class="admin-list-head">
+          <h2>协作者权限列表</h2>
+          <span class="admin-list-count" id="admin-members-count">0 名成员</span>
+        </div>
+        <div class="admin-profile-grid" id="admin-members-list"></div>
+        <div class="member-empty-card" id="admin-empty-members" hidden>
+          <h2>还没有添加协作者</h2>
+          <p>点击右上角「+ 新增协作者」，按邮箱授予指定后台模块与单条运维入口的最小化访问权限。</p>
         </div>
       </section>
     </div>
@@ -354,6 +423,137 @@
         <div class="admin-modal-foot-right">
           <button type="button" class="btn btn-secondary" id="admin-ck-cancel-btn">取消</button>
           <button type="submit" class="btn btn-primary" id="admin-ck-save-btn">确认签发</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-modal-backdrop" id="admin-ops-modal" hidden>
+  <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-ops-modal-title">
+    <div class="admin-modal-head">
+      <h2 id="admin-ops-modal-title">新增运维入口</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="admin-ops-modal-close" aria-label="关闭">✕</button>
+    </div>
+
+    <form id="admin-ops-form" class="admin-form">
+      <input type="hidden" id="ops-f-id" value="" />
+
+      <div class="admin-form-grid-2">
+        <div class="admin-form-row">
+          <label for="ops-f-title">入口名称</label>
+          <input id="ops-f-title" type="text" maxlength="120" placeholder="例如：主业务控制台 / 云账单" required />
+        </div>
+        <div class="admin-form-row">
+          <label for="ops-f-group">分组名称</label>
+          <input id="ops-f-group" type="text" maxlength="40" placeholder="控制台 / 云资源 / 域名与证书" value="控制台" />
+        </div>
+      </div>
+
+      <div class="admin-form-row">
+        <label for="ops-f-url">目标地址 <span class="admin-field-hint">（AES-256-GCM 加密存库）</span></label>
+        <input id="ops-f-url" type="url" maxlength="500" placeholder="https://..." required />
+      </div>
+
+      <div class="admin-form-grid-2">
+        <div class="admin-form-row">
+          <label for="ops-f-expires-at">到期日（选填，用于到期看板提醒）</label>
+          <input id="ops-f-expires-at" type="date" />
+        </div>
+        <div class="admin-form-row">
+          <label for="ops-f-sort-order">排序权重（越小越靠前）</label>
+          <input id="ops-f-sort-order" type="number" min="0" max="9999" step="1" value="100" />
+        </div>
+      </div>
+
+      <div class="admin-form-row">
+        <label for="ops-f-note">备注说明（选填，加密存库）</label>
+        <input id="ops-f-note" type="text" maxlength="300" placeholder="例如：续费渠道、账号提示或维护说明" />
+      </div>
+
+      <label class="admin-checkbox-row">
+        <input id="ops-f-sso-enabled" type="checkbox" />
+        <span>启用 30 秒一次性 HMAC-SHA256 免密 SSO 换票跳转</span>
+      </label>
+
+      <div class="admin-form-row admin-ops-secret-wrap" id="ops-f-sso-secret-wrap" hidden>
+        <div class="admin-label-row">
+          <label for="ops-f-sso-secret">SSO 共享密钥 <span class="admin-field-hint" id="ops-f-sso-secret-hint">（需与目标端 ADMIN_SSO_SECRET 一致）</span></label>
+          <button type="button" class="btn btn-secondary btn-sm" id="ops-f-gen-secret-btn">生成 32 字节随机密钥并复制</button>
+        </div>
+        <input id="ops-f-sso-secret" type="password" autocomplete="new-password" placeholder="粘贴或生成 32 字节共享密钥（服务端加密存库，永不明文回传）" />
+        <label class="admin-checkbox-row" id="ops-f-clear-secret-row" hidden>
+          <input id="ops-f-clear-secret" type="checkbox" />
+          <span>清除已保存的 SSO 共享密钥</span>
+        </label>
+      </div>
+
+      <div class="admin-test-box" id="admin-ops-form-msg" hidden></div>
+
+      <div class="admin-modal-foot">
+        <span class="admin-field-hint">名称、URL、备注与 SSO 密钥均以密文落库。</span>
+        <div class="admin-modal-foot-right">
+          <button type="button" class="btn btn-secondary" id="admin-ops-cancel-btn">取消</button>
+          <button type="submit" class="btn btn-primary" id="admin-ops-save-btn">保存入口</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="admin-modal-backdrop" id="admin-member-modal" hidden>
+  <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="admin-member-modal-title">
+    <div class="admin-modal-head">
+      <h2 id="admin-member-modal-title">新增协作者</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="admin-member-modal-close" aria-label="关闭">✕</button>
+    </div>
+
+    <form id="admin-member-form" class="admin-form">
+      <input type="hidden" id="mem-f-mode" value="create" />
+
+      <div class="admin-form-grid-2">
+        <div class="admin-form-row">
+          <label for="mem-f-email">协作者邮箱</label>
+          <input id="mem-f-email" type="email" maxlength="120" placeholder="teammate@example.com" required />
+        </div>
+        <div class="admin-form-row">
+          <label for="mem-f-name">显示名称（选填）</label>
+          <input id="mem-f-name" type="text" maxlength="80" placeholder="例如：运维-小明" />
+        </div>
+      </div>
+
+      <div class="admin-form-row">
+        <label for="mem-f-note">备注（选填）</label>
+        <input id="mem-f-note" type="text" maxlength="200" placeholder="例如：仅负责团队 Key 签发与到期续费" />
+      </div>
+
+      <label class="admin-checkbox-row">
+        <input id="mem-f-enabled" type="checkbox" checked />
+        <span>启用该协作者权限（取消勾选后立即禁止访问所有后台接口）</span>
+      </label>
+
+      <div class="admin-form-row">
+        <label>授权后台模块</label>
+        <div class="admin-perm-grid">
+          <label class="admin-checkbox-row"><input type="checkbox" data-mem-perm="ai_gateway" /><span>AI 密钥与网关</span></label>
+          <label class="admin-checkbox-row"><input type="checkbox" data-mem-perm="client_keys" /><span>团队访问 Key</span></label>
+          <label class="admin-checkbox-row"><input type="checkbox" data-mem-perm="vertex_bridges" /><span>用户托管桥接</span></label>
+          <label class="admin-checkbox-row"><input type="checkbox" data-mem-perm="ops_links" id="mem-f-perm-ops" /><span>运维入口 &amp; 到期</span></label>
+        </div>
+      </div>
+
+      <div class="admin-form-row" id="mem-f-ops-picker-wrap" hidden>
+        <label>逐条勾选可见的运维入口 <span class="admin-field-hint">（未勾选的入口对协作者完全不可见且禁止 SSO 跳转）</span></label>
+        <div class="admin-ops-picker" id="mem-f-ops-picker"></div>
+      </div>
+
+      <div class="admin-test-box" id="admin-member-form-msg" hidden></div>
+
+      <div class="admin-modal-foot">
+        <span class="admin-field-hint">超级管理员自身不可被降权或删除。</span>
+        <div class="admin-modal-foot-right">
+          <button type="button" class="btn btn-secondary" id="admin-member-cancel-btn">取消</button>
+          <button type="submit" class="btn btn-primary" id="admin-member-save-btn">保存权限</button>
         </div>
       </div>
     </form>
@@ -992,6 +1192,39 @@
     display: flex;
     flex-wrap: wrap;
     gap: 6px;
+  }
+  .admin-shell .admin-stat-danger {
+    color: var(--danger);
+  }
+  .admin-shell .admin-ops-note {
+    margin: 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+    line-height: 1.5;
+    word-break: break-word;
+  }
+  .admin-modal-backdrop .admin-perm-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+  .admin-modal-backdrop .admin-ops-picker {
+    display: grid;
+    gap: 8px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    max-height: 200px;
+    overflow-y: auto;
+  }
+  .admin-modal-backdrop .admin-ops-secret-wrap[hidden],
+  .admin-modal-backdrop #mem-f-ops-picker-wrap[hidden] {
+    display: none;
   }
   @media (max-width: 640px) {
     .admin-shell .admin-form-grid-2,
@@ -2621,6 +2854,776 @@
       }
     }
 
+    const adminRoleBadge = document.getElementById('admin-role-badge');
+    const paneOpsLinks = document.getElementById('admin-pane-ops-links');
+    const paneMembers = document.getElementById('admin-pane-members');
+
+    const opsStatTotal = document.getElementById('ops-stat-total');
+    const opsStatExpiring = document.getElementById('ops-stat-expiring');
+    const opsStatSso = document.getElementById('ops-stat-sso');
+    const opsCountEl = document.getElementById('admin-ops-count');
+    const opsGroupFiltersEl = document.getElementById('admin-ops-group-filters');
+    const opsSortBtns = Array.from(document.querySelectorAll('[data-ops-sort]'));
+    const opsListEl = document.getElementById('admin-ops-list');
+    const opsEmptyEl = document.getElementById('admin-empty-ops');
+    const opsEmptyDescEl = document.getElementById('admin-empty-ops-desc');
+
+    const opsModalEl = document.getElementById('admin-ops-modal');
+    const opsModalTitle = document.getElementById('admin-ops-modal-title');
+    const opsFormEl = document.getElementById('admin-ops-form');
+    const opsFId = document.getElementById('ops-f-id');
+    const opsFTitle = document.getElementById('ops-f-title');
+    const opsFGroup = document.getElementById('ops-f-group');
+    const opsFUrl = document.getElementById('ops-f-url');
+    const opsFExpiresAt = document.getElementById('ops-f-expires-at');
+    const opsFSortOrder = document.getElementById('ops-f-sort-order');
+    const opsFNote = document.getElementById('ops-f-note');
+    const opsFSsoEnabled = document.getElementById('ops-f-sso-enabled');
+    const opsFSsoSecretWrap = document.getElementById('ops-f-sso-secret-wrap');
+    const opsFSsoSecretHint = document.getElementById('ops-f-sso-secret-hint');
+    const opsFSsoSecret = document.getElementById('ops-f-sso-secret');
+    const opsFGenSecretBtn = document.getElementById('ops-f-gen-secret-btn');
+    const opsFClearSecretRow = document.getElementById('ops-f-clear-secret-row');
+    const opsFClearSecret = document.getElementById('ops-f-clear-secret');
+    const opsFormMsg = document.getElementById('admin-ops-form-msg');
+    const opsSaveBtn = document.getElementById('admin-ops-save-btn');
+
+    const memStatSuper = document.getElementById('mem-stat-super');
+    const memStatTotal = document.getElementById('mem-stat-total');
+    const memStatSub = document.getElementById('mem-stat-sub');
+    const memCountEl = document.getElementById('admin-members-count');
+    const memListEl = document.getElementById('admin-members-list');
+    const memEmptyEl = document.getElementById('admin-empty-members');
+
+    const memModalEl = document.getElementById('admin-member-modal');
+    const memModalTitle = document.getElementById('admin-member-modal-title');
+    const memFormEl = document.getElementById('admin-member-form');
+    const memFMode = document.getElementById('mem-f-mode');
+    const memFEmail = document.getElementById('mem-f-email');
+    const memFName = document.getElementById('mem-f-name');
+    const memFNote = document.getElementById('mem-f-note');
+    const memFEnabled = document.getElementById('mem-f-enabled');
+    const memPermInputs = Array.from(document.querySelectorAll('[data-mem-perm]'));
+    const memPermOpsInput = document.getElementById('mem-f-perm-ops');
+    const memOpsPickerWrap = document.getElementById('mem-f-ops-picker-wrap');
+    const memOpsPicker = document.getElementById('mem-f-ops-picker');
+    const memFormMsg = document.getElementById('admin-member-form-msg');
+    const memSaveBtn = document.getElementById('admin-member-save-btn');
+
+    const PERM_LABELS = {
+      ai_gateway: 'AI 密钥与网关',
+      client_keys: '团队访问 Key',
+      vertex_bridges: '用户托管桥接',
+      ops_links: '运维入口 & 到期',
+    };
+    const TAB_TO_PERM = {
+      ai: 'ai_gateway',
+      'client-keys': 'client_keys',
+      bridges: 'vertex_bridges',
+      'ops-links': 'ops_links',
+      members: '__super__',
+    };
+
+    let currentUser = null;
+    let profilesLoaded = false;
+    let opsLinksState = { links: [], groups: [], summary: null };
+    let opsLinksLoaded = false;
+    let opsActiveGroup = 'all';
+    let opsSortMode = 'expiry';
+    let membersState = { superAdminEmail: '', summary: null, members: [] };
+    let membersLoaded = false;
+    let selectedMemberOpsIds = new Set();
+
+    function isSuperAdminUser() {
+      return Boolean(currentUser && (currentUser.isSuperAdmin || currentUser.isAdmin));
+    }
+
+    function canViewTab(tab) {
+      if (!currentUser) return false;
+      if (isSuperAdminUser()) return true;
+      const perm = TAB_TO_PERM[tab];
+      if (!perm || perm === '__super__') return false;
+      return Array.isArray(currentUser.permissions) && currentUser.permissions.includes(perm);
+    }
+
+    function getOpsExpiryBadge(daysLeft) {
+      if (daysLeft === null || daysLeft === undefined) {
+        return { text: '长期有效', cls: '' };
+      }
+      if (daysLeft < 0) return { text: `已过期 ${Math.abs(daysLeft)} 天`, cls: 'is-danger' };
+      if (daysLeft === 0) return { text: '今日到期', cls: 'is-danger' };
+      if (daysLeft <= 7) return { text: `剩余 ${daysLeft} 天`, cls: 'is-danger' };
+      if (daysLeft <= 30) return { text: `剩余 ${daysLeft} 天`, cls: 'is-warn' };
+      return { text: `剩余 ${daysLeft} 天`, cls: 'status-ok' };
+    }
+
+    function syncOpsSecretVisibility() {
+      if (!opsFSsoSecretWrap) return;
+      opsFSsoSecretWrap.hidden = !opsFSsoEnabled?.checked;
+    }
+
+    function openOpsModal(link = null) {
+      if (opsFormMsg) {
+        opsFormMsg.hidden = true;
+        opsFormMsg.textContent = '';
+      }
+      if (link) {
+        if (opsModalTitle) opsModalTitle.textContent = `编辑运维入口：${link.title}`;
+        if (opsSaveBtn) opsSaveBtn.textContent = '保存修改';
+        opsFId.value = link.id;
+        opsFTitle.value = link.title || '';
+        opsFGroup.value = link.groupName || '控制台';
+        opsFUrl.value = link.url || '';
+        opsFExpiresAt.value = link.expiresAt || '';
+        opsFSortOrder.value = String(link.sortOrder ?? 100);
+        opsFNote.value = link.note || '';
+        opsFSsoEnabled.checked = Boolean(link.ssoEnabled);
+        opsFSsoSecret.value = '';
+        if (opsFSsoSecretHint) {
+          opsFSsoSecretHint.textContent = link.hasSsoSecret
+            ? '（已加密保存共享密钥，留空则保持不变）'
+            : '（需与目标端 ADMIN_SSO_SECRET 一致）';
+        }
+        if (opsFClearSecretRow) opsFClearSecretRow.hidden = !link.hasSsoSecret;
+        if (opsFClearSecret) opsFClearSecret.checked = false;
+      } else {
+        if (opsModalTitle) opsModalTitle.textContent = '新增运维入口';
+        if (opsSaveBtn) opsSaveBtn.textContent = '保存入口';
+        opsFId.value = '';
+        opsFTitle.value = '';
+        opsFGroup.value = '控制台';
+        opsFUrl.value = '';
+        opsFExpiresAt.value = '';
+        opsFSortOrder.value = '100';
+        opsFNote.value = '';
+        opsFSsoEnabled.checked = false;
+        opsFSsoSecret.value = '';
+        if (opsFSsoSecretHint) opsFSsoSecretHint.textContent = '（需与目标端 ADMIN_SSO_SECRET 一致）';
+        if (opsFClearSecretRow) opsFClearSecretRow.hidden = true;
+        if (opsFClearSecret) opsFClearSecret.checked = false;
+      }
+      syncOpsSecretVisibility();
+      if (opsModalEl) opsModalEl.hidden = false;
+    }
+
+    function closeOpsModal() {
+      if (opsModalEl) opsModalEl.hidden = true;
+    }
+
+    function renderOpsLinks() {
+      const links = Array.isArray(opsLinksState.links) ? opsLinksState.links : [];
+      const summary = opsLinksState.summary || { total: links.length, expiringSoon: 0, ssoCount: 0 };
+      if (opsStatTotal) opsStatTotal.textContent = `${summary.total || 0} 条`;
+      if (opsStatExpiring) opsStatExpiring.textContent = `${summary.expiringSoon || 0} 条`;
+      if (opsStatSso) opsStatSso.textContent = `${summary.ssoCount || 0} 条`;
+
+      const groups = Array.from(new Set(links.map((item) => item.groupName || '控制台')));
+      if (opsActiveGroup !== 'all' && !groups.includes(opsActiveGroup)) {
+        opsActiveGroup = 'all';
+      }
+      if (opsGroupFiltersEl) {
+        opsGroupFiltersEl.textContent = '';
+        const allBtn = document.createElement('button');
+        allBtn.type = 'button';
+        allBtn.className = `filter-pill ${opsActiveGroup === 'all' ? 'is-active' : ''}`;
+        allBtn.textContent = '全部分组';
+        allBtn.addEventListener('click', () => {
+          opsActiveGroup = 'all';
+          renderOpsLinks();
+        });
+        opsGroupFiltersEl.appendChild(allBtn);
+
+        groups.forEach((g) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = `filter-pill ${opsActiveGroup === g ? 'is-active' : ''}`;
+          btn.textContent = g;
+          btn.addEventListener('click', () => {
+            opsActiveGroup = g;
+            renderOpsLinks();
+          });
+          opsGroupFiltersEl.appendChild(btn);
+        });
+      }
+
+      const filtered = links.filter((item) => opsActiveGroup === 'all' || (item.groupName || '控制台') === opsActiveGroup);
+      const sorted = [...filtered].sort((a, b) => {
+        if (opsSortMode === 'expiry') {
+          const aHas = typeof a.daysLeft === 'number';
+          const bHas = typeof b.daysLeft === 'number';
+          if (aHas && bHas && a.daysLeft !== b.daysLeft) return a.daysLeft - b.daysLeft;
+          if (aHas !== bHas) return aHas ? -1 : 1;
+        }
+        return (a.sortOrder ?? 100) - (b.sortOrder ?? 100);
+      });
+
+      if (opsCountEl) {
+        opsCountEl.textContent = sorted.length === links.length
+          ? `${links.length} 条入口`
+          : `筛选 ${sorted.length} / ${links.length} 条`;
+      }
+      if (!opsListEl || !opsEmptyEl) return;
+      opsListEl.textContent = '';
+      opsEmptyEl.hidden = sorted.length > 0;
+      if (opsEmptyDescEl) {
+        opsEmptyDescEl.textContent = isSuperAdminUser()
+          ? '点击右上角「+ 新增运维入口」登记外部控制台、云资源或订阅到期日，并可选配置 30 秒一次性免密 SSO。'
+          : '超级管理员暂未向你的账号分配可见的运维入口。';
+      }
+
+      sorted.forEach((item) => {
+        const card = document.createElement('article');
+        card.className = `admin-profile-card ${item.ssoEnabled && item.hasSsoSecret ? 'is-primary' : ''}`;
+
+        const top = document.createElement('div');
+        top.className = 'admin-card-top';
+
+        const heading = document.createElement('div');
+        heading.className = 'admin-card-heading';
+        const h3 = document.createElement('h3');
+        h3.className = 'admin-card-title';
+        h3.textContent = item.title;
+        const sub = document.createElement('span');
+        sub.className = 'admin-card-sub';
+        sub.textContent = item.expiresAt ? `到期日 ${item.expiresAt}` : '长期有效 · 无固定到期日';
+        heading.appendChild(h3);
+        heading.appendChild(sub);
+
+        const badges = document.createElement('div');
+        badges.className = 'admin-badges';
+
+        const grpPill = document.createElement('span');
+        grpPill.className = 'admin-pill role-primary';
+        grpPill.textContent = item.groupName || '控制台';
+        badges.appendChild(grpPill);
+
+        const expBadge = getOpsExpiryBadge(item.daysLeft);
+        const expPill = document.createElement('span');
+        expPill.className = `admin-pill ${expBadge.cls}`.trim();
+        expPill.textContent = expBadge.text;
+        badges.appendChild(expPill);
+
+        if (item.ssoEnabled && item.hasSsoSecret) {
+          const ssoPill = document.createElement('span');
+          ssoPill.className = 'admin-pill status-ok';
+          ssoPill.textContent = '30s 免密 SSO';
+          badges.appendChild(ssoPill);
+        }
+
+        top.appendChild(heading);
+        top.appendChild(badges);
+        card.appendChild(top);
+
+        const kvGrid = document.createElement('div');
+        kvGrid.className = 'admin-kv-grid';
+        const urlRow = document.createElement('div');
+        urlRow.className = 'admin-kv-row';
+        const urlLbl = document.createElement('span');
+        urlLbl.className = 'admin-kv-label';
+        urlLbl.textContent = '目标地址';
+        const urlValWrap = document.createElement('div');
+        urlValWrap.className = 'admin-kv-val';
+        const urlSpan = document.createElement('span');
+        urlSpan.className = 'admin-kv-url';
+        urlSpan.textContent = item.url;
+        urlSpan.title = item.url;
+        urlValWrap.appendChild(urlSpan);
+        urlRow.appendChild(urlLbl);
+        urlRow.appendChild(urlValWrap);
+        kvGrid.appendChild(urlRow);
+        card.appendChild(kvGrid);
+
+        if (item.note) {
+          const noteP = document.createElement('p');
+          noteP.className = 'admin-ops-note';
+          noteP.textContent = item.note;
+          card.appendChild(noteP);
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'admin-card-actions';
+        const actionsLeft = document.createElement('div');
+        actionsLeft.className = 'admin-card-actions-left';
+
+        const launchBtn = document.createElement('button');
+        launchBtn.type = 'button';
+        launchBtn.className = 'btn btn-primary btn-sm';
+        const isSso = Boolean(item.ssoEnabled && item.hasSsoSecret);
+        launchBtn.textContent = isSso ? '一键免密进入 →' : '打开入口 →';
+        launchBtn.addEventListener('click', async () => {
+          if (!isSso) {
+            window.open(item.url, '_blank', 'noopener,noreferrer');
+            return;
+          }
+          launchBtn.disabled = true;
+          launchBtn.textContent = '签发票据中…';
+          try {
+            const res = await fetch(`/api/admin/ops-links/${encodeURIComponent(item.id)}/launch`, {
+              method: 'POST',
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok && data.launchUrl) {
+              const win = window.open(data.launchUrl, '_blank', 'noopener,noreferrer');
+              if (!win) {
+                showToast('浏览器拦截了新标签页弹窗，请允许本站弹窗后重试', 'error');
+              } else {
+                showToast(`已签发 30 秒一次性 SSO 票据并打开「${item.title}」`, 'ok');
+              }
+            } else {
+              showToast(data.error || `SSO 签票失败（HTTP ${res.status}）`, 'error');
+            }
+          } catch (err) {
+            showToast(`SSO 跳转异常：${err?.message || '网络错误'}`, 'error');
+          } finally {
+            launchBtn.disabled = false;
+            launchBtn.textContent = '一键免密进入 →';
+          }
+        });
+        actionsLeft.appendChild(launchBtn);
+
+        if (isSuperAdminUser()) {
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-secondary btn-sm';
+          editBtn.textContent = '编辑';
+          editBtn.addEventListener('click', () => openOpsModal(item));
+          actionsLeft.appendChild(editBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-secondary btn-sm admin-btn-danger';
+          delBtn.textContent = '删除';
+          delBtn.addEventListener('click', async () => {
+            if (!confirm(`确定删除运维入口「${item.title}」吗？相关协作者授权也会同步清理。`)) return;
+            delBtn.disabled = true;
+            try {
+              const res = await fetch(`/api/admin/ops-links/${encodeURIComponent(item.id)}`, { method: 'DELETE' });
+              const data = await res.json().catch(() => ({}));
+              if (res.ok) {
+                showToast(`已删除运维入口「${item.title}」`, 'ok');
+                await loadOpsLinks();
+                if (membersLoaded) loadMembers();
+              } else {
+                showToast(data.error || `删除失败（HTTP ${res.status}）`, 'error');
+              }
+            } catch (err) {
+              showToast(`删除异常：${err?.message || '网络错误'}`, 'error');
+            } finally {
+              delBtn.disabled = false;
+            }
+          });
+          actions.appendChild(actionsLeft);
+          actions.appendChild(delBtn);
+        } else {
+          actions.appendChild(actionsLeft);
+        }
+
+        card.appendChild(actions);
+        opsListEl.appendChild(card);
+      });
+    }
+
+    async function loadOpsLinks() {
+      try {
+        const res = await fetch('/api/admin/ops-links', { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.error || `加载运维入口失败（HTTP ${res.status}）`, 'error');
+          return;
+        }
+        opsLinksState = data;
+        opsLinksLoaded = true;
+        renderOpsLinks();
+      } catch (err) {
+        showToast(`加载运维入口异常：${err?.message || '网络错误'}`, 'error');
+      }
+    }
+
+    opsSortBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const mode = btn.getAttribute('data-ops-sort');
+        if (!mode) return;
+        opsSortMode = mode;
+        opsSortBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderOpsLinks();
+      });
+    });
+
+    opsFSsoEnabled?.addEventListener('change', syncOpsSecretVisibility);
+    opsFGenSecretBtn?.addEventListener('click', async () => {
+      const bytes = new Uint8Array(32);
+      crypto.getRandomValues(bytes);
+      const hex = Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      opsFSsoSecret.value = hex;
+      if (opsFClearSecret) opsFClearSecret.checked = false;
+      try {
+        await navigator.clipboard.writeText(hex);
+        showToast('已生成 32 字节随机 SSO 密钥并复制到剪贴板，请同步配置到目标端 ADMIN_SSO_SECRET', 'ok');
+      } catch {
+        showToast('已生成 32 字节随机 SSO 密钥（请手动复制保存）', 'ok');
+      }
+    });
+
+    document.getElementById('admin-ops-modal-close')?.addEventListener('click', closeOpsModal);
+    document.getElementById('admin-ops-cancel-btn')?.addEventListener('click', closeOpsModal);
+    opsModalEl?.addEventListener('click', (e) => {
+      if (e.target === opsModalEl) closeOpsModal();
+    });
+
+    opsFormEl?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (opsSaveBtn) {
+        opsSaveBtn.disabled = true;
+        opsSaveBtn.textContent = '保存中…';
+      }
+      if (opsFormMsg) {
+        opsFormMsg.hidden = true;
+        opsFormMsg.textContent = '';
+      }
+      const id = opsFId.value.trim();
+      const sortNum = Number.parseInt(opsFSortOrder.value.trim(), 10);
+      const payload = {
+        title: opsFTitle.value.trim(),
+        groupName: opsFGroup.value.trim() || '控制台',
+        url: opsFUrl.value.trim(),
+        note: opsFNote.value.trim() || null,
+        expiresAt: opsFExpiresAt.value.trim() || null,
+        sortOrder: Number.isFinite(sortNum) ? sortNum : 100,
+        ssoEnabled: Boolean(opsFSsoEnabled.checked),
+      };
+      const secretVal = opsFSsoSecret.value.trim();
+      if (secretVal) {
+        payload.ssoSecret = secretVal;
+      } else if (id && opsFClearSecret?.checked) {
+        payload.clearSsoSecret = true;
+      }
+
+      const url = id ? `/api/admin/ops-links/${encodeURIComponent(id)}` : '/api/admin/ops-links';
+      const method = id ? 'PATCH' : 'POST';
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          closeOpsModal();
+          showToast(id ? '运维入口已更新' : '运维入口已保存', 'ok');
+          await loadOpsLinks();
+        } else if (opsFormMsg) {
+          opsFormMsg.hidden = false;
+          opsFormMsg.className = 'admin-test-box is-error';
+          opsFormMsg.textContent = data.error || `保存失败（HTTP ${res.status}）`;
+        }
+      } catch (err) {
+        if (opsFormMsg) {
+          opsFormMsg.hidden = false;
+          opsFormMsg.className = 'admin-test-box is-error';
+          opsFormMsg.textContent = `提交异常：${err?.message || '网络错误'}`;
+        }
+      } finally {
+        if (opsSaveBtn) {
+          opsSaveBtn.disabled = false;
+          opsSaveBtn.textContent = id ? '保存修改' : '保存入口';
+        }
+      }
+    });
+
+    function renderMemberOpsPicker() {
+      if (!memOpsPickerWrap || !memOpsPicker) return;
+      const showPicker = Boolean(memPermOpsInput?.checked);
+      memOpsPickerWrap.hidden = !showPicker;
+      if (!showPicker) return;
+
+      const allLinks = Array.isArray(opsLinksState.links) ? opsLinksState.links : [];
+      memOpsPicker.textContent = '';
+      if (allLinks.length === 0) {
+        const hint = document.createElement('span');
+        hint.className = 'admin-field-hint';
+        hint.textContent = '尚未创建任何运维入口，请先到「运维入口 & 到期」添加后再勾选。';
+        memOpsPicker.appendChild(hint);
+        return;
+      }
+      allLinks.forEach((link) => {
+        const row = document.createElement('label');
+        row.className = 'admin-checkbox-row';
+        const cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.value = link.id;
+        cb.checked = selectedMemberOpsIds.has(link.id);
+        cb.addEventListener('change', () => {
+          if (cb.checked) selectedMemberOpsIds.add(link.id);
+          else selectedMemberOpsIds.delete(link.id);
+        });
+        const span = document.createElement('span');
+        span.textContent = `[${link.groupName || '控制台'}] ${link.title}${link.ssoEnabled && link.hasSsoSecret ? '（SSO）' : ''}`;
+        row.appendChild(cb);
+        row.appendChild(span);
+        memOpsPicker.appendChild(row);
+      });
+    }
+
+    async function openMemberModal(member = null) {
+      if (!opsLinksLoaded) {
+        await loadOpsLinks();
+      }
+      if (memFormMsg) {
+        memFormMsg.hidden = true;
+        memFormMsg.textContent = '';
+      }
+      if (member) {
+        if (memModalTitle) memModalTitle.textContent = `编辑协作者：${member.email}`;
+        if (memSaveBtn) memSaveBtn.textContent = '保存修改';
+        memFMode.value = 'edit';
+        memFEmail.value = member.email;
+        memFEmail.disabled = true;
+        memFName.value = member.displayName || '';
+        memFNote.value = member.note || '';
+        memFEnabled.checked = Boolean(member.enabled);
+        const perms = new Set(Array.isArray(member.permissions) ? member.permissions : []);
+        memPermInputs.forEach((inp) => {
+          inp.checked = perms.has(inp.getAttribute('data-mem-perm'));
+        });
+        selectedMemberOpsIds = new Set(Array.isArray(member.allowedOpsLinkIds) ? member.allowedOpsLinkIds : []);
+      } else {
+        if (memModalTitle) memModalTitle.textContent = '新增协作者';
+        if (memSaveBtn) memSaveBtn.textContent = '保存权限';
+        memFMode.value = 'create';
+        memFEmail.value = '';
+        memFEmail.disabled = false;
+        memFName.value = '';
+        memFNote.value = '';
+        memFEnabled.checked = true;
+        memPermInputs.forEach((inp) => {
+          inp.checked = false;
+        });
+        selectedMemberOpsIds = new Set();
+      }
+      renderMemberOpsPicker();
+      if (memModalEl) memModalEl.hidden = false;
+    }
+
+    function closeMemberModal() {
+      if (memModalEl) memModalEl.hidden = true;
+    }
+
+    function renderMembers() {
+      const members = Array.isArray(membersState.members) ? membersState.members : [];
+      const summary = membersState.summary || { total: members.length, enabled: 0, disabled: 0 };
+      if (memStatSuper) memStatSuper.textContent = membersState.superAdminEmail || '—';
+      if (memStatTotal) memStatTotal.textContent = `${summary.total || 0} 人`;
+      if (memStatSub) memStatSub.textContent = `启用中 ${summary.enabled || 0} · 已停用 ${summary.disabled || 0}`;
+      if (memCountEl) memCountEl.textContent = `${members.length} 名成员`;
+      if (!memListEl || !memEmptyEl) return;
+
+      memListEl.textContent = '';
+      memEmptyEl.hidden = members.length > 0;
+
+      members.forEach((m) => {
+        const card = document.createElement('article');
+        card.className = `admin-profile-card ${m.enabled ? 'is-primary' : 'is-disabled-card'}`;
+
+        const top = document.createElement('div');
+        top.className = 'admin-card-top';
+        const heading = document.createElement('div');
+        heading.className = 'admin-card-heading';
+        const h3 = document.createElement('h3');
+        h3.className = 'admin-card-title';
+        h3.textContent = m.displayName ? `${m.displayName} (${m.email})` : m.email;
+        const sub = document.createElement('span');
+        sub.className = 'admin-card-sub';
+        sub.textContent = m.note || '无备注';
+        heading.appendChild(h3);
+        heading.appendChild(sub);
+
+        const badges = document.createElement('div');
+        badges.className = 'admin-badges';
+        const statePill = document.createElement('span');
+        statePill.className = `admin-pill ${m.enabled ? 'status-ok' : 'is-danger'}`;
+        statePill.textContent = m.enabled ? '启用中' : '已停用';
+        badges.appendChild(statePill);
+
+        top.appendChild(heading);
+        top.appendChild(badges);
+        card.appendChild(top);
+
+        const permBadges = document.createElement('div');
+        permBadges.className = 'admin-badges';
+        const perms = Array.isArray(m.permissions) ? m.permissions : [];
+        if (perms.length === 0) {
+          const nonePill = document.createElement('span');
+          nonePill.className = 'admin-pill';
+          nonePill.textContent = '未勾选任何模块';
+          permBadges.appendChild(nonePill);
+        } else {
+          perms.forEach((p) => {
+            const pill = document.createElement('span');
+            pill.className = 'admin-pill role-primary';
+            pill.textContent = PERM_LABELS[p] || p;
+            permBadges.appendChild(pill);
+          });
+        }
+        if (perms.includes('ops_links')) {
+          const opsCnt = Array.isArray(m.allowedOpsLinkIds) ? m.allowedOpsLinkIds.length : 0;
+          const opsPill = document.createElement('span');
+          opsPill.className = 'admin-pill role-fallback';
+          opsPill.textContent = `已授权 ${opsCnt} 条运维入口`;
+          permBadges.appendChild(opsPill);
+        }
+        card.appendChild(permBadges);
+
+        const actions = document.createElement('div');
+        actions.className = 'admin-card-actions';
+        const actionsLeft = document.createElement('div');
+        actionsLeft.className = 'admin-card-actions-left';
+
+        const editBtn = document.createElement('button');
+        editBtn.type = 'button';
+        editBtn.className = 'btn btn-secondary btn-sm';
+        editBtn.textContent = '编辑权限';
+        editBtn.addEventListener('click', () => openMemberModal(m));
+        actionsLeft.appendChild(editBtn);
+
+        const toggleBtn = document.createElement('button');
+        toggleBtn.type = 'button';
+        toggleBtn.className = `btn btn-sm ${m.enabled ? 'btn-secondary admin-btn-danger' : 'btn-primary'}`;
+        toggleBtn.textContent = m.enabled ? '一键停用' : '恢复启用';
+        toggleBtn.addEventListener('click', async () => {
+          toggleBtn.disabled = true;
+          try {
+            const res = await fetch(`/api/admin/members/${encodeURIComponent(m.email)}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ enabled: !m.enabled }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              showToast(m.enabled ? `已停用协作者 ${m.email}` : `已恢复协作者 ${m.email}`, 'ok');
+              await loadMembers();
+            } else {
+              showToast(data.error || `操作失败（HTTP ${res.status}）`, 'error');
+            }
+          } catch (err) {
+            showToast(`操作异常：${err?.message || '网络错误'}`, 'error');
+          } finally {
+            toggleBtn.disabled = false;
+          }
+        });
+        actionsLeft.appendChild(toggleBtn);
+
+        const delBtn = document.createElement('button');
+        delBtn.type = 'button';
+        delBtn.className = 'btn btn-secondary btn-sm admin-btn-danger';
+        delBtn.textContent = '删除';
+        delBtn.addEventListener('click', async () => {
+          if (!confirm(`确定移除协作者「${m.email}」的所有管理台权限吗？`)) return;
+          delBtn.disabled = true;
+          try {
+            const res = await fetch(`/api/admin/members/${encodeURIComponent(m.email)}`, { method: 'DELETE' });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              showToast(`已移除协作者 ${m.email}`, 'ok');
+              await loadMembers();
+            } else {
+              showToast(data.error || `删除失败（HTTP ${res.status}）`, 'error');
+            }
+          } catch (err) {
+            showToast(`删除异常：${err?.message || '网络错误'}`, 'error');
+          } finally {
+            delBtn.disabled = false;
+          }
+        });
+
+        actions.appendChild(actionsLeft);
+        actions.appendChild(delBtn);
+        card.appendChild(actions);
+        memListEl.appendChild(card);
+      });
+    }
+
+    async function loadMembers() {
+      try {
+        const res = await fetch('/api/admin/members', { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showToast(data.error || `加载成员权限失败（HTTP ${res.status}）`, 'error');
+          return;
+        }
+        membersState = data;
+        membersLoaded = true;
+        renderMembers();
+      } catch (err) {
+        showToast(`加载成员权限异常：${err?.message || '网络错误'}`, 'error');
+      }
+    }
+
+    memPermOpsInput?.addEventListener('change', renderMemberOpsPicker);
+    document.getElementById('admin-member-modal-close')?.addEventListener('click', closeMemberModal);
+    document.getElementById('admin-member-cancel-btn')?.addEventListener('click', closeMemberModal);
+    memModalEl?.addEventListener('click', (e) => {
+      if (e.target === memModalEl) closeMemberModal();
+    });
+
+    memFormEl?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (memSaveBtn) {
+        memSaveBtn.disabled = true;
+        memSaveBtn.textContent = '保存中…';
+      }
+      if (memFormMsg) {
+        memFormMsg.hidden = true;
+        memFormMsg.textContent = '';
+      }
+      const mode = memFMode.value;
+      const email = memFEmail.value.trim().toLowerCase();
+      const permissions = memPermInputs
+        .filter((inp) => inp.checked)
+        .map((inp) => inp.getAttribute('data-mem-perm'))
+        .filter(Boolean);
+      const allowedOpsLinkIds = permissions.includes('ops_links')
+        ? Array.from(selectedMemberOpsIds)
+        : [];
+      const payload = {
+        email,
+        displayName: memFName.value.trim() || null,
+        note: memFNote.value.trim() || null,
+        enabled: Boolean(memFEnabled.checked),
+        permissions,
+        allowedOpsLinkIds,
+      };
+      const url = mode === 'edit' ? `/api/admin/members/${encodeURIComponent(email)}` : '/api/admin/members';
+      const method = mode === 'edit' ? 'PATCH' : 'POST';
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok) {
+          closeMemberModal();
+          showToast(mode === 'edit' ? `已更新协作者 ${email}` : `已添加协作者 ${email}`, 'ok');
+          await loadMembers();
+        } else if (memFormMsg) {
+          memFormMsg.hidden = false;
+          memFormMsg.className = 'admin-test-box is-error';
+          memFormMsg.textContent = data.error || `保存失败（HTTP ${res.status}）`;
+        }
+      } catch (err) {
+        if (memFormMsg) {
+          memFormMsg.hidden = false;
+          memFormMsg.className = 'admin-test-box is-error';
+          memFormMsg.textContent = `提交异常：${err?.message || '网络错误'}`;
+        }
+      } finally {
+        if (memSaveBtn) {
+          memSaveBtn.disabled = false;
+          memSaveBtn.textContent = mode === 'edit' ? '保存修改' : '保存权限';
+        }
+      }
+    });
+
     function syncHeaderAddButton() {
       if (!adminAddBtn) return;
       if (activeAdminTab === 'ai') {
@@ -2629,30 +3632,51 @@
       } else if (activeAdminTab === 'client-keys') {
         adminAddBtn.hidden = false;
         adminAddBtn.textContent = '+ 签发成员 Key';
+      } else if (activeAdminTab === 'ops-links' && isSuperAdminUser()) {
+        adminAddBtn.hidden = false;
+        adminAddBtn.textContent = '+ 新增运维入口';
+      } else if (activeAdminTab === 'members' && isSuperAdminUser()) {
+        adminAddBtn.hidden = false;
+        adminAddBtn.textContent = '+ 新增协作者';
       } else {
         adminAddBtn.hidden = true;
+      }
+    }
+
+    function activateAdminTab(tab) {
+      if (!canViewTab(tab)) return;
+      activeAdminTab = tab;
+      adminTabBtns.forEach((b) => {
+        const isSel = b.getAttribute('data-admin-tab') === tab;
+        b.classList.toggle('is-active', isSel);
+        b.setAttribute('aria-selected', isSel ? 'true' : 'false');
+      });
+      if (paneAi) paneAi.hidden = tab !== 'ai';
+      if (paneClientKeys) paneClientKeys.hidden = tab !== 'client-keys';
+      if (paneBridges) paneBridges.hidden = tab !== 'bridges';
+      if (paneOpsLinks) paneOpsLinks.hidden = tab !== 'ops-links';
+      if (paneMembers) paneMembers.hidden = tab !== 'members';
+      syncHeaderAddButton();
+
+      if (tab === 'ai' && !profilesLoaded) {
+        profilesLoaded = true;
+        loadProfiles();
+      } else if (tab === 'client-keys' && !clientKeysLoaded) {
+        loadClientKeys();
+      } else if (tab === 'bridges' && !bridgesLoaded) {
+        loadAdminBridges();
+      } else if (tab === 'ops-links' && !opsLinksLoaded) {
+        loadOpsLinks();
+      } else if (tab === 'members' && !membersLoaded) {
+        loadMembers();
       }
     }
 
     adminTabBtns.forEach((btn) => {
       btn.addEventListener('click', () => {
         const tab = btn.getAttribute('data-admin-tab');
-        if (!tab || btn.disabled) return;
-        activeAdminTab = tab;
-        adminTabBtns.forEach((b) => {
-          const isSel = b === btn;
-          b.classList.toggle('is-active', isSel);
-          b.setAttribute('aria-selected', isSel ? 'true' : 'false');
-        });
-        if (paneAi) paneAi.hidden = tab !== 'ai';
-        if (paneClientKeys) paneClientKeys.hidden = tab !== 'client-keys';
-        if (paneBridges) paneBridges.hidden = tab !== 'bridges';
-        syncHeaderAddButton();
-        if (tab === 'client-keys' && !clientKeysLoaded) {
-          loadClientKeys();
-        } else if (tab === 'bridges' && !bridgesLoaded) {
-          loadAdminBridges();
-        }
+        if (!tab || btn.hidden || btn.disabled) return;
+        activateAdminTab(tab);
       });
     });
 
@@ -2661,6 +3685,10 @@
         openClientKeyModal(null);
       } else if (activeAdminTab === 'ai') {
         openModal(null);
+      } else if (activeAdminTab === 'ops-links' && isSuperAdminUser()) {
+        openOpsModal(null);
+      } else if (activeAdminTab === 'members' && isSuperAdminUser()) {
+        openMemberModal(null);
       }
     });
     document.getElementById('admin-refresh-btn')?.addEventListener('click', () => {
@@ -2668,6 +3696,10 @@
         loadClientKeys();
       } else if (activeAdminTab === 'bridges') {
         loadAdminBridges();
+      } else if (activeAdminTab === 'ops-links') {
+        loadOpsLinks();
+      } else if (activeAdminTab === 'members') {
+        loadMembers();
       } else {
         loadProfiles();
       }
@@ -2683,20 +3715,62 @@
       if (!state?.loaded) return;
       const user = state.user;
       if (!user) {
+        currentUser = null;
         loadingEl.hidden = true;
         signedOutEl.hidden = false;
         forbiddenEl.hidden = true;
         workspaceEl.hidden = true;
         return;
       }
-      if (!user.isAdmin) {
+      const canEnter = Boolean(user.isSuperAdmin || user.hasConsoleAccess || user.isAdmin);
+      if (!canEnter) {
+        currentUser = null;
         loadingEl.hidden = true;
         signedOutEl.hidden = true;
         forbiddenEl.hidden = false;
         workspaceEl.hidden = true;
         return;
       }
-      loadProfiles();
+
+      currentUser = user;
+      if (adminRoleBadge) {
+        adminRoleBadge.textContent = isSuperAdminUser() ? 'Super Admin' : '协作者';
+      }
+
+      let firstVisibleTab = null;
+      adminTabBtns.forEach((btn) => {
+        const tab = btn.getAttribute('data-admin-tab');
+        const visible = Boolean(tab && canViewTab(tab));
+        btn.hidden = !visible;
+        if (visible && !firstVisibleTab) firstVisibleTab = tab;
+      });
+
+      if (!firstVisibleTab) {
+        loadingEl.hidden = true;
+        signedOutEl.hidden = true;
+        forbiddenEl.hidden = false;
+        workspaceEl.hidden = true;
+        return;
+      }
+
+      loadingEl.hidden = true;
+      signedOutEl.hidden = true;
+      forbiddenEl.hidden = true;
+      workspaceEl.hidden = false;
+
+      const targetTab = canViewTab(activeAdminTab) ? activeAdminTab : firstVisibleTab;
+      activateAdminTab(targetTab);
+    }
+
+    async function fallbackFetchAuth() {
+      try {
+        const res = await fetch('/api/auth/me', { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        syncAuthState({ loaded: true, user: data?.user || null });
+      } catch {
+        loadingEl.hidden = true;
+        signedOutEl.hidden = false;
+      }
     }
 
     window.addEventListener('solaris:auth-change', (e) => syncAuthState(e.detail));
@@ -2705,7 +3779,7 @@
       syncAuthState(initial);
     } else {
       setTimeout(() => {
-        if (!loadingEl.hidden) loadProfiles();
+        if (!loadingEl.hidden) fallbackFetchAuth();
       }, 1200);
     }
   })();

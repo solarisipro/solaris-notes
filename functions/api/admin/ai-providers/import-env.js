@@ -1,4 +1,5 @@
-import { getCurrentUser, jsonResponse, randomId } from '../../../_lib/auth.js';
+import { jsonResponse, randomId } from '../../../_lib/auth.js';
+import { requireConsoleAuth } from '../../../_lib/rbac.js';
 import { encryptSecret, getEncryptionSecret, maskApiKey } from '../../../_lib/ai-crypto.js';
 import {
   normalizeVertexGatewayBaseUrl,
@@ -56,13 +57,8 @@ function formatProfileRow(row, todayUsage = null) {
 }
 
 export async function onRequestPost({ request, env }) {
-  const user = await getCurrentUser(request, env);
-  if (!user) {
-    return jsonResponse({ error: 'Authentication required.' }, 401);
-  }
-  if (!user.isAdmin) {
-    return jsonResponse({ error: 'Admin permission required.' }, 403);
-  }
+  const auth = await requireConsoleAuth(request, env, 'ai_gateway');
+  if (auth.errorResponse) return auth.errorResponse;
   if (!env?.DB) {
     return jsonResponse({ error: 'Database is not configured.' }, 503);
   }
