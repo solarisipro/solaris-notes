@@ -46,7 +46,8 @@
     <div class="admin-profile-grid" id="tsub-list"></div>
     <div class="member-empty-card" id="tsub-empty" hidden>
       <h2>还没有登记任何订阅主账户</h2>
-      <p>点击右上角「+ 新增订阅账户」，登记组织域名、超管邮箱、到期扣费日、支付别名与取消直达 URL；系统自动按到期紧急度排序并提供提醒与取消核对闭环。</p>
+      <p>点击右上角「+ 新增订阅账户」，或先一键生成 2 条演示示例查看效果（示例均为虚构数据，体验后可直接编辑替换或删除）。</p>
+      <button type="button" class="btn btn-primary" id="tsub-seed-demo-btn" hidden>一键生成 2 条演示示例（体验后可编辑或删除）</button>
     </div>
   </section>
 </div>
@@ -425,6 +426,7 @@
     const feedbackEl = document.getElementById('tsub-feedback');
     const listEl = document.getElementById('tsub-list');
     const emptyEl = document.getElementById('tsub-empty');
+    const seedDemoBtn = document.getElementById('tsub-seed-demo-btn');
 
     const modalEl = document.getElementById('tsub-modal');
     const modalTitle = document.getElementById('tsub-modal-title');
@@ -582,6 +584,9 @@
       if (countEl) countEl.textContent = `${items.length} 个主账户`;
       listEl.textContent = '';
       emptyEl.hidden = items.length > 0;
+      if (seedDemoBtn) {
+        seedDemoBtn.hidden = !(state.canManage && state.accounts.length === 0);
+      }
 
       items.forEach((item) => {
         const meta = getCountdownMeta(item);
@@ -1159,6 +1164,79 @@
       });
     });
 
+    async function handleSeedDemo() {
+      if (!state.canManage || state.accounts.length > 0) return;
+      showFeedback('');
+      if (seedDemoBtn) seedDemoBtn.disabled = true;
+      try {
+        const demo1Res = await fetch('/api/admin/team-subs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            domain: 'demo-gemini-team.example.com',
+            planType: 'team_standard_trial',
+            adminEmail: 'admin@demo.example.com',
+            startedAt: dateOffsetStr(-28),
+            expiresAt: dateOffsetStr(2),
+            remindDays: '7,3,1',
+            cardLabel: '示例 Visa *1234',
+            geminiAdminUrl: 'https://gemini.admin.google.com',
+            billingCancelUrl: 'https://admin.google.com/ac/billing/subscriptions',
+            notes: '[示例] Gemini Team 试用防扣费模板，点编辑改成真实数据或直接删除',
+          }),
+        });
+        const demo1Data = await demo1Res.json().catch(() => ({}));
+        if (!demo1Res.ok) {
+          showFeedback(demo1Data?.error || `生成示例失败（HTTP ${demo1Res.status}）`, true);
+          return;
+        }
+        const demo1Id = demo1Data?.account?.id;
+        if (demo1Id) {
+          await fetch(`/api/admin/team-subs/${encodeURIComponent(demo1Id)}/members`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              memberEmail: 'member@demo.example.com',
+              role: 'member',
+              seatStatus: 'assigned',
+              notes: '[示例] 席位分配模板',
+            }),
+          });
+        }
+
+        const demo2Res = await fetch('/api/admin/team-subs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            domain: 'gcp-300-demo',
+            planType: 'other',
+            adminEmail: 'owner@demo.example.com',
+            startedAt: dateOffsetStr(-84),
+            expiresAt: dateOffsetStr(6),
+            remindDays: '7,3,1',
+            cardLabel: '示例 Mastercard *5678',
+            geminiAdminUrl: 'https://console.cloud.google.com/billing',
+            billingCancelUrl: 'https://console.cloud.google.com/billing',
+            notes: '[示例] GCP $300 赠金到期防扣费模板，点编辑改成真实日期或直接删除',
+          }),
+        });
+        const demo2Data = await demo2Res.json().catch(() => ({}));
+        if (!demo2Res.ok) {
+          showFeedback(demo2Data?.error || `第 2 条示例生成失败（HTTP ${demo2Res.status}）`, true);
+          await loadAccounts();
+          return;
+        }
+
+        showFeedback('已生成 2 条演示示例（含 1 名示例成员），可直接点击「编辑」改成真实数据，体验完也可删除。');
+        await loadAccounts();
+      } catch {
+        showFeedback('网络请求失败，请稍后重试。', true);
+      } finally {
+        if (seedDemoBtn) seedDemoBtn.disabled = false;
+      }
+    }
+
+    seedDemoBtn?.addEventListener('click', handleSeedDemo);
     formEl?.addEventListener('submit', handleSaveAccount);
     document.getElementById('tsub-modal-close')?.addEventListener('click', closeEditModal);
     document.getElementById('tsub-form-cancel')?.addEventListener('click', closeEditModal);
