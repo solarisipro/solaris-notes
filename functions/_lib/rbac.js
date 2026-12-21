@@ -9,6 +9,7 @@ export const ADMIN_PERMISSIONS = [
   'client_keys',
   'vertex_bridges',
   'ops_links',
+  'team_subs',
 ];
 
 const PERMISSION_SET = new Set(ADMIN_PERMISSIONS);

@@ -1,0 +1,1082 @@
+---
+/**
+ * Admin console pane for Gemini Team / AI subscription & anti-chargeback management.
+ * Reuses AdminConsole.astro global Celadon Bamboo v2 design tokens and modal classes.
+ */
+---
+<div id="admin-pane-team-subs" hidden>
+  <section class="admin-stats-grid" aria-label="订阅防扣费概览">
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">活跃主账户</span>
+      <strong class="admin-stat-val" id="tsub-stat-active">0 个</strong>
+      <span class="admin-stat-sub" id="tsub-stat-active-sub">已取消归档 0 个</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">3 天内紧急防扣费</span>
+      <strong class="admin-stat-val admin-stat-danger" id="tsub-stat-urgent">0 个</strong>
+      <span class="admin-stat-sub">剩余 ≤ 3 天或已过期自动标红置顶</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">7 天内临期预警</span>
+      <strong class="admin-stat-val tsub-stat-warn" id="tsub-stat-warn">0 个</strong>
+      <span class="admin-stat-sub">每日 09:00（UTC 01:00）自动去重邮件提醒</span>
+    </div>
+    <div class="admin-stat-card">
+      <span class="admin-stat-label">有效成员席位</span>
+      <strong class="admin-stat-val" id="tsub-stat-seats">0 席</strong>
+      <span class="admin-stat-sub">仅统计未取消主账户下 assigned 成员</span>
+    </div>
+  </section>
+
+  <section class="admin-list-section">
+    <div class="admin-list-head">
+      <h2>订阅到期与取消闭环看板</h2>
+      <span class="admin-list-count" id="tsub-count">0 个主账户</span>
+    </div>
+    <div class="admin-ck-toolbar">
+      <input id="tsub-search" class="admin-ck-search" type="search" placeholder="按域名、超管邮箱或备注搜索…" />
+      <div class="admin-ck-filters" role="group" aria-label="按订阅状态筛选">
+        <button type="button" class="filter-pill is-active" data-tsub-filter="all">全部</button>
+        <button type="button" class="filter-pill" data-tsub-filter="active">活跃</button>
+        <button type="button" class="filter-pill" data-tsub-filter="expiring7">临期 ≤7 天</button>
+        <button type="button" class="filter-pill" data-tsub-filter="cancelled">已取消</button>
+      </div>
+    </div>
+    <div class="admin-test-box tsub-feedback" id="tsub-feedback" hidden role="status" aria-live="polite"></div>
+    <div class="admin-profile-grid" id="tsub-list"></div>
+    <div class="member-empty-card" id="tsub-empty" hidden>
+      <h2>还没有登记任何订阅主账户</h2>
+      <p>点击右上角「+ 新增订阅账户」，登记组织域名、超管邮箱、到期扣费日、支付别名与取消直达 URL；系统自动按到期紧急度排序并提供提醒与取消核对闭环。</p>
+    </div>
+  </section>
+</div>
+
+<!-- Create / Edit Master Account Modal -->
+<div class="admin-modal-backdrop" id="tsub-modal" hidden>
+  <div class="admin-modal-card" role="dialog" aria-modal="true" aria-labelledby="tsub-modal-title">
+    <div class="admin-modal-head">
+      <h2 id="tsub-modal-title">新增订阅主账户</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="tsub-modal-close" aria-label="关闭">✕</button>
+    </div>
+    <form id="tsub-form" class="admin-form">
+      <input type="hidden" id="tsub-f-id" value="" />
+      <div class="admin-form-grid-2">
+        <div class="admin-form-row">
+          <label for="tsub-f-domain">域名 / 资产标识</label>
+          <input id="tsub-f-domain" type="text" maxlength="120" placeholder="例如：demo.example.com" required />
+        </div>
+        <div class="admin-form-row">
+          <label for="tsub-f-plan">套餐类型</label>
+          <select id="tsub-f-plan">
+            <option value="team_standard_trial">Gemini Team Standard (Trial)</option>
+            <option value="team_standard">Gemini Team Standard</option>
+            <option value="team_premium">Gemini Team Premium</option>
+            <option value="workspace_payg">Workspace PAYG</option>
+            <option value="google_ai_pro">Google AI Pro</option>
+            <option value="other">其他订阅</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="admin-form-row">
+        <label for="tsub-f-email">超管邮箱 <span class="admin-field-hint">（服务端 AES-256-GCM 加密存储）</span></label>
+        <input id="tsub-f-email" type="email" maxlength="160" placeholder="例如：admin@demo.example.com" required />
+      </div>
+
+      <div class="admin-form-grid-2">
+        <div class="admin-form-row">
+          <label for="tsub-f-started">开通日期（可选）</label>
+          <input id="tsub-f-started" type="date" />
+        </div>
+        <div class="admin-form-row">
+          <label for="tsub-f-expires">试用结束 / 扣费日期</label>
+          <input id="tsub-f-expires" type="date" required />
+        </div>
+      </div>
+
+      <div class="admin-form-grid-2">
+        <div class="admin-form-row">
+          <label for="tsub-f-remind">提前提醒天数（逗号分隔）</label>
+          <input id="tsub-f-remind" type="text" maxlength="40" value="7,3,1" placeholder="7,3,1" />
+        </div>
+        <div class="admin-form-row">
+          <label for="tsub-f-card">支付别名 / 尾号 <span class="tsub-danger-hint">（严禁填完整卡号、CVV 或密码）</span></label>
+          <input id="tsub-f-card" type="text" maxlength="60" placeholder="例如：Visa *1234" />
+        </div>
+      </div>
+
+      <div class="admin-form-row">
+        <label for="tsub-f-gemini-url">Gemini 管理后台 URL</label>
+        <input id="tsub-f-gemini-url" type="url" maxlength="500" placeholder="https://gemini.admin.google.com" />
+      </div>
+
+      <div class="admin-form-row">
+        <label for="tsub-f-cancel-url">官方取消订阅直达 URL（加密存储）</label>
+        <input id="tsub-f-cancel-url" type="url" maxlength="500" placeholder="https://admin.google.com/ac/billing/..." />
+      </div>
+
+      <div class="admin-form-row">
+        <label for="tsub-f-notes">备注（加密存储，禁止写密码）</label>
+        <textarea id="tsub-f-notes" rows="2" maxlength="400" placeholder="例如：仅体验 Neon，到期前务必人工取消"></textarea>
+      </div>
+
+      <div class="admin-test-box" id="tsub-form-msg" hidden></div>
+      <div class="admin-modal-foot">
+        <span class="admin-field-hint">敏感字段落库前自动加密；检测到 13–19 位卡号将拦截。</span>
+        <div class="admin-modal-foot-right">
+          <button type="button" class="btn btn-secondary" id="tsub-form-cancel">取消</button>
+          <button type="submit" class="btn btn-primary" id="tsub-form-save">保存账户</button>
+        </div>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Cancel Checklist Guide Modal -->
+<div class="admin-modal-backdrop" id="tsub-cancel-modal" hidden>
+  <div class="admin-modal-card tsub-modal-narrow" role="dialog" aria-modal="true" aria-labelledby="tsub-cancel-title">
+    <div class="admin-modal-head">
+      <h2 id="tsub-cancel-title">取消订阅前核对清单</h2>
+      <button type="button" class="btn btn-secondary btn-sm" id="tsub-cancel-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="admin-form">
+      <div class="tsub-checklist-meta" id="tsub-cancel-meta"></div>
+      <ol class="tsub-checklist" id="tsub-cancel-steps"></ol>
+      <p class="admin-field-hint">出于安全与合规考虑，本站不绕过 Google 登录/2FA，请在新标签页中完成人工最终确认后返回本页点击「标记已取消」。</p>
+      <div class="admin-modal-foot">
+        <span class="admin-field-hint" id="tsub-cancel-url-hint"></span>
+        <div class="admin-modal-foot-right">
+          <button type="button" class="btn btn-secondary" id="tsub-cancel-dismiss">暂不打开</button>
+          <button type="button" class="btn btn-primary" id="tsub-cancel-confirm">我已核对，打开官方取消页</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Members & Events Detail Modal -->
+<div class="admin-modal-backdrop" id="tsub-detail-modal" hidden>
+  <div class="admin-modal-card tsub-modal-wide" role="dialog" aria-modal="true" aria-labelledby="tsub-detail-title">
+    <div class="admin-modal-head">
+      <div>
+        <h2 id="tsub-detail-title">成员与操作流水</h2>
+        <p class="admin-field-hint" id="tsub-detail-sub"></p>
+      </div>
+      <button type="button" class="btn btn-secondary btn-sm" id="tsub-detail-close" aria-label="关闭">✕</button>
+    </div>
+    <div class="admin-form">
+      <div class="tsub-detail-toolbar">
+        <strong>成员账户清单</strong>
+        <button type="button" class="btn btn-secondary btn-sm" id="tsub-test-remind-btn" hidden>立即发送测试提醒邮件</button>
+      </div>
+      <div class="admin-test-box" id="tsub-detail-msg" hidden></div>
+
+      <form id="tsub-member-form" class="tsub-member-form" hidden>
+        <input id="tsub-m-email" type="email" maxlength="160" placeholder="member@demo.example.com" required />
+        <select id="tsub-m-role">
+          <option value="member">成员 (member)</option>
+          <option value="admin">管理员 (admin)</option>
+        </select>
+        <select id="tsub-m-seat">
+          <option value="assigned">已分配 (assigned)</option>
+          <option value="revoked">已收回 (revoked)</option>
+        </select>
+        <input id="tsub-m-notes" type="text" maxlength="200" placeholder="备注（可选）" />
+        <button type="submit" class="btn btn-primary btn-sm" id="tsub-m-add-btn">+ 添加成员</button>
+      </form>
+
+      <div class="tsub-member-list" id="tsub-member-list"></div>
+
+      <div class="tsub-detail-toolbar tsub-events-head">
+        <strong>最近提醒与操作流水</strong>
+        <span class="admin-field-hint">最多显示最近 20 条</span>
+      </div>
+      <div class="tsub-event-list" id="tsub-event-list"></div>
+    </div>
+  </div>
+</div>
+
+<style is:global>
+  .tsub-stat-warn {
+    color: var(--warning);
+  }
+
+  .tsub-danger-hint {
+    color: var(--danger);
+    font-size: 0.78rem;
+    font-weight: 500;
+  }
+
+  .tsub-feedback {
+    margin-bottom: 14px;
+  }
+
+  .admin-profile-card.tsub-card-urgent {
+    border-color: var(--danger);
+    box-shadow: 0 0 0 1px var(--danger-soft);
+  }
+
+  .admin-profile-card.tsub-card-warn {
+    border-color: var(--warning);
+  }
+
+  .admin-profile-card.tsub-card-cancelled {
+    opacity: 0.72;
+  }
+
+  .tsub-card-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .tsub-pill-urgent {
+    background: var(--danger-soft);
+    color: var(--danger);
+    border: 1px solid var(--danger);
+  }
+
+  .tsub-pill-warn {
+    background: var(--warning-soft);
+    color: var(--warning);
+    border: 1px solid var(--warning);
+  }
+
+  .tsub-pill-cancelled {
+    background: var(--bg-subtle);
+    color: var(--text-tertiary);
+    border: 1px solid var(--border-strong);
+  }
+
+  .tsub-modal-narrow {
+    max-width: 560px;
+  }
+
+  .tsub-modal-wide {
+    max-width: 760px;
+  }
+
+  .tsub-checklist-meta {
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    font-size: 0.9rem;
+    line-height: 1.55;
+  }
+
+  .tsub-checklist {
+    margin: 0;
+    padding-left: 20px;
+    display: grid;
+    gap: 8px;
+    font-size: 0.92rem;
+    line-height: 1.55;
+  }
+
+  .tsub-detail-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  .tsub-events-head {
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+
+  .tsub-member-form {
+    display: grid;
+    grid-template-columns: 1.6fr 0.9fr 0.95fr 1fr auto;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .tsub-member-form input,
+  .tsub-member-form select {
+    padding: 7px 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    background: var(--surface-elevated);
+    color: var(--text);
+    font-size: 0.85rem;
+  }
+
+  .tsub-member-list,
+  .tsub-event-list {
+    display: grid;
+    gap: 8px;
+    max-height: 240px;
+    overflow-y: auto;
+  }
+
+  .tsub-member-row,
+  .tsub-event-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 9px 12px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+    font-size: 0.86rem;
+  }
+
+  .tsub-row-meta {
+    display: grid;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .tsub-row-sub {
+    color: var(--text-secondary);
+    font-size: 0.8rem;
+  }
+
+  .tsub-row-actions {
+    display: flex;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+
+  @media (max-width: 720px) {
+    .tsub-member-form {
+      grid-template-columns: 1fr;
+    }
+    .tsub-member-row,
+    .tsub-event-row {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>
+
+<script is:inline>
+  (() => {
+    const statActive = document.getElementById('tsub-stat-active');
+    const statActiveSub = document.getElementById('tsub-stat-active-sub');
+    const statUrgent = document.getElementById('tsub-stat-urgent');
+    const statWarn = document.getElementById('tsub-stat-warn');
+    const statSeats = document.getElementById('tsub-stat-seats');
+    const countEl = document.getElementById('tsub-count');
+    const searchEl = document.getElementById('tsub-search');
+    const filterBtns = Array.from(document.querySelectorAll('[data-tsub-filter]'));
+    const feedbackEl = document.getElementById('tsub-feedback');
+    const listEl = document.getElementById('tsub-list');
+    const emptyEl = document.getElementById('tsub-empty');
+
+    const modalEl = document.getElementById('tsub-modal');
+    const modalTitle = document.getElementById('tsub-modal-title');
+    const formEl = document.getElementById('tsub-form');
+    const formMsg = document.getElementById('tsub-form-msg');
+    const fId = document.getElementById('tsub-f-id');
+    const fDomain = document.getElementById('tsub-f-domain');
+    const fPlan = document.getElementById('tsub-f-plan');
+    const fEmail = document.getElementById('tsub-f-email');
+    const fStarted = document.getElementById('tsub-f-started');
+    const fExpires = document.getElementById('tsub-f-expires');
+    const fRemind = document.getElementById('tsub-f-remind');
+    const fCard = document.getElementById('tsub-f-card');
+    const fGeminiUrl = document.getElementById('tsub-f-gemini-url');
+    const fCancelUrl = document.getElementById('tsub-f-cancel-url');
+    const fNotes = document.getElementById('tsub-f-notes');
+    const saveBtn = document.getElementById('tsub-form-save');
+
+    const cancelModal = document.getElementById('tsub-cancel-modal');
+    const cancelMeta = document.getElementById('tsub-cancel-meta');
+    const cancelSteps = document.getElementById('tsub-cancel-steps');
+    const cancelUrlHint = document.getElementById('tsub-cancel-url-hint');
+    const cancelConfirmBtn = document.getElementById('tsub-cancel-confirm');
+
+    const detailModal = document.getElementById('tsub-detail-modal');
+    const detailTitle = document.getElementById('tsub-detail-title');
+    const detailSub = document.getElementById('tsub-detail-sub');
+    const detailMsg = document.getElementById('tsub-detail-msg');
+    const testRemindBtn = document.getElementById('tsub-test-remind-btn');
+    const memberForm = document.getElementById('tsub-member-form');
+    const mEmail = document.getElementById('tsub-m-email');
+    const mRole = document.getElementById('tsub-m-role');
+    const mSeat = document.getElementById('tsub-m-seat');
+    const mNotes = document.getElementById('tsub-m-notes');
+    const memberListEl = document.getElementById('tsub-member-list');
+    const eventListEl = document.getElementById('tsub-event-list');
+
+    const DEFAULT_CHECKLIST = [
+      '确认当前浏览器已登录对应的组织超管邮箱（避免取消错账号）。',
+      '核对付款方式别名/尾号以及当前订阅的试用结束/扣费日期。',
+      '进入 Billing > Subscriptions，点击 Cancel subscription 完成人工确认后再返回本页「标记已取消」。',
+    ];
+
+    const EVENT_LABELS = {
+      created: '创建记录',
+      updated: '更新配置',
+      seat_updated: '席位变更',
+      cancel_link_opened: '打开取消页',
+      marked_cancelled: '标记已取消',
+      reactivated: '重新激活',
+      ics_exported: '导出日历',
+      remind_sent: '提醒邮件',
+    };
+
+    let state = {
+      loaded: false,
+      canManage: false,
+      accounts: [],
+      summary: null,
+      filter: 'all',
+      query: '',
+    };
+    let pendingCancelItem = null;
+    let activeDetailAccount = null;
+
+    function showFeedback(text, isError = false) {
+      if (!feedbackEl) return;
+      feedbackEl.hidden = !text;
+      feedbackEl.textContent = text || '';
+      feedbackEl.classList.toggle('is-error', Boolean(isError));
+    }
+
+    function showBoxMsg(el, text, isError = false) {
+      if (!el) return;
+      el.hidden = !text;
+      el.textContent = text || '';
+      el.classList.toggle('is-error', Boolean(isError));
+    }
+
+    function isSafeHttpUrl(url) {
+      return typeof url === 'string' && /^https?:\/\//i.test(url.trim());
+    }
+
+    function containsCardDigits(str) {
+      return /\d{13,19}/.test(String(str || '').replace(/[\s-]/g, ''));
+    }
+
+    function getCountdownMeta(item) {
+      if (item.status === 'cancelled') {
+        return { text: '已取消归档', pillCls: 'tsub-pill-cancelled', cardCls: 'tsub-card-cancelled' };
+      }
+      if (typeof item.daysLeft !== 'number') {
+        return { text: '日期未知', pillCls: '', cardCls: '' };
+      }
+      if (item.daysLeft < 0) {
+        return { text: `已过期 ${Math.abs(item.daysLeft)} 天`, pillCls: 'tsub-pill-urgent', cardCls: 'tsub-card-urgent' };
+      }
+      if (item.daysLeft === 0) {
+        return { text: '今日到期扣费！', pillCls: 'tsub-pill-urgent', cardCls: 'tsub-card-urgent' };
+      }
+      if (item.daysLeft <= 3) {
+        return { text: `仅剩 ${item.daysLeft} 天`, pillCls: 'tsub-pill-urgent', cardCls: 'tsub-card-urgent' };
+      }
+      if (item.daysLeft <= 7) {
+        return { text: `剩余 ${item.daysLeft} 天`, pillCls: 'tsub-pill-warn', cardCls: 'tsub-card-warn' };
+      }
+      return { text: `剩余 ${item.daysLeft} 天`, pillCls: 'status-ok', cardCls: '' };
+    }
+
+    function makeKvRow(label, valueText) {
+      const row = document.createElement('div');
+      row.className = 'admin-kv-row';
+      const lab = document.createElement('span');
+      lab.className = 'admin-kv-label';
+      lab.textContent = label;
+      const val = document.createElement('div');
+      val.className = 'admin-kv-val';
+      val.textContent = valueText || '—';
+      row.appendChild(lab);
+      row.appendChild(val);
+      return row;
+    }
+
+    function renderSummary() {
+      const s = state.summary || { active: 0, urgent3d: 0, warning7d: 0, cancelled: 0, assignedSeats: 0 };
+      if (statActive) statActive.textContent = `${s.active || 0} 个`;
+      if (statActiveSub) statActiveSub.textContent = `已取消归档 ${s.cancelled || 0} 个`;
+      if (statUrgent) statUrgent.textContent = `${s.urgent3d || 0} 个`;
+      if (statWarn) statWarn.textContent = `${s.warning7d || 0} 个`;
+      if (statSeats) statSeats.textContent = `${s.assignedSeats || 0} 席`;
+    }
+
+    function getFilteredAccounts() {
+      const q = state.query.trim().toLowerCase();
+      return state.accounts.filter((item) => {
+        if (state.filter === 'active' && item.status === 'cancelled') return false;
+        if (state.filter === 'cancelled' && item.status !== 'cancelled') return false;
+        if (state.filter === 'expiring7') {
+          if (item.status === 'cancelled') return false;
+          if (typeof item.daysLeft !== 'number' || item.daysLeft > 7) return false;
+        }
+        if (!q) return true;
+        const hay = `${item.domain} ${item.adminEmail} ${item.planLabel} ${item.cardLabel || ''} ${item.notes || ''}`.toLowerCase();
+        return hay.includes(q);
+      });
+    }
+
+    function renderList() {
+      renderSummary();
+      if (!listEl || !emptyEl) return;
+      const items = getFilteredAccounts();
+      if (countEl) countEl.textContent = `${items.length} 个主账户`;
+      listEl.textContent = '';
+      emptyEl.hidden = items.length > 0;
+
+      items.forEach((item) => {
+        const meta = getCountdownMeta(item);
+        const card = document.createElement('article');
+        card.className = `admin-profile-card ${meta.cardCls}`.trim();
+
+        const top = document.createElement('div');
+        top.className = 'admin-card-top';
+        const heading = document.createElement('div');
+        heading.className = 'admin-card-heading';
+        const title = document.createElement('h3');
+        title.className = 'admin-card-title';
+        title.textContent = item.domain;
+        const sub = document.createElement('span');
+        sub.className = 'admin-card-sub';
+        sub.textContent = `${item.planLabel || item.planType} · ${item.adminEmail}`;
+        heading.appendChild(title);
+        heading.appendChild(sub);
+
+        const badges = document.createElement('div');
+        badges.className = 'admin-badges';
+        const cdPill = document.createElement('span');
+        cdPill.className = `admin-pill ${meta.pillCls}`.trim();
+        cdPill.textContent = meta.text;
+        badges.appendChild(cdPill);
+
+        top.appendChild(heading);
+        top.appendChild(badges);
+        card.appendChild(top);
+
+        card.appendChild(
+          makeKvRow('周期 / 到期', `${item.startedAt || '未填'} → ${item.expiresAt}`),
+        );
+        card.appendChild(
+          makeKvRow(
+            '支付备注 / 提醒',
+            `${item.cardLabel || '未填写别名'} · 提前 [${(item.remindDays || [7, 3, 1]).join(', ')}] 天`,
+          ),
+        );
+        card.appendChild(
+          makeKvRow('成员席位', `已分配 ${item.assignedMembers || 0} / 共 ${item.totalMembers || 0} 人`),
+        );
+        if (item.notes) {
+          card.appendChild(makeKvRow('备注', item.notes));
+        }
+
+        const actions = document.createElement('div');
+        actions.className = 'tsub-card-actions';
+
+        if (isSafeHttpUrl(item.geminiAdminUrl)) {
+          const geminiLink = document.createElement('a');
+          geminiLink.className = 'btn btn-secondary btn-sm';
+          geminiLink.href = item.geminiAdminUrl;
+          geminiLink.target = '_blank';
+          geminiLink.rel = 'noopener noreferrer';
+          geminiLink.textContent = '打开 Gemini 后台';
+          actions.appendChild(geminiLink);
+        }
+
+        const cancelGuideBtn = document.createElement('button');
+        cancelGuideBtn.type = 'button';
+        cancelGuideBtn.className = item.status === 'cancelled' ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
+        cancelGuideBtn.textContent = '前往取消订阅页';
+        cancelGuideBtn.addEventListener('click', () => openCancelModal(item));
+        actions.appendChild(cancelGuideBtn);
+
+        const icsLink = document.createElement('a');
+        icsLink.className = 'btn btn-secondary btn-sm';
+        icsLink.href = `/api/admin/team-subs/${encodeURIComponent(item.id)}/ics`;
+        icsLink.textContent = '导出 .ics';
+        actions.appendChild(icsLink);
+
+        const detailBtn = document.createElement('button');
+        detailBtn.type = 'button';
+        detailBtn.className = 'btn btn-secondary btn-sm';
+        detailBtn.textContent = '成员 & 流水';
+        detailBtn.addEventListener('click', () => openDetailModal(item.id));
+        actions.appendChild(detailBtn);
+
+        if (state.canManage) {
+          const toggleCancelBtn = document.createElement('button');
+          toggleCancelBtn.type = 'button';
+          toggleCancelBtn.className = 'btn btn-secondary btn-sm';
+          toggleCancelBtn.textContent = item.status === 'cancelled' ? '重新激活' : '标记已取消';
+          toggleCancelBtn.addEventListener('click', () => handleToggleCancelled(item));
+          actions.appendChild(toggleCancelBtn);
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-secondary btn-sm';
+          editBtn.textContent = '编辑';
+          editBtn.addEventListener('click', () => openEditModal(item));
+          actions.appendChild(editBtn);
+
+          const delBtn = document.createElement('button');
+          delBtn.type = 'button';
+          delBtn.className = 'btn btn-secondary btn-sm';
+          delBtn.textContent = '删除';
+          delBtn.addEventListener('click', () => handleDeleteAccount(item));
+          actions.appendChild(delBtn);
+        }
+
+        card.appendChild(actions);
+        listEl.appendChild(card);
+      });
+    }
+
+    async function loadAccounts() {
+      showFeedback('');
+      try {
+        const res = await fetch('/api/admin/team-subs', { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showFeedback(data?.error || `加载失败（HTTP ${res.status}）`, true);
+          return;
+        }
+        state.loaded = true;
+        state.canManage = Boolean(data.canManage);
+        state.accounts = Array.isArray(data.accounts) ? data.accounts : [];
+        state.summary = data.summary || null;
+        renderList();
+      } catch {
+        showFeedback('网络请求失败，请稍后重试。', true);
+      }
+    }
+
+    function openEditModal(item) {
+      showBoxMsg(formMsg, '');
+      if (item) {
+        if (modalTitle) modalTitle.textContent = `编辑主账户：${item.domain}`;
+        if (saveBtn) saveBtn.textContent = '保存修改';
+        fId.value = item.id;
+        fDomain.value = item.domain || '';
+        fPlan.value = item.planType || 'team_standard_trial';
+        fEmail.value = item.adminEmail || '';
+        fStarted.value = item.startedAt || '';
+        fExpires.value = item.expiresAt || '';
+        fRemind.value = (item.remindDays || [7, 3, 1]).join(',');
+        fCard.value = item.cardLabel || '';
+        fGeminiUrl.value = item.geminiAdminUrl || 'https://gemini.admin.google.com';
+        fCancelUrl.value = item.billingCancelUrl || '';
+        fNotes.value = item.notes || '';
+      } else {
+        if (modalTitle) modalTitle.textContent = '新增订阅主账户';
+        if (saveBtn) saveBtn.textContent = '保存账户';
+        fId.value = '';
+        fDomain.value = '';
+        fPlan.value = 'team_standard_trial';
+        fEmail.value = '';
+        fStarted.value = new Date().toISOString().slice(0, 10);
+        fExpires.value = '';
+        fRemind.value = '7,3,1';
+        fCard.value = '';
+        fGeminiUrl.value = 'https://gemini.admin.google.com';
+        fCancelUrl.value = '';
+        fNotes.value = '';
+      }
+      if (modalEl) modalEl.hidden = false;
+    }
+
+    function closeEditModal() {
+      if (modalEl) modalEl.hidden = true;
+    }
+
+    async function handleSaveAccount(e) {
+      e.preventDefault();
+      showBoxMsg(formMsg, '');
+      if (containsCardDigits(fCard.value)) {
+        showBoxMsg(formMsg, '安全拦截：检测到疑似完整银行卡号，请仅填写别名或后四位。', true);
+        return;
+      }
+      const id = fId.value.trim();
+      const payload = {
+        domain: fDomain.value.trim(),
+        planType: fPlan.value,
+        adminEmail: fEmail.value.trim(),
+        startedAt: fStarted.value.trim() || null,
+        expiresAt: fExpires.value.trim(),
+        remindDays: fRemind.value.trim() || '7,3,1',
+        cardLabel: fCard.value.trim(),
+        geminiAdminUrl: fGeminiUrl.value.trim() || 'https://gemini.admin.google.com',
+        billingCancelUrl: fCancelUrl.value.trim(),
+        notes: fNotes.value.trim(),
+      };
+      const url = id ? `/api/admin/team-subs/${encodeURIComponent(id)}` : '/api/admin/team-subs';
+      const method = id ? 'PATCH' : 'POST';
+      if (saveBtn) saveBtn.disabled = true;
+      try {
+        const res = await fetch(url, {
+          method,
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBoxMsg(formMsg, data?.error || `保存失败（HTTP ${res.status}）`, true);
+          return;
+        }
+        closeEditModal();
+        showFeedback(id ? '主账户已更新。' : '主账户已登记并加密保存。');
+        await loadAccounts();
+      } catch {
+        showBoxMsg(formMsg, '网络请求失败，请重试。', true);
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+      }
+    }
+
+    function openCancelModal(item) {
+      pendingCancelItem = item;
+      if (cancelMeta) {
+        cancelMeta.textContent = `域名：${item.domain} · 超管：${item.adminEmail} · 到期日：${item.expiresAt} · 支付备注：${item.cardLabel || '未填写'}`;
+      }
+      if (cancelSteps) {
+        cancelSteps.textContent = '';
+        DEFAULT_CHECKLIST.forEach((step) => {
+          const li = document.createElement('li');
+          li.textContent = step;
+          cancelSteps.appendChild(li);
+        });
+      }
+      if (cancelUrlHint) {
+        cancelUrlHint.textContent = item.billingCancelUrl
+          ? '将新开已登记的取消订阅直达页'
+          : '未配置直达 URL，将新开 admin.google.com';
+      }
+      if (cancelModal) cancelModal.hidden = false;
+    }
+
+    function closeCancelModal() {
+      pendingCancelItem = null;
+      if (cancelModal) cancelModal.hidden = true;
+    }
+
+    async function handleConfirmOpenCancel() {
+      if (!pendingCancelItem) return;
+      const item = pendingCancelItem;
+      if (cancelConfirmBtn) cancelConfirmBtn.disabled = true;
+      try {
+        const res = await fetch(`/api/admin/team-subs/${encodeURIComponent(item.id)}/action`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: 'open_cancel_link' }),
+        });
+        const data = await res.json().catch(() => ({}));
+        const targetUrl = isSafeHttpUrl(data?.billingCancelUrl)
+          ? data.billingCancelUrl
+          : isSafeHttpUrl(item.billingCancelUrl)
+            ? item.billingCancelUrl
+            : 'https://admin.google.com';
+        closeCancelModal();
+        window.open(targetUrl, '_blank', 'noopener,noreferrer');
+        showFeedback(`已记录打开取消页操作（${item.domain}），完成人工取消后请点击「标记已取消」。`);
+      } catch {
+        closeCancelModal();
+      } finally {
+        if (cancelConfirmBtn) cancelConfirmBtn.disabled = false;
+      }
+    }
+
+    async function handleToggleCancelled(item) {
+      const isCancelled = item.status === 'cancelled';
+      const promptText = isCancelled
+        ? `确认重新激活 ${item.domain} 的到期监控与提醒？`
+        : `确认已在官方后台完成取消，并将 ${item.domain} 归档（停止后续防扣费提醒）？`;
+      if (!window.confirm(promptText)) return;
+      try {
+        const res = await fetch(`/api/admin/team-subs/${encodeURIComponent(item.id)}/action`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ action: isCancelled ? 'reactivate' : 'mark_cancelled' }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showFeedback(data?.error || '操作失败', true);
+          return;
+        }
+        showFeedback(isCancelled ? '已重新激活提醒监控。' : '已标记为取消并停止后续提醒。');
+        await loadAccounts();
+      } catch {
+        showFeedback('网络请求失败，请重试。', true);
+      }
+    }
+
+    async function handleDeleteAccount(item) {
+      if (!window.confirm(`确定删除主账户 ${item.domain} 及其名下全部成员与流水记录？此操作不可撤销。`)) return;
+      try {
+        const res = await fetch(`/api/admin/team-subs/${encodeURIComponent(item.id)}`, {
+          method: 'DELETE',
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showFeedback(data?.error || '删除失败', true);
+          return;
+        }
+        showFeedback(`已删除 ${item.domain}。`);
+        await loadAccounts();
+      } catch {
+        showFeedback('网络请求失败，请重试。', true);
+      }
+    }
+
+    function renderDetailModal(data) {
+      activeDetailAccount = data.account;
+      if (detailTitle) detailTitle.textContent = `成员与流水：${data.account.domain}`;
+      if (detailSub) {
+        detailSub.textContent = `${data.account.adminEmail} · ${data.account.planLabel} · 到期 ${data.account.expiresAt}`;
+      }
+      if (memberForm) memberForm.hidden = !data.canManage;
+      if (testRemindBtn) testRemindBtn.hidden = !data.canManage;
+
+      if (memberListEl) {
+        memberListEl.textContent = '';
+        const members = Array.isArray(data.members) ? data.members : [];
+        if (members.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'admin-field-hint';
+          empty.textContent = '暂无登记成员账户。';
+          memberListEl.appendChild(empty);
+        } else {
+          members.forEach((m) => {
+            const row = document.createElement('div');
+            row.className = 'tsub-member-row';
+            const meta = document.createElement('div');
+            meta.className = 'tsub-row-meta';
+            const primary = document.createElement('strong');
+            primary.textContent = m.memberEmail;
+            const secondary = document.createElement('span');
+            secondary.className = 'tsub-row-sub';
+            secondary.textContent = `角色: ${m.role} · 席位: ${m.seatStatus === 'assigned' ? '已分配' : '已收回'}${m.assignedAt ? ` · ${m.assignedAt}` : ''}${m.notes ? ` · ${m.notes}` : ''}`;
+            meta.appendChild(primary);
+            meta.appendChild(secondary);
+            row.appendChild(meta);
+
+            if (data.canManage) {
+              const acts = document.createElement('div');
+              acts.className = 'tsub-row-actions';
+              const toggleBtn = document.createElement('button');
+              toggleBtn.type = 'button';
+              toggleBtn.className = 'btn btn-secondary btn-sm';
+              toggleBtn.textContent = m.seatStatus === 'assigned' ? '收回席位' : '恢复分配';
+              toggleBtn.addEventListener('click', () => handleToggleMemberSeat(m));
+              const delBtn = document.createElement('button');
+              delBtn.type = 'button';
+              delBtn.className = 'btn btn-secondary btn-sm';
+              delBtn.textContent = '移除';
+              delBtn.addEventListener('click', () => handleDeleteMember(m));
+              acts.appendChild(toggleBtn);
+              acts.appendChild(delBtn);
+              row.appendChild(acts);
+            }
+            memberListEl.appendChild(row);
+          });
+        }
+      }
+
+      if (eventListEl) {
+        eventListEl.textContent = '';
+        const events = Array.isArray(data.events) ? data.events : [];
+        if (events.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'admin-field-hint';
+          empty.textContent = '暂无操作流水。';
+          eventListEl.appendChild(empty);
+        } else {
+          events.forEach((ev) => {
+            const row = document.createElement('div');
+            row.className = 'tsub-event-row';
+            const meta = document.createElement('div');
+            meta.className = 'tsub-row-meta';
+            const primary = document.createElement('strong');
+            primary.textContent = EVENT_LABELS[ev.eventType] || ev.eventType;
+            const secondary = document.createElement('span');
+            secondary.className = 'tsub-row-sub';
+            secondary.textContent = ev.detail || '—';
+            meta.appendChild(primary);
+            meta.appendChild(secondary);
+            const ts = document.createElement('span');
+            ts.className = 'tsub-row-sub';
+            ts.textContent = String(ev.createdAt || '').replace('T', ' ').slice(0, 19);
+            row.appendChild(meta);
+            row.appendChild(ts);
+            eventListEl.appendChild(row);
+          });
+        }
+      }
+    }
+
+    async function openDetailModal(id) {
+      showBoxMsg(detailMsg, '');
+      if (detailModal) detailModal.hidden = false;
+      try {
+        const res = await fetch(`/api/admin/team-subs/${encodeURIComponent(id)}`, { cache: 'no-store' });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBoxMsg(detailMsg, data?.error || '加载详情失败', true);
+          return;
+        }
+        renderDetailModal(data);
+      } catch {
+        showBoxMsg(detailMsg, '网络请求失败，请重试。', true);
+      }
+    }
+
+    function closeDetailModal() {
+      activeDetailAccount = null;
+      if (detailModal) detailModal.hidden = true;
+    }
+
+    async function handleAddMember(e) {
+      e.preventDefault();
+      if (!activeDetailAccount) return;
+      showBoxMsg(detailMsg, '');
+      try {
+        const res = await fetch(
+          `/api/admin/team-subs/${encodeURIComponent(activeDetailAccount.id)}/members`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              memberEmail: mEmail.value.trim(),
+              role: mRole.value,
+              seatStatus: mSeat.value,
+              notes: mNotes.value.trim(),
+            }),
+          },
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBoxMsg(detailMsg, data?.error || '添加成员失败', true);
+          return;
+        }
+        mEmail.value = '';
+        mNotes.value = '';
+        await Promise.all([openDetailModal(activeDetailAccount.id), loadAccounts()]);
+      } catch {
+        showBoxMsg(detailMsg, '网络请求失败，请重试。', true);
+      }
+    }
+
+    async function handleToggleMemberSeat(member) {
+      if (!activeDetailAccount) return;
+      const nextSeat = member.seatStatus === 'assigned' ? 'revoked' : 'assigned';
+      try {
+        const res = await fetch(
+          `/api/admin/team-subs/${encodeURIComponent(activeDetailAccount.id)}/members/${encodeURIComponent(member.id)}`,
+          {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ seatStatus: nextSeat }),
+          },
+        );
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          showBoxMsg(detailMsg, data?.error || '更新失败', true);
+          return;
+        }
+        await Promise.all([openDetailModal(activeDetailAccount.id), loadAccounts()]);
+      } catch {
+        showBoxMsg(detailMsg, '网络请求失败，请重试。', true);
+      }
+    }
+
+    async function handleDeleteMember(member) {
+      if (!activeDetailAccount) return;
+      if (!window.confirm(`确认移除成员 ${member.memberEmail}？`)) return;
+      try {
+        const res = await fetch(
+          `/api/admin/team-subs/${encodeURIComponent(activeDetailAccount.id)}/members/${encodeURIComponent(member.id)}`,
+          { method: 'DELETE' },
+        );
+        if (!res.ok) {
+          const data = await res.json().catch(() => ({}));
+          showBoxMsg(detailMsg, data?.error || '移除失败', true);
+          return;
+        }
+        await Promise.all([openDetailModal(activeDetailAccount.id), loadAccounts()]);
+      } catch {
+        showBoxMsg(detailMsg, '网络请求失败，请重试。', true);
+      }
+    }
+
+    async function handleSendTestRemind() {
+      if (!activeDetailAccount) return;
+      showBoxMsg(detailMsg, '');
+      if (testRemindBtn) testRemindBtn.disabled = true;
+      try {
+        const res = await fetch(
+          `/api/admin/team-subs/${encodeURIComponent(activeDetailAccount.id)}/action`,
+          {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'send_test_remind' }),
+          },
+        );
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          showBoxMsg(detailMsg, data?.error || '发送失败（请确认已配置 RESEND_API_KEY）', true);
+          return;
+        }
+        showBoxMsg(detailMsg, `测试提醒邮件已发送至 ${data.to}。`);
+        await openDetailModal(activeDetailAccount.id);
+      } catch {
+        showBoxMsg(detailMsg, '网络请求失败，请重试。', true);
+      } finally {
+        if (testRemindBtn) testRemindBtn.disabled = false;
+      }
+    }
+
+    searchEl?.addEventListener('input', () => {
+      state.query = searchEl.value || '';
+      renderList();
+    });
+
+    filterBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.filter = btn.getAttribute('data-tsub-filter') || 'all';
+        filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
+        renderList();
+      });
+    });
+
+    formEl?.addEventListener('submit', handleSaveAccount);
+    document.getElementById('tsub-modal-close')?.addEventListener('click', closeEditModal);
+    document.getElementById('tsub-form-cancel')?.addEventListener('click', closeEditModal);
+    modalEl?.addEventListener('click', (e) => {
+      if (e.target === modalEl) closeEditModal();
+    });
+
+    document.getElementById('tsub-cancel-close')?.addEventListener('click', closeCancelModal);
+    document.getElementById('tsub-cancel-dismiss')?.addEventListener('click', closeCancelModal);
+    cancelConfirmBtn?.addEventListener('click', handleConfirmOpenCancel);
+    cancelModal?.addEventListener('click', (e) => {
+      if (e.target === cancelModal) closeCancelModal();
+    });
+
+    document.getElementById('tsub-detail-close')?.addEventListener('click', closeDetailModal);
+    detailModal?.addEventListener('click', (e) => {
+      if (e.target === detailModal) closeDetailModal();
+    });
+    memberForm?.addEventListener('submit', handleAddMember);
+    testRemindBtn?.addEventListener('click', handleSendTestRemind);
+
+    window.SolarisTeamSubs = {
+      ensureLoaded(canManage) {
+        if (typeof canManage === 'boolean') state.canManage = canManage;
+        if (!state.loaded) {
+          loadAccounts();
+        } else {
+          renderList();
+        }
+      },
+      reload: loadAccounts,
+      openCreateModal: () => openEditModal(null),
+    };
+  })();
+</script>

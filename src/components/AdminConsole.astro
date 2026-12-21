@@ -1,4 +1,5 @@
 ---
+import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
 ---
 <main class="wrap admin-shell">
   <a class="permalink-back" href="/me/">
@@ -52,6 +53,9 @@
       </button>
       <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="ops-links" hidden>
         运维入口 &amp; 到期
+      </button>
+      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="team-subs" hidden>
+        订阅与防扣费
       </button>
       <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="members" hidden>
         成员权限
@@ -267,6 +271,8 @@
         </div>
       </section>
     </div>
+
+    <AdminTeamSubsPane />
   </div>
 </main>
 
@@ -539,6 +545,7 @@
           <label class="admin-checkbox-row"><input type="checkbox" data-mem-perm="client_keys" /><span>团队访问 Key</span></label>
           <label class="admin-checkbox-row"><input type="checkbox" data-mem-perm="vertex_bridges" /><span>用户托管桥接</span></label>
           <label class="admin-checkbox-row"><input type="checkbox" data-mem-perm="ops_links" id="mem-f-perm-ops" /><span>运维入口 &amp; 到期</span></label>
+          <label class="admin-checkbox-row"><input type="checkbox" data-mem-perm="team_subs" /><span>订阅与防扣费</span></label>
         </div>
       </div>
 
@@ -2856,6 +2863,7 @@
 
     const adminRoleBadge = document.getElementById('admin-role-badge');
     const paneOpsLinks = document.getElementById('admin-pane-ops-links');
+    const paneTeamSubs = document.getElementById('admin-pane-team-subs');
     const paneMembers = document.getElementById('admin-pane-members');
 
     const opsStatTotal = document.getElementById('ops-stat-total');
@@ -2915,12 +2923,14 @@
       client_keys: '团队访问 Key',
       vertex_bridges: '用户托管桥接',
       ops_links: '运维入口 & 到期',
+      team_subs: '订阅与防扣费',
     };
     const TAB_TO_PERM = {
       ai: 'ai_gateway',
       'client-keys': 'client_keys',
       bridges: 'vertex_bridges',
       'ops-links': 'ops_links',
+      'team-subs': 'team_subs',
       members: '__super__',
     };
 
@@ -3635,6 +3645,9 @@
       } else if (activeAdminTab === 'ops-links' && isSuperAdminUser()) {
         adminAddBtn.hidden = false;
         adminAddBtn.textContent = '+ 新增运维入口';
+      } else if (activeAdminTab === 'team-subs' && isSuperAdminUser()) {
+        adminAddBtn.hidden = false;
+        adminAddBtn.textContent = '+ 新增订阅账户';
       } else if (activeAdminTab === 'members' && isSuperAdminUser()) {
         adminAddBtn.hidden = false;
         adminAddBtn.textContent = '+ 新增协作者';
@@ -3655,6 +3668,7 @@
       if (paneClientKeys) paneClientKeys.hidden = tab !== 'client-keys';
       if (paneBridges) paneBridges.hidden = tab !== 'bridges';
       if (paneOpsLinks) paneOpsLinks.hidden = tab !== 'ops-links';
+      if (paneTeamSubs) paneTeamSubs.hidden = tab !== 'team-subs';
       if (paneMembers) paneMembers.hidden = tab !== 'members';
       syncHeaderAddButton();
 
@@ -3667,6 +3681,8 @@
         loadAdminBridges();
       } else if (tab === 'ops-links' && !opsLinksLoaded) {
         loadOpsLinks();
+      } else if (tab === 'team-subs') {
+        window.SolarisTeamSubs?.ensureLoaded?.(isSuperAdminUser());
       } else if (tab === 'members' && !membersLoaded) {
         loadMembers();
       }
@@ -3687,6 +3703,8 @@
         openModal(null);
       } else if (activeAdminTab === 'ops-links' && isSuperAdminUser()) {
         openOpsModal(null);
+      } else if (activeAdminTab === 'team-subs' && isSuperAdminUser()) {
+        window.SolarisTeamSubs?.openCreateModal?.();
       } else if (activeAdminTab === 'members' && isSuperAdminUser()) {
         openMemberModal(null);
       }
@@ -3698,6 +3716,8 @@
         loadAdminBridges();
       } else if (activeAdminTab === 'ops-links') {
         loadOpsLinks();
+      } else if (activeAdminTab === 'team-subs') {
+        window.SolarisTeamSubs?.reload?.();
       } else if (activeAdminTab === 'members') {
         loadMembers();
       } else {

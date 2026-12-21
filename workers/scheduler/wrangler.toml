@@ -5,7 +5,8 @@ compatibility_date = "2026-01-01"
 [triggers]
 # Digest cron ("0 2,12 * * *") paused to prevent thin auto-generated posts before AdSense approval.
 crons = [
-  "15 */6 * * *"
+  "15 */6 * * *",
+  "0 1 * * *"
 ]
 
 [vars]

@@ -6,6 +6,7 @@
 
 const DIGEST_CRON = '0 2,12 * * *';
 const RADAR_CRON = '15 */6 * * *';
+export const SUB_REMIND_CRON = '0 1 * * *';
 
 /**
  * Resolve which GitHub Actions workflow(s) to dispatch for a given cron expression.
@@ -61,6 +62,26 @@ export async function dispatchWorkflow({ repo, ref, token, workflow, inputs, fet
   }
 }
 
+/**
+ * Trigger the daily subscription expiry reminder endpoint on Pages Functions.
+ */
+export async function triggerSubscriptionReminders({ url, secret, fetchImpl = fetch }) {
+  const res = await fetchImpl(url, {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${secret}`,
+      'User-Agent': 'solaris-notes-scheduler',
+      'Content-Type': 'application/json',
+    },
+  });
+
+  if (!res.ok) {
+    const errText = await res.text().catch(() => '');
+    throw new Error(`Failed to trigger subscription reminders (HTTP ${res.status}): ${errText.slice(0, 300)}`);
+  }
+  return res.json().catch(() => ({ ok: true }));
+}
+
 export default {
   async fetch(_req, env) {
     return Response.json({
@@ -70,12 +91,28 @@ export default {
       schedules: {
         digest: DIGEST_CRON,
         radar: RADAR_CRON,
+        subRemind: SUB_REMIND_CRON,
       },
       tokenConfigured: Boolean(env.GH_DISPATCH_TOKEN),
+      subRemindConfigured: Boolean(env.SUB_REMIND_URL && env.SUB_REMIND_SECRET),
     });
   },
 
   async scheduled(controller, env, ctx) {
+    if (controller.cron === SUB_REMIND_CRON) {
+      if (!env.SUB_REMIND_URL || !env.SUB_REMIND_SECRET) {
+        console.warn('SUB_REMIND_URL or SUB_REMIND_SECRET is not configured; skipping daily subscription reminder.');
+        return;
+      }
+      ctx.waitUntil(
+        triggerSubscriptionReminders({
+          url: env.SUB_REMIND_URL,
+          secret: env.SUB_REMIND_SECRET,
+        }),
+      );
+      return;
+    }
+
     if (!env.GH_DISPATCH_TOKEN) {
       const msg = 'Missing GH_DISPATCH_TOKEN secret; run `wrangler secret put GH_DISPATCH_TOKEN` in workers/scheduler.';
       console.error(msg);
