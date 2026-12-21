@@ -2499,6 +2499,76 @@ select {
   border-bottom: 1px solid var(--border);
 }
 
+.support-fold {
+  max-width: 820px;
+}
+
+.support-fold-hint {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-tertiary);
+}
+
+.support-fold-body {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.support-qr-frame {
+  width: 210px;
+  flex-shrink: 0;
+  border-radius: var(--r-card);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--surface);
+}
+
+.support-qr-frame img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.support-fold-copy {
+  flex: 1;
+  min-width: 0;
+}
+
+.support-fold-copy h3 {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.support-fold-copy p {
+  margin: 0 0 12px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text-secondary);
+}
+
+.support-fold-copy .support-fold-note {
+  margin-bottom: 0;
+  font-size: 12px;
+  color: var(--text-tertiary);
+}
+
+@media (max-width: 640px) {
+  .support-fold-body {
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+  }
+
+  .support-qr-frame {
+    width: 196px;
+  }
+}
+
 /* Member Center */
 .me-header {
   display: flex;
