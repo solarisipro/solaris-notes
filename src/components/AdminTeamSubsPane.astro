@@ -60,13 +60,20 @@
     </div>
     <form id="tsub-form" class="admin-form">
       <input type="hidden" id="tsub-f-id" value="" />
+      <div class="tsub-preset-bar" id="tsub-preset-bar" role="group" aria-label="快捷场景预设">
+        <span class="tsub-preset-label">快捷预设：</span>
+        <button type="button" class="filter-pill is-active" data-tsub-preset="gemini_team_trial">Gemini Team 试用</button>
+        <button type="button" class="filter-pill" data-tsub-preset="gcp_300">GCP $300 赠金到期</button>
+        <button type="button" class="filter-pill" data-tsub-preset="generic_sub">通用订阅 / 域名</button>
+      </div>
+
       <div class="admin-form-grid-2">
         <div class="admin-form-row">
-          <label for="tsub-f-domain">域名 / 资产标识</label>
+          <label for="tsub-f-domain">名称 / 域名</label>
           <input id="tsub-f-domain" type="text" maxlength="120" placeholder="例如：demo.example.com" required />
         </div>
         <div class="admin-form-row">
-          <label for="tsub-f-plan">套餐类型</label>
+          <label for="tsub-f-plan">套餐 / 类别</label>
           <select id="tsub-f-plan">
             <option value="team_standard_trial">Gemini Team Standard (Trial)</option>
             <option value="team_standard">Gemini Team Standard</option>
@@ -78,51 +85,56 @@
         </div>
       </div>
 
-      <div class="admin-form-row">
-        <label for="tsub-f-email">超管邮箱 <span class="admin-field-hint">（服务端 AES-256-GCM 加密存储）</span></label>
-        <input id="tsub-f-email" type="email" maxlength="160" placeholder="例如：admin@demo.example.com" required />
-      </div>
-
       <div class="admin-form-grid-2">
         <div class="admin-form-row">
-          <label for="tsub-f-started">开通日期（可选）</label>
-          <input id="tsub-f-started" type="date" />
+          <label for="tsub-f-email">管理账号邮箱 <span class="admin-field-hint">（AES-256-GCM 加密）</span></label>
+          <input id="tsub-f-email" type="email" maxlength="160" placeholder="例如：admin@demo.example.com" required />
         </div>
         <div class="admin-form-row">
-          <label for="tsub-f-expires">试用结束 / 扣费日期</label>
+          <label for="tsub-f-expires">到期 / 扣费日期</label>
           <input id="tsub-f-expires" type="date" required />
         </div>
       </div>
 
-      <div class="admin-form-grid-2">
-        <div class="admin-form-row">
-          <label for="tsub-f-remind">提前提醒天数（逗号分隔）</label>
-          <input id="tsub-f-remind" type="text" maxlength="40" value="7,3,1" placeholder="7,3,1" />
+      <details class="tsub-advanced-box" id="tsub-advanced-box">
+        <summary class="tsub-advanced-summary">展开更多选填项（开通日、提醒天数、卡尾号、后台/取消链接、备注）</summary>
+        <div class="tsub-advanced-body">
+          <div class="admin-form-grid-2">
+            <div class="admin-form-row">
+              <label for="tsub-f-started">开通日期（可选）</label>
+              <input id="tsub-f-started" type="date" />
+            </div>
+            <div class="admin-form-row">
+              <label for="tsub-f-remind">提前提醒天数（逗号分隔）</label>
+              <input id="tsub-f-remind" type="text" maxlength="40" value="7,3,1" placeholder="7,3,1" />
+            </div>
+          </div>
+
+          <div class="admin-form-row">
+            <label for="tsub-f-card">支付别名 / 尾号 <span class="tsub-danger-hint">（严禁填完整卡号、CVV 或密码）</span></label>
+            <input id="tsub-f-card" type="text" maxlength="60" placeholder="例如：Visa *1234" />
+          </div>
+
+          <div class="admin-form-row">
+            <label for="tsub-f-gemini-url">管理后台 URL</label>
+            <input id="tsub-f-gemini-url" type="url" maxlength="500" placeholder="https://gemini.admin.google.com" />
+          </div>
+
+          <div class="admin-form-row">
+            <label for="tsub-f-cancel-url">官方取消订阅直达 URL（加密存储）</label>
+            <input id="tsub-f-cancel-url" type="url" maxlength="500" placeholder="https://admin.google.com/ac/billing/..." />
+          </div>
+
+          <div class="admin-form-row">
+            <label for="tsub-f-notes">备注（加密存储，禁止写密码）</label>
+            <textarea id="tsub-f-notes" rows="2" maxlength="400" placeholder="例如：到期前人工确认是否续费或取消"></textarea>
+          </div>
         </div>
-        <div class="admin-form-row">
-          <label for="tsub-f-card">支付别名 / 尾号 <span class="tsub-danger-hint">（严禁填完整卡号、CVV 或密码）</span></label>
-          <input id="tsub-f-card" type="text" maxlength="60" placeholder="例如：Visa *1234" />
-        </div>
-      </div>
-
-      <div class="admin-form-row">
-        <label for="tsub-f-gemini-url">Gemini 管理后台 URL</label>
-        <input id="tsub-f-gemini-url" type="url" maxlength="500" placeholder="https://gemini.admin.google.com" />
-      </div>
-
-      <div class="admin-form-row">
-        <label for="tsub-f-cancel-url">官方取消订阅直达 URL（加密存储）</label>
-        <input id="tsub-f-cancel-url" type="url" maxlength="500" placeholder="https://admin.google.com/ac/billing/..." />
-      </div>
-
-      <div class="admin-form-row">
-        <label for="tsub-f-notes">备注（加密存储，禁止写密码）</label>
-        <textarea id="tsub-f-notes" rows="2" maxlength="400" placeholder="例如：仅体验 Neon，到期前务必人工取消"></textarea>
-      </div>
+      </details>
 
       <div class="admin-test-box" id="tsub-form-msg" hidden></div>
       <div class="admin-modal-foot">
-        <span class="admin-field-hint">敏感字段落库前自动加密；检测到 13–19 位卡号将拦截。</span>
+        <span class="admin-field-hint">只需填上方 4 项即可保存；敏感字段落库前自动加密。</span>
         <div class="admin-modal-foot-right">
           <button type="button" class="btn btn-secondary" id="tsub-form-cancel">取消</button>
           <button type="submit" class="btn btn-primary" id="tsub-form-save">保存账户</button>
@@ -344,6 +356,50 @@
     flex-shrink: 0;
   }
 
+  .tsub-preset-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--bg-subtle);
+  }
+
+  .tsub-preset-label {
+    font-size: 0.82rem;
+    color: var(--text-secondary);
+    font-weight: 500;
+  }
+
+  .tsub-advanced-box {
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg-subtle);
+    padding: 10px 12px;
+  }
+
+  .tsub-advanced-summary {
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text-secondary);
+    user-select: none;
+  }
+
+  .tsub-advanced-summary:hover {
+    color: var(--text);
+  }
+
+  .tsub-advanced-body {
+    display: grid;
+    gap: 12px;
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px dashed var(--border);
+  }
+
   @media (max-width: 720px) {
     .tsub-member-form {
       grid-template-columns: 1fr;
@@ -374,6 +430,9 @@
     const modalTitle = document.getElementById('tsub-modal-title');
     const formEl = document.getElementById('tsub-form');
     const formMsg = document.getElementById('tsub-form-msg');
+    const presetBar = document.getElementById('tsub-preset-bar');
+    const presetBtns = Array.from(document.querySelectorAll('[data-tsub-preset]'));
+    const advancedBox = document.getElementById('tsub-advanced-box');
     const fId = document.getElementById('tsub-f-id');
     const fDomain = document.getElementById('tsub-f-domain');
     const fPlan = document.getElementById('tsub-f-plan');
@@ -649,11 +708,57 @@
       }
     }
 
+    function dateOffsetStr(days) {
+      const ts = Date.now() + days * 86_400_000;
+      return new Date(ts).toISOString().slice(0, 10);
+    }
+
+    const PRESETS = {
+      gemini_team_trial: {
+        planType: 'team_standard_trial',
+        offsetDays: 30,
+        domainPlaceholder: '例如：demo.example.com',
+        emailPlaceholder: '例如：admin@demo.example.com',
+        geminiAdminUrl: 'https://gemini.admin.google.com',
+        billingCancelUrl: '',
+      },
+      gcp_300: {
+        planType: 'other',
+        offsetDays: 90,
+        domainPlaceholder: '例如：gcp-300-trial',
+        emailPlaceholder: '例如：owner@demo.example.com',
+        geminiAdminUrl: 'https://console.cloud.google.com/billing',
+        billingCancelUrl: 'https://console.cloud.google.com/billing',
+      },
+      generic_sub: {
+        planType: 'other',
+        offsetDays: 365,
+        domainPlaceholder: '例如：my-domain-renewal',
+        emailPlaceholder: '例如：owner@demo.example.com',
+        geminiAdminUrl: '',
+        billingCancelUrl: '',
+      },
+    };
+
+    function applyPreset(key) {
+      const p = PRESETS[key] || PRESETS.gemini_team_trial;
+      fPlan.value = p.planType;
+      fExpires.value = dateOffsetStr(p.offsetDays);
+      fDomain.placeholder = p.domainPlaceholder;
+      fEmail.placeholder = p.emailPlaceholder;
+      fGeminiUrl.value = p.geminiAdminUrl;
+      fCancelUrl.value = p.billingCancelUrl;
+      presetBtns.forEach((b) => {
+        b.classList.toggle('is-active', b.getAttribute('data-tsub-preset') === key);
+      });
+    }
+
     function openEditModal(item) {
       showBoxMsg(formMsg, '');
       if (item) {
         if (modalTitle) modalTitle.textContent = `编辑主账户：${item.domain}`;
         if (saveBtn) saveBtn.textContent = '保存修改';
+        if (presetBar) presetBar.hidden = true;
         fId.value = item.id;
         fDomain.value = item.domain || '';
         fPlan.value = item.planType || 'team_standard_trial';
@@ -665,20 +770,22 @@
         fGeminiUrl.value = item.geminiAdminUrl || 'https://gemini.admin.google.com';
         fCancelUrl.value = item.billingCancelUrl || '';
         fNotes.value = item.notes || '';
+        if (advancedBox) {
+          advancedBox.open = Boolean(item.cardLabel || item.billingCancelUrl || item.notes);
+        }
       } else {
         if (modalTitle) modalTitle.textContent = '新增订阅主账户';
         if (saveBtn) saveBtn.textContent = '保存账户';
+        if (presetBar) presetBar.hidden = false;
         fId.value = '';
         fDomain.value = '';
-        fPlan.value = 'team_standard_trial';
         fEmail.value = '';
         fStarted.value = new Date().toISOString().slice(0, 10);
-        fExpires.value = '';
         fRemind.value = '7,3,1';
         fCard.value = '';
-        fGeminiUrl.value = 'https://gemini.admin.google.com';
-        fCancelUrl.value = '';
         fNotes.value = '';
+        applyPreset('gemini_team_trial');
+        if (advancedBox) advancedBox.open = false;
       }
       if (modalEl) modalEl.hidden = false;
     }
@@ -1042,6 +1149,13 @@
         state.filter = btn.getAttribute('data-tsub-filter') || 'all';
         filterBtns.forEach((b) => b.classList.toggle('is-active', b === btn));
         renderList();
+      });
+    });
+
+    presetBtns.forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-tsub-preset') || 'gemini_team_trial';
+        applyPreset(key);
       });
     });
 
