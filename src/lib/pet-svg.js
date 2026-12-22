@@ -204,51 +204,104 @@ function drawFox(doc, body, stage, p, expression) {
 }
 
 function drawDragon(doc, body, stage, p, expression) {
+  const gradSuffix = `${stage}_${p.aura || 'base'}`.replace(/[^a-zA-Z0-9_]/g, '');
+  const defs = el(doc, 'defs', {}, body);
+
+  const skinGrad = el(doc, 'radialGradient', { id: `dr_skin_${gradSuffix}`, cx: '38%', cy: '32%', r: '68%' }, defs);
+  el(doc, 'stop', { offset: '0%', 'stop-color': '#f3faf7' }, skinGrad);
+  el(doc, 'stop', { offset: '42%', 'stop-color': p.aura === '#d9a441' ? '#f3dcab' : '#bce0d4' }, skinGrad);
+  el(doc, 'stop', { offset: '100%', 'stop-color': p.shade || '#5e9e8b' }, skinGrad);
+
+  const bellyGrad = el(doc, 'linearGradient', { id: `dr_belly_${gradSuffix}`, x1: '0%', y1: '0%', x2: '0%', y2: '100%' }, defs);
+  el(doc, 'stop', { offset: '0%', 'stop-color': '#fffdf5' }, bellyGrad);
+  el(doc, 'stop', { offset: '100%', 'stop-color': p.aura === '#d9a441' ? '#e7bf6d' : '#d5eee5' }, bellyGrad);
+
+  const wingGrad = el(doc, 'linearGradient', { id: `dr_wing_${gradSuffix}`, x1: '0%', y1: '0%', x2: '100%', y2: '100%' }, defs);
+  el(doc, 'stop', { offset: '0%', 'stop-color': '#dff7ef', 'stop-opacity': 0.95 }, wingGrad);
+  el(doc, 'stop', { offset: '100%', 'stop-color': p.accent || '#1f6b56', 'stop-opacity': 0.78 }, wingGrad);
+
+  const pearlGrad = el(doc, 'radialGradient', { id: `dr_pearl_${gradSuffix}`, cx: '35%', cy: '30%', r: '65%' }, defs);
+  el(doc, 'stop', { offset: '0%', 'stop-color': '#ffffff' }, pearlGrad);
+  el(doc, 'stop', { offset: '55%', 'stop-color': stage >= 3 ? '#f8d26e' : '#7ae2c2' }, pearlGrad);
+  el(doc, 'stop', { offset: '100%', 'stop-color': stage >= 3 ? '#c97e2a' : '#1f6b56' }, pearlGrad);
+
   const tailG = el(doc, 'g', { class: 'pet-tail' }, body);
   el(doc, 'path', {
     d: stage >= 3
-      ? 'M72 78 C96 86, 108 60, 96 42 C90 50, 88 64, 72 70'
-      : 'M72 78 C92 84, 100 66, 90 58',
-    fill: 'none', stroke: p.shade, 'stroke-width': stage >= 2 ? 7 : 5.5, 'stroke-linecap': 'round',
+      ? 'M72 78 C98 86, 110 58, 96 40 C90 48, 88 64, 72 70'
+      : 'M72 78 C92 84, 102 65, 90 56',
+    fill: 'none', stroke: `url(#dr_skin_${gradSuffix})`, 'stroke-width': stage >= 2 ? 9 : 7, 'stroke-linecap': 'round',
+  }, tailG);
+  el(doc, 'path', {
+    d: stage >= 3
+      ? 'M72 78 C98 86, 110 58, 96 40'
+      : 'M72 78 C92 84, 102 65, 90 56',
+    fill: 'none', stroke: p.accent, 'stroke-width': 1.2, 'stroke-linecap': 'round', opacity: 0.45,
   }, tailG);
   if (stage >= 2) {
-    el(doc, 'path', { d: 'M90 56 C96 48, 104 48, 102 58 C96 60, 92 60, 90 56 Z', fill: p.accent }, tailG);
+    el(doc, 'path', { d: 'M89 55 C95 45, 107 47, 103 58 C97 62, 92 61, 89 55 Z', fill: `url(#dr_wing_${gradSuffix})`, stroke: p.accent, 'stroke-width': 1.2 }, tailG);
   }
 
-  // 三阶应龙云翼与祥云环
+  // 三阶应龙云翼与祥云灵珠
   if (stage === 3) {
-    el(doc, 'path', { d: 'M42 66 C18 46, 14 28, 34 34 C32 48, 38 56, 46 60 Z', fill: p.shade, stroke: p.accent, 'stroke-width': 1.6 }, body);
-    el(doc, 'path', { d: 'M78 66 C102 46, 106 28, 86 34 C88 48, 82 56, 74 60 Z', fill: p.shade, stroke: p.accent, 'stroke-width': 1.6 }, body);
-    el(doc, 'circle', { cx: 92, cy: 26, r: 5.5, fill: p.accent, opacity: 0.9 }, body);
-    el(doc, 'circle', { cx: 92, cy: 26, r: 8.5, fill: 'none', stroke: p.shade, 'stroke-width': 1.4, opacity: 0.7 }, body);
-  }
-
-  // 身体
-  el(doc, 'ellipse', { cx: 60, cy: 76, rx: stage >= 2 ? 21 : 18, ry: 17, fill: p.body, stroke: p.accent, 'stroke-width': 1.8 }, body);
-  el(doc, 'path', { d: 'M48 67 Q60 90 72 67', fill: p.shade, opacity: 0.55 }, body);
-
-  // 龙角（按进化阶数渐次繁复）
-  if (stage === 1) {
-    el(doc, 'path', { d: 'M47 34 L43 22 L52 32 Z', fill: p.accent }, body);
-    el(doc, 'path', { d: 'M73 34 L77 22 L68 32 Z', fill: p.accent }, body);
-  } else if (stage === 2) {
-    el(doc, 'path', { d: 'M46 36 C38 24, 38 18, 44 16 M42 24 L36 22', fill: 'none', stroke: p.accent, 'stroke-width': 3.2, 'stroke-linecap': 'round' }, body);
-    el(doc, 'path', { d: 'M74 36 C82 24, 82 18, 76 16 M78 24 L84 22', fill: 'none', stroke: p.accent, 'stroke-width': 3.2, 'stroke-linecap': 'round' }, body);
+    el(doc, 'path', { d: 'M42 66 C14 44, 10 24, 34 32 C30 46, 38 56, 46 60 Z', fill: `url(#dr_wing_${gradSuffix})`, stroke: p.accent, 'stroke-width': 1.6 }, body);
+    el(doc, 'path', { d: 'M78 66 C106 44, 110 24, 86 32 C90 46, 82 56, 74 60 Z', fill: `url(#dr_wing_${gradSuffix})`, stroke: p.accent, 'stroke-width': 1.6 }, body);
+    el(doc, 'circle', { cx: 93, cy: 25, r: 6.5, fill: `url(#dr_pearl_${gradSuffix})` }, body);
+    el(doc, 'circle', { cx: 93, cy: 25, r: 10, fill: 'none', stroke: '#f5cb66', 'stroke-width': 1.5, 'stroke-dasharray': '5 3', opacity: 0.85 }, body);
   } else {
-    el(doc, 'path', { d: 'M45 36 C34 22, 32 14, 42 12 M39 24 L31 20 M41 18 L46 10', fill: 'none', stroke: p.accent, 'stroke-width': 3.4, 'stroke-linecap': 'round' }, body);
-    el(doc, 'path', { d: 'M75 36 C86 22, 88 14, 78 12 M81 24 L89 20 M79 18 L74 10', fill: 'none', stroke: p.accent, 'stroke-width': 3.4, 'stroke-linecap': 'round' }, body);
+    el(doc, 'circle', { cx: 60, cy: 76, r: 8.5, fill: `url(#dr_pearl_${gradSuffix})`, opacity: 0.96 }, body);
+    el(doc, 'circle', { cx: 57.5, cy: 73.2, r: 2.4, fill: '#ffffff', opacity: 0.8 }, body);
   }
 
-  // 龙首与鳞纹
-  el(doc, 'ellipse', { cx: 60, cy: 50, rx: 22, ry: 19, fill: p.body, stroke: p.accent, 'stroke-width': 1.8 }, body);
-  el(doc, 'path', { d: 'M44 62 Q52 68 60 62 Q68 68 76 62', fill: 'none', stroke: p.shade, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, body);
-  if (stage >= 2) {
-    el(doc, 'circle', { cx: 60, cy: 38, r: 3.2, fill: p.accent }, body);
+  // 圆润青瓷身躯
+  el(doc, 'ellipse', { cx: 60, cy: 76, rx: stage >= 2 ? 21 : 19, ry: 17.5, fill: `url(#dr_skin_${gradSuffix})`, stroke: p.accent, 'stroke-width': 1.6 }, body);
+  el(doc, 'path', { d: 'M47 67 Q60 91 73 67 Q60 64 47 67 Z', fill: `url(#dr_belly_${gradSuffix})`, opacity: 0.9 }, body);
+  el(doc, 'path', { d: 'M51 74 Q60 77 69 74 M52 80 Q60 83 68 80', fill: 'none', stroke: p.shade, 'stroke-width': 1.2, opacity: 0.55 }, body);
+
+  // 抱珠小爪（1阶抱着青瓷灵珠）
+  if (stage === 1) {
+    el(doc, 'circle', { cx: 60, cy: 76, r: 7.5, fill: `url(#dr_pearl_${gradSuffix})` }, body);
+    el(doc, 'circle', { cx: 57.6, cy: 73.4, r: 2.3, fill: '#ffffff', opacity: 0.88 }, body);
+    el(doc, 'ellipse', { cx: 52, cy: 76, rx: 4.5, ry: 3.5, fill: `url(#dr_skin_${gradSuffix})`, stroke: p.accent, 'stroke-width': 1.2 }, body);
+    el(doc, 'ellipse', { cx: 68, cy: 76, rx: 4.5, ry: 3.5, fill: `url(#dr_skin_${gradSuffix})`, stroke: p.accent, 'stroke-width': 1.2 }, body);
   }
-  addEyes(doc, body, 51, 69, 49, p, expression);
-  el(doc, 'path', { d: 'M55 57 Q60 61 65 57', fill: 'none', stroke: p.ink, 'stroke-width': 1.6, 'stroke-linecap': 'round' }, body);
-  el(doc, 'ellipse', { cx: 49, cy: 91, rx: 6, ry: 4, fill: p.shade, stroke: p.accent, 'stroke-width': 1.4 }, body);
-  el(doc, 'ellipse', { cx: 71, cy: 91, rx: 6, ry: 4, fill: p.shade, stroke: p.accent, 'stroke-width': 1.4 }, body);
+
+  // 龙角（按进化阶数渐次华丽）
+  const hornColor = stage >= 3 ? '#d9a441' : p.accent;
+  if (stage === 1) {
+    el(doc, 'path', { d: 'M46 34 L41 19 L53 31 Z', fill: hornColor }, body);
+    el(doc, 'path', { d: 'M74 34 L79 19 L67 31 Z', fill: hornColor }, body);
+  } else if (stage === 2) {
+    el(doc, 'path', { d: 'M45 36 C36 22, 37 16, 44 14 M41 24 L34 21', fill: 'none', stroke: hornColor, 'stroke-width': 3.6, 'stroke-linecap': 'round' }, body);
+    el(doc, 'path', { d: 'M75 36 C84 22, 83 16, 76 14 M79 24 L86 21', fill: 'none', stroke: hornColor, 'stroke-width': 3.6, 'stroke-linecap': 'round' }, body);
+  } else {
+    el(doc, 'path', { d: 'M45 36 C33 21, 31 12, 42 10 M38 23 L29 19 M40 16 L46 8', fill: 'none', stroke: hornColor, 'stroke-width': 3.8, 'stroke-linecap': 'round' }, body);
+    el(doc, 'path', { d: 'M75 36 C87 21, 89 12, 78 10 M82 23 L91 19 M80 16 L74 8', fill: 'none', stroke: hornColor, 'stroke-width': 3.8, 'stroke-linecap': 'round' }, body);
+  }
+
+  // 龙首高光釉面质感
+  el(doc, 'ellipse', { cx: 60, cy: 50, rx: 23, ry: 20, fill: `url(#dr_skin_${gradSuffix})`, stroke: p.accent, 'stroke-width': 1.6 }, body);
+  el(doc, 'ellipse', { cx: 52, cy: 38, rx: 8.5, ry: 4.5, fill: '#ffffff', opacity: 0.45, transform: 'rotate(-16 52 38)' }, body);
+  el(doc, 'path', { d: 'M43 62 Q52 69 60 62 Q68 69 77 62', fill: 'none', stroke: '#ffffff', 'stroke-width': 2.5, 'stroke-linecap': 'round', opacity: 0.7 }, body);
+  if (stage >= 2) {
+    el(doc, 'path', { d: 'M60 34 L63 39 L60 44 L57 39 Z', fill: hornColor }, body);
+  }
+
+  // 大眼高光与五官
+  addEyes(doc, body, 50.5, 69.5, 49.5, p, expression);
+  if (expression !== 'happy' && expression !== 'sleepy') {
+    el(doc, 'circle', { cx: 50.5, cy: 49.5, r: 4.6, fill: p.ink }, body);
+    el(doc, 'circle', { cx: 69.5, cy: 49.5, r: 4.6, fill: p.ink }, body);
+    el(doc, 'circle', { cx: 49, cy: 47.6, r: 1.7, fill: '#ffffff' }, body);
+    el(doc, 'circle', { cx: 68, cy: 47.6, r: 1.7, fill: '#ffffff' }, body);
+    el(doc, 'circle', { cx: 52, cy: 51.3, r: 0.9, fill: '#9cefd4' }, body);
+    el(doc, 'circle', { cx: 71, cy: 51.3, r: 0.9, fill: '#9cefd4' }, body);
+  }
+  el(doc, 'path', { d: 'M55 57.5 Q60 61.5 65 57.5', fill: 'none', stroke: p.ink, 'stroke-width': 1.6, 'stroke-linecap': 'round' }, body);
+
+  // 小爪
+  el(doc, 'ellipse', { cx: 49, cy: 91.5, rx: 6.5, ry: 4.2, fill: `url(#dr_skin_${gradSuffix})`, stroke: p.accent, 'stroke-width': 1.4 }, body);
+  el(doc, 'ellipse', { cx: 71, cy: 91.5, rx: 6.5, ry: 4.2, fill: `url(#dr_skin_${gradSuffix})`, stroke: p.accent, 'stroke-width': 1.4 }, body);
 }
 
 function drawKoi(doc, body, stage, p, expression) {

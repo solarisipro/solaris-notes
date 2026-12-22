@@ -1,5 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 
 import {
   SPECIES_LIST,
@@ -35,6 +37,13 @@ import {
 } from '../src/lib/pet-engine.js';
 import { simulateTrialBattle, generateTrialEnemies } from '../src/lib/pet-battle.js';
 import { getPetDialogue } from '../src/lib/pet-dialogue.js';
+import {
+  AVAILABLE_SPRITE_ASSETS,
+  getPetSpriteUrl,
+  getEggSpriteUrl,
+  getEnemySpriteUrl,
+  getStageBgUrl,
+} from '../src/lib/pet-sprite.js';
 import { sanitizePetSave, MAX_SAVE_BYTES } from '../functions/_lib/pet-save.js';
 import { SESSION_COOKIE_NAME, SESSION_TOKEN_VERSION, SESSION_TTL_SEC, signToken } from '../functions/_lib/auth.js';
 import { onRequestGet as petSaveGet, onRequestPut as petSavePut } from '../functions/api/pet/save.js';
@@ -440,4 +449,23 @@ test('API /api/pet/save covers 401, 400, 200 GET/PUT, and 409 conflict', async (
   assert.equal(put3.status, 200);
   const put3Data = await put3.json();
   assert.equal(put3Data.revision, 2);
+});
+
+test('pet sprite assets exist on disk and URLs never point to missing files', () => {
+  const pubDir = path.resolve(process.cwd(), 'public', 'pets');
+  for (const name of AVAILABLE_SPRITE_ASSETS) {
+    const filePath = path.join(pubDir, `${name}.webp`);
+    assert.ok(fs.existsSync(filePath), `Missing sprite asset: ${filePath}`);
+    const stat = fs.statSync(filePath);
+    assert.ok(stat.size > 1000, `Sprite asset unexpectedly empty: ${filePath}`);
+  }
+  assert.equal(getEggSpriteUrl(), '/pets/egg.webp');
+  assert.equal(getStageBgUrl(), '/pets/stage_bg.webp');
+  assert.equal(getEnemySpriteUrl(false), '/pets/enemy_minion.webp');
+  assert.equal(getEnemySpriteUrl(true), '/pets/enemy_minion.webp');
+  assert.equal(getPetSpriteUrl('bamboo_fox', 1), '/pets/bamboo_fox_1.webp');
+  assert.equal(getPetSpriteUrl('bamboo_fox', 3), '/pets/bamboo_fox_3.webp');
+  assert.equal(getPetSpriteUrl('cinnabar_koi', 2), '/pets/cinnabar_koi_2.webp');
+  assert.equal(getPetSpriteUrl('spirit_sparrow', 2), '/pets/spirit_sparrow_1.webp');
+  assert.equal(getPetSpriteUrl('celadon_dragon', 1), null);
 });

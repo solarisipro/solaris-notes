@@ -56,7 +56,7 @@ const petHref = isZh ? '/pet/' : '/en/pet/';
     aria-label={isZh ? '展开灵宠浮窗' : 'Expand pet widget'}
   >
     <span class="pet-widget-pill-dot" id="yc-pet-widget-pill-dot" hidden></span>
-    <span>{isZh ? '灵宠' : 'Pet'}</span>
+    <span>{isZh ? '✦ 灵宠' : '✦ Pet'}</span>
   </button>
 </div>
 
@@ -64,7 +64,7 @@ const petHref = isZh ? '/pet/' : '/en/pet/';
   import { SPECIES } from '../lib/pet-data.js';
   import { calculateOfflineReward, claimReadingEasterEgg, todayDateStr } from '../lib/pet-engine.js';
   import { getPetDialogue } from '../lib/pet-dialogue.js';
-  import { buildEggSvgElement, buildPetSvgElement } from '../lib/pet-svg.js';
+  import { buildEggSpriteNode, buildPetSpriteNode } from '../lib/pet-sprite.js';
 
   const SAVE_KEY = 'yc_pet_save_v1';
   const PREF_KEY = 'yc_pet_widget_pref_v1';
@@ -155,7 +155,7 @@ const petHref = isZh ? '/pet/' : '/en/pet/';
         stageEl.replaceChildren();
 
         if (!save || !Array.isArray(save.pets) || save.pets.length === 0) {
-          stageEl.appendChild(buildEggSvgElement(document, 46));
+          stageEl.appendChild(buildEggSpriteNode(document, { size: 52, eager: true }));
           if (nameEl) nameEl.textContent = isZh ? '云枢灵蛋' : 'Spirit Egg';
           if (subEl) subEl.textContent = isZh ? '点击领养灵宠' : 'Tap to hatch';
           if (dotEl) dotEl.hidden = true;
@@ -165,12 +165,14 @@ const petHref = isZh ? '/pet/' : '/en/pet/';
 
         const active = save.pets.find((p) => p.id === save.activePetId) || save.pets[0];
         stageEl.appendChild(
-          buildPetSvgElement(document, {
+          buildPetSpriteNode(document, {
             speciesId: active.speciesId,
             stage: active.stage || 1,
             variant: active.variant || 'normal',
             expression: Number(active.mood) >= 75 ? 'happy' : Number(active.hunger) < 35 ? 'sleepy' : 'idle',
-            size: 48,
+            size: 54,
+            showRune: false,
+            eager: true,
           }),
         );
         const sp = SPECIES[active.speciesId];
@@ -188,7 +190,6 @@ const petHref = isZh ? '/pet/' : '/en/pet/';
 
       render();
 
-      // 页面阅读彩蛋：文章页 /notes/ 或工具台 /tools/ 停留满 15s 自动触发（每日上限 5 次，当页去重）
       const pathname = window.location.pathname || '/';
       const isEggPage =
         pathname.includes('/notes/') ||
@@ -220,8 +221,8 @@ const petHref = isZh ? '/pet/' : '/en/pet/';
   }
 </script>
 
-<style>
-  .pet-widget {
+<style is:global>
+  #yc-pet-widget {
     position: fixed;
     right: 18px;
     bottom: 18px;
@@ -232,13 +233,13 @@ const petHref = isZh ? '/pet/' : '/en/pet/';
     gap: 8px;
   }
 
-  .pet-widget[hidden] {
+  #yc-pet-widget[hidden] {
     display: none !important;
   }
 
-  .pet-widget-bubble {
-    max-width: 240px;
-    padding: 8px 12px;
+  #yc-pet-widget .pet-widget-bubble {
+    max-width: 248px;
+    padding: 9px 13px;
     border-radius: var(--r-card);
     background: var(--surface-elevated);
     border: 1px solid var(--border-strong);
@@ -246,150 +247,196 @@ const petHref = isZh ? '/pet/' : '/en/pet/';
     color: var(--text);
     font-size: 12px;
     line-height: 1.5;
+    animation: yc-widget-pop 280ms var(--ease);
   }
 
-  .pet-widget-card {
+  #yc-pet-widget .pet-widget-card {
     position: relative;
-    padding: 8px 12px 8px 8px;
+    padding: 8px 14px 8px 8px;
     border-radius: var(--r-card);
-    background: var(--surface-elevated);
+    background: var(--header-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
     border: 1px solid var(--border-strong);
     box-shadow: var(--shadow-md);
-    min-width: 158px;
+    min-width: 170px;
+    transition: transform var(--dur) var(--ease), border-color var(--dur) var(--ease);
   }
 
-  .pet-widget-card[hidden],
-  .pet-widget-pill[hidden],
-  .pet-widget-dot[hidden],
-  .pet-widget-pill-dot[hidden],
-  .pet-widget-bubble[hidden] {
+  #yc-pet-widget .pet-widget-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--primary);
+  }
+
+  #yc-pet-widget .pet-widget-card[hidden],
+  #yc-pet-widget .pet-widget-pill[hidden],
+  #yc-pet-widget .pet-widget-dot[hidden],
+  #yc-pet-widget .pet-widget-pill-dot[hidden],
+  #yc-pet-widget .pet-widget-bubble[hidden] {
     display: none !important;
   }
 
-  .pet-widget-link {
+  #yc-pet-widget .pet-widget-link {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     color: var(--text);
-    padding-right: 18px;
+    padding-right: 20px;
+    text-decoration: none;
   }
 
-  .pet-widget-link:hover {
+  #yc-pet-widget .pet-widget-link:hover {
     color: var(--primary);
   }
 
-  .pet-widget-stage {
-    width: 48px;
-    height: 46px;
+  #yc-pet-widget .pet-widget-stage {
+    width: 54px;
+    height: 54px;
     display: flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
+    animation: yc-widget-float 3.2s ease-in-out infinite;
   }
 
-  .pet-widget-meta {
+  #yc-pet-widget .pet-sprite {
+    position: relative;
+    width: var(--pet-size, 52px);
+    height: var(--pet-size, 52px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #yc-pet-widget .pet-sprite-img {
+    position: relative;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    user-select: none;
+  }
+
+  #yc-pet-widget .pet-sprite-shadow {
+    position: absolute;
+    left: 20%;
+    right: 20%;
+    bottom: 4%;
+    height: 12%;
+    border-radius: 999px;
+    background: var(--border-strong);
+    opacity: 0.45;
+    filter: blur(2px);
+    z-index: 1;
+  }
+
+  #yc-pet-widget .pet-widget-meta {
     display: flex;
     flex-direction: column;
     gap: 2px;
     min-width: 0;
   }
 
-  .pet-widget-name {
+  #yc-pet-widget .pet-widget-name {
     font-size: 13px;
     font-weight: 600;
     color: var(--text);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    max-width: 96px;
   }
 
-  .pet-widget-sub {
-    font-family: var(--font-mono);
+  #yc-pet-widget .pet-widget-sub {
     font-size: 11px;
     color: var(--primary);
-    white-space: nowrap;
+    font-weight: 500;
+    font-family: var(--font-mono);
   }
 
-  .pet-widget-close,
-  .pet-widget-collapse {
+  #yc-pet-widget .pet-widget-dot,
+  #yc-pet-widget .pet-widget-pill-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: var(--r-pill);
+    background: var(--seal);
+    flex-shrink: 0;
+    box-shadow: 0 0 0 3px var(--seal-soft);
+  }
+
+  #yc-pet-widget .pet-widget-close,
+  #yc-pet-widget .pet-widget-collapse {
     position: absolute;
-    right: 6px;
+    top: 4px;
     width: 18px;
     height: 18px;
-    padding: 0;
-    border: 0;
     border-radius: var(--r-pill);
-    background: var(--bg-subtle);
+    border: none;
+    background: transparent;
     color: var(--text-tertiary);
-    font-size: 12px;
-    line-height: 1;
     cursor: pointer;
+    font-size: 13px;
+    line-height: 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    padding: 0;
   }
 
-  .pet-widget-close {
-    top: 6px;
-  }
+  #yc-pet-widget .pet-widget-close { right: 4px; }
+  #yc-pet-widget .pet-widget-collapse { right: 22px; }
 
-  .pet-widget-collapse {
-    bottom: 6px;
-  }
-
-  .pet-widget-close:hover,
-  .pet-widget-collapse:hover {
+  #yc-pet-widget .pet-widget-close:hover,
+  #yc-pet-widget .pet-widget-collapse:hover {
+    background: var(--bg-subtle);
     color: var(--text);
-    background: var(--bg-muted);
   }
 
-  .pet-widget-dot {
-    position: absolute;
-    top: -4px;
-    left: -4px;
-    width: 10px;
-    height: 10px;
-    border-radius: var(--r-pill);
-    background: var(--seal);
-    border: 2px solid var(--surface);
-  }
-
-  .pet-widget-pill {
+  #yc-pet-widget .pet-widget-pill {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 7px 14px;
+    padding: 8px 14px;
     border-radius: var(--r-pill);
     border: 1px solid var(--border-strong);
-    background: var(--surface-elevated);
+    background: var(--header-bg);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
     box-shadow: var(--shadow-md);
-    color: var(--text);
+    color: var(--primary);
     font-size: 12px;
     font-weight: 600;
     cursor: pointer;
   }
 
-  .pet-widget-pill:hover {
+  #yc-pet-widget .pet-widget-pill:hover {
     border-color: var(--primary);
-    color: var(--primary);
+    background: var(--primary-soft);
   }
 
-  .pet-widget-pill-dot {
-    width: 7px;
-    height: 7px;
-    border-radius: var(--r-pill);
-    background: var(--seal);
+  @keyframes yc-widget-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
+  }
+
+  @keyframes yc-widget-pop {
+    from { opacity: 0; transform: translateY(6px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    #yc-pet-widget .pet-widget-stage,
+    #yc-pet-widget .pet-widget-bubble {
+      animation: none !important;
+    }
   }
 
   @media (max-width: 640px) {
-    .pet-widget {
+    #yc-pet-widget {
       right: 12px;
       bottom: 12px;
     }
-    .pet-widget-card {
-      padding: 6px 10px 6px 6px;
-      min-width: 138px;
+    #yc-pet-widget .pet-widget-card {
+      min-width: 148px;
     }
   }
 </style>
