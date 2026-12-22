@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import SpiritPetGame from '../../../components/SpiritPetGame.astro';
+import { SITE } from '../../../config/site';
+---
+<BaseLayout
+  title={`Spirit Pets — Eastern Mythic Companion Game | ${SITE.brandEn}`}
+  description="Play Spirit Pets: four Eastern companion species, 3-stage evolution, rare variants, 10-pull wash pity, 6-slot skill books, and Bamboo Grove auto-turn trial battles."
+  lang="en"
+  canonicalPath="/en/pet/"
+  switchLangHref="/pet/"
+  hidePetWidget={true}
+>
+  <SpiritPetGame lang="en" />
+</BaseLayout>

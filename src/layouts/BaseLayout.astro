@@ -4,6 +4,7 @@ import '../styles/global.css';
 import { ADSENSE, SITE, type Lang } from '../config/site';
 import Header from '../components/Header.astro';
 import AuthModal from '../components/AuthModal.astro';
+import PetCompanionWidget from '../components/PetCompanionWidget.astro';
 
 interface Props {
   title: string;
@@ -14,6 +15,7 @@ interface Props {
   switchLangHref?: string;
   showSearch?: boolean;
   noindex?: boolean;
+  hidePetWidget?: boolean;
 }
 
 const {
@@ -25,6 +27,7 @@ const {
   switchLangHref = lang === 'en' ? '/' : '/en/',
   showSearch = false,
   noindex = false,
+  hidePetWidget = false,
 } = Astro.props;
 
 const isZh = lang === 'zh';
@@ -124,6 +127,7 @@ const fontCssHref = `${fontOrigin}/css2?family=Inter:wght@400;500;600&family=New
               <h3 class="footer-col-title">{isZh ? '站点导航' : 'Explore'}</h3>
               <ul class="footer-links">
                 <li><a href={isZh ? '/tools/' : '/en/tools/'}>{isZh ? '开发者工具台' : 'Tools Hub'}</a></li>
+                <li><a href={isZh ? '/pet/' : '/en/pet/'}>{isZh ? '云枢灵宠' : 'Spirit Pets'}</a></li>
                 <li><a href={isZh ? '/archive/' : '/en/archive/'}>{isZh ? '全部归档' : 'Archive'}</a></li>
                 <li><a href={isZh ? '/about/' : '/en/about/'}>{isZh ? '关于云创元枢' : 'About'}</a></li>
                 <li><a href={isZh ? '/contact/' : '/en/contact/'}>{isZh ? '联系与纠错' : 'Contact'}</a></li>
@@ -143,5 +147,6 @@ const fontCssHref = `${fontOrigin}/css2?family=Inter:wght@400;500;600&family=New
       </div>
     </footer>
     <AuthModal lang={lang} />
+    {!hidePetWidget && <PetCompanionWidget lang={lang} />}
   </body>
 </html>

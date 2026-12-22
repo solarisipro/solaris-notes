@@ -16,12 +16,14 @@ const {
 const isZh = lang === 'zh';
 const homeHref = isZh ? '/' : '/en/';
 const toolsHref = isZh ? '/tools/' : '/en/tools/';
+const petHref = isZh ? '/pet/' : '/en/pet/';
 const archiveHref = isZh ? '/archive/' : '/en/archive/';
 const aboutHref = isZh ? '/about/' : '/en/about/';
 const meHref = isZh ? '/me/' : '/en/me/';
 
 const pathname = Astro.url.pathname;
 const isTools = pathname.startsWith('/tools') || pathname.startsWith('/en/tools');
+const isPet = pathname.startsWith('/pet') || pathname.startsWith('/en/pet');
 const isArchive = pathname.startsWith('/archive') || pathname.startsWith('/en/archive');
 const isAbout = pathname.startsWith('/about') || pathname.startsWith('/en/about');
 const isHome = pathname === '/' || pathname === '/en/' || pathname === '/en';
@@ -33,6 +35,7 @@ const copy = SITE.copy[lang];
 const navItems = [
   { href: homeHref, label: isZh ? '首页' : 'Home', active: isHome },
   { href: toolsHref, label: isZh ? '工具台' : 'Tools', active: isTools },
+  { href: petHref, label: isZh ? '灵宠' : 'Pets', active: isPet },
   { href: archiveHref, label: isZh ? '归档' : 'Archive', active: isArchive },
   { href: aboutHref, label: isZh ? '关于' : 'About', active: isAbout },
 ];

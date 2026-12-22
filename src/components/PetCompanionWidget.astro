@@ -1,0 +1,395 @@
+---
+import type { Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+const petHref = isZh ? '/pet/' : '/en/pet/';
+---
+<div
+  class="pet-widget"
+  id="yc-pet-widget"
+  data-lang={lang}
+  data-href={petHref}
+  hidden
+>
+  <div class="pet-widget-bubble" id="yc-pet-widget-bubble" hidden></div>
+
+  <div class="pet-widget-card" id="yc-pet-widget-card">
+    <button
+      type="button"
+      class="pet-widget-close"
+      id="yc-pet-widget-hide"
+      aria-label={isZh ? '隐藏灵宠浮窗' : 'Hide pet widget'}
+      title={isZh ? '隐藏浮窗（可在灵宠页重新开启）' : 'Hide (re-enable on Pets page)'}
+    >×</button>
+    <button
+      type="button"
+      class="pet-widget-collapse"
+      id="yc-pet-widget-collapse"
+      aria-label={isZh ? '折叠灵宠浮窗' : 'Collapse pet widget'}
+      title={isZh ? '折叠' : 'Collapse'}
+    >−</button>
+
+    <a class="pet-widget-link" href={petHref} id="yc-pet-widget-link">
+      <div class="pet-widget-stage" id="yc-pet-widget-stage"></div>
+      <div class="pet-widget-meta">
+        <span class="pet-widget-name" id="yc-pet-widget-name">
+          {isZh ? '云枢灵蛋' : 'Spirit Egg'}
+        </span>
+        <span class="pet-widget-sub" id="yc-pet-widget-sub">
+          {isZh ? '点击领养灵宠' : 'Tap to hatch'}
+        </span>
+      </div>
+      <span class="pet-widget-dot" id="yc-pet-widget-dot" hidden aria-label={isZh ? '有离线收益可领取' : 'Offline reward ready'}></span>
+    </a>
+  </div>
+
+  <button
+    type="button"
+    class="pet-widget-pill"
+    id="yc-pet-widget-expand"
+    hidden
+    aria-label={isZh ? '展开灵宠浮窗' : 'Expand pet widget'}
+  >
+    <span class="pet-widget-pill-dot" id="yc-pet-widget-pill-dot" hidden></span>
+    <span>{isZh ? '灵宠' : 'Pet'}</span>
+  </button>
+</div>
+
+<script>
+  import { SPECIES } from '../lib/pet-data.js';
+  import { calculateOfflineReward, claimReadingEasterEgg, todayDateStr } from '../lib/pet-engine.js';
+  import { getPetDialogue } from '../lib/pet-dialogue.js';
+  import { buildEggSvgElement, buildPetSvgElement } from '../lib/pet-svg.js';
+
+  const SAVE_KEY = 'yc_pet_save_v1';
+  const PREF_KEY = 'yc_pet_widget_pref_v1';
+
+  const root = document.getElementById('yc-pet-widget');
+  if (root) {
+    const lang = root.dataset.lang === 'en' ? 'en' : 'zh';
+    const isZh = lang === 'zh';
+    const card = document.getElementById('yc-pet-widget-card');
+    const expandBtn = document.getElementById('yc-pet-widget-expand');
+    const collapseBtn = document.getElementById('yc-pet-widget-collapse');
+    const hideBtn = document.getElementById('yc-pet-widget-hide');
+    const stageEl = document.getElementById('yc-pet-widget-stage');
+    const nameEl = document.getElementById('yc-pet-widget-name');
+    const subEl = document.getElementById('yc-pet-widget-sub');
+    const dotEl = document.getElementById('yc-pet-widget-dot');
+    const pillDotEl = document.getElementById('yc-pet-widget-pill-dot');
+    const bubbleEl = document.getElementById('yc-pet-widget-bubble');
+
+    const loadPref = () => {
+      try {
+        return JSON.parse(localStorage.getItem(PREF_KEY) || '{}') || {};
+      } catch {
+        return {};
+      }
+    };
+    const savePref = (p) => {
+      try {
+        localStorage.setItem(PREF_KEY, JSON.stringify(p));
+      } catch {
+        // Ignore storage errors
+      }
+    };
+    const loadSave = () => {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        return raw ? JSON.parse(raw) : null;
+      } catch {
+        return null;
+      }
+    };
+    const persistSave = (s) => {
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(s));
+      } catch {
+        // Ignore storage errors
+      }
+    };
+
+    const pref = loadPref();
+    if (pref.hidden) {
+      root.hidden = true;
+    } else {
+      root.hidden = false;
+      const setCollapsed = (val) => {
+        if (card) card.hidden = Boolean(val);
+        if (expandBtn) expandBtn.hidden = !val;
+        savePref({ ...loadPref(), collapsed: Boolean(val) });
+      };
+      setCollapsed(Boolean(pref.collapsed));
+
+      collapseBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        setCollapsed(true);
+      });
+      expandBtn?.addEventListener('click', () => setCollapsed(false));
+      hideBtn?.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        savePref({ ...loadPref(), hidden: true });
+        root.hidden = true;
+      });
+
+      const showBubble = (text, ttlMs = 7000) => {
+        if (!bubbleEl || !text) return;
+        bubbleEl.textContent = text;
+        bubbleEl.hidden = false;
+        window.clearTimeout(bubbleEl._hideTimer);
+        bubbleEl._hideTimer = window.setTimeout(() => {
+          bubbleEl.hidden = true;
+        }, ttlMs);
+      };
+
+      const render = () => {
+        const save = loadSave();
+        if (!stageEl) return;
+        stageEl.replaceChildren();
+
+        if (!save || !Array.isArray(save.pets) || save.pets.length === 0) {
+          stageEl.appendChild(buildEggSvgElement(document, 46));
+          if (nameEl) nameEl.textContent = isZh ? '云枢灵蛋' : 'Spirit Egg';
+          if (subEl) subEl.textContent = isZh ? '点击领养灵宠' : 'Tap to hatch';
+          if (dotEl) dotEl.hidden = true;
+          if (pillDotEl) pillDotEl.hidden = true;
+          return;
+        }
+
+        const active = save.pets.find((p) => p.id === save.activePetId) || save.pets[0];
+        stageEl.appendChild(
+          buildPetSvgElement(document, {
+            speciesId: active.speciesId,
+            stage: active.stage || 1,
+            variant: active.variant || 'normal',
+            expression: Number(active.mood) >= 75 ? 'happy' : Number(active.hunger) < 35 ? 'sleepy' : 'idle',
+            size: 48,
+          }),
+        );
+        const sp = SPECIES[active.speciesId];
+        if (nameEl) nameEl.textContent = active.nickname || (sp ? (isZh ? sp.nameZh : sp.nameEn) : '');
+        const reward = calculateOfflineReward(save, Date.now());
+        const hasOffline = reward.dew >= 10;
+        if (dotEl) dotEl.hidden = !hasOffline;
+        if (pillDotEl) pillDotEl.hidden = !hasOffline;
+        if (subEl) {
+          subEl.textContent = hasOffline
+            ? (isZh ? `待领灵露 +${reward.dew}` : `Dew +${reward.dew}`)
+            : `Lv.${active.level || 1}`;
+        }
+      };
+
+      render();
+
+      // 页面阅读彩蛋：文章页 /notes/ 或工具台 /tools/ 停留满 15s 自动触发（每日上限 5 次，当页去重）
+      const pathname = window.location.pathname || '/';
+      const isEggPage =
+        pathname.includes('/notes/') ||
+        pathname.includes('/tools/') ||
+        pathname.startsWith('/en/tools');
+      if (isEggPage) {
+        window.setTimeout(() => {
+          const save = loadSave();
+          if (!save || !Array.isArray(save.pets) || save.pets.length === 0) return;
+          const res = claimReadingEasterEgg(save, pathname, todayDateStr());
+          if (!res.ok) return;
+          persistSave(res.save);
+          render();
+          const active = res.save.pets.find((p) => p.id === res.save.activePetId) || res.save.pets[0];
+          const line = getPetDialogue({
+            speciesId: active.speciesId,
+            mood: active.mood,
+            hunger: active.hunger,
+            event: 'easterEgg',
+            lang,
+          });
+          const bonus = isZh
+            ? `（+${res.reward.dew} 灵露，+${res.reward.stones} 灵石）`
+            : ` (+${res.reward.dew} dew, +${res.reward.stones} stones)`;
+          showBubble(`${line}${bonus}`, 8500);
+        }, 15000);
+      }
+    }
+  }
+</script>
+
+<style>
+  .pet-widget {
+    position: fixed;
+    right: 18px;
+    bottom: 18px;
+    z-index: 35;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+
+  .pet-widget[hidden] {
+    display: none !important;
+  }
+
+  .pet-widget-bubble {
+    max-width: 240px;
+    padding: 8px 12px;
+    border-radius: var(--r-card);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md);
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.5;
+  }
+
+  .pet-widget-card {
+    position: relative;
+    padding: 8px 12px 8px 8px;
+    border-radius: var(--r-card);
+    background: var(--surface-elevated);
+    border: 1px solid var(--border-strong);
+    box-shadow: var(--shadow-md);
+    min-width: 158px;
+  }
+
+  .pet-widget-card[hidden],
+  .pet-widget-pill[hidden],
+  .pet-widget-dot[hidden],
+  .pet-widget-pill-dot[hidden],
+  .pet-widget-bubble[hidden] {
+    display: none !important;
+  }
+
+  .pet-widget-link {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--text);
+    padding-right: 18px;
+  }
+
+  .pet-widget-link:hover {
+    color: var(--primary);
+  }
+
+  .pet-widget-stage {
+    width: 48px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .pet-widget-meta {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .pet-widget-name {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 96px;
+  }
+
+  .pet-widget-sub {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--primary);
+    white-space: nowrap;
+  }
+
+  .pet-widget-close,
+  .pet-widget-collapse {
+    position: absolute;
+    right: 6px;
+    width: 18px;
+    height: 18px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--r-pill);
+    background: var(--bg-subtle);
+    color: var(--text-tertiary);
+    font-size: 12px;
+    line-height: 1;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .pet-widget-close {
+    top: 6px;
+  }
+
+  .pet-widget-collapse {
+    bottom: 6px;
+  }
+
+  .pet-widget-close:hover,
+  .pet-widget-collapse:hover {
+    color: var(--text);
+    background: var(--bg-muted);
+  }
+
+  .pet-widget-dot {
+    position: absolute;
+    top: -4px;
+    left: -4px;
+    width: 10px;
+    height: 10px;
+    border-radius: var(--r-pill);
+    background: var(--seal);
+    border: 2px solid var(--surface);
+  }
+
+  .pet-widget-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-elevated);
+    box-shadow: var(--shadow-md);
+    color: var(--text);
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  .pet-widget-pill:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+  }
+
+  .pet-widget-pill-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: var(--r-pill);
+    background: var(--seal);
+  }
+
+  @media (max-width: 640px) {
+    .pet-widget {
+      right: 12px;
+      bottom: 12px;
+    }
+    .pet-widget-card {
+      padding: 6px 10px 6px 6px;
+      min-width: 138px;
+    }
+  }
+</style>

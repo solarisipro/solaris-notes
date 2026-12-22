@@ -1,0 +1,2011 @@
+---
+import type { Lang } from '../config/site';
+
+interface Props {
+  lang: Lang;
+}
+
+const { lang } = Astro.props;
+const isZh = lang === 'zh';
+---
+<main class="wrap pet-shell" id="yc-pet-app" data-lang={lang}>
+  <header class="pet-topbar">
+    <div class="pet-title-wrap">
+      <p class="pet-kicker">{isZh ? '原创休闲养成 · 云创元枢' : 'ORIGINAL MINI-GAME · YUNCHUANG'}</p>
+      <h1>{isZh ? '云枢灵宠' : 'Spirit Pets'}</h1>
+    </div>
+
+    <div class="pet-resources" id="pet-resources">
+      <div class="pet-res-item">
+        <span class="pet-res-label">{isZh ? '灵露' : 'Dew'}</span>
+        <strong id="res-dew">0</strong>
+      </div>
+      <div class="pet-res-item">
+        <span class="pet-res-label">{isZh ? '灵石' : 'Stones'}</span>
+        <strong id="res-stones">0</strong>
+      </div>
+      <div class="pet-res-item">
+        <span class="pet-res-label">{isZh ? '洗髓丹' : 'Wash Pills'}</span>
+        <strong id="res-pills">0</strong>
+      </div>
+      <div class="pet-res-item">
+        <span class="pet-res-label">{isZh ? '兽决' : 'Books'}</span>
+        <strong id="res-books">0</strong>
+      </div>
+      <div class="pet-res-item">
+        <span class="pet-res-label">{isZh ? '最高层' : 'Top Floor'}</span>
+        <strong id="res-floor">0</strong>
+      </div>
+    </div>
+
+    <div class="pet-sync-bar">
+      <span class="pet-sync-badge" id="pet-sync-status">{isZh ? '本地游客模式' : 'Local Guest Mode'}</span>
+      <button type="button" class="btn btn-secondary btn-sm" id="pet-sync-btn" hidden>
+        {isZh ? '云端同步' : 'Sync'}
+      </button>
+    </div>
+  </header>
+
+  <div class="pet-toast" id="pet-toast" role="status" aria-live="polite" hidden></div>
+
+  <!-- 首次进入：青竹灵蛋领养向导 -->
+  <section class="pet-onboard" id="pet-onboard" hidden>
+    <div class="pet-onboard-head">
+      <div id="pet-onboard-egg"></div>
+      <div>
+        <h2>{isZh ? '选择你的第一枚青竹灵蛋' : 'Choose Your First Spirit Egg'}</h2>
+        <p>{isZh ? '无需登录即可开玩，登录后自动合并本地与云端存档。' : 'Play immediately as a guest. Sign in anytime to merge and sync your save.'}</p>
+      </div>
+    </div>
+    <div class="pet-onboard-grid" id="pet-onboard-grid"></div>
+  </section>
+
+  <!-- 主游戏布局：左活体舞台 + 右 4 大标签页 -->
+  <section class="pet-workspace" id="pet-workspace" hidden>
+    <aside class="pet-stage-card">
+      <div class="pet-stage-head">
+        <div>
+          <span class="pet-stage-badge" id="stage-grade-badge"></span>
+          <span class="pet-stage-badge pet-stage-badge--variant" id="stage-variant-badge" hidden></span>
+        </div>
+        <span class="pet-stage-level" id="stage-level">Lv.1</span>
+      </div>
+
+      <div class="pet-bubble" id="stage-bubble"></div>
+
+      <button type="button" class="pet-stage-canvas" id="stage-pet-btn" aria-label={isZh ? '摸摸灵宠' : 'Pat your pet'}>
+        <div class="pet-svg-wrap" id="stage-svg-wrap"></div>
+        <div class="pet-hearts" id="stage-hearts" aria-hidden="true"></div>
+      </button>
+
+      <div class="pet-stage-identity">
+        <h2 id="stage-name"></h2>
+        <p class="pet-stage-form" id="stage-form"></p>
+      </div>
+
+      <div class="pet-bars">
+        <div class="pet-bar-row">
+          <span>{isZh ? '经验' : 'EXP'}</span>
+          <div class="pet-bar"><div class="pet-bar-fill pet-bar-fill--primary" id="bar-exp"></div></div>
+          <span class="pet-bar-val" id="val-exp">0/0</span>
+        </div>
+        <div class="pet-bar-row">
+          <span>{isZh ? '心情' : 'Mood'}</span>
+          <div class="pet-bar"><div class="pet-bar-fill pet-bar-fill--primary" id="bar-mood"></div></div>
+          <span class="pet-bar-val" id="val-mood">0</span>
+        </div>
+        <div class="pet-bar-row">
+          <span>{isZh ? '饱食' : 'Hunger'}</span>
+          <div class="pet-bar"><div class="pet-bar-fill pet-bar-fill--warn" id="bar-hunger"></div></div>
+          <span class="pet-bar-val" id="val-hunger">0</span>
+        </div>
+        <div class="pet-bar-row">
+          <span>{isZh ? '亲密' : 'Bond'}</span>
+          <div class="pet-bar-val pet-bar-val--wide" id="val-affection">0</div>
+        </div>
+      </div>
+
+      <div class="pet-stage-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="btn-pat">{isZh ? '摸头互动' : 'Pat'}</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-feed">{isZh ? '投喂 (15露)' : 'Feed (15 Dew)'}</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-evolve">{isZh ? '突破进化' : 'Evolve'}</button>
+        <button type="button" class="btn btn-secondary btn-sm" id="btn-offline">{isZh ? '领取挂机' : 'Claim Idle'}</button>
+      </div>
+
+      <form class="pet-rename-form" id="rename-form">
+        <label class="sr-only" for="rename-input">{isZh ? '修改昵称' : 'Rename pet'}</label>
+        <input id="rename-input" class="pet-input" type="text" maxlength="12" placeholder={isZh ? '新昵称 (1–12字)' : 'Nickname (1-12 chars)'} />
+        <button type="submit" class="btn btn-secondary btn-sm">{isZh ? '改名' : 'Rename'}</button>
+      </form>
+    </aside>
+
+    <div class="pet-main-card">
+      <nav class="pet-tabs" role="tablist" aria-label={isZh ? '灵宠功能页' : 'Spirit Pets tabs'}>
+        <button type="button" role="tab" class="pet-tab is-active" data-tab="bag">{isZh ? '灵宠袋' : 'Bag'}</button>
+        <button type="button" role="tab" class="pet-tab" data-tab="wash">{isZh ? '洗髓打书' : 'Wash & Books'}</button>
+        <button type="button" role="tab" class="pet-tab" data-tab="trial">{isZh ? '竹林试炼' : 'Trial Tower'}</button>
+        <button type="button" role="tab" class="pet-tab" data-tab="codex">{isZh ? '图鉴与签到' : 'Codex & Daily'}</button>
+      </nav>
+
+      <!-- Tab 1: 灵宠袋 -->
+      <div class="pet-panel" data-panel="bag">
+        <div class="pet-panel-head">
+          <h3>{isZh ? '我的灵宠' : 'My Pets'} <span class="pet-muted" id="bag-count">(0/6)</span></h3>
+          <span class="pet-muted" id="team-count"></span>
+        </div>
+        <div class="pet-bag-grid" id="bag-grid"></div>
+
+        <div class="pet-subbox">
+          <h4>{isZh ? '领养新灵宠（消耗 120 灵石）' : 'Adopt New Pet (120 Stones)'}</h4>
+          <div class="pet-adopt-row" id="adopt-row"></div>
+        </div>
+      </div>
+
+      <!-- Tab 2: 洗髓打书 -->
+      <div class="pet-panel" data-panel="wash" hidden>
+        <div class="pet-subbox">
+          <div class="pet-panel-head">
+            <h3>{isZh ? '资质洗髓（10 次保底珍品或变异）' : 'Aptitude Wash (10-pull pity)'}</h3>
+            <span class="pet-muted" id="wash-pity-label"></span>
+          </div>
+          <div class="pet-bar pet-bar--tall">
+            <div class="pet-bar-fill pet-bar-fill--seal" id="wash-pity-bar"></div>
+          </div>
+          <div class="pet-wash-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-wash">
+              {isZh ? '洗髓一次（消耗 1 洗髓丹）' : 'Wash Once (1 Pill)'}
+            </button>
+          </div>
+          <div class="pet-wash-compare" id="wash-compare" hidden></div>
+        </div>
+
+        <div class="pet-subbox">
+          <div class="pet-panel-head">
+            <h3>{isZh ? '技能槽（最多 6 格，可免费锁 1 格）' : 'Skill Slots (max 6, 1 free lock)'}</h3>
+            <span class="pet-muted" id="skill-lock-hint"></span>
+          </div>
+          <div class="pet-skills-grid" id="pet-skills-grid"></div>
+        </div>
+
+        <div class="pet-subbox">
+          <h4>{isZh ? '兽决背包（点击即可打书）' : 'Skill Books Bag (Click to apply)'}</h4>
+          <div class="pet-books-grid" id="books-grid"></div>
+        </div>
+      </div>
+
+      <!-- Tab 3: 竹林试炼 -->
+      <div class="pet-panel" data-panel="trial" hidden>
+        <div class="pet-subbox">
+          <div class="pet-panel-head">
+            <h3 id="trial-target-title"></h3>
+            <span class="pet-stage-badge pet-stage-badge--variant" id="trial-boss-badge" hidden>BOSS</span>
+          </div>
+          <p class="pet-muted" id="trial-team-summary"></p>
+          <div class="pet-trial-actions">
+            <button type="button" class="btn btn-primary btn-sm" id="btn-battle">{isZh ? '发起挑战' : 'Challenge'}</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-speed">1x</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-skip" hidden>{isZh ? '跳过回放' : 'Skip'}</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-sweep"></button>
+          </div>
+        </div>
+
+        <div class="pet-battle-stage" id="battle-stage" hidden>
+          <div class="pet-battle-sides">
+            <div class="pet-battle-side" id="battle-allies"></div>
+            <div class="pet-battle-side" id="battle-enemies"></div>
+          </div>
+          <div class="pet-battle-log" id="battle-log"></div>
+        </div>
+      </div>
+
+      <!-- Tab 4: 图鉴与签到 -->
+      <div class="pet-panel" data-panel="codex" hidden>
+        <div class="pet-subbox">
+          <div class="pet-panel-head">
+            <h3>{isZh ? '7 日循环签到' : '7-Day Check-In'}</h3>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-checkin">{isZh ? '今日签到' : 'Check In'}</button>
+          </div>
+          <div class="pet-checkin-grid" id="checkin-grid"></div>
+        </div>
+
+        <div class="pet-subbox">
+          <h3>{isZh ? '灵宠图鉴与里程碑' : 'Codex & Milestones'}</h3>
+          <div class="pet-codex-summary" id="codex-summary"></div>
+          <div class="pet-milestones" id="codex-milestones"></div>
+        </div>
+
+        <div class="pet-subbox">
+          <h3>{isZh ? '存档备份与浮窗设置' : 'Backup & Companion Widget'}</h3>
+          <div class="pet-backup-row">
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-export">{isZh ? '导出存档 JSON' : 'Export JSON'}</button>
+            <label class="btn btn-secondary btn-sm pet-file-label">
+              <span>{isZh ? '导入存档 JSON' : 'Import JSON'}</span>
+              <input type="file" id="input-import" accept="application/json" hidden />
+            </label>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-widget"></button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+  import {
+    SPECIES,
+    SPECIES_LIST,
+    EVOLUTION_STAGES,
+    VARIANTS,
+    SKILLS,
+    DAILY_CHECKIN_REWARDS,
+    CODEX_MILESTONES,
+    MAX_PETS,
+    MAX_SKILLS,
+    MAX_SWEEP_DAILY,
+    WASH_PITY_LIMIT,
+    ADOPT_COST_STONES,
+    expForNextLevel,
+  } from '../lib/pet-data.js';
+  import {
+    createDefaultSave,
+    computePetStats,
+    computePetScore,
+    getPetGrade,
+    petHeadInteraction,
+    feedPet,
+    renamePet,
+    evolvePet,
+    adoptPet,
+    releasePet,
+    setActivePet,
+    toggleTeamMember,
+    calculateOfflineReward,
+    claimOfflineReward,
+    washPet,
+    confirmWash,
+    toggleSkillLock,
+    applySkillBook,
+    claimDailyCheckin,
+    getCodexProgress,
+    claimCodexMilestone,
+    applyBattleResult,
+    sweepTrial,
+    mergePetSaves,
+    todayDateStr,
+  } from '../lib/pet-engine.js';
+  import { simulateTrialBattle, generateTrialEnemies } from '../lib/pet-battle.js';
+  import { getPetDialogue } from '../lib/pet-dialogue.js';
+  import { buildPetSvgElement, buildEggSvgElement } from '../lib/pet-svg.js';
+
+  const SAVE_KEY = 'yc_pet_save_v1';
+  const WIDGET_PREF_KEY = 'yc_pet_widget_pref_v1';
+
+  const app = document.getElementById('yc-pet-app');
+  if (app) {
+    const lang = app.dataset.lang === 'en' ? 'en' : 'zh';
+    const isZh = lang === 'zh';
+
+    let save = null;
+    let currentTab = 'bag';
+    let loggedIn = false;
+    let cloudRev = 0;
+    let syncTimer = null;
+    let patCooldownTimer = null;
+    let releaseConfirmId = null;
+    let battleSpeed = 1;
+    let battleReplayTimers = [];
+    let activeExpression = 'idle';
+    let currentDialogue = '';
+
+    const el = (id) => document.getElementById(id);
+    const spName = (id) => (SPECIES[id] ? (isZh ? SPECIES[id].nameZh : SPECIES[id].nameEn) : id);
+    const formName = (id, stage) => SPECIES[id]?.stages?.[stage]?.[isZh ? 'zh' : 'en'] || '';
+    const skillName = (id) => (SKILLS[id] ? (isZh ? SKILLS[id].nameZh : SKILLS[id].nameEn) : id);
+    const skillDesc = (id) => (SKILLS[id] ? (isZh ? SKILLS[id].descZh : SKILLS[id].descEn) : '');
+    const variantName = (id) => (VARIANTS[id] ? (isZh ? VARIANTS[id].nameZh : VARIANTS[id].nameEn) : id);
+    const gradeName = (g) => (isZh ? g.nameZh : g.nameEn);
+
+    function showToast(msg, isError = false) {
+      const box = el('pet-toast');
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.toggle('is-error', isError);
+      box.hidden = false;
+      window.clearTimeout(box._t);
+      box._t = window.setTimeout(() => {
+        box.hidden = true;
+      }, 3600);
+    }
+
+    function loadLocal() {
+      try {
+        const raw = localStorage.getItem(SAVE_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && Array.isArray(parsed.pets) && parsed.pets.length > 0 ? parsed : null;
+      } catch {
+        return null;
+      }
+    }
+
+    function persistLocal(next) {
+      save = next;
+      try {
+        localStorage.setItem(SAVE_KEY, JSON.stringify(next));
+      } catch {
+        // Ignore storage errors
+      }
+      scheduleCloudSync();
+    }
+
+    function updateSyncBadge(text) {
+      const badge = el('pet-sync-status');
+      if (badge) badge.textContent = text;
+    }
+
+    function scheduleCloudSync() {
+      if (!loggedIn || !save) return;
+      window.clearTimeout(syncTimer);
+      syncTimer = window.setTimeout(() => {
+        void pushCloudSave(false);
+      }, 900);
+    }
+
+    async function pushCloudSave(manual = false) {
+      if (!loggedIn || !save) return;
+      updateSyncBadge(isZh ? '正在同步…' : 'Syncing...');
+      try {
+        const res = await fetch('/api/pet/save', {
+          method: 'PUT',
+          credentials: 'same-origin',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ save, baseRevision: cloudRev }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (res.status === 409 && data?.save) {
+          const merged = mergePetSaves(save, data.save);
+          save = merged.save;
+          cloudRev = Number(data.revision) || cloudRev;
+          try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+          } catch {
+            // ignore
+          }
+          const retry = await fetch('/api/pet/save', {
+            method: 'PUT',
+            credentials: 'same-origin',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ save, baseRevision: cloudRev }),
+          });
+          const retryData = await retry.json().catch(() => ({}));
+          if (retry.ok) {
+            cloudRev = Number(retryData.revision) || cloudRev + 1;
+            updateSyncBadge(isZh ? `已合并并同步 (r${cloudRev})` : `Merged & synced (r${cloudRev})`);
+            renderAll();
+            if (manual) showToast(isZh ? '检测到版本冲突，已自动合并并同步。' : 'Conflict resolved and synced.');
+            return;
+          }
+        }
+        if (res.ok) {
+          cloudRev = Number(data.revision) || cloudRev + 1;
+          updateSyncBadge(isZh ? `云端已同步 (r${cloudRev})` : `Cloud synced (r${cloudRev})`);
+          if (manual) showToast(isZh ? '存档已同步至云端。' : 'Save synced to cloud.');
+        } else {
+          updateSyncBadge(isZh ? '同步稍后重试' : 'Sync retry later');
+          if (manual) showToast(data?.error || (isZh ? '同步失败' : 'Sync failed'), true);
+        }
+      } catch {
+        updateSyncBadge(isZh ? '离线 · 仅存本地' : 'Offline · Local only');
+      }
+    }
+
+    async function initCloudAuth() {
+      try {
+        const res = await fetch('/api/auth/me', {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        });
+        if (!res.ok) return;
+        const me = await res.json();
+        if (!me?.user) return;
+        loggedIn = true;
+        const btn = el('pet-sync-btn');
+        if (btn) btn.hidden = false;
+        updateSyncBadge(isZh ? '正在拉取云存档…' : 'Loading cloud save...');
+
+        const saveRes = await fetch('/api/pet/save', {
+          credentials: 'same-origin',
+          headers: { Accept: 'application/json' },
+        });
+        if (!saveRes.ok) {
+          updateSyncBadge(isZh ? '已登录 · 云端暂不可用' : 'Signed in · Cloud unavailable');
+          return;
+        }
+        const remote = await saveRes.json();
+        cloudRev = Number(remote?.revision) || 0;
+        if (remote?.save && save) {
+          const merged = mergePetSaves(save, remote.save);
+          save = merged.save;
+          try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+          } catch {
+            // ignore
+          }
+          renderAll();
+          await pushCloudSave(false);
+          if (merged.overflowCount > 0) {
+            showToast(
+              isZh
+                ? `已合并云端存档，超出 6 只的 ${merged.overflowCount} 只低阶灵宠已自动优化。`
+                : `Merged cloud save (${merged.overflowCount} overflow pet trimmed).`,
+            );
+          }
+        } else if (remote?.save && !save) {
+          save = remote.save;
+          try {
+            localStorage.setItem(SAVE_KEY, JSON.stringify(save));
+          } catch {
+            // ignore
+          }
+          updateSyncBadge(isZh ? `云端已同步 (r${cloudRev})` : `Cloud synced (r${cloudRev})`);
+          renderAll();
+        } else if (save) {
+          await pushCloudSave(false);
+        } else {
+          updateSyncBadge(isZh ? '已登录 · 等待领养' : 'Signed in · Pick an egg');
+        }
+      } catch {
+        // Stay in local guest mode
+      }
+    }
+
+    function getActivePet() {
+      if (!save) return null;
+      return save.pets.find((p) => p.id === save.activePetId) || save.pets[0] || null;
+    }
+
+    function setDialogueEvent(eventKey, fallbackExpr = 'happy') {
+      const active = getActivePet();
+      if (!active) return;
+      activeExpression = fallbackExpr;
+      currentDialogue = getPetDialogue({
+        speciesId: active.speciesId,
+        mood: active.mood,
+        hunger: active.hunger,
+        event: eventKey,
+        lang,
+      });
+    }
+
+    function makeEl(tag, className = '', text = '') {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== '') node.textContent = text;
+      return node;
+    }
+
+    function renderOnboarding() {
+      const onboard = el('pet-onboard');
+      const ws = el('pet-workspace');
+      if (onboard) onboard.hidden = false;
+      if (ws) ws.hidden = true;
+
+      const eggWrap = el('pet-onboard-egg');
+      if (eggWrap) {
+        eggWrap.replaceChildren(buildEggSvgElement(document, 84));
+      }
+      const grid = el('pet-onboard-grid');
+      if (!grid) return;
+      grid.replaceChildren();
+      for (const sp of SPECIES_LIST) {
+        const card = makeEl('div', 'pet-onboard-card');
+        const svgWrap = makeEl('div', 'pet-onboard-svg');
+        svgWrap.appendChild(buildPetSvgElement(document, { speciesId: sp.id, stage: 1, size: 92 }));
+        const title = makeEl('h3', '', isZh ? sp.nameZh : sp.nameEn);
+        const role = makeEl('p', 'pet-muted', `${isZh ? sp.roleZh : sp.roleEn} · ${isZh ? sp.personalityZh : sp.personalityEn}`);
+        const btn = makeEl('button', 'btn btn-primary btn-sm', isZh ? '领养破壳' : 'Hatch');
+        btn.type = 'button';
+        btn.addEventListener('click', () => {
+          const fresh = createDefaultSave(Date.now(), Math.random, sp.id);
+          persistLocal(fresh);
+          setDialogueEvent('pat', 'happy');
+          showToast(isZh ? `领养了 ${sp.nameZh}！` : `Hatched ${sp.nameEn}!`);
+          renderAll();
+        });
+        card.append(svgWrap, title, role, btn);
+        grid.appendChild(card);
+      }
+    }
+
+    function renderResources() {
+      if (!save) return;
+      el('res-dew').textContent = String(save.resources.dew || 0);
+      el('res-stones').textContent = String(save.resources.stones || 0);
+      el('res-pills').textContent = String(save.resources.washPills || 0);
+      const bookTotal = Object.values(save.books || {}).reduce((s, n) => s + (Number(n) || 0), 0);
+      el('res-books').textContent = String(bookTotal);
+      el('res-floor').textContent = String(save.trial?.highestFloor || 0);
+    }
+
+    function renderStage() {
+      const active = getActivePet();
+      if (!active) return;
+      const score = computePetScore(active);
+      const grade = getPetGrade(score, active);
+      const gradeBadge = el('stage-grade-badge');
+      gradeBadge.textContent = `${gradeName(grade)} · ${score}`;
+      gradeBadge.className = `pet-stage-badge pet-stage-badge--${grade.id}`;
+
+      const vBadge = el('stage-variant-badge');
+      if (active.variant && active.variant !== 'normal') {
+        vBadge.textContent = variantName(active.variant);
+        vBadge.hidden = false;
+      } else {
+        vBadge.hidden = true;
+      }
+
+      el('stage-level').textContent = `Lv.${active.level}`;
+      if (!currentDialogue) {
+        currentDialogue = getPetDialogue({
+          speciesId: active.speciesId,
+          mood: active.mood,
+          hunger: active.hunger,
+          lang,
+        });
+      }
+      el('stage-bubble').textContent = currentDialogue;
+
+      const svgWrap = el('stage-svg-wrap');
+      svgWrap.replaceChildren(
+        buildPetSvgElement(document, {
+          speciesId: active.speciesId,
+          stage: active.stage || 1,
+          variant: active.variant || 'normal',
+          expression: activeExpression,
+          size: 168,
+        }),
+      );
+
+      el('stage-name').textContent = active.nickname;
+      el('stage-form').textContent = `${spName(active.speciesId)} · ${formName(active.speciesId, active.stage)} (${isZh ? `${active.stage}阶` : `Stage ${active.stage}`})`;
+
+      const needExp = expForNextLevel(active.level);
+      const expPct = needExp > 0 ? Math.min(100, Math.round((active.exp / needExp) * 100)) : 100;
+      el('bar-exp').style.width = `${expPct}%`;
+      el('val-exp').textContent = needExp > 0 ? `${active.exp}/${needExp}` : 'MAX';
+
+      el('bar-mood').style.width = `${Math.max(0, Math.min(100, active.mood))}%`;
+      el('val-mood').textContent = String(active.mood);
+      el('bar-hunger').style.width = `${Math.max(0, Math.min(100, active.hunger))}%`;
+      el('val-hunger').textContent = String(active.hunger);
+      el('val-affection').textContent = String(active.affection || 0);
+
+      const nextStage = EVOLUTION_STAGES[(active.stage || 1) + 1];
+      const evolveBtn = el('btn-evolve');
+      if (!nextStage) {
+        evolveBtn.textContent = isZh ? '已达仙灵' : 'Max Stage';
+        evolveBtn.disabled = true;
+      } else {
+        evolveBtn.textContent = isZh
+          ? `突破 ${nextStage.stage}阶 (Lv.${nextStage.minLevel})`
+          : `Evolve S${nextStage.stage} (Lv.${nextStage.minLevel})`;
+        evolveBtn.disabled = false;
+      }
+
+      const offReward = calculateOfflineReward(save, Date.now());
+      const offBtn = el('btn-offline');
+      offBtn.textContent =
+        offReward.dew > 0
+          ? isZh
+            ? `领挂机 (+${offReward.dew}露)`
+            : `Idle (+${offReward.dew})`
+          : isZh
+            ? '领取挂机'
+            : 'Claim Idle';
+      offBtn.disabled = offReward.dew <= 0 && offReward.stones <= 0;
+    }
+
+    function renderBag() {
+      el('bag-count').textContent = `(${save.pets.length}/${MAX_PETS})`;
+      el('team-count').textContent = isZh
+        ? `出战编队：${save.teamIds.length}/3`
+        : `Battle team: ${save.teamIds.length}/3`;
+      const grid = el('bag-grid');
+      grid.replaceChildren();
+
+      for (const p of save.pets) {
+        const stats = computePetStats(p);
+        const score = computePetScore(p);
+        const grade = getPetGrade(score, p);
+        const isActive = p.id === save.activePetId;
+        const inTeam = save.teamIds.includes(p.id);
+
+        const card = makeEl('div', `pet-bag-card${isActive ? ' is-active' : ''}`);
+        const top = makeEl('div', 'pet-bag-top');
+        const mini = makeEl('div', 'pet-bag-svg');
+        mini.appendChild(buildPetSvgElement(document, { speciesId: p.speciesId, stage: p.stage, variant: p.variant, size: 64 }));
+        const info = makeEl('div', 'pet-bag-info');
+        info.appendChild(makeEl('strong', '', `${p.nickname} Lv.${p.level}`));
+        info.appendChild(makeEl('div', 'pet-muted', `${formName(p.speciesId, p.stage)} · ${gradeName(grade)}`));
+        if (p.variant && p.variant !== 'normal') {
+          info.appendChild(makeEl('span', 'pet-stage-badge pet-stage-badge--variant', variantName(p.variant)));
+        }
+        top.append(mini, info);
+
+        const statLine = makeEl(
+          'div',
+          'pet-stat-line',
+          `HP ${stats.hp} · ATK ${stats.atk} · MAG ${stats.mag} · SPD ${stats.spd}`,
+        );
+        const aptLine = makeEl(
+          'div',
+          'pet-apt-line',
+          isZh
+            ? `战力 ${stats.power} · 成长 ${p.growth}`
+            : `PWR ${stats.power} · GRW ${p.growth}`,
+        );
+
+        const actions = makeEl('div', 'pet-bag-actions');
+        const actBtn = makeEl('button', 'btn btn-secondary btn-sm', isActive ? (isZh ? '主宠中' : 'Active') : (isZh ? '设为陪伴' : 'Set Active'));
+        actBtn.type = 'button';
+        actBtn.disabled = isActive;
+        actBtn.addEventListener('click', () => {
+          const r = setActivePet(save, p.id);
+          if (r.ok) {
+            persistLocal(r.save);
+            currentDialogue = '';
+            activeExpression = 'idle';
+            renderAll();
+          }
+        });
+
+        const teamBtn = makeEl('button', `btn btn-sm ${inTeam ? 'btn-primary' : 'btn-secondary'}`, inTeam ? (isZh ? '已出战' : 'In Team') : (isZh ? '上阵' : 'Deploy'));
+        teamBtn.type = 'button';
+        teamBtn.addEventListener('click', () => {
+          const r = toggleTeamMember(save, p.id);
+          if (!r.ok) {
+            showToast(r.error === 'max_team' ? (isZh ? '最多出战 3 只灵宠。' : 'Max 3 pets in team.') : (isZh ? '至少保留 1 只出战灵宠。' : 'Keep at least 1 pet in team.'), true);
+            return;
+          }
+          persistLocal(r.save);
+          renderAll();
+        });
+
+        const relBtn = makeEl(
+          'button',
+          'btn btn-ghost btn-sm',
+          releaseConfirmId === p.id ? (isZh ? '确认放生?' : 'Confirm?') : (isZh ? '放生' : 'Release'),
+        );
+        relBtn.type = 'button';
+        relBtn.disabled = save.pets.length <= 1;
+        relBtn.addEventListener('click', () => {
+          if (releaseConfirmId !== p.id) {
+            releaseConfirmId = p.id;
+            renderBag();
+            return;
+          }
+          releaseConfirmId = null;
+          const r = releasePet(save, p.id);
+          if (r.ok) {
+            persistLocal(r.save);
+            showToast(isZh ? `已放生，返还 ${r.refundDew} 灵露。` : `Released. Refunded ${r.refundDew} dew.`);
+            renderAll();
+          }
+        });
+
+        actions.append(actBtn, teamBtn, relBtn);
+        card.append(top, statLine, aptLine, actions);
+        grid.appendChild(card);
+      }
+
+      const adoptRow = el('div');
+      const row = el('adopt-row');
+      row.replaceChildren();
+      for (const sp of SPECIES_LIST) {
+        const btn = makeEl('button', 'btn btn-secondary btn-sm', isZh ? sp.nameZh : sp.nameEn);
+        btn.type = 'button';
+        btn.disabled = save.pets.length >= MAX_PETS || save.resources.stones < ADOPT_COST_STONES;
+        btn.addEventListener('click', () => {
+          const r = adoptPet(save, sp.id);
+          if (!r.ok) {
+            showToast(isZh ? '灵石不足或灵宠袋已满。' : 'Not enough stones or bag full.', true);
+            return;
+          }
+          persistLocal(r.save);
+          showToast(isZh ? `成功领养 ${sp.nameZh}！` : `Adopted ${sp.nameEn}!`);
+          renderAll();
+        });
+        row.appendChild(btn);
+      }
+      void adoptRow;
+    }
+
+    function renderWash() {
+      const active = getActivePet();
+      if (!active) return;
+      const pity = Number(active.washPity) || 0;
+      el('wash-pity-label').textContent = `${pity}/${WASH_PITY_LIMIT - 1}`;
+      el('wash-pity-bar').style.width = `${Math.min(100, Math.round((pity / (WASH_PITY_LIMIT - 1)) * 100))}%`;
+      el('btn-wash').disabled = (save.resources.washPills || 0) < 1;
+
+      const cmp = el('wash-compare');
+      cmp.replaceChildren();
+      if (active.pendingWash) {
+        cmp.hidden = false;
+        const cand = active.pendingWash;
+        const makeCol = (title, obj) => {
+          const col = makeEl('div', 'pet-wash-col');
+          col.appendChild(makeEl('strong', '', title));
+          col.appendChild(makeEl('div', 'pet-muted', variantName(obj.variant)));
+          col.appendChild(makeEl('div', 'pet-apt-line', `ATK ${obj.atkApt} · MAG ${obj.magApt}`));
+          col.appendChild(makeEl('div', 'pet-apt-line', `HP ${obj.hpApt} · SPD ${obj.spdApt}`));
+          col.appendChild(makeEl('div', 'pet-apt-line', `${isZh ? '成长' : 'Growth'} ${obj.growth}`));
+          col.appendChild(makeEl('div', 'pet-muted', obj.skills.map(skillName).join(' / ')));
+          return col;
+        };
+        const cols = makeEl('div', 'pet-wash-cols');
+        cols.append(makeCol(isZh ? '当前灵宠' : 'Current', active), makeCol(isZh ? '洗髓预览' : 'After Wash', cand));
+        const acts = makeEl('div', 'pet-wash-actions');
+        const acceptBtn = makeEl('button', 'btn btn-primary btn-sm', isZh ? '确认替换' : 'Accept & Replace');
+        acceptBtn.type = 'button';
+        acceptBtn.addEventListener('click', () => {
+          const r = confirmWash(save, active.id, true);
+          if (r.ok) {
+            persistLocal(r.save);
+            if (r.variant !== 'normal') setDialogueEvent('washVariant', 'surprised');
+            showToast(isZh ? '已替换为新资质与技能！' : 'New aptitudes applied!');
+            renderAll();
+          }
+        });
+        const keepBtn = makeEl('button', 'btn btn-secondary btn-sm', isZh ? '放弃保留原宠' : 'Keep Original');
+        keepBtn.type = 'button';
+        keepBtn.addEventListener('click', () => {
+          const r = confirmWash(save, active.id, false);
+          if (r.ok) {
+            persistLocal(r.save);
+            showToast(isZh ? '已保留原宠属性。' : 'Original pet kept.');
+            renderAll();
+          }
+        });
+        acts.append(acceptBtn, keepBtn);
+        cmp.append(cols, acts);
+      } else {
+        cmp.hidden = true;
+      }
+
+      // 技能槽（6 格）
+      el('skill-lock-hint').textContent = active.lockedSkillId
+        ? isZh
+          ? `已锁：${skillName(active.lockedSkillId)}`
+          : `Locked: ${skillName(active.lockedSkillId)}`
+        : isZh
+          ? '未锁定'
+          : 'No lock';
+      const skillsGrid = el('pet-skills-grid');
+      skillsGrid.replaceChildren();
+      for (let i = 0; i < MAX_SKILLS; i += 1) {
+        const sid = active.skills[i];
+        const slot = makeEl('div', `pet-skill-slot${sid ? ' is-filled' : ''}${sid && sid === active.lockedSkillId ? ' is-locked' : ''}`);
+        if (sid) {
+          slot.appendChild(makeEl('strong', '', skillName(sid)));
+          slot.appendChild(makeEl('span', 'pet-muted', skillDesc(sid)));
+          const lockBtn = makeEl(
+            'button',
+            'btn btn-ghost btn-sm',
+            sid === active.lockedSkillId ? (isZh ? '解锁' : 'Unlock') : (isZh ? '锁定' : 'Lock'),
+          );
+          lockBtn.type = 'button';
+          lockBtn.addEventListener('click', () => {
+            const r = toggleSkillLock(save, active.id, sid);
+            if (r.ok) {
+              persistLocal(r.save);
+              renderWash();
+            }
+          });
+          slot.appendChild(lockBtn);
+        } else {
+          slot.appendChild(makeEl('span', 'pet-muted', isZh ? '空技能格' : 'Empty slot'));
+        }
+        skillsGrid.appendChild(slot);
+      }
+
+      // 兽决背包
+      const booksGrid = el('books-grid');
+      booksGrid.replaceChildren();
+      const entries = Object.entries(save.books || {}).filter(([, n]) => Number(n) > 0);
+      if (entries.length === 0) {
+        booksGrid.appendChild(makeEl('p', 'pet-muted', isZh ? '暂无兽决，可通过试炼塔或签到获取。' : 'No skill books yet. Earn them from trials or check-in.'));
+      } else {
+        for (const [sid, count] of entries) {
+          const btn = makeEl('button', 'pet-book-btn');
+          btn.type = 'button';
+          btn.appendChild(makeEl('strong', '', `${skillName(sid)} ×${count}`));
+          btn.appendChild(makeEl('span', 'pet-muted', skillDesc(sid)));
+          btn.addEventListener('click', () => {
+            const r = applySkillBook(save, active.id, sid);
+            if (!r.ok) {
+              showToast(
+                r.error === 'duplicate_skill'
+                  ? isZh
+                    ? '灵宠已拥有该技能，未消耗兽决。'
+                    : 'Pet already knows this skill (no book used).'
+                  : isZh
+                    ? '打书失败。'
+                    : 'Could not apply book.',
+                true,
+              );
+              return;
+            }
+            persistLocal(r.save);
+            if (r.mode === 'opened') {
+              setDialogueEvent('bookSuccess', 'happy');
+              showToast(isZh ? `开格成功！领悟【${skillName(r.added)}】` : `New slot opened: ${skillName(r.added)}!`);
+            } else {
+              setDialogueEvent('bookReplace', 'surprised');
+              showToast(isZh ? `【${skillName(r.added)}】顶替了【${skillName(r.replaced)}】` : `${skillName(r.added)} replaced ${skillName(r.replaced)}.`);
+            }
+            renderAll();
+          });
+          booksGrid.appendChild(btn);
+        }
+      }
+    }
+
+    function clearBattleTimers() {
+      for (const t of battleReplayTimers) window.clearTimeout(t);
+      battleReplayTimers = [];
+    }
+
+    function renderTrial() {
+      const targetFloor = (save.trial?.highestFloor || 0) + 1;
+      const isBoss = targetFloor % 5 === 0;
+      const enemies = generateTrialEnemies(targetFloor);
+      el('trial-target-title').textContent = isZh
+        ? `第 ${targetFloor} 层 · ${enemies[0].nameZh}`
+        : `Floor ${targetFloor} · ${enemies[0].nameEn}`;
+      el('trial-boss-badge').hidden = !isBoss;
+
+      const teamNames = save.teamIds
+        .map((id) => save.pets.find((p) => p.id === id))
+        .filter(Boolean)
+        .map((p) => `${p.nickname} (Lv.${p.level})`)
+        .join(' / ');
+      el('trial-team-summary').textContent = isZh ? `出战队伍：${teamNames}` : `Team: ${teamNames}`;
+
+      const today = todayDateStr();
+      const used = save.trial?.sweepDate === today ? Number(save.trial.sweepUsed) || 0 : 0;
+      const rem = Math.max(0, MAX_SWEEP_DAILY - used);
+      const sweepBtn = el('btn-sweep');
+      sweepBtn.textContent = isZh ? `一键扫荡 (${rem}/${MAX_SWEEP_DAILY})` : `Sweep (${rem}/${MAX_SWEEP_DAILY})`;
+      sweepBtn.disabled = (save.trial?.highestFloor || 0) < 1 || rem <= 0;
+      el('btn-speed').textContent = `${battleSpeed}x`;
+    }
+
+    function renderBattleReport(report) {
+      const stage = el('battle-stage');
+      const alliesBox = el('battle-allies');
+      const enemiesBox = el('battle-enemies');
+      const logBox = el('battle-log');
+      const skipBtn = el('btn-skip');
+      if (!stage || !alliesBox || !enemiesBox || !logBox) return;
+
+      clearBattleTimers();
+      stage.hidden = false;
+      skipBtn.hidden = false;
+      logBox.replaceChildren();
+
+      const hpMap = new Map();
+      const renderUnitList = (box, units, isEnemy) => {
+        box.replaceChildren();
+        for (const u of units) {
+          if (!hpMap.has(u.uid)) hpMap.set(u.uid, u.maxHp);
+          const cur = hpMap.get(u.uid);
+          const card = makeEl('div', `pet-battle-unit${isEnemy ? ' is-enemy' : ''}`);
+          const head = makeEl('div', 'pet-battle-unit-head');
+          head.appendChild(makeEl('strong', '', isZh ? u.nameZh : u.nameEn));
+          head.appendChild(makeEl('span', 'pet-muted', `${cur}/${u.maxHp}`));
+          const bar = makeEl('div', 'pet-bar');
+          const fill = makeEl('div', `pet-bar-fill ${isEnemy ? 'pet-bar-fill--seal' : 'pet-bar-fill--primary'}`);
+          fill.style.width = `${Math.max(0, Math.min(100, Math.round((cur / u.maxHp) * 100)))}%`;
+          bar.appendChild(fill);
+          card.append(head, bar);
+          box.appendChild(card);
+        }
+      };
+
+      const appendLine = (text, cls = '') => {
+        const line = makeEl('div', `pet-log-line ${cls}`, text);
+        logBox.appendChild(line);
+        logBox.scrollTop = logBox.scrollHeight;
+      };
+
+      const finish = () => {
+        clearBattleTimers();
+        skipBtn.hidden = true;
+        const r = report.rewards;
+        const outcome = report.won
+          ? isZh
+            ? `胜利！通关第 ${report.floor} 层：+${r.dew} 灵露 / +${r.stones} 灵石 / +${r.washPills} 洗髓丹 / +${r.exp} 经验`
+            : `Victory! Floor ${report.floor}: +${r.dew} dew / +${r.stones} stones / +${r.washPills} pills / +${r.exp} exp`
+          : isZh
+            ? `惜败，获得鼓励奖励：+${r.dew} 灵露 / +${r.exp} 经验`
+            : `Defeated. Earned +${r.dew} dew / +${r.exp} exp`;
+        appendLine(outcome, report.won ? 'is-win' : 'is-lose');
+        if (r.books?.length) {
+          appendLine(isZh ? `掉落兽决：${r.books.map(skillName).join('、')}` : `Book drop: ${r.books.map(skillName).join(', ')}`, 'is-win');
+        }
+      };
+
+      renderUnitList(alliesBox, report.teamSnapshot, false);
+      renderUnitList(enemiesBox, report.enemySnapshot, true);
+
+      const stepMs = battleSpeed === 2 ? 160 : 340;
+      const playEvent = (ev) => {
+        hpMap.set(ev.targetId, ev.targetHpAfter);
+        hpMap.set(ev.attackerId, ev.attackerHpAfter);
+        renderUnitList(alliesBox, report.teamSnapshot, false);
+        renderUnitList(enemiesBox, report.enemySnapshot, true);
+
+        const tags = ev.flags?.length ? ` [${ev.flags.join(', ')}]` : '';
+        if (ev.type === 'regen') {
+          appendLine(`R${ev.round} ${ev.attackerName} +${ev.heal} HP${tags}`);
+        } else {
+          const extra = ev.revived ? (isZh ? ' 触发神佑复生！' : ' Revived!') : '';
+          appendLine(`R${ev.round} ${ev.attackerName} → ${ev.targetName}: -${ev.damage}${tags}${extra}`);
+        }
+      };
+
+      skipBtn.onclick = () => {
+        for (const ev of report.events) {
+          hpMap.set(ev.targetId, ev.targetHpAfter);
+          hpMap.set(ev.attackerId, ev.attackerHpAfter);
+        }
+        renderUnitList(alliesBox, report.teamSnapshot, false);
+        renderUnitList(enemiesBox, report.enemySnapshot, true);
+        finish();
+      };
+
+      report.events.forEach((ev, idx) => {
+        const t = window.setTimeout(() => {
+          playEvent(ev);
+          if (idx === report.events.length - 1) finish();
+        }, (idx + 1) * stepMs);
+        battleReplayTimers.push(t);
+      });
+      if (report.events.length === 0) finish();
+    }
+
+    function renderCodex() {
+      const today = todayDateStr();
+      const checked = save.checkin?.lastDate === today;
+      const checkinBtn = el('btn-checkin');
+      checkinBtn.disabled = checked;
+      checkinBtn.textContent = checked ? (isZh ? '今日已签到' : 'Checked In') : (isZh ? '今日签到' : 'Check In');
+
+      const cGrid = el('checkin-grid');
+      cGrid.replaceChildren();
+      const streak = Number(save.checkin?.streak) || 0;
+      for (const r of DAILY_CHECKIN_REWARDS) {
+        const box = makeEl('div', `pet-checkin-item${r.day <= streak ? ' is-done' : ''}`);
+        box.appendChild(makeEl('strong', '', isZh ? `第${r.day}天` : `D${r.day}`));
+        const parts = [`+${r.dew}${isZh ? '露' : 'd'}`, `+${r.stones}${isZh ? '石' : 's'}`];
+        if (r.washPills > 0) parts.push(`+${r.washPills}${isZh ? '丹' : 'p'}`);
+        if (r.bookTier === 1) parts.push(isZh ? '普书' : 'Book');
+        if (r.bookTier === 2) parts.push(isZh ? '高书' : 'Adv');
+        box.appendChild(makeEl('span', 'pet-muted', parts.join(' ')));
+        cGrid.appendChild(box);
+      }
+
+      const summary = el('codex-summary');
+      summary.textContent = isZh
+        ? `物种 ${save.codex.species.length}/4 · 进化形态 ${save.codex.forms.length}/12 · 变异 ${save.codex.variants.length}/2`
+        : `Species ${save.codex.species.length}/4 · Forms ${save.codex.forms.length}/12 · Variants ${save.codex.variants.length}/2`;
+
+      const msBox = el('codex-milestones');
+      msBox.replaceChildren();
+      for (const m of CODEX_MILESTONES) {
+        const prog = getCodexProgress(save, m);
+        const claimed = save.codex.claimedMilestones.includes(m.id);
+        const row = makeEl('div', 'pet-milestone-row');
+        row.appendChild(makeEl('span', '', `${isZh ? m.titleZh : m.titleEn} (${prog}/${m.target})`));
+        const btn = makeEl(
+          'button',
+          `btn btn-sm ${claimed ? 'btn-ghost' : prog >= m.target ? 'btn-primary' : 'btn-secondary'}`,
+          claimed ? (isZh ? '已领取' : 'Claimed') : (isZh ? '领取奖励' : 'Claim'),
+        );
+        btn.type = 'button';
+        btn.disabled = claimed || prog < m.target;
+        btn.addEventListener('click', () => {
+          const r = claimCodexMilestone(save, m.id);
+          if (r.ok) {
+            persistLocal(r.save);
+            showToast(isZh ? '已领取图鉴里程碑奖励！' : 'Codex milestone claimed!');
+            renderAll();
+          }
+        });
+        row.appendChild(btn);
+        msBox.appendChild(row);
+      }
+
+      const widgetBtn = el('btn-toggle-widget');
+      try {
+        const pref = JSON.parse(localStorage.getItem(WIDGET_PREF_KEY) || '{}') || {};
+        widgetBtn.textContent = pref.hidden
+          ? (isZh ? '重新显示全站浮窗' : 'Show Companion Widget')
+          : (isZh ? '隐藏全站浮窗' : 'Hide Companion Widget');
+      } catch {
+        widgetBtn.textContent = isZh ? '切换全站浮窗' : 'Toggle Widget';
+      }
+    }
+
+    function renderAll() {
+      if (!save) {
+        renderOnboarding();
+        return;
+      }
+      el('pet-onboard').hidden = true;
+      el('pet-workspace').hidden = false;
+      renderResources();
+      renderStage();
+      renderBag();
+      renderWash();
+      renderTrial();
+      renderCodex();
+    }
+
+    // 绑定标签页切换
+    app.querySelectorAll('.pet-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        currentTab = btn.dataset.tab || 'bag';
+        app.querySelectorAll('.pet-tab').forEach((b) => b.classList.toggle('is-active', b === btn));
+        app.querySelectorAll('.pet-panel').forEach((p) => {
+          p.hidden = p.dataset.panel !== currentTab;
+        });
+      });
+    });
+
+    // 摸头互动（含动画与冷却）
+    const doPat = () => {
+      if (!save) return;
+      const r = petHeadInteraction(save, Date.now());
+      if (!r.ok) {
+        const sec = Math.ceil((r.retryAfterMs || 1000) / 1000);
+        showToast(isZh ? `灵宠正在享受摸头，${sec}s 后可再摸。` : `Cooldown: ${sec}s`);
+        return;
+      }
+      persistLocal(r.save);
+      setDialogueEvent('pat', 'happy');
+      const wrap = el('stage-svg-wrap');
+      wrap?.classList.remove('is-bouncing');
+      void wrap?.offsetWidth;
+      wrap?.classList.add('is-bouncing');
+
+      const hearts = el('stage-hearts');
+      if (hearts) {
+        const h = makeEl('span', 'pet-heart', '♥');
+        hearts.appendChild(h);
+        window.setTimeout(() => h.remove(), 900);
+      }
+
+      const patBtn = el('btn-pat');
+      patBtn.disabled = true;
+      window.clearTimeout(patCooldownTimer);
+      patCooldownTimer = window.setTimeout(() => {
+        patBtn.disabled = false;
+        activeExpression = 'idle';
+      }, 5000);
+      renderAll();
+    };
+    el('stage-pet-btn')?.addEventListener('click', doPat);
+    el('btn-pat')?.addEventListener('click', doPat);
+
+    el('btn-feed')?.addEventListener('click', () => {
+      const active = getActivePet();
+      if (!active) return;
+      const r = feedPet(save, active.id, 1);
+      if (!r.ok) {
+        showToast(isZh ? '灵露不足，先去领挂机或签到吧。' : 'Not enough dew.', true);
+        return;
+      }
+      persistLocal(r.save);
+      setDialogueEvent('feed', 'happy');
+      showToast(
+        r.leveledUp > 0
+          ? isZh
+            ? `喂食成功！升级了 +${r.leveledUp} 级！`
+            : `Fed! Leveled up +${r.leveledUp}!`
+          : isZh
+            ? `喂食成功，经验 +${r.expGained}。`
+            : `Fed! EXP +${r.expGained}.`,
+      );
+      renderAll();
+    });
+
+    el('btn-evolve')?.addEventListener('click', () => {
+      const active = getActivePet();
+      if (!active) return;
+      const r = evolvePet(save, active.id);
+      if (!r.ok) {
+        const msgMap = {
+          level_too_low: isZh ? `等级不足，需 Lv.${r.reqLevel}` : `Requires Lv.${r.reqLevel}`,
+          insufficient_dew: isZh ? `灵露不足（需 ${r.needed}）` : `Need ${r.needed} dew`,
+          insufficient_stones: isZh ? `灵石不足（需 ${r.needed}）` : `Need ${r.needed} stones`,
+          insufficient_pills: isZh ? `洗髓丹不足（需 ${r.needed}）` : `Need ${r.needed} wash pills`,
+          max_stage: isZh ? '已达最高阶。' : 'Already max stage.',
+        };
+        showToast(msgMap[r.error] || (isZh ? '暂无法进化' : 'Cannot evolve yet'), true);
+        return;
+      }
+      persistLocal(r.save);
+      setDialogueEvent('evolve', 'surprised');
+      showToast(isZh ? `突破成功！已进化至 ${r.stage} 阶！` : `Evolved to Stage ${r.stage}!`);
+      renderAll();
+    });
+
+    el('btn-offline')?.addEventListener('click', () => {
+      const r = claimOfflineReward(save, Date.now());
+      if (!r.ok) return;
+      persistLocal(r.save);
+      showToast(isZh ? `领取挂机收益：+${r.reward.dew} 灵露，+${r.reward.stones} 灵石。` : `Claimed +${r.reward.dew} dew, +${r.reward.stones} stones.`);
+      renderAll();
+    });
+
+    el('rename-form')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const active = getActivePet();
+      const input = el('rename-input');
+      if (!active || !input) return;
+      const r = renamePet(save, active.id, input.value);
+      if (!r.ok) {
+        showToast(isZh ? '昵称需为 1–12 个合法字符。' : 'Nickname must be 1-12 chars.', true);
+        return;
+      }
+      persistLocal(r.save);
+      input.value = '';
+      showToast(isZh ? `昵称已更新为「${r.nickname}」。` : `Renamed to "${r.nickname}".`);
+      renderAll();
+    });
+
+    el('btn-wash')?.addEventListener('click', () => {
+      const active = getActivePet();
+      if (!active) return;
+      const r = washPet(save, active.id);
+      if (!r.ok) {
+        showToast(isZh ? '洗髓丹不足。' : 'Not enough wash pills.', true);
+        return;
+      }
+      persistLocal(r.save);
+      if (r.candidate.variant !== 'normal') {
+        showToast(isZh ? `洗出【${variantName(r.candidate.variant)}】！请确认替换。` : `Rolled ${variantName(r.candidate.variant)}! Review below.`);
+      } else if (r.pityTriggered) {
+        showToast(isZh ? '触发 10 次保底！必出珍品或变异。' : '10-pull pity triggered!');
+      }
+      renderWash();
+      renderResources();
+    });
+
+    el('btn-battle')?.addEventListener('click', () => {
+      const team = save.teamIds.map((id) => save.pets.find((p) => p.id === id)).filter(Boolean);
+      if (team.length === 0) return;
+      const targetFloor = (save.trial?.highestFloor || 0) + 1;
+      const report = simulateTrialBattle(team, targetFloor);
+      const r = applyBattleResult(save, report);
+      if (r.ok) {
+        persistLocal(r.save);
+        setDialogueEvent(report.won ? 'battleWin' : 'battleLose', report.won ? 'happy' : 'sleepy');
+        renderResources();
+        renderStage();
+        renderTrial();
+        renderBattleReport(report);
+      }
+    });
+
+    el('btn-speed')?.addEventListener('click', () => {
+      battleSpeed = battleSpeed === 1 ? 2 : 1;
+      el('btn-speed').textContent = `${battleSpeed}x`;
+    });
+
+    el('btn-sweep')?.addEventListener('click', () => {
+      const r = sweepTrial(save, todayDateStr());
+      if (!r.ok) {
+        showToast(isZh ? '今日扫荡次数已用完或尚未通关第 1 层。' : 'Sweep unavailable.', true);
+        return;
+      }
+      persistLocal(r.save);
+      showToast(
+        isZh
+          ? `扫荡第 ${r.floor} 层：+${r.reward.dew} 露 / +${r.reward.stones} 石 / +${r.reward.exp} 经验`
+          : `Swept F${r.floor}: +${r.reward.dew} dew / +${r.reward.stones} stones`,
+      );
+      renderAll();
+    });
+
+    el('btn-checkin')?.addEventListener('click', () => {
+      const r = claimDailyCheckin(save, todayDateStr());
+      if (!r.ok) return;
+      persistLocal(r.save);
+      showToast(
+        isZh
+          ? `第 ${r.day} 天签到成功！+${r.reward.dew} 露 / +${r.reward.stones} 石`
+          : `Day ${r.day} checked in! +${r.reward.dew} dew / +${r.reward.stones} stones`,
+      );
+      renderAll();
+    });
+
+    el('btn-export')?.addEventListener('click', () => {
+      if (!save) return;
+      const blob = new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `spirit-pets-backup-${todayDateStr()}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    el('input-import')?.addEventListener('change', async (e) => {
+      const file = e.target?.files?.[0];
+      if (!file) return;
+      try {
+        const text = await file.text();
+        if (text.length > 65536) throw new Error('Too large');
+        const parsed = JSON.parse(text);
+        if (!parsed || !Array.isArray(parsed.pets) || parsed.pets.length === 0) {
+          throw new Error('Invalid');
+        }
+        const merged = mergePetSaves(save, parsed);
+        persistLocal(merged.save);
+        renderAll();
+        showToast(isZh ? '存档已导入并合并！' : 'Backup imported and merged!');
+      } catch {
+        showToast(isZh ? '导入失败：无效的存档文件。' : 'Import failed: invalid backup file.', true);
+      } finally {
+        e.target.value = '';
+      }
+    });
+
+    el('btn-toggle-widget')?.addEventListener('click', () => {
+      try {
+        const pref = JSON.parse(localStorage.getItem(WIDGET_PREF_KEY) || '{}') || {};
+        pref.hidden = !pref.hidden;
+        localStorage.setItem(WIDGET_PREF_KEY, JSON.stringify(pref));
+        renderCodex();
+        showToast(
+          pref.hidden
+            ? isZh ? '已隐藏全站右下角浮窗。' : 'Companion widget hidden.'
+            : isZh ? '已重新开启全站右下角浮窗。' : 'Companion widget enabled.',
+        );
+      } catch {
+        // ignore
+      }
+    });
+
+    el('pet-sync-btn')?.addEventListener('click', () => {
+      void pushCloudSave(true);
+    });
+
+    window.addEventListener('solaris:auth-change', (e) => {
+      const user = e?.detail?.user || null;
+      if (user && !loggedIn) {
+        void initCloudAuth();
+      } else if (!user && loggedIn) {
+        loggedIn = false;
+        cloudRev = 0;
+        window.clearTimeout(syncTimer);
+        const btn = el('pet-sync-btn');
+        if (btn) btn.hidden = true;
+        updateSyncBadge(isZh ? '游客模式 · 仅存本地' : 'Guest · Local only');
+      }
+    });
+
+    save = loadLocal();
+    renderAll();
+    void initCloudAuth();
+  }
+</script>
+
+<style>
+  .pet-shell {
+    padding-top: 28px;
+    padding-bottom: 56px;
+  }
+
+  .pet-topbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 18px 22px;
+    border-radius: var(--r-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .pet-kicker {
+    margin: 0 0 4px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    color: var(--seal);
+    font-weight: 600;
+  }
+
+  .pet-title-wrap h1 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: clamp(22px, 2.6vw, 30px);
+    color: var(--text);
+  }
+
+  .pet-resources {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .pet-res-item {
+    display: flex;
+    flex-direction: column;
+    padding: 6px 12px;
+    border-radius: var(--r-control);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    min-width: 72px;
+  }
+
+  .pet-res-label {
+    font-size: 11px;
+    color: var(--text-tertiary);
+  }
+
+  .pet-res-item strong {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    color: var(--primary);
+  }
+
+  .pet-sync-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .pet-sync-badge {
+    padding: 4px 10px;
+    border-radius: var(--r-pill);
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 500;
+  }
+
+  .pet-toast {
+    position: fixed;
+    left: 50%;
+    bottom: 24px;
+    transform: translateX(-50%);
+    z-index: 60;
+    padding: 10px 18px;
+    border-radius: var(--r-pill);
+    background: var(--bamboo-deep);
+    color: var(--bamboo-deep-text);
+    box-shadow: var(--shadow-lg);
+    font-size: 13px;
+    font-weight: 500;
+  }
+
+  .pet-toast.is-error {
+    background: var(--danger);
+    color: var(--primary-ink);
+  }
+
+  .pet-toast[hidden],
+  .pet-onboard[hidden],
+  .pet-workspace[hidden],
+  .pet-panel[hidden],
+  .pet-wash-compare[hidden],
+  .pet-battle-stage[hidden],
+  .pet-stage-badge--variant[hidden],
+  #btn-skip[hidden],
+  #pet-sync-btn[hidden] {
+    display: none !important;
+  }
+
+  .pet-onboard {
+    padding: 28px;
+    border-radius: var(--r-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .pet-onboard-head {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    margin-bottom: 24px;
+  }
+
+  .pet-onboard-head h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-serif);
+    color: var(--text);
+  }
+
+  .pet-onboard-head p {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: 14px;
+  }
+
+  .pet-onboard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .pet-onboard-card {
+    padding: 18px;
+    border-radius: var(--r-card);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 10px;
+  }
+
+  .pet-onboard-card h3 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    color: var(--text);
+  }
+
+  .pet-workspace {
+    display: grid;
+    grid-template-columns: 340px minmax(0, 1fr);
+    gap: 20px;
+    align-items: start;
+  }
+
+  .pet-stage-card,
+  .pet-main-card {
+    padding: 20px;
+    border-radius: var(--r-card);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .pet-stage-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .pet-stage-badge {
+    display: inline-block;
+    padding: 2px 9px;
+    border-radius: var(--r-pill);
+    font-size: 11px;
+    font-weight: 600;
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    margin-right: 4px;
+  }
+
+  .pet-stage-badge--rare,
+  .pet-stage-badge--mythic,
+  .pet-stage-badge--variant {
+    background: var(--seal-soft);
+    color: var(--seal);
+  }
+
+  .pet-stage-badge--fine {
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  .pet-stage-level {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--primary);
+  }
+
+  .pet-bubble {
+    min-height: 44px;
+    padding: 10px 12px;
+    border-radius: var(--r-card);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.5;
+    margin-bottom: 12px;
+  }
+
+  .pet-stage-canvas {
+    position: relative;
+    width: 100%;
+    padding: 14px;
+    border-radius: var(--r-card);
+    border: 1px dashed var(--border-strong);
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    overflow: hidden;
+  }
+
+  .pet-hearts {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .pet-heart {
+    position: absolute;
+    left: 50%;
+    top: 40%;
+    color: var(--seal);
+    font-size: 20px;
+    animation: pet-heart-float 850ms var(--ease) forwards;
+  }
+
+  .pet-stage-identity {
+    text-align: center;
+    margin: 12px 0;
+  }
+
+  .pet-stage-identity h2 {
+    margin: 0;
+    font-family: var(--font-serif);
+    font-size: 20px;
+    color: var(--text);
+  }
+
+  .pet-stage-form {
+    margin: 2px 0 0;
+    font-size: 13px;
+    color: var(--text-secondary);
+  }
+
+  .pet-bars {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 14px;
+  }
+
+  .pet-bar-row {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 56px;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .pet-bar {
+    height: 8px;
+    border-radius: var(--r-pill);
+    background: var(--bg-muted);
+    overflow: hidden;
+  }
+
+  .pet-bar--tall {
+    height: 10px;
+    margin-bottom: 10px;
+  }
+
+  .pet-bar-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: var(--r-pill);
+    transition: width 220ms var(--ease);
+  }
+
+  .pet-bar-fill--primary { background: var(--primary); }
+  .pet-bar-fill--warn { background: var(--warning); }
+  .pet-bar-fill--seal { background: var(--seal); }
+
+  .pet-bar-val {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    text-align: right;
+    color: var(--text-tertiary);
+  }
+
+  .pet-bar-val--wide {
+    grid-column: span 2;
+    text-align: left;
+  }
+
+  .pet-stage-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .pet-rename-form {
+    display: flex;
+    gap: 8px;
+  }
+
+  .pet-input {
+    flex: 1;
+    min-width: 0;
+    padding: 6px 10px;
+    border-radius: var(--r-control);
+    border: 1px solid var(--border-strong);
+    background: var(--bg);
+    color: var(--text);
+    font-size: 13px;
+  }
+
+  .pet-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-bottom: 14px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .pet-tab {
+    padding: 7px 14px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text-secondary);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .pet-tab.is-active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: var(--primary-ink);
+  }
+
+  .pet-panel-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .pet-panel-head h3,
+  .pet-subbox h3,
+  .pet-subbox h4 {
+    margin: 0;
+    font-family: var(--font-serif);
+    color: var(--text);
+  }
+
+  .pet-subbox {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: var(--r-card);
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+
+  .pet-panel > .pet-subbox:first-child {
+    margin-top: 0;
+  }
+
+  .pet-muted {
+    font-size: 12px;
+    color: var(--text-secondary);
+  }
+
+  .pet-bag-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .pet-bag-card {
+    padding: 14px;
+    border-radius: var(--r-card);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pet-bag-card.is-active {
+    border-color: var(--primary);
+  }
+
+  .pet-bag-top {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .pet-bag-info strong {
+    font-size: 14px;
+    color: var(--text);
+  }
+
+  .pet-stat-line,
+  .pet-apt-line {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--text-secondary);
+  }
+
+  .pet-bag-actions,
+  .pet-adopt-row,
+  .pet-wash-actions,
+  .pet-trial-actions,
+  .pet-backup-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+  }
+
+  .pet-wash-cols {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+  }
+
+  .pet-wash-col {
+    padding: 12px;
+    border-radius: var(--r-control);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .pet-skills-grid,
+  .pet-books-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 10px;
+  }
+
+  .pet-skill-slot {
+    padding: 10px;
+    border-radius: var(--r-control);
+    background: var(--surface);
+    border: 1px dashed var(--border-strong);
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-height: 76px;
+  }
+
+  .pet-skill-slot.is-filled {
+    border-style: solid;
+  }
+
+  .pet-skill-slot.is-locked {
+    border-color: var(--seal);
+  }
+
+  .pet-book-btn {
+    padding: 10px;
+    border-radius: var(--r-control);
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    text-align: left;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .pet-book-btn:hover {
+    border-color: var(--primary);
+  }
+
+  .pet-battle-stage {
+    margin-top: 16px;
+    padding: 16px;
+    border-radius: var(--r-card);
+    background: var(--bg);
+    border: 1px solid var(--border);
+  }
+
+  .pet-battle-sides {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .pet-battle-side {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pet-battle-unit {
+    padding: 8px 10px;
+    border-radius: var(--r-control);
+    background: var(--surface);
+    border: 1px solid var(--border);
+  }
+
+  .pet-battle-unit-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    margin-bottom: 4px;
+  }
+
+  .pet-battle-log {
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 10px;
+    border-radius: var(--r-control);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    line-height: 1.6;
+  }
+
+  .pet-log-line.is-win { color: var(--success); font-weight: 600; }
+  .pet-log-line.is-lose { color: var(--danger); font-weight: 600; }
+
+  .pet-checkin-grid {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .pet-checkin-item {
+    padding: 8px 6px;
+    border-radius: var(--r-control);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    font-size: 12px;
+  }
+
+  .pet-checkin-item.is-done {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+
+  .pet-codex-summary {
+    margin: 8px 0 12px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--primary);
+  }
+
+  .pet-milestones {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .pet-milestone-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 8px 12px;
+    border-radius: var(--r-control);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    font-size: 13px;
+  }
+
+  .pet-file-label {
+    cursor: pointer;
+  }
+
+  /* 活体灵宠 CSS 关键帧动效 */
+  :global(.pet-breath) {
+    transform-origin: 60px 88px;
+    animation: pet-breathe 3.2s ease-in-out infinite;
+  }
+
+  :global(.pet-tail) {
+    transform-origin: 76px 72px;
+    animation: pet-wag 2.8s ease-in-out infinite;
+  }
+
+  :global(.pet-aura) {
+    transform-origin: 60px 62px;
+    animation: pet-spin 16s linear infinite;
+  }
+
+  .pet-svg-wrap.is-bouncing {
+    animation: pet-bounce 420ms var(--ease);
+  }
+
+  @keyframes pet-breathe {
+    0%, 100% { transform: scaleY(1) translateY(0); }
+    50% { transform: scaleY(1.03) translateY(-1.5px); }
+  }
+
+  @keyframes pet-wag {
+    0%, 100% { transform: rotate(0deg); }
+    50% { transform: rotate(5deg); }
+  }
+
+  @keyframes pet-spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
+  }
+
+  @keyframes pet-bounce {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.1, 0.92); }
+    70% { transform: scale(0.96, 1.06); }
+    100% { transform: scale(1); }
+  }
+
+  @keyframes pet-heart-float {
+    0% { opacity: 0; transform: translate(-50%, 0) scale(0.7); }
+    30% { opacity: 1; }
+    100% { opacity: 0; transform: translate(-50%, -44px) scale(1.2); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(.pet-breath),
+    :global(.pet-tail),
+    :global(.pet-aura),
+    .pet-svg-wrap.is-bouncing,
+    .pet-heart {
+      animation: none !important;
+    }
+  }
+
+  @media (max-width: 1024px) {
+    .pet-workspace {
+      grid-template-columns: 1fr;
+    }
+    .pet-onboard-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pet-skills-grid,
+    .pet-books-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .pet-checkin-grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 640px) {
+    .pet-bag-grid,
+    .pet-wash-cols,
+    .pet-battle-sides,
+    .pet-onboard-grid {
+      grid-template-columns: 1fr;
+    }
+    .pet-skills-grid,
+    .pet-books-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

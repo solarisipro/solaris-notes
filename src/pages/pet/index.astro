@@ -1,0 +1,15 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import SpiritPetGame from '../../components/SpiritPetGame.astro';
+import { SITE } from '../../config/site';
+---
+<BaseLayout
+  title={`云枢灵宠 — 东方萌宠成长养成小游戏 | ${SITE.brand} ${SITE.subBrand}`}
+  description="原创东方萌宠成长小游戏《云枢灵宠》：四大国风物种、三阶进化、稀有变异、洗髓十次保底、六格技能打书与竹林幻境自动回合试炼。"
+  lang="zh"
+  canonicalPath="/pet/"
+  switchLangHref="/en/pet/"
+  hidePetWidget={true}
+>
+  <SpiritPetGame lang="zh" />
+</BaseLayout>
