@@ -29,6 +29,7 @@ export const BRIDGE_PUBLIC_BASE_URL = 'https://solaris-sub.xyz/api/v1';
 
 const VIRTUAL_DEFAULT_MODELS = new Set(['auto', 'default', 'solaris-default']);
 const BRIDGE_STANDARD_MODELS = [
+  'gemini-helium',
   'gemini-4-hydrogen',
   'gemini-4-neon',
   'gemini-3.8-flash',

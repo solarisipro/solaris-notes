@@ -322,7 +322,15 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
       <div class="admin-form-row">
         <label for="f-model">默认模型</label>
         <div class="admin-inline-input">
-          <input id="f-model" type="text" maxlength="120" placeholder="gemini-4-hydrogen" required />
+          <input id="f-model" type="text" list="admin-model-suggestions" maxlength="120" placeholder="gemini-4-hydrogen" required />
+          <datalist id="admin-model-suggestions">
+            <option value="gemini-helium">Gemini Helium · 最新高效</option>
+            <option value="gemini-4-hydrogen">Gemini 4 Hydrogen · 推荐默认</option>
+            <option value="gemini-4-neon">Gemini 4 Neon · 均衡旗舰</option>
+            <option value="gemini-3.8-flash">Gemini 3.8 Flash · 高速</option>
+            <option value="gemini-2.5-flash">Gemini 2.5 Flash · AI Studio</option>
+            <option value="gemini-4-carbon">Gemini 4 Carbon · 正式付费账号</option>
+          </datalist>
           <button type="button" class="btn btn-secondary btn-sm" id="admin-form-fetch-models-btn">拉取真实模型</button>
         </div>
         <div class="admin-model-picker" id="admin-form-models-wrap" hidden>
