@@ -459,6 +459,30 @@ function sortTierPool(rows, nowMs) {
 }
 
 /**
+ * Return conservative built-in USD per-1M-token pricing when user leaves unit prices blank.
+ */
+export function inferDefaultModelPricing(model, providerType) {
+  const m = String(model || '').trim().toLowerCase();
+  const pt = String(providerType || '').trim().toLowerCase();
+  if (m.includes('carbon') || m.includes('ultra') || m.includes('2.5-pro') || m.endsWith('-pro') || m.includes('-pro-')) {
+    return { inputPricePerM: 2.5, outputPricePerM: 15.0 };
+  }
+  if (m.includes('helium') || m.includes('neon')) {
+    return { inputPricePerM: 1.5, outputPricePerM: 7.5 };
+  }
+  if (m.includes('lite')) {
+    return { inputPricePerM: 0.15, outputPricePerM: 0.6 };
+  }
+  if (m.includes('hydrogen') || m.includes('flash')) {
+    return { inputPricePerM: 0.5, outputPricePerM: 3.0 };
+  }
+  if (pt === 'deepseek' || m.includes('deepseek')) {
+    return { inputPricePerM: 0.28, outputPricePerM: 0.42 };
+  }
+  return { inputPricePerM: 1.5, outputPricePerM: 7.5 };
+}
+
+/**
  * Compute estimated USD token cost from prompt/completion tokens and per-1M pricing.
  */
 export function computeTokenCostUsd({
@@ -702,18 +726,45 @@ export async function recordProviderUsage(
   }
 
   if (providerId !== '__env_fallback__') {
+    let profile = null;
+    try {
+      profile = await env.DB.prepare(
+        `SELECT id, name, provider_type, default_model, budget_limit_usd,
+                input_price_per_m, output_price_per_m, estimated_spend_usd, enabled
+         FROM ai_provider_profiles WHERE id = ? LIMIT 1`,
+      )
+        .bind(providerId)
+        .first();
+    } catch {
+      profile = null;
+    }
+
+    const fallbackPrice = inferDefaultModelPricing(profile?.default_model, profile?.provider_type);
+    const hasCustomIn =
+      profile?.input_price_per_m !== null &&
+      profile?.input_price_per_m !== undefined &&
+      profile?.input_price_per_m !== '';
+    const hasCustomOut =
+      profile?.output_price_per_m !== null &&
+      profile?.output_price_per_m !== undefined &&
+      profile?.output_price_per_m !== '';
+    const deltaUsd = computeTokenCostUsd({
+      promptTokens: pTokens,
+      completionTokens: cTokens,
+      inputPricePerM: hasCustomIn ? Number(profile.input_price_per_m) : fallbackPrice.inputPricePerM,
+      outputPricePerM: hasCustomOut ? Number(profile.output_price_per_m) : fallbackPrice.outputPricePerM,
+    });
+
     try {
       await env.DB.prepare(
         `UPDATE ai_provider_profiles
          SET total_requests = COALESCE(total_requests, 0) + 1,
              total_prompt_tokens = COALESCE(total_prompt_tokens, 0) + ?,
              total_completion_tokens = COALESCE(total_completion_tokens, 0) + ?,
-             estimated_spend_usd = COALESCE(estimated_spend_usd, 0) +
-               (CAST(? AS REAL) / 1000000.0) * COALESCE(input_price_per_m, 0) +
-               (CAST(? AS REAL) / 1000000.0) * COALESCE(output_price_per_m, 0)
+             estimated_spend_usd = COALESCE(estimated_spend_usd, 0) + ?
          WHERE id = ?`,
       )
-        .bind(pTokens, cTokens, pTokens, cTokens, providerId)
+        .bind(pTokens, cTokens, deltaUsd, providerId)
         .run();
     } catch {
       try {
@@ -739,8 +790,10 @@ export async function recordProviderUsage(
       )
         .bind(providerId)
         .first();
-      const limitUsd = Number(checkRow?.budget_limit_usd || 0);
-      const spendUsd = Number(checkRow?.estimated_spend_usd || 0);
+      const limitUsd = Number(checkRow?.budget_limit_usd ?? profile?.budget_limit_usd ?? 0);
+      const spendUsd = Number(
+        checkRow?.estimated_spend_usd ?? (Number(profile?.estimated_spend_usd || 0) + deltaUsd),
+      );
       if (
         checkRow &&
         Number(checkRow.enabled) === 1 &&

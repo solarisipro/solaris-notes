@@ -373,10 +373,15 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         </div>
       </div>
 
+      <div class="admin-form-row">
+        <label for="f-expires-at">到期日（选填，到期自动熔断）</label>
+        <input id="f-expires-at" type="date" />
+      </div>
+
       <div class="admin-form-grid-2">
         <div class="admin-form-row">
-          <label for="f-expires-at">到期日（选填，到期自动熔断）</label>
-          <input id="f-expires-at" type="date" />
+          <label for="f-budget-limit">预算上限 USD（只填数字如 260，单价留空自动按模型估算）</label>
+          <input id="f-budget-limit" type="number" min="0.01" max="1000000" step="0.01" placeholder="例如：260" />
         </div>
         <div class="admin-form-row">
           <label for="f-budget-note">预算/额度备注（选填）</label>
@@ -384,32 +389,31 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         </div>
       </div>
 
-      <div class="admin-form-grid-2">
-        <div class="admin-form-row">
-          <label for="f-budget-limit">预算上限 USD（选填，撞线自动熔断）</label>
-          <input id="f-budget-limit" type="number" min="0.01" max="1000000" step="0.01" placeholder="例如：260" />
+      <details id="f-budget-advanced" style="border: 1px solid var(--border); border-radius: 10px; padding: 8px 12px; margin-bottom: 12px;">
+        <summary style="cursor: pointer; font-size: 13px; color: var(--text-muted); font-weight: 500;">
+          高级选项：自定义单价与 GCP 自动断账（一般不用填）
+        </summary>
+        <div style="display: grid; gap: 10px; margin-top: 10px;">
+          <div class="admin-form-grid-2">
+            <div class="admin-form-row">
+              <label for="f-input-price">输入单价 ($ / 1M Tokens)</label>
+              <input id="f-input-price" type="number" min="0" max="1000" step="0.01" placeholder="留空自动按模型估算" />
+            </div>
+            <div class="admin-form-row">
+              <label for="f-output-price">输出单价 ($ / 1M Tokens)</label>
+              <input id="f-output-price" type="number" min="0" max="1000" step="0.01" placeholder="留空自动按模型估算" />
+            </div>
+          </div>
+          <div class="admin-form-row">
+            <label for="f-gcp-project">GCP Project ID（Webhook 精准匹配用）</label>
+            <input id="f-gcp-project" type="text" maxlength="80" placeholder="读 SA JSON 自动填充" />
+          </div>
+          <label class="admin-checkbox-row" id="f-gcp-auto-disable-row">
+            <input id="f-gcp-auto-disable" type="checkbox" />
+            <span>GCP 预算 Webhook 触发时自动停用该项目结算（需为 SA 授予 Project Billing Manager）</span>
+          </label>
         </div>
-        <div class="admin-form-row">
-          <label for="f-gcp-project">GCP Project ID（Webhook 精准匹配用）</label>
-          <input id="f-gcp-project" type="text" maxlength="80" placeholder="读 SA JSON 自动填充" />
-        </div>
-      </div>
-
-      <div class="admin-form-grid-2">
-        <div class="admin-form-row">
-          <label for="f-input-price">输入单价 ($ / 1M Tokens)</label>
-          <input id="f-input-price" type="number" min="0" max="1000" step="0.01" placeholder="如 Helium 1.50" />
-        </div>
-        <div class="admin-form-row">
-          <label for="f-output-price">输出单价 ($ / 1M Tokens)</label>
-          <input id="f-output-price" type="number" min="0" max="1000" step="0.01" placeholder="如 Helium 7.50" />
-        </div>
-      </div>
-
-      <label class="admin-checkbox-row" id="f-gcp-auto-disable-row">
-        <input id="f-gcp-auto-disable" type="checkbox" />
-        <span>GCP 预算 Webhook 触发时自动停用该项目结算（需为 SA 授予 Project Billing Manager）</span>
-      </label>
+      </details>
 
       <label class="admin-checkbox-row" id="f-reset-spend-row" hidden>
         <input id="f-reset-spend" type="checkbox" />
@@ -1385,6 +1389,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
     const fGcpProject = document.getElementById('f-gcp-project');
     const fGcpAutoDisable = document.getElementById('f-gcp-auto-disable');
     const fGcpAutoDisableRow = document.getElementById('f-gcp-auto-disable-row');
+    const fBudgetAdvanced = document.getElementById('f-budget-advanced');
     const fResetSpend = document.getElementById('f-reset-spend');
     const fResetSpendRow = document.getElementById('f-reset-spend-row');
     const budgetHookBadge = document.getElementById('admin-budget-hook-badge');
@@ -1515,6 +1520,11 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         if (fOutputPrice) fOutputPrice.value = profile.outputPricePerM !== null && profile.outputPricePerM !== undefined ? String(profile.outputPricePerM) : '';
         if (fGcpProject) fGcpProject.value = profile.gcpProjectId || '';
         if (fGcpAutoDisable) fGcpAutoDisable.checked = Boolean(profile.gcpAutoDisableBilling);
+        if (fBudgetAdvanced) {
+          const hasCustomIn = profile.inputPricePerM !== null && profile.inputPricePerM !== undefined;
+          const hasCustomOut = profile.outputPricePerM !== null && profile.outputPricePerM !== undefined;
+          fBudgetAdvanced.open = hasCustomIn || hasCustomOut || Boolean(profile.gcpAutoDisableBilling);
+        }
         if (fResetSpend) fResetSpend.checked = false;
         if (fResetSpendRow) fResetSpendRow.hidden = !(Number(profile.estimatedSpendUsd || 0) > 0 || Boolean(profile.budgetStopReason));
         fEnabled.checked = Boolean(profile.enabled);
@@ -1537,6 +1547,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         if (fOutputPrice) fOutputPrice.value = '';
         if (fGcpProject) fGcpProject.value = '';
         if (fGcpAutoDisable) fGcpAutoDisable.checked = false;
+        if (fBudgetAdvanced) fBudgetAdvanced.open = false;
         if (fResetSpend) fResetSpend.checked = false;
         if (fResetSpendRow) fResetSpendRow.hidden = true;
         fEnabled.checked = true;

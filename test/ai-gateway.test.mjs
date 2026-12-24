@@ -216,17 +216,14 @@ function createMockDb(initialRows = [], initialDailyUsage = []) {
             }
             return { success: true, meta: { changes: 0 } };
           }
-          if (normalized.startsWith('UPDATE ai_provider_profiles SET total_requests =') && normalized.includes('estimated_spend_usd = COALESCE(estimated_spend_usd, 0)')) {
-            const [pTok, cTok, pTok2, cTok2, id] = bound;
+          if (normalized.startsWith('UPDATE ai_provider_profiles SET total_requests =') && normalized.includes('estimated_spend_usd = COALESCE(estimated_spend_usd, 0) + ?')) {
+            const [pTok, cTok, deltaUsd, id] = bound;
             const target = rows.find((r) => r.id === id);
             if (target) {
               target.total_requests = Number(target.total_requests || 0) + 1;
               target.total_prompt_tokens = Number(target.total_prompt_tokens || 0) + Number(pTok || 0);
               target.total_completion_tokens = Number(target.total_completion_tokens || 0) + Number(cTok || 0);
-              target.estimated_spend_usd =
-                Number(target.estimated_spend_usd || 0) +
-                (Number(pTok2 || 0) / 1_000_000) * Number(target.input_price_per_m || 0) +
-                (Number(cTok2 || 0) / 1_000_000) * Number(target.output_price_per_m || 0);
+              target.estimated_spend_usd = Number(target.estimated_spend_usd || 0) + Number(deltaUsd || 0);
               return { success: true, meta: { changes: 1 } };
             }
             return { success: true, meta: { changes: 0 } };

@@ -5,6 +5,7 @@ import {
   callAiChatCompletions,
   computeTokenCostUsd,
   getProfileBudgetGuardBlock,
+  inferDefaultModelPricing,
   isProfileExpired,
   recordProviderUsage,
 } from '../functions/_lib/ai-gateway.js';
@@ -157,16 +158,14 @@ function createBudgetMockDb(initialProfiles = []) {
             }
             return { meta: { changes: 1 } };
           }
-          if (norm.includes('estimated_spend_usd = COALESCE(estimated_spend_usd, 0)')) {
-            const [pTok, cTok, pTok2, cTok2, id] = bound;
+          if (norm.includes('estimated_spend_usd = COALESCE(estimated_spend_usd, 0) + ?')) {
+            const [pTok, cTok, deltaUsd, id] = bound;
             const row = profiles.find((p) => p.id === id);
             if (row) {
               row.total_requests += 1;
               row.total_prompt_tokens += pTok;
               row.total_completion_tokens += cTok;
-              row.estimated_spend_usd +=
-                (Number(pTok2) / 1_000_000) * Number(row.input_price_per_m || 0) +
-                (Number(cTok2) / 1_000_000) * Number(row.output_price_per_m || 0);
+              row.estimated_spend_usd += Number(deltaUsd || 0);
             }
             return { meta: { changes: row ? 1 : 0 } };
           }
@@ -254,6 +253,40 @@ test('pure helpers: computeTokenCostUsd, isProfileExpired, getProfileBudgetGuard
     getProfileBudgetGuardBlock({ budget_limit_usd: 260, estimated_spend_usd: 120, expires_at: '2027-01-10' }, now).blocked,
     false,
   );
+});
+
+test('inferDefaultModelPricing & auto-estimation when unit prices are omitted', async () => {
+  assert.deepEqual(inferDefaultModelPricing('gemini-helium', 'vertex_sa'), { inputPricePerM: 1.5, outputPricePerM: 7.5 });
+  assert.deepEqual(inferDefaultModelPricing('gemini-4-hydrogen', 'vertex_sa'), { inputPricePerM: 0.5, outputPricePerM: 3.0 });
+  assert.deepEqual(inferDefaultModelPricing('gemini-3.8-flash', 'vertex_gateway'), { inputPricePerM: 0.5, outputPricePerM: 3.0 });
+  assert.deepEqual(inferDefaultModelPricing('deepseek-chat', 'deepseek'), { inputPricePerM: 0.28, outputPricePerM: 0.42 });
+  assert.deepEqual(inferDefaultModelPricing('custom-unknown-model', 'openai_compat'), { inputPricePerM: 1.5, outputPricePerM: 7.5 });
+
+  const db = createBudgetMockDb([
+    {
+      id: 'aip_auto',
+      name: 'GCP Auto Price',
+      provider_type: 'vertex_sa',
+      default_model: 'gemini-helium',
+      role: 'primary',
+      enabled: 1,
+      budget_limit_usd: 1.0,
+      input_price_per_m: null,
+      output_price_per_m: null,
+      estimated_spend_usd: 0,
+    },
+  ]);
+
+  const env = { DB: db, ADMIN_EMAIL: 'admin@example.test', SESSION_SECRET: 'test-secret-123456' };
+  await recordProviderUsage(env, 'aip_auto', {
+    promptTokens: 400_000, // $0.60 at default $1.50/1M
+    completionTokens: 80_000, // $0.60 at default $7.50/1M -> total $1.20 >= $1.00
+  });
+
+  const row = db.profiles[0];
+  assert.equal(row.enabled, 0);
+  assert.equal(Number(row.estimated_spend_usd.toFixed(2)), 1.2);
+  assert.match(row.budget_stop_reason, /预算上限/);
 });
 
 test('Scheme A: recordProviderUsage accumulates cost and auto-disables profile at budget cap', async () => {
