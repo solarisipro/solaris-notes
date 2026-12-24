@@ -87,7 +87,7 @@ async function handleTeamClientCompletion(context) {
       typeof body.frequency_penalty === 'number' ? body.frequency_penalty : undefined,
     tools: Array.isArray(body.tools) ? body.tools : undefined,
     toolChoice: body.tool_choice,
-    timeoutMs: 60000,
+    timeoutMs: 90000,
   };
 
   if (body.stream === true) {
@@ -116,17 +116,23 @@ async function handleTeamClientCompletion(context) {
       keyId: auth.clientKey.id,
     });
 
+    const streamHeaders = {
+      ...getBridgeCorsHeaders(),
+      'Content-Type': result.contentType || 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'X-Accel-Buffering': 'no',
+      'X-Solaris-Key-Scope': 'team',
+      'X-Solaris-Provider': String(result.providerType || ''),
+      'X-Solaris-Provider-Id': String(result.providerId || ''),
+      'X-Solaris-Failover': result.failoveredFrom ? 'true' : 'false',
+    };
+    if (result.modelFallbackFrom) {
+      streamHeaders['X-Solaris-Model-Fallback'] = `${result.modelFallbackFrom}->${result.modelUsed}`;
+    }
+
     return new Response(wrappedStream, {
       status: 200,
-      headers: {
-        ...getBridgeCorsHeaders(),
-        'Content-Type': result.contentType || 'text/event-stream; charset=utf-8',
-        'Cache-Control': 'no-cache, no-transform',
-        'X-Solaris-Key-Scope': 'team',
-        'X-Solaris-Provider': String(result.providerType || ''),
-        'X-Solaris-Provider-Id': String(result.providerId || ''),
-        'X-Solaris-Failover': result.failoveredFrom ? 'true' : 'false',
-      },
+      headers: streamHeaders,
     });
   }
 
@@ -154,17 +160,22 @@ async function handleTeamClientCompletion(context) {
     await recordPromise;
   }
 
+  const jsonHeaders = {
+    ...getBridgeCorsHeaders(),
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Solaris-Key-Scope': 'team',
+    'X-Solaris-Provider': String(result.providerType || ''),
+    'X-Solaris-Provider-Id': String(result.providerId || ''),
+    'X-Solaris-Failover': result.failoveredFrom ? 'true' : 'false',
+  };
+  if (result.modelFallbackFrom) {
+    jsonHeaders['X-Solaris-Model-Fallback'] = `${result.modelFallbackFrom}->${result.modelUsed}`;
+  }
+
   return new Response(JSON.stringify(result.payload), {
     status: 200,
-    headers: {
-      ...getBridgeCorsHeaders(),
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Solaris-Key-Scope': 'team',
-      'X-Solaris-Provider': String(result.providerType || ''),
-      'X-Solaris-Provider-Id': String(result.providerId || ''),
-      'X-Solaris-Failover': result.failoveredFrom ? 'true' : 'false',
-    },
+    headers: jsonHeaders,
   });
 }
 
@@ -239,6 +250,7 @@ export async function onRequestPost(context) {
         ...baseHeaders,
         'Content-Type': result.contentType || 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-cache, no-transform',
+        'X-Accel-Buffering': 'no',
       },
     });
   }

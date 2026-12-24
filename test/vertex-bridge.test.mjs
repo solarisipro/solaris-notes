@@ -20,6 +20,10 @@ import {
   onRequestPost as v1ChatPost,
 } from '../functions/api/v1/chat/completions.js';
 import { onRequestGet as v1ModelsGet } from '../functions/api/v1/models.js';
+import {
+  encryptSecret,
+  forwardBridgeChatCompletion,
+} from '../functions/_lib/vertex-bridge.js';
 
 function arrayBufferToPem(buffer, label) {
   const bytes = new Uint8Array(buffer);
@@ -725,4 +729,61 @@ test('Vertex Bridge: /api/v1/chat/completions (non-stream & SSE stream), google/
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test('Vertex Bridge: streaming TTFB-only timeout lets slow SSE finish past timeoutMs', async () => {
+  clearVertexSaTokenCache();
+  const db = createMockBridgeDb({ users: [{ id: 'usr_stream', email: 's@example.com', name: 'S' }] });
+  const env = {
+    DB: db,
+    AI_KEY_ENCRYPTION_SECRET: 'test-enc-secret-stream-ttfb',
+  };
+  const { saJson } = await createTestServiceAccount('stream-proj-ttfb');
+  const saEnc = await encryptSecret(saJson, env);
+  const encoder = new TextEncoder();
+
+  const mockFetch = async (url, init = {}) => {
+    if (String(url).includes('oauth2.googleapis.com/token')) {
+      return new Response(JSON.stringify({ access_token: 'ya29.mock-stream-token', expires_in: 3600 }), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    const stream = new ReadableStream({
+      start(controller) {
+        init.signal?.addEventListener('abort', () => controller.error(new Error('ABORTED_MID_STREAM')));
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"bridge-1-"}}]}\n\n'));
+        setTimeout(() => {
+          controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"bridge-2"}}]}\n\n'));
+          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+          controller.close();
+        }, 90);
+      },
+    });
+    return new Response(stream, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream; charset=utf-8' },
+    });
+  };
+
+  const pending = [];
+  const res = await forwardBridgeChatCompletion({
+    env,
+    waitUntil: (p) => pending.push(p),
+    bridge: {
+      id: 'br_slow_sse',
+      project_id: 'stream-proj-ttfb',
+      base_url: 'https://us-central1-aiplatform.googleapis.com',
+      default_model: 'gemini-3.8-flash',
+      sa_json_enc: saEnc,
+    },
+    body: { stream: true, messages: [{ role: 'user', content: 'long output' }] },
+    fetchImpl: mockFetch,
+    timeoutMs: 40,
+  });
+  assert.equal(res.ok, true);
+  const text = await new Response(res.stream).text();
+  await Promise.all(pending);
+  assert.ok(text.includes('bridge-1-'));
+  assert.ok(text.includes('bridge-2'));
 });

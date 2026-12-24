@@ -80,8 +80,87 @@ export const AI_PROVIDER_PRESETS = {
 
 const ALERT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const PROFILE_COOLDOWN_MS = 60 * 1000;
+const RESTRICTED_MODEL_TTL_MS = 10 * 60 * 1000;
 const VIRTUAL_DEFAULT_MODELS = new Set(['auto', 'default', 'solaris-default']);
 const MODELS_CREATED_TS = 1734480000;
+
+const restrictedModelCache = new Map();
+
+export function clearRestrictedModelCache() {
+  restrictedModelCache.clear();
+}
+
+function getRestrictedModelCacheKey(candidateId, model) {
+  return `${String(candidateId || '')}::${String(model || '').trim().toLowerCase()}`;
+}
+
+function isSameModelName(a, b) {
+  const norm = (v) => String(v || '').trim().toLowerCase().replace(/^google\//, '');
+  return norm(a) === norm(b);
+}
+
+function isRestrictedModelCached(candidateId, model, nowMs = Date.now()) {
+  if (!candidateId || !model) return false;
+  const key = getRestrictedModelCacheKey(candidateId, model);
+  const expiresAt = restrictedModelCache.get(key);
+  if (!expiresAt) return false;
+  if (expiresAt <= nowMs) {
+    restrictedModelCache.delete(key);
+    return false;
+  }
+  return true;
+}
+
+function markRestrictedModel(candidateId, model, nowMs = Date.now()) {
+  if (!candidateId || !model) return;
+  restrictedModelCache.set(
+    getRestrictedModelCacheKey(candidateId, model),
+    nowMs + RESTRICTED_MODEL_TTL_MS,
+  );
+}
+
+export function isModelLevelFallbackError(status, rawErr = '') {
+  if (status === 404) return true;
+  if (status === 403) {
+    const text = String(rawErr || '').toLowerCase();
+    return /paid billing account|permission_denied|not authorized|model|access requires|billing account|not available/.test(
+      text,
+    );
+  }
+  return false;
+}
+
+function isTransientRetryableStatus(status) {
+  return status === 429 || status === 502 || status === 503 || status === 504;
+}
+
+function sleepMs(ms) {
+  const delay = Math.max(0, Number(ms) || 0);
+  if (delay <= 0) return Promise.resolve();
+  return new Promise((resolve) => setTimeout(resolve, delay));
+}
+
+/**
+ * Fetch wrapper that enforces a timeout ONLY while waiting for response headers (TTFB).
+ * Once headers arrive, the timer is cleared so long-running SSE streams are never aborted mid-flight.
+ */
+export async function fetchWithHeaderTimeout(fetchImpl, url, init = {}, timeoutMs = 0) {
+  const ms = Number(timeoutMs || 0);
+  if (!Number.isFinite(ms) || ms <= 0) {
+    return fetchImpl(url, init);
+  }
+  const controller = new AbortController();
+  const timer = setTimeout(() => {
+    const timeoutErr = new Error(`Upstream header timeout after ${ms}ms`);
+    timeoutErr.name = 'TimeoutError';
+    controller.abort(timeoutErr);
+  }, ms);
+  try {
+    return await fetchImpl(url, { ...init, signal: controller.signal });
+  } finally {
+    clearTimeout(timer);
+  }
+}
 
 export function todayUtc(now = new Date()) {
   return now.toISOString().slice(0, 10);
@@ -1296,7 +1375,8 @@ export async function callAiChatCompletions({
   frequencyPenalty,
   tools,
   toolChoice,
-  timeoutMs = 45000,
+  timeoutMs = 60000,
+  transientRetryDelayMs = 400,
 }) {
   const candidates = await loadCandidateChain(env);
   if (candidates.length === 0) {
@@ -1311,12 +1391,14 @@ export async function callAiChatCompletions({
   let primaryFailure = null;
   let lastError = 'AI upstream request failed.';
   let lastStatus = 502;
+  const allowSingleTransientRetry = candidates.length === 1;
 
   for (let i = 0; i < candidates.length; i += 1) {
     const candidate = candidates[i];
     const providerType = candidate.provider_type || candidate.providerType;
     const baseUrl = candidate.base_url || candidate.baseUrl;
     const providerName = candidate.name || providerType;
+    const defaultModel = String(candidate.default_model || candidate.defaultModel || '').trim();
 
     let apiKey;
     try {
@@ -1346,193 +1428,241 @@ export async function callAiChatCompletions({
       continue;
     }
 
-    const useModel = resolveTargetModel({
+    const requestedTarget = resolveTargetModel({
       candidate,
       isPrimaryAttempt: i === 0,
       requestedModel: model,
       callerAllowOverride,
     });
-
-    let reqCfg;
-    let secrets = collectSecretsForSanitize(apiKey);
-    try {
-      reqCfg = await resolveUpstreamRequestConfig({
-        providerType,
-        baseUrl,
-        secretValue: apiKey,
-        model: useModel,
-      });
-      secrets = reqCfg.secrets;
-    } catch (err) {
-      const errMsg = sanitizeErrorMessage(err?.message || 'Invalid upstream config', secrets);
-      lastError = errMsg;
-      lastStatus = 500;
-      scheduleAsync(
-        waitUntil,
-        recordProfileHealth(env, candidate.id, {
-          status: 'error',
-          error: errMsg,
-          latencyMs: 0,
-          checkedAt: new Date().toISOString(),
-          setCooldown: true,
-        }),
-      );
-      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
-        primaryFailure = { profile: candidate, error: errMsg };
-      }
-      continue;
+    let activeModel = requestedTarget;
+    let modelFallbackFrom = null;
+    if (
+      requestedTarget &&
+      defaultModel &&
+      !isSameModelName(requestedTarget, defaultModel) &&
+      isRestrictedModelCached(candidate.id, requestedTarget)
+    ) {
+      modelFallbackFrom = requestedTarget;
+      activeModel = defaultModel;
     }
 
-    const reqBody = buildChatRequestBody({
-      model: reqCfg.model,
-      messages,
-      temperature,
-      maxTokens,
-      maxCompletionTokens,
-      responseFormat,
-      topP,
-      stop,
-      presencePenalty,
-      frequencyPenalty,
-      tools,
-      toolChoice,
-      stream: false,
-    });
+    let transientRetriesUsed = 0;
+    let modelFallbackUsed = Boolean(modelFallbackFrom);
 
-    const startedAt = Date.now();
-    try {
-      const res = await fetch(reqCfg.chatCompletionsUrl, {
-        method: 'POST',
-        headers: {
-          Authorization: reqCfg.authHeader,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(reqBody),
-        signal: AbortSignal.timeout(timeoutMs),
+    while (true) {
+      let reqCfg;
+      let secrets = collectSecretsForSanitize(apiKey);
+      try {
+        reqCfg = await resolveUpstreamRequestConfig({
+          providerType,
+          baseUrl,
+          secretValue: apiKey,
+          model: activeModel,
+        });
+        secrets = reqCfg.secrets;
+      } catch (err) {
+        const errMsg = sanitizeErrorMessage(err?.message || 'Invalid upstream config', secrets);
+        lastError = errMsg;
+        lastStatus = 500;
+        scheduleAsync(
+          waitUntil,
+          recordProfileHealth(env, candidate.id, {
+            status: 'error',
+            error: errMsg,
+            latencyMs: 0,
+            checkedAt: new Date().toISOString(),
+            setCooldown: true,
+          }),
+        );
+        if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+          primaryFailure = { profile: candidate, error: errMsg };
+        }
+        break;
+      }
+
+      const reqBody = buildChatRequestBody({
+        model: reqCfg.model,
+        messages,
+        temperature,
+        maxTokens,
+        maxCompletionTokens,
+        responseFormat,
+        topP,
+        stop,
+        presencePenalty,
+        frequencyPenalty,
+        tools,
+        toolChoice,
+        stream: false,
       });
-      const latencyMs = Date.now() - startedAt;
-      const checkedAt = new Date().toISOString();
 
-      if (res.ok) {
-        const payload = await res.json().catch(() => null);
-        const content = payload?.choices?.[0]?.message?.content;
-        const hasToolCalls = Array.isArray(payload?.choices?.[0]?.message?.tool_calls);
-        if (!payload || ((typeof content !== 'string' || !content.trim()) && !hasToolCalls)) {
-          const errMsg = 'Upstream returned empty or invalid JSON content.';
-          lastError = errMsg;
-          lastStatus = 502;
+      const startedAt = Date.now();
+      try {
+        const res = await fetch(reqCfg.chatCompletionsUrl, {
+          method: 'POST',
+          headers: {
+            Authorization: reqCfg.authHeader,
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(reqBody),
+          signal: AbortSignal.timeout(timeoutMs),
+        });
+        const latencyMs = Date.now() - startedAt;
+        const checkedAt = new Date().toISOString();
+
+        if (res.ok) {
+          const payload = await res.json().catch(() => null);
+          const content = payload?.choices?.[0]?.message?.content;
+          const hasToolCalls = Array.isArray(payload?.choices?.[0]?.message?.tool_calls);
+          if (!payload || ((typeof content !== 'string' || !content.trim()) && !hasToolCalls)) {
+            const errMsg = 'Upstream returned empty or invalid JSON content.';
+            lastError = errMsg;
+            lastStatus = 502;
+            scheduleAsync(
+              waitUntil,
+              recordProfileHealth(env, candidate.id, {
+                status: 'error',
+                error: errMsg,
+                latencyMs,
+                checkedAt,
+                setCooldown: true,
+              }),
+            );
+            if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+              primaryFailure = { profile: candidate, error: errMsg };
+            }
+            break;
+          }
+
+          if (!candidate.isEnvFallback) {
+            scheduleAsync(
+              waitUntil,
+              recordProfileHealth(env, candidate.id, {
+                status: 'ok',
+                error: null,
+                latencyMs,
+                checkedAt,
+              }),
+            );
+          }
+          const usage = payload?.usage || {};
           scheduleAsync(
             waitUntil,
-            recordProfileHealth(env, candidate.id, {
-              status: 'error',
-              error: errMsg,
-              latencyMs,
-              checkedAt,
-              setCooldown: true,
+            recordProviderUsage(env, candidate.id, {
+              promptTokens: usage.prompt_tokens || 0,
+              completionTokens: usage.completion_tokens || 0,
             }),
           );
-          if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
-            primaryFailure = { profile: candidate, error: errMsg };
+
+          const crossedIntoFallback =
+            Boolean(primaryFailure) && (candidate.role === 'fallback' || candidate.isEnvFallback);
+          if (crossedIntoFallback) {
+            await maybeSendFailoverAlert({
+              env,
+              waitUntil,
+              primaryProfile: primaryFailure.profile,
+              primaryError: primaryFailure.error,
+              succeededFallback: {
+                id: candidate.id,
+                name: providerName,
+                provider_type: providerType,
+              },
+            });
           }
+
+          return {
+            ok: true,
+            payload,
+            content: typeof content === 'string' ? content : '',
+            providerId: candidate.id,
+            providerName,
+            providerType,
+            modelUsed: payload?.model || activeModel,
+            modelFallbackFrom,
+            failoveredFrom: primaryFailure ? primaryFailure.profile.name : null,
+          };
+        }
+
+        const rawErr = await res.text().catch(() => '');
+        if (
+          !modelFallbackUsed &&
+          activeModel &&
+          defaultModel &&
+          !isSameModelName(activeModel, defaultModel) &&
+          isModelLevelFallbackError(res.status, rawErr)
+        ) {
+          markRestrictedModel(candidate.id, activeModel);
+          modelFallbackFrom = activeModel;
+          activeModel = defaultModel;
+          modelFallbackUsed = true;
           continue;
         }
 
-        if (!candidate.isEnvFallback) {
-          scheduleAsync(
-            waitUntil,
-            recordProfileHealth(env, candidate.id, {
-              status: 'ok',
-              error: null,
-              latencyMs,
-              checkedAt,
-            }),
-          );
+        if (
+          allowSingleTransientRetry &&
+          transientRetriesUsed < 1 &&
+          isTransientRetryableStatus(res.status)
+        ) {
+          transientRetriesUsed += 1;
+          await sleepMs(transientRetryDelayMs);
+          continue;
         }
-        const usage = payload?.usage || {};
+
+        const errMsg = sanitizeErrorMessage(`HTTP ${res.status}: ${rawErr}`, secrets);
+        lastError = errMsg;
+        lastStatus = res.status;
+
+        const failoverWorthy = isFailoverWorthy(res.status, null);
         scheduleAsync(
           waitUntil,
-          recordProviderUsage(env, candidate.id, {
-            promptTokens: usage.prompt_tokens || 0,
-            completionTokens: usage.completion_tokens || 0,
+          recordProfileHealth(env, candidate.id, {
+            status: 'error',
+            error: errMsg,
+            latencyMs,
+            checkedAt,
+            setCooldown: failoverWorthy,
           }),
         );
 
-        const crossedIntoFallback =
-          Boolean(primaryFailure) && (candidate.role === 'fallback' || candidate.isEnvFallback);
-        if (crossedIntoFallback) {
-          await maybeSendFailoverAlert({
-            env,
-            waitUntil,
-            primaryProfile: primaryFailure.profile,
-            primaryError: primaryFailure.error,
-            succeededFallback: {
-              id: candidate.id,
-              name: providerName,
-              provider_type: providerType,
-            },
-          });
+        if (!failoverWorthy) {
+          return {
+            ok: false,
+            status: res.status,
+            code: 'AI_CLIENT_ERROR',
+            error: errMsg,
+          };
         }
 
-        return {
-          ok: true,
-          payload,
-          content: typeof content === 'string' ? content : '',
-          providerId: candidate.id,
-          providerName,
-          providerType,
-          modelUsed: payload?.model || useModel,
-          failoveredFrom: primaryFailure ? primaryFailure.profile.name : null,
-        };
-      }
+        if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+          primaryFailure = { profile: candidate, error: errMsg };
+        }
+        break;
+      } catch (err) {
+        if (allowSingleTransientRetry && transientRetriesUsed < 1) {
+          transientRetriesUsed += 1;
+          await sleepMs(transientRetryDelayMs);
+          continue;
+        }
+        const latencyMs = Date.now() - startedAt;
+        const checkedAt = new Date().toISOString();
+        const errMsg = sanitizeErrorMessage(err?.message || 'Upstream network/timeout error', secrets);
+        lastError = errMsg;
+        lastStatus = 502;
 
-      const rawErr = await res.text().catch(() => '');
-      const errMsg = sanitizeErrorMessage(`HTTP ${res.status}: ${rawErr}`, secrets);
-      lastError = errMsg;
-      lastStatus = res.status;
-
-      const failoverWorthy = isFailoverWorthy(res.status, null);
-      scheduleAsync(
-        waitUntil,
-        recordProfileHealth(env, candidate.id, {
-          status: 'error',
-          error: errMsg,
-          latencyMs,
-          checkedAt,
-          setCooldown: failoverWorthy,
-        }),
-      );
-
-      if (!failoverWorthy) {
-        return {
-          ok: false,
-          status: res.status,
-          code: 'AI_CLIENT_ERROR',
-          error: errMsg,
-        };
-      }
-
-      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
-        primaryFailure = { profile: candidate, error: errMsg };
-      }
-    } catch (err) {
-      const latencyMs = Date.now() - startedAt;
-      const checkedAt = new Date().toISOString();
-      const errMsg = sanitizeErrorMessage(err?.message || 'Upstream network/timeout error', secrets);
-      lastError = errMsg;
-      lastStatus = 502;
-
-      scheduleAsync(
-        waitUntil,
-        recordProfileHealth(env, candidate.id, {
-          status: 'error',
-          error: errMsg,
-          latencyMs,
-          checkedAt,
-          setCooldown: true,
-        }),
-      );
-      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
-        primaryFailure = { profile: candidate, error: errMsg };
+        scheduleAsync(
+          waitUntil,
+          recordProfileHealth(env, candidate.id, {
+            status: 'error',
+            error: errMsg,
+            latencyMs,
+            checkedAt,
+            setCooldown: true,
+          }),
+        );
+        if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+          primaryFailure = { profile: candidate, error: errMsg };
+        }
+        break;
       }
     }
   }
@@ -1572,7 +1702,8 @@ export async function callAiChatCompletionsStream({
   tools,
   toolChoice,
   streamOptions,
-  timeoutMs = 45000,
+  timeoutMs = 90000,
+  transientRetryDelayMs = 400,
 }) {
   const candidates = await loadCandidateChain(env);
   if (candidates.length === 0) {
@@ -1587,12 +1718,14 @@ export async function callAiChatCompletionsStream({
   let primaryFailure = null;
   let lastError = 'AI upstream stream request failed.';
   let lastStatus = 502;
+  const allowSingleTransientRetry = candidates.length === 1;
 
   for (let i = 0; i < candidates.length; i += 1) {
     const candidate = candidates[i];
     const providerType = candidate.provider_type || candidate.providerType;
     const baseUrl = candidate.base_url || candidate.baseUrl;
     const providerName = candidate.name || providerType;
+    const defaultModel = String(candidate.default_model || candidate.defaultModel || '').trim();
 
     let apiKey;
     try {
@@ -1622,169 +1755,221 @@ export async function callAiChatCompletionsStream({
       continue;
     }
 
-    const useModel = resolveTargetModel({
+    const requestedTarget = resolveTargetModel({
       candidate,
       isPrimaryAttempt: i === 0,
       requestedModel: model,
       callerAllowOverride,
     });
-
-    let reqCfg;
-    let secrets = collectSecretsForSanitize(apiKey);
-    try {
-      reqCfg = await resolveUpstreamRequestConfig({
-        providerType,
-        baseUrl,
-        secretValue: apiKey,
-        model: useModel,
-      });
-      secrets = reqCfg.secrets;
-    } catch (err) {
-      const errMsg = sanitizeErrorMessage(err?.message || 'Invalid upstream config', secrets);
-      lastError = errMsg;
-      lastStatus = 500;
-      scheduleAsync(
-        waitUntil,
-        recordProfileHealth(env, candidate.id, {
-          status: 'error',
-          error: errMsg,
-          latencyMs: 0,
-          checkedAt: new Date().toISOString(),
-          setCooldown: true,
-        }),
-      );
-      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
-        primaryFailure = { profile: candidate, error: errMsg };
-      }
-      continue;
+    let activeModel = requestedTarget;
+    let modelFallbackFrom = null;
+    if (
+      requestedTarget &&
+      defaultModel &&
+      !isSameModelName(requestedTarget, defaultModel) &&
+      isRestrictedModelCached(candidate.id, requestedTarget)
+    ) {
+      modelFallbackFrom = requestedTarget;
+      activeModel = defaultModel;
     }
 
-    const reqBody = buildChatRequestBody({
-      model: reqCfg.model,
-      messages,
-      temperature,
-      maxTokens,
-      maxCompletionTokens,
-      responseFormat,
-      topP,
-      stop,
-      presencePenalty,
-      frequencyPenalty,
-      tools,
-      toolChoice,
-      stream: true,
-      streamOptions,
-    });
+    let transientRetriesUsed = 0;
+    let modelFallbackUsed = Boolean(modelFallbackFrom);
 
-    const startedAt = Date.now();
-    try {
-      const res = await fetch(reqCfg.chatCompletionsUrl, {
-        method: 'POST',
-        headers: {
-          Authorization: reqCfg.authHeader,
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(reqBody),
-        signal: AbortSignal.timeout(timeoutMs),
-      });
-      const latencyMs = Date.now() - startedAt;
-      const checkedAt = new Date().toISOString();
-
-      if (res.ok) {
-        if (!candidate.isEnvFallback) {
-          scheduleAsync(
-            waitUntil,
-            recordProfileHealth(env, candidate.id, {
-              status: 'ok',
-              error: null,
-              latencyMs,
-              checkedAt,
-            }),
-          );
+    while (true) {
+      let reqCfg;
+      let secrets = collectSecretsForSanitize(apiKey);
+      try {
+        reqCfg = await resolveUpstreamRequestConfig({
+          providerType,
+          baseUrl,
+          secretValue: apiKey,
+          model: activeModel,
+        });
+        secrets = reqCfg.secrets;
+      } catch (err) {
+        const errMsg = sanitizeErrorMessage(err?.message || 'Invalid upstream config', secrets);
+        lastError = errMsg;
+        lastStatus = 500;
+        scheduleAsync(
+          waitUntil,
+          recordProfileHealth(env, candidate.id, {
+            status: 'error',
+            error: errMsg,
+            latencyMs: 0,
+            checkedAt: new Date().toISOString(),
+            setCooldown: true,
+          }),
+        );
+        if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+          primaryFailure = { profile: candidate, error: errMsg };
         }
+        break;
+      }
 
-        const crossedIntoFallback =
-          Boolean(primaryFailure) && (candidate.role === 'fallback' || candidate.isEnvFallback);
-        if (crossedIntoFallback) {
-          await maybeSendFailoverAlert({
+      const reqBody = buildChatRequestBody({
+        model: reqCfg.model,
+        messages,
+        temperature,
+        maxTokens,
+        maxCompletionTokens,
+        responseFormat,
+        topP,
+        stop,
+        presencePenalty,
+        frequencyPenalty,
+        tools,
+        toolChoice,
+        stream: true,
+        streamOptions,
+      });
+
+      const startedAt = Date.now();
+      try {
+        const res = await fetchWithHeaderTimeout(
+          fetch,
+          reqCfg.chatCompletionsUrl,
+          {
+            method: 'POST',
+            headers: {
+              Authorization: reqCfg.authHeader,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(reqBody),
+          },
+          timeoutMs,
+        );
+        const latencyMs = Date.now() - startedAt;
+        const checkedAt = new Date().toISOString();
+
+        if (res.ok) {
+          if (!candidate.isEnvFallback) {
+            scheduleAsync(
+              waitUntil,
+              recordProfileHealth(env, candidate.id, {
+                status: 'ok',
+                error: null,
+                latencyMs,
+                checkedAt,
+              }),
+            );
+          }
+
+          const crossedIntoFallback =
+            Boolean(primaryFailure) && (candidate.role === 'fallback' || candidate.isEnvFallback);
+          if (crossedIntoFallback) {
+            await maybeSendFailoverAlert({
+              env,
+              waitUntil,
+              primaryProfile: primaryFailure.profile,
+              primaryError: primaryFailure.error,
+              succeededFallback: {
+                id: candidate.id,
+                name: providerName,
+                provider_type: providerType,
+              },
+            });
+          }
+
+          const wrappedStream = wrapStreamWithUsageAccounting(res.body, {
             env,
             waitUntil,
-            primaryProfile: primaryFailure.profile,
-            primaryError: primaryFailure.error,
-            succeededFallback: {
-              id: candidate.id,
-              name: providerName,
-              provider_type: providerType,
-            },
+            providerId: candidate.id,
           });
+
+          return {
+            ok: true,
+            stream: wrappedStream,
+            contentType: res.headers.get('content-type') || 'text/event-stream; charset=utf-8',
+            providerId: candidate.id,
+            providerName,
+            providerType,
+            modelUsed: activeModel,
+            modelFallbackFrom,
+            failoveredFrom: primaryFailure ? primaryFailure.profile.name : null,
+          };
         }
 
-        const wrappedStream = wrapStreamWithUsageAccounting(res.body, {
-          env,
+        const rawErr = await res.text().catch(() => '');
+        if (
+          !modelFallbackUsed &&
+          activeModel &&
+          defaultModel &&
+          !isSameModelName(activeModel, defaultModel) &&
+          isModelLevelFallbackError(res.status, rawErr)
+        ) {
+          markRestrictedModel(candidate.id, activeModel);
+          modelFallbackFrom = activeModel;
+          activeModel = defaultModel;
+          modelFallbackUsed = true;
+          continue;
+        }
+
+        if (
+          allowSingleTransientRetry &&
+          transientRetriesUsed < 1 &&
+          isTransientRetryableStatus(res.status)
+        ) {
+          transientRetriesUsed += 1;
+          await sleepMs(transientRetryDelayMs);
+          continue;
+        }
+
+        const errMsg = sanitizeErrorMessage(`HTTP ${res.status}: ${rawErr}`, secrets);
+        lastError = errMsg;
+        lastStatus = res.status;
+
+        const failoverWorthy = isFailoverWorthy(res.status, null);
+        scheduleAsync(
           waitUntil,
-          providerId: candidate.id,
-        });
+          recordProfileHealth(env, candidate.id, {
+            status: 'error',
+            error: errMsg,
+            latencyMs,
+            checkedAt,
+            setCooldown: failoverWorthy,
+          }),
+        );
 
-        return {
-          ok: true,
-          stream: wrappedStream,
-          contentType: res.headers.get('content-type') || 'text/event-stream; charset=utf-8',
-          providerId: candidate.id,
-          providerName,
-          providerType,
-          modelUsed: useModel,
-          failoveredFrom: primaryFailure ? primaryFailure.profile.name : null,
-        };
-      }
+        if (!failoverWorthy) {
+          return {
+            ok: false,
+            status: res.status,
+            code: 'AI_CLIENT_ERROR',
+            error: errMsg,
+          };
+        }
 
-      const rawErr = await res.text().catch(() => '');
-      const errMsg = sanitizeErrorMessage(`HTTP ${res.status}: ${rawErr}`, secrets);
-      lastError = errMsg;
-      lastStatus = res.status;
+        if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+          primaryFailure = { profile: candidate, error: errMsg };
+        }
+        break;
+      } catch (err) {
+        if (allowSingleTransientRetry && transientRetriesUsed < 1) {
+          transientRetriesUsed += 1;
+          await sleepMs(transientRetryDelayMs);
+          continue;
+        }
+        const latencyMs = Date.now() - startedAt;
+        const checkedAt = new Date().toISOString();
+        const errMsg = sanitizeErrorMessage(err?.message || 'Upstream network/timeout error', secrets);
+        lastError = errMsg;
+        lastStatus = 502;
 
-      const failoverWorthy = isFailoverWorthy(res.status, null);
-      scheduleAsync(
-        waitUntil,
-        recordProfileHealth(env, candidate.id, {
-          status: 'error',
-          error: errMsg,
-          latencyMs,
-          checkedAt,
-          setCooldown: failoverWorthy,
-        }),
-      );
-
-      if (!failoverWorthy) {
-        return {
-          ok: false,
-          status: res.status,
-          code: 'AI_CLIENT_ERROR',
-          error: errMsg,
-        };
-      }
-
-      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
-        primaryFailure = { profile: candidate, error: errMsg };
-      }
-    } catch (err) {
-      const latencyMs = Date.now() - startedAt;
-      const checkedAt = new Date().toISOString();
-      const errMsg = sanitizeErrorMessage(err?.message || 'Upstream network/timeout error', secrets);
-      lastError = errMsg;
-      lastStatus = 502;
-
-      scheduleAsync(
-        waitUntil,
-        recordProfileHealth(env, candidate.id, {
-          status: 'error',
-          error: errMsg,
-          latencyMs,
-          checkedAt,
-          setCooldown: true,
-        }),
-      );
-      if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
-        primaryFailure = { profile: candidate, error: errMsg };
+        scheduleAsync(
+          waitUntil,
+          recordProfileHealth(env, candidate.id, {
+            status: 'error',
+            error: errMsg,
+            latencyMs,
+            checkedAt,
+            setCooldown: true,
+          }),
+        );
+        if (!candidate.isEnvFallback && candidate.role === 'primary' && !primaryFailure) {
+          primaryFailure = { profile: candidate, error: errMsg };
+        }
+        break;
       }
     }
   }

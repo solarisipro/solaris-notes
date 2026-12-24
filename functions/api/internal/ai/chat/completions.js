@@ -48,7 +48,7 @@ export async function onRequestPost(context) {
       typeof body.frequency_penalty === 'number' ? body.frequency_penalty : undefined,
     tools: Array.isArray(body.tools) ? body.tools : undefined,
     toolChoice: body.tool_choice,
-    timeoutMs: 60000,
+    timeoutMs: 90000,
   };
 
   if (body.stream === true) {
@@ -64,15 +64,21 @@ export async function onRequestPost(context) {
       );
     }
 
+    const streamHeaders = {
+      'Content-Type': result.contentType || 'text/event-stream; charset=utf-8',
+      'Cache-Control': 'no-cache, no-transform',
+      'X-Accel-Buffering': 'no',
+      'X-Solaris-Provider': String(result.providerType || ''),
+      'X-Solaris-Provider-Id': String(result.providerId || ''),
+      'X-Solaris-Failover': result.failoveredFrom ? 'true' : 'false',
+    };
+    if (result.modelFallbackFrom) {
+      streamHeaders['X-Solaris-Model-Fallback'] = `${result.modelFallbackFrom}->${result.modelUsed}`;
+    }
+
     return new Response(result.stream, {
       status: 200,
-      headers: {
-        'Content-Type': result.contentType || 'text/event-stream; charset=utf-8',
-        'Cache-Control': 'no-cache, no-transform',
-        'X-Solaris-Provider': String(result.providerType || ''),
-        'X-Solaris-Provider-Id': String(result.providerId || ''),
-        'X-Solaris-Failover': result.failoveredFrom ? 'true' : 'false',
-      },
+      headers: streamHeaders,
     });
   }
 
@@ -85,14 +91,19 @@ export async function onRequestPost(context) {
     );
   }
 
+  const jsonHeaders = {
+    'Content-Type': 'application/json; charset=utf-8',
+    'Cache-Control': 'no-store',
+    'X-Solaris-Provider': String(result.providerType || ''),
+    'X-Solaris-Provider-Id': String(result.providerId || ''),
+    'X-Solaris-Failover': result.failoveredFrom ? 'true' : 'false',
+  };
+  if (result.modelFallbackFrom) {
+    jsonHeaders['X-Solaris-Model-Fallback'] = `${result.modelFallbackFrom}->${result.modelUsed}`;
+  }
+
   return new Response(JSON.stringify(result.payload), {
     status: 200,
-    headers: {
-      'Content-Type': 'application/json; charset=utf-8',
-      'Cache-Control': 'no-store',
-      'X-Solaris-Provider': String(result.providerType || ''),
-      'X-Solaris-Provider-Id': String(result.providerId || ''),
-      'X-Solaris-Failover': result.failoveredFrom ? 'true' : 'false',
-    },
+    headers: jsonHeaders,
   });
 }

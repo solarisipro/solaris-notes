@@ -10,7 +10,10 @@ import {
 import {
   callAiChatCompletions,
   callAiChatCompletionsStream,
+  clearRestrictedModelCache,
   fetchProviderModels,
+  fetchWithHeaderTimeout,
+  isModelLevelFallbackError,
   normalizeVertexGatewayBaseUrl,
   fetchProviderRemoteBalance,
   resolveChatCompletionsUrl,
@@ -1892,4 +1895,232 @@ test('POST /api/admin/ai-providers (vertex_sa): rejects invalid JSON with 400 an
   const rawBodyText = JSON.stringify(body);
   assert.ok(!rawBodyText.includes('BEGIN PRIVATE KEY'), 'response must never leak private key');
   assert.ok(db.rows[0].api_key_enc.startsWith('v1:'), 'SA JSON must be AES-256-GCM encrypted in D1');
+});
+
+test('streaming TTFB-only timeout: long SSE body completes past timeoutMs while header hang aborts', async () => {
+  clearRestrictedModelCache();
+  const encoder = new TextEncoder();
+
+  // 1. Headers return immediately (5ms), body finishes at 90ms (> timeoutMs 40ms) -> must NOT abort
+  const slowBodyFetch = async (_url, init) => {
+    const stream = new ReadableStream({
+      start(controller) {
+        init.signal?.addEventListener('abort', () => controller.error(new Error('ABORTED_MID_STREAM')));
+        controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"part1-"}}]}\n\n'));
+        setTimeout(() => {
+          controller.enqueue(encoder.encode('data: {"choices":[{"delta":{"content":"part2"}}]}\n\n'));
+          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+          controller.close();
+        }, 90);
+      },
+    });
+    return new Response(stream, {
+      status: 200,
+      headers: { 'Content-Type': 'text/event-stream; charset=utf-8' },
+    });
+  };
+
+  const okRes = await fetchWithHeaderTimeout(slowBodyFetch, 'https://example.test/stream', {}, 40);
+  const fullText = await okRes.text();
+  assert.ok(fullText.includes('part1-'));
+  assert.ok(fullText.includes('part2'));
+
+  // 2. Headers never arrive within 30ms -> must abort with TimeoutError
+  const hungHeaderFetch = async (_url, init) =>
+    new Promise((_resolve, reject) => {
+      init.signal?.addEventListener('abort', () => reject(init.signal.reason || new Error('aborted')));
+    });
+
+  await assert.rejects(
+    () => fetchWithHeaderTimeout(hungHeaderFetch, 'https://example.test/hang', {}, 30),
+    (err) => err?.name === 'TimeoutError' || /timeout/i.test(String(err?.message || '')),
+  );
+});
+
+test('model-level 403/404 auto-fallback & 10m cache (non-stream + stream)', async () => {
+  clearRestrictedModelCache();
+  assert.equal(
+    isModelLevelFallbackError(403, 'Access requires an eligible paid billing account'),
+    true,
+  );
+  assert.equal(isModelLevelFallbackError(404, 'Model not found'), true);
+  assert.equal(isModelLevelFallbackError(403, 'Invalid API key credentials'), false);
+  assert.equal(isModelLevelFallbackError(401, 'Unauthorized'), false);
+
+  const secretEnv = { AI_KEY_ENCRYPTION_SECRET: 'test-secret-model-fallback' };
+  const encKey = await encryptSecret('sk-primary-vertex-gw', secretEnv);
+  const db = createMockDb([
+    {
+      id: 'prof-single-trial',
+      name: 'GCP Trial Primary',
+      provider_type: 'vertex_gateway',
+      base_url: 'https://trial-gw.example.run.app',
+      api_key_enc: encKey,
+      key_hint: 'sk-p...e-gw',
+      default_model: 'gemini-3.8-flash',
+      allow_model_override: 1,
+      role: 'primary',
+      enabled: 1,
+      updated_at: '2026-12-24T00:00:00.000Z',
+    },
+  ]);
+
+  const seenModels = [];
+  const pending = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (_url, init = {}) => {
+    const reqBody = JSON.parse(String(init.body || '{}'));
+    seenModels.push({ model: reqBody.model, stream: Boolean(reqBody.stream) });
+
+    if (reqBody.model === 'gemini-4-neon') {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 403,
+            message: 'Access requires an eligible paid billing account in a supported region.',
+            status: 'PERMISSION_DENIED',
+          },
+        }),
+        { status: 403, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    if (reqBody.model === 'gemini-missing-model') {
+      return new Response(JSON.stringify({ error: { message: 'Model not found' } }), {
+        status: 404,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    if (reqBody.stream === true) {
+      const sse =
+        'data: {"choices":[{"delta":{"content":"fallback-stream-ok"}}],"usage":{"prompt_tokens":5,"completion_tokens":3}}\n\ndata: [DONE]\n\n';
+      return new Response(sse, {
+        status: 200,
+        headers: { 'Content-Type': 'text/event-stream; charset=utf-8' },
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        id: 'cmpl-fb',
+        model: reqBody.model,
+        choices: [{ message: { role: 'assistant', content: 'fallback-ok' } }],
+        usage: { prompt_tokens: 10, completion_tokens: 4 },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    );
+  };
+
+  try {
+    // 1. First non-stream call tries gemini-4-neon -> 403 -> auto-falls back to gemini-3.8-flash
+    const r1 = await callAiChatCompletions({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'hello' }],
+      model: 'gemini-4-neon',
+      callerAllowOverride: true,
+      transientRetryDelayMs: 0,
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(r1.ok, true);
+    assert.equal(r1.modelUsed, 'gemini-3.8-flash');
+    assert.equal(r1.modelFallbackFrom, 'gemini-4-neon');
+    assert.deepEqual(seenModels.map((x) => x.model), ['gemini-4-neon', 'gemini-3.8-flash']);
+    assert.equal(db.rows[0].last_status, 'ok');
+    assert.equal(db.rows[0].cooldown_until, null);
+
+    // 2. Second non-stream call hits 10m negative cache -> skips gemini-4-neon (1 fetch only!)
+    seenModels.length = 0;
+    const r2 = await callAiChatCompletions({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'hello again' }],
+      model: 'gemini-4-neon',
+      callerAllowOverride: true,
+      transientRetryDelayMs: 0,
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(r2.ok, true);
+    assert.equal(r2.modelUsed, 'gemini-3.8-flash');
+    assert.equal(r2.modelFallbackFrom, 'gemini-4-neon');
+    assert.deepEqual(seenModels.map((x) => x.model), ['gemini-3.8-flash']);
+
+    // 3. Stream call with 404 model -> auto-falls back seamlessly
+    seenModels.length = 0;
+    const r3 = await callAiChatCompletionsStream({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'stream test' }],
+      model: 'gemini-missing-model',
+      callerAllowOverride: true,
+      transientRetryDelayMs: 0,
+    });
+    assert.equal(r3.ok, true);
+    assert.equal(r3.modelUsed, 'gemini-3.8-flash');
+    assert.equal(r3.modelFallbackFrom, 'gemini-missing-model');
+    const streamText = await new Response(r3.stream).text();
+    await Promise.all(pending.splice(0));
+    assert.ok(streamText.includes('fallback-stream-ok'));
+    assert.deepEqual(seenModels.map((x) => x.model), ['gemini-missing-model', 'gemini-3.8-flash']);
+  } finally {
+    globalThis.fetch = origFetch;
+    clearRestrictedModelCache();
+  }
+});
+
+test('single-candidate transient 503 retry succeeds without alerting or cooling down', async () => {
+  clearRestrictedModelCache();
+  const secretEnv = { AI_KEY_ENCRYPTION_SECRET: 'test-secret-transient-retry' };
+  const encKey = await encryptSecret('sk-single-retry', secretEnv);
+  const db = createMockDb([
+    {
+      id: 'prof-only-one',
+      name: 'Only Primary',
+      provider_type: 'vertex_gateway',
+      base_url: 'https://only-gw.example.run.app',
+      api_key_enc: encKey,
+      key_hint: 'sk-s...etry',
+      default_model: 'gemini-3.8-flash',
+      role: 'primary',
+      enabled: 1,
+      updated_at: '2026-12-24T00:00:00.000Z',
+    },
+  ]);
+
+  let attempts = 0;
+  const pending = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async () => {
+    attempts += 1;
+    if (attempts === 1) {
+      return new Response(JSON.stringify({ error: { message: 'Temporary overload' } }), {
+        status: 503,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
+    return new Response(
+      JSON.stringify({
+        id: 'cmpl-retry-ok',
+        model: 'gemini-3.8-flash',
+        choices: [{ message: { role: 'assistant', content: 'recovered' } }],
+        usage: { prompt_tokens: 4, completion_tokens: 2 },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    );
+  };
+
+  try {
+    const res = await callAiChatCompletions({
+      env: { ...secretEnv, DB: db },
+      waitUntil: (p) => pending.push(p),
+      messages: [{ role: 'user', content: 'ping' }],
+      transientRetryDelayMs: 0,
+    });
+    await Promise.all(pending.splice(0));
+    assert.equal(res.ok, true);
+    assert.equal(res.content, 'recovered');
+    assert.equal(attempts, 2);
+    assert.equal(db.rows[0].last_status, 'ok');
+    assert.equal(db.rows[0].cooldown_until, null);
+  } finally {
+    globalThis.fetch = origFetch;
+  }
 });

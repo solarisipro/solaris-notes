@@ -16,6 +16,7 @@ import {
 } from './vertex-sa-auth.js';
 import {
   buildChatRequestBody,
+  fetchWithHeaderTimeout,
   resolveVertexSaEndpoints,
   sanitizeErrorMessage,
   todayUtc,
@@ -405,7 +406,7 @@ export async function forwardBridgeChatCompletion({
   bridge,
   body,
   fetchImpl = fetch,
-  timeoutMs = 60000,
+  timeoutMs = 90000,
 }) {
   let rawSaJson = '';
   let parsedSa = null;
@@ -482,15 +483,20 @@ export async function forwardBridgeChatCompletion({
   });
 
   try {
-    const res = await fetchImpl(endpoints.chatCompletionsUrl, {
+    const reqInit = {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${accessToken}`,
         'Content-Type': 'application/json',
       },
       body: JSON.stringify(reqBody),
-      signal: AbortSignal.timeout(timeoutMs),
-    });
+    };
+    const res = isStream
+      ? await fetchWithHeaderTimeout(fetchImpl, endpoints.chatCompletionsUrl, reqInit, timeoutMs)
+      : await fetchImpl(endpoints.chatCompletionsUrl, {
+          ...reqInit,
+          signal: AbortSignal.timeout(timeoutMs),
+        });
 
     if (!res.ok) {
       const rawErr = await res.text().catch(() => '');
