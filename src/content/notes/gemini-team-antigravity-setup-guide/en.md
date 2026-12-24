@@ -35,6 +35,7 @@ Before starting checkout, map your team's needs against the three most common An
 | Dimension | Personal Google AI Pro | Gemini Team (Standard / Premium) | Workspace Pay-as-you-go |
 | :--- | :--- | :--- | :--- |
 | **Best For** | Individual `@gmail.com` accounts | Teams & studios with **1–200 seats** (Standard + Premium combined) | Existing direct card-paying Google Workspace orgs (no seat cap) |
+| **Official Pricing (USD)** | **$19.99/month** | **Standard**: **$20/seat/mo** billed annually (**$25/seat/mo** monthly)<br>**Premium**: **$100/seat/mo** billed annually (**$125/seat/mo** monthly) | **$0 seat fee**; consumption billed via organization prepaid credits |
 | **Existing Workspace Required?** | No | **No** (works with or without Google Workspace) | Yes (direct online card-billed Business/Enterprise; no trials or Education) |
 | **GCP Project Required?** | No | **No** | No |
 | **Quota & Billing Model** | Personal 5-hour rolling + weekly limits; optional personal AI credit overages | **Per-seat independent 5-hour and weekly Gemini quotas** shared between Antigravity and Gemini agent (**Team Premium = 5x usage**; **not** pooled across teammates, unlike Gemini Enterprise) | No seat fee; token usage billed against shared organization **prepaid credits** |
@@ -85,6 +86,8 @@ Pick the tier that matches your engineering workload:
 
 - Start with **1 seat** during initial verification if you want to validate the pipeline cleanly—you can add or mix Standard/Premium seats later up to 200 total.
 - Complete card verification with a physical Visa or Mastercard.
+
+> **Checkout guardrail (verified December 2026)**: Google adjusts promotional offers without notice—for example, replacing a `$0` free trial with a short-term percentage discount billed **from day one**. Before submitting payment, always verify the **amount due today** and the **billing cycle (annual commitment vs. monthly flexible)**. If you only intended to test a free trial and see an immediate charge, simply close the checkout page without entering card details. Solo developers should also compare cost and included features against personal **Google AI Pro ($19.99/month)** before subscribing.
 
 ### Step 4 — DNS Domain Verification (Zero-Downtime Rule)
 
