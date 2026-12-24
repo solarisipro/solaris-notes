@@ -61,6 +61,24 @@ function sanitizeAvailableModels(raw) {
   return list;
 }
 
+function parseBudgetLimitUsd(raw) {
+  if (raw === null || raw === '') return { ok: true, value: null };
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num <= 0 || num > 1000000) {
+    return { ok: false, error: 'budgetLimitUsd must be a number greater than 0 and at most 1000000.' };
+  }
+  return { ok: true, value: num };
+}
+
+function parsePricePerM(raw, fieldName) {
+  if (raw === null || raw === '') return { ok: true, value: null };
+  const num = Number(raw);
+  if (!Number.isFinite(num) || num < 0 || num > 1000) {
+    return { ok: false, error: `${fieldName} must be a number between 0 and 1000.` };
+  }
+  return { ok: true, value: num };
+}
+
 function formatProfileRow(row) {
   const models = safeJsonParse(row.available_models_json, []);
   const balance = safeJsonParse(row.remote_balance_json, null);
@@ -77,6 +95,13 @@ function formatProfileRow(row) {
     dailyRequestLimit: row.daily_request_limit ?? null,
     budgetNote: row.budget_note || null,
     expiresAt: row.expires_at || null,
+    budgetLimitUsd: row.budget_limit_usd ?? null,
+    inputPricePerM: row.input_price_per_m ?? null,
+    outputPricePerM: row.output_price_per_m ?? null,
+    estimatedSpendUsd: Number(row.estimated_spend_usd || 0),
+    budgetStopReason: row.budget_stop_reason || null,
+    gcpProjectId: row.gcp_project_id || null,
+    gcpAutoDisableBilling: Boolean(row.gcp_auto_disable_billing),
     cooldownUntil: row.cooldown_until || null,
     availableModels: Array.isArray(models) ? models : [],
     modelsFetchedAt: row.models_fetched_at || null,
@@ -172,6 +197,57 @@ export async function onRequestPatch({ request, env, params }) {
       ? String(body.budgetNote || '').trim().slice(0, 120) || null
       : existing.budget_note ?? null;
 
+  let nextBudgetLimitUsd = existing.budget_limit_usd ?? null;
+  if (body?.budgetLimitUsd !== undefined) {
+    const parsedBudget = parseBudgetLimitUsd(body.budgetLimitUsd);
+    if (!parsedBudget.ok) return jsonResponse({ error: parsedBudget.error }, 400);
+    nextBudgetLimitUsd = parsedBudget.value;
+  }
+
+  let nextInputPricePerM = existing.input_price_per_m ?? null;
+  if (body?.inputPricePerM !== undefined) {
+    const parsedIn = parsePricePerM(body.inputPricePerM, 'inputPricePerM');
+    if (!parsedIn.ok) return jsonResponse({ error: parsedIn.error }, 400);
+    nextInputPricePerM = parsedIn.value;
+  }
+
+  let nextOutputPricePerM = existing.output_price_per_m ?? null;
+  if (body?.outputPricePerM !== undefined) {
+    const parsedOut = parsePricePerM(body.outputPricePerM, 'outputPricePerM');
+    if (!parsedOut.ok) return jsonResponse({ error: parsedOut.error }, 400);
+    nextOutputPricePerM = parsedOut.value;
+  }
+
+  let nextGcpProjectId =
+    body?.gcpProjectId !== undefined
+      ? String(body.gcpProjectId || '').trim().slice(0, 80) || null
+      : existing.gcp_project_id ?? null;
+
+  const nextGcpAutoDisableBilling =
+    nextProviderType !== 'vertex_sa'
+      ? 0
+      : body?.gcpAutoDisableBilling !== undefined
+        ? body.gcpAutoDisableBilling === true || body.gcpAutoDisableBilling === 1
+          ? 1
+          : 0
+        : Number(existing.gcp_auto_disable_billing || 0);
+
+  let nextEstimatedSpendUsd = Number(existing.estimated_spend_usd || 0);
+  let nextBudgetStopReason = existing.budget_stop_reason ?? null;
+  if (body?.resetEstimatedSpend === true) {
+    nextEstimatedSpendUsd = 0;
+    nextBudgetStopReason = null;
+  } else if (body?.clearBudgetStop === true) {
+    nextBudgetStopReason = null;
+  } else if (
+    body?.enabled === true &&
+    Number(existing.enabled) === 0 &&
+    existing.budget_stop_reason &&
+    (!nextBudgetLimitUsd || nextEstimatedSpendUsd < nextBudgetLimitUsd)
+  ) {
+    nextBudgetStopReason = null;
+  }
+
   const now = new Date().toISOString();
   let nextAvailableModelsJson = existing.available_models_json ?? null;
   let nextModelsFetchedAt = existing.models_fetched_at ?? null;
@@ -218,6 +294,9 @@ export async function onRequestPatch({ request, env, params }) {
       try {
         const parsedSa = parseVertexServiceAccountJson(rawNewKey);
         nextKeyHint = maskVertexServiceAccount(parsedSa);
+        if (!nextGcpProjectId && parsedSa.project_id) {
+          nextGcpProjectId = String(parsedSa.project_id).trim().slice(0, 80);
+        }
       } catch (err) {
         return jsonResponse({ error: err.message }, 400);
       }
@@ -227,45 +306,101 @@ export async function onRequestPatch({ request, env, params }) {
     nextApiKeyEnc = await encryptSecret(rawNewKey, env);
   }
 
-  await env.DB.prepare(
-    `UPDATE ai_provider_profiles
-     SET name = ?, provider_type = ?, base_url = ?, api_key_enc = ?, key_hint = ?,
-         default_model = ?, allow_model_override = ?, role = ?, enabled = ?,
-         daily_request_limit = ?, budget_note = ?, expires_at = ?,
-         available_models_json = ?, models_fetched_at = ?, updated_at = ?
-     WHERE id = ?`,
-  )
-    .bind(
-      nextName,
-      nextProviderType,
-      validatedBaseUrl,
-      nextApiKeyEnc,
-      nextKeyHint,
-      nextDefaultModel,
-      nextAllowModelOverride,
-      nextRole,
-      nextEnabled,
-      nextDailyLimit,
-      nextBudgetNote,
-      nextExpiresAt,
-      nextAvailableModelsJson,
-      nextModelsFetchedAt,
-      now,
-      id,
+  try {
+    await env.DB.prepare(
+      `UPDATE ai_provider_profiles
+       SET name = ?, provider_type = ?, base_url = ?, api_key_enc = ?, key_hint = ?,
+           default_model = ?, allow_model_override = ?, role = ?, enabled = ?,
+           daily_request_limit = ?, budget_note = ?, expires_at = ?,
+           budget_limit_usd = ?, input_price_per_m = ?, output_price_per_m = ?,
+           estimated_spend_usd = ?, budget_stop_reason = ?, gcp_project_id = ?, gcp_auto_disable_billing = ?,
+           available_models_json = ?, models_fetched_at = ?, updated_at = ?
+       WHERE id = ?`,
     )
-    .run();
+      .bind(
+        nextName,
+        nextProviderType,
+        validatedBaseUrl,
+        nextApiKeyEnc,
+        nextKeyHint,
+        nextDefaultModel,
+        nextAllowModelOverride,
+        nextRole,
+        nextEnabled,
+        nextDailyLimit,
+        nextBudgetNote,
+        nextExpiresAt,
+        nextBudgetLimitUsd,
+        nextInputPricePerM,
+        nextOutputPricePerM,
+        nextEstimatedSpendUsd,
+        nextBudgetStopReason,
+        nextGcpProjectId,
+        nextGcpAutoDisableBilling,
+        nextAvailableModelsJson,
+        nextModelsFetchedAt,
+        now,
+        id,
+      )
+      .run();
+  } catch {
+    await env.DB.prepare(
+      `UPDATE ai_provider_profiles
+       SET name = ?, provider_type = ?, base_url = ?, api_key_enc = ?, key_hint = ?,
+           default_model = ?, allow_model_override = ?, role = ?, enabled = ?,
+           daily_request_limit = ?, budget_note = ?, expires_at = ?,
+           available_models_json = ?, models_fetched_at = ?, updated_at = ?
+       WHERE id = ?`,
+    )
+      .bind(
+        nextName,
+        nextProviderType,
+        validatedBaseUrl,
+        nextApiKeyEnc,
+        nextKeyHint,
+        nextDefaultModel,
+        nextAllowModelOverride,
+        nextRole,
+        nextEnabled,
+        nextDailyLimit,
+        nextBudgetNote,
+        nextExpiresAt,
+        nextAvailableModelsJson,
+        nextModelsFetchedAt,
+        now,
+        id,
+      )
+      .run();
+  }
 
-  const updated = await env.DB.prepare(
-    `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override,
-            role, enabled, daily_request_limit, budget_note, expires_at, cooldown_until,
-            available_models_json, models_fetched_at, remote_balance_json,
-            total_requests, total_prompt_tokens, total_completion_tokens,
-            last_status, last_error, last_latency_ms, last_checked_at, last_alerted_at,
-            created_at, updated_at
-     FROM ai_provider_profiles WHERE id = ? LIMIT 1`,
-  )
-    .bind(id)
-    .first();
+  let updated;
+  try {
+    updated = await env.DB.prepare(
+      `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override,
+              role, enabled, daily_request_limit, budget_note, expires_at,
+              budget_limit_usd, input_price_per_m, output_price_per_m,
+              estimated_spend_usd, budget_stop_reason, gcp_project_id, gcp_auto_disable_billing,
+              cooldown_until, available_models_json, models_fetched_at, remote_balance_json,
+              total_requests, total_prompt_tokens, total_completion_tokens,
+              last_status, last_error, last_latency_ms, last_checked_at, last_alerted_at,
+              created_at, updated_at
+       FROM ai_provider_profiles WHERE id = ? LIMIT 1`,
+    )
+      .bind(id)
+      .first();
+  } catch {
+    updated = await env.DB.prepare(
+      `SELECT id, name, provider_type, base_url, key_hint, default_model, allow_model_override,
+              role, enabled, daily_request_limit, budget_note, expires_at, cooldown_until,
+              available_models_json, models_fetched_at, remote_balance_json,
+              total_requests, total_prompt_tokens, total_completion_tokens,
+              last_status, last_error, last_latency_ms, last_checked_at, last_alerted_at,
+              created_at, updated_at
+       FROM ai_provider_profiles WHERE id = ? LIMIT 1`,
+    )
+      .bind(id)
+      .first();
+  }
 
   return jsonResponse({ profile: formatProfileRow(updated) });
 }

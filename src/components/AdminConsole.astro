@@ -101,6 +101,25 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
           <button type="button" class="btn btn-primary admin-import-env-btn" id="empty-import-env-btn" hidden>一键导入环境变量 $300</button>
         </div>
       </section>
+
+      <section class="admin-list-section" style="margin-top: 24px;">
+        <details class="admin-budget-hook-panel" id="admin-budget-hook-panel">
+          <summary style="cursor: pointer; font-weight: 600; display: flex; align-items: center; gap: 10px; padding: 12px 16px;">
+            <span>GCP 真实账单自动止损 Webhook（方案 B）</span>
+            <span class="admin-pill" id="admin-budget-hook-badge">检测中…</span>
+          </summary>
+          <div style="padding: 0 16px 16px; display: grid; gap: 10px; font-size: 13px; color: var(--text-muted);">
+            <div>
+              Webhook 接收地址：
+              <code class="admin-kv-code" id="admin-budget-hook-url">https://solaris-sub.xyz/api/internal/gcp-budget-hook?token=&lt;GCP_BUDGET_HOOK_SECRET&gt;</code>
+            </div>
+            <div>
+              支持 GCP Cloud Billing Budget 的 <strong>Pub/Sub Push</strong> 消息格式（也支持直接 POST JSON 调试）。到达 <code>threshold</code>（默认 <code>1.0</code>，可用 <code>&amp;threshold=0.9</code> 提前止损）时自动停用匹配的 GCP 通道；若档案勾选了「自动停用 GCP 结算」且 SA 拥有 <code>Project Billing Manager</code> 权限，会同步调用 Cloud Billing API 解除结算关联。
+            </div>
+            <div id="admin-budget-events-list" style="display: grid; gap: 6px;"></div>
+          </div>
+        </details>
+      </section>
     </div>
 
     <div id="admin-pane-client-keys" hidden>
@@ -356,7 +375,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
 
       <div class="admin-form-grid-2">
         <div class="admin-form-row">
-          <label for="f-expires-at">到期日（选填）</label>
+          <label for="f-expires-at">到期日（选填，到期自动熔断）</label>
           <input id="f-expires-at" type="date" />
         </div>
         <div class="admin-form-row">
@@ -364,6 +383,38 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
           <input id="f-budget-note" type="text" maxlength="120" placeholder="例如：$300 赠金 / 按量充值" />
         </div>
       </div>
+
+      <div class="admin-form-grid-2">
+        <div class="admin-form-row">
+          <label for="f-budget-limit">预算上限 USD（选填，撞线自动熔断）</label>
+          <input id="f-budget-limit" type="number" min="0.01" max="1000000" step="0.01" placeholder="例如：260" />
+        </div>
+        <div class="admin-form-row">
+          <label for="f-gcp-project">GCP Project ID（Webhook 精准匹配用）</label>
+          <input id="f-gcp-project" type="text" maxlength="80" placeholder="读 SA JSON 自动填充" />
+        </div>
+      </div>
+
+      <div class="admin-form-grid-2">
+        <div class="admin-form-row">
+          <label for="f-input-price">输入单价 ($ / 1M Tokens)</label>
+          <input id="f-input-price" type="number" min="0" max="1000" step="0.01" placeholder="如 Helium 1.50" />
+        </div>
+        <div class="admin-form-row">
+          <label for="f-output-price">输出单价 ($ / 1M Tokens)</label>
+          <input id="f-output-price" type="number" min="0" max="1000" step="0.01" placeholder="如 Helium 7.50" />
+        </div>
+      </div>
+
+      <label class="admin-checkbox-row" id="f-gcp-auto-disable-row">
+        <input id="f-gcp-auto-disable" type="checkbox" />
+        <span>GCP 预算 Webhook 触发时自动停用该项目结算（需为 SA 授予 Project Billing Manager）</span>
+      </label>
+
+      <label class="admin-checkbox-row" id="f-reset-spend-row" hidden>
+        <input id="f-reset-spend" type="checkbox" />
+        <span>清零已估算花费并解除预算熔断状态（保存时生效）</span>
+      </label>
 
       <label class="admin-checkbox-row">
         <input id="f-enabled" type="checkbox" checked />
@@ -1301,6 +1352,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
       fApiKey.hidden = isSa;
       fSaJson.hidden = !isSa;
       if (fSaFileBtn) fSaFileBtn.hidden = !isSa;
+      if (fGcpAutoDisableRow) fGcpAutoDisableRow.hidden = !isSa;
       fApiKey.required = !isSa && !isEditing;
       fSaJson.required = isSa && !isEditing;
       if (fKeyLabel) {
@@ -1327,6 +1379,17 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
     const fDailyLimit = document.getElementById('f-daily-limit');
     const fExpiresAt = document.getElementById('f-expires-at');
     const fBudgetNote = document.getElementById('f-budget-note');
+    const fBudgetLimit = document.getElementById('f-budget-limit');
+    const fInputPrice = document.getElementById('f-input-price');
+    const fOutputPrice = document.getElementById('f-output-price');
+    const fGcpProject = document.getElementById('f-gcp-project');
+    const fGcpAutoDisable = document.getElementById('f-gcp-auto-disable');
+    const fGcpAutoDisableRow = document.getElementById('f-gcp-auto-disable-row');
+    const fResetSpend = document.getElementById('f-reset-spend');
+    const fResetSpendRow = document.getElementById('f-reset-spend-row');
+    const budgetHookBadge = document.getElementById('admin-budget-hook-badge');
+    const budgetHookUrl = document.getElementById('admin-budget-hook-url');
+    const budgetEventsList = document.getElementById('admin-budget-events-list');
     const fEnabled = document.getElementById('f-enabled');
     const fAllowModelOverride = document.getElementById('f-allow-model-override');
     const formFetchModelsBtn = document.getElementById('admin-form-fetch-models-btn');
@@ -1447,6 +1510,13 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         fDailyLimit.value = profile.dailyRequestLimit ? String(profile.dailyRequestLimit) : '';
         fExpiresAt.value = profile.expiresAt || '';
         fBudgetNote.value = profile.budgetNote || '';
+        if (fBudgetLimit) fBudgetLimit.value = profile.budgetLimitUsd ? String(profile.budgetLimitUsd) : '';
+        if (fInputPrice) fInputPrice.value = profile.inputPricePerM !== null && profile.inputPricePerM !== undefined ? String(profile.inputPricePerM) : '';
+        if (fOutputPrice) fOutputPrice.value = profile.outputPricePerM !== null && profile.outputPricePerM !== undefined ? String(profile.outputPricePerM) : '';
+        if (fGcpProject) fGcpProject.value = profile.gcpProjectId || '';
+        if (fGcpAutoDisable) fGcpAutoDisable.checked = Boolean(profile.gcpAutoDisableBilling);
+        if (fResetSpend) fResetSpend.checked = false;
+        if (fResetSpendRow) fResetSpendRow.hidden = !(Number(profile.estimatedSpendUsd || 0) > 0 || Boolean(profile.budgetStopReason));
         fEnabled.checked = Boolean(profile.enabled);
         fAllowModelOverride.checked = Boolean(profile.allowModelOverride);
         draftModels = Array.isArray(profile.availableModels) ? [...profile.availableModels] : [];
@@ -1462,6 +1532,13 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         fDailyLimit.value = '';
         fExpiresAt.value = '';
         fBudgetNote.value = '';
+        if (fBudgetLimit) fBudgetLimit.value = '';
+        if (fInputPrice) fInputPrice.value = '';
+        if (fOutputPrice) fOutputPrice.value = '';
+        if (fGcpProject) fGcpProject.value = '';
+        if (fGcpAutoDisable) fGcpAutoDisable.checked = false;
+        if (fResetSpend) fResetSpend.checked = false;
+        if (fResetSpendRow) fResetSpendRow.hidden = true;
         fEnabled.checked = true;
         fAllowModelOverride.checked = false;
         draftModels = [];
@@ -1583,6 +1660,13 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
           badges.appendChild(expBadge);
         }
 
+        if (p.budgetStopReason) {
+          const stopBadge = document.createElement('span');
+          stopBadge.className = 'admin-pill is-danger';
+          stopBadge.textContent = '预算熔断';
+          badges.appendChild(stopBadge);
+        }
+
         top.appendChild(heading);
         top.appendChild(badges);
         card.appendChild(top);
@@ -1595,7 +1679,8 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
           ? `${usage.todayRequests || 0} / ${p.dailyRequestLimit} 次`
           : `${usage.todayRequests || 0} 次`;
 
-        const hasQuotaOrBalance = Boolean(p.remoteBalance?.display || p.budgetNote);
+        const hasBudgetGuard = Number(p.budgetLimitUsd || 0) > 0 || Number(p.estimatedSpendUsd || 0) > 0;
+        const hasQuotaOrBalance = Boolean(hasBudgetGuard || p.remoteBalance?.display || p.budgetNote);
         const kpiStrip = document.createElement('div');
         kpiStrip.className = `admin-kpi-strip ${hasQuotaOrBalance ? 'has-3' : ''}`;
 
@@ -1632,7 +1717,20 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
             `${formatTokens(totalTok)} tokens`,
           ),
         );
-        if (hasQuotaOrBalance) {
+        if (hasBudgetGuard) {
+          const spend = Number(p.estimatedSpendUsd || 0);
+          const limit = Number(p.budgetLimitUsd || 0);
+          const pct = limit > 0 ? Math.min(999, Math.round((spend / limit) * 100)) : 0;
+          kpiStrip.appendChild(
+            buildKpiItem(
+              '预算保护',
+              limit > 0 ? `$${spend.toFixed(2)} / $${limit.toFixed(2)}` : `$${spend.toFixed(2)}`,
+              limit > 0
+                ? `估算已用 ${pct}%${p.gcpAutoDisableBilling ? ' · 含自动断账' : ''}`
+                : '未设预算上限',
+            ),
+          );
+        } else if (hasQuotaOrBalance) {
           kpiStrip.appendChild(
             buildKpiItem(
               p.remoteBalance?.display ? '官方余额' : '预算备注',
@@ -1772,7 +1870,12 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         }
         card.appendChild(modelsBox);
 
-        if (p.lastError) {
+        if (p.budgetStopReason) {
+          const stopBox = document.createElement('div');
+          stopBox.className = 'admin-err-box';
+          stopBox.textContent = p.budgetStopReason;
+          card.appendChild(stopBox);
+        } else if (p.lastError) {
           const errBox = document.createElement('div');
           errBox.className = 'admin-err-box';
           errBox.textContent = p.lastError;
@@ -1956,6 +2059,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         workspaceEl.hidden = false;
         renderOverview();
         renderProfiles();
+        loadGcpBudgetEvents();
       } catch (err) {
         loadingEl.hidden = true;
         workspaceEl.hidden = false;
@@ -1986,6 +2090,9 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
           fSaJson.value = text;
           if (!fName.value.trim()) {
             fName.value = `GCP Vertex 直连 (${parsed.project_id})`;
+          }
+          if (fGcpProject && !fGcpProject.value.trim()) {
+            fGcpProject.value = parsed.project_id;
           }
           showToast(`已读取服务账号 JSON（项目：${parsed.project_id}）`, 'ok');
         } catch {
@@ -2076,6 +2183,44 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
       }
     });
 
+    async function loadGcpBudgetEvents() {
+      if (!budgetHookBadge || !budgetEventsList) return;
+      try {
+        const res = await fetch('/api/admin/gcp-budget-events', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json().catch(() => ({}));
+        budgetHookBadge.className = `admin-pill ${data.hookConfigured ? 'status-ok' : 'is-warn'}`;
+        budgetHookBadge.textContent = data.hookConfigured ? '已配密钥' : '待配 Secret';
+        if (budgetHookUrl && data.hookBaseUrl) {
+          budgetHookUrl.textContent = `${data.hookBaseUrl}?token=<GCP_BUDGET_HOOK_SECRET>`;
+        }
+        const events = Array.isArray(data.events) ? data.events : [];
+        budgetEventsList.textContent = '';
+        if (events.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'admin-field-hint';
+          empty.textContent = '暂无 GCP 预算回调记录。';
+          budgetEventsList.appendChild(empty);
+          return;
+        }
+        events.slice(0, 10).forEach((ev) => {
+          const row = document.createElement('div');
+          row.className = 'admin-kv-row';
+          const lbl = document.createElement('span');
+          lbl.className = 'admin-kv-label';
+          lbl.textContent = `${String(ev.created_at || '').slice(0, 19).replace('T', ' ')} · ${ev.action_taken}`;
+          const val = document.createElement('span');
+          val.className = 'admin-kv-val';
+          val.textContent = ev.detail || `${ev.cost_amount ?? 'N/A'} / ${ev.budget_amount ?? 'N/A'} ${ev.currency_code || 'USD'}`;
+          row.appendChild(lbl);
+          row.appendChild(val);
+          budgetEventsList.appendChild(row);
+        });
+      } catch {
+        // Non-fatal
+      }
+    }
+
     formEl.addEventListener('submit', async (e) => {
       e.preventDefault();
       formSaveBtn.disabled = true;
@@ -2092,6 +2237,12 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         dailyRequestLimit: limitStr ? Number.parseInt(limitStr, 10) : null,
         expiresAt: fExpiresAt.value.trim() || null,
         budgetNote: fBudgetNote.value.trim() || null,
+        budgetLimitUsd: fBudgetLimit?.value.trim() ? Number.parseFloat(fBudgetLimit.value.trim()) : null,
+        inputPricePerM: fInputPrice?.value.trim() !== '' && fInputPrice ? Number.parseFloat(fInputPrice.value.trim()) : null,
+        outputPricePerM: fOutputPrice?.value.trim() !== '' && fOutputPrice ? Number.parseFloat(fOutputPrice.value.trim()) : null,
+        gcpProjectId: fGcpProject?.value.trim() || null,
+        gcpAutoDisableBilling: Boolean(fGcpAutoDisable?.checked),
+        resetEstimatedSpend: Boolean(id && fResetSpend?.checked),
       };
       if (draftModels.length > 0) {
         payload.availableModels = draftModels;

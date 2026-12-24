@@ -216,6 +216,21 @@ function createMockDb(initialRows = [], initialDailyUsage = []) {
             }
             return { success: true, meta: { changes: 0 } };
           }
+          if (normalized.startsWith('UPDATE ai_provider_profiles SET total_requests =') && normalized.includes('estimated_spend_usd = COALESCE(estimated_spend_usd, 0)')) {
+            const [pTok, cTok, pTok2, cTok2, id] = bound;
+            const target = rows.find((r) => r.id === id);
+            if (target) {
+              target.total_requests = Number(target.total_requests || 0) + 1;
+              target.total_prompt_tokens = Number(target.total_prompt_tokens || 0) + Number(pTok || 0);
+              target.total_completion_tokens = Number(target.total_completion_tokens || 0) + Number(cTok || 0);
+              target.estimated_spend_usd =
+                Number(target.estimated_spend_usd || 0) +
+                (Number(pTok2 || 0) / 1_000_000) * Number(target.input_price_per_m || 0) +
+                (Number(cTok2 || 0) / 1_000_000) * Number(target.output_price_per_m || 0);
+              return { success: true, meta: { changes: 1 } };
+            }
+            return { success: true, meta: { changes: 0 } };
+          }
           if (normalized.startsWith('UPDATE ai_provider_profiles SET total_requests =')) {
             const [pTok, cTok, id] = bound;
             const target = rows.find((r) => r.id === id);
@@ -226,6 +241,51 @@ function createMockDb(initialRows = [], initialDailyUsage = []) {
               return { success: true, meta: { changes: 1 } };
             }
             return { success: true, meta: { changes: 0 } };
+          }
+          if (normalized.startsWith('INSERT INTO ai_provider_profiles') && bound.length === 22) {
+            const [
+              id, name, providerType, baseUrl, apiKeyEnc, keyHint, defaultModel,
+              allowModelOverride, role, enabled, dailyLimit, budgetNote, expiresAt,
+              budgetLimitUsd, inputPricePerM, outputPricePerM, gcpProjectId, gcpAutoDisableBilling,
+              availableModelsJson, modelsFetchedAt, createdAt, updatedAt,
+            ] = bound;
+            rows.push({
+              id,
+              name,
+              provider_type: providerType,
+              base_url: baseUrl,
+              api_key_enc: apiKeyEnc,
+              key_hint: keyHint,
+              default_model: defaultModel,
+              allow_model_override: allowModelOverride,
+              role,
+              enabled,
+              daily_request_limit: dailyLimit,
+              budget_note: budgetNote,
+              expires_at: expiresAt,
+              budget_limit_usd: budgetLimitUsd,
+              input_price_per_m: inputPricePerM,
+              output_price_per_m: outputPricePerM,
+              estimated_spend_usd: 0,
+              budget_stop_reason: null,
+              gcp_project_id: gcpProjectId,
+              gcp_auto_disable_billing: gcpAutoDisableBilling,
+              cooldown_until: null,
+              available_models_json: availableModelsJson,
+              models_fetched_at: modelsFetchedAt,
+              remote_balance_json: null,
+              total_requests: 0,
+              total_prompt_tokens: 0,
+              total_completion_tokens: 0,
+              last_status: 'unknown',
+              last_error: null,
+              last_latency_ms: null,
+              last_checked_at: null,
+              last_alerted_at: null,
+              created_at: createdAt,
+              updated_at: updatedAt,
+            });
+            return { success: true, meta: { changes: 1 } };
           }
           if (normalized.startsWith('INSERT INTO ai_provider_profiles') && bound.length === 17) {
             const [

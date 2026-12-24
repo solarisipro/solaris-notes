@@ -458,10 +458,71 @@ function sortTierPool(rows, nowMs) {
   return [...healthy.map((x) => x.row), ...cooling.map((x) => x.row)];
 }
 
+/**
+ * Compute estimated USD token cost from prompt/completion tokens and per-1M pricing.
+ */
+export function computeTokenCostUsd({
+  promptTokens = 0,
+  completionTokens = 0,
+  inputPricePerM = 0,
+  outputPricePerM = 0,
+} = {}) {
+  const p = Math.max(0, Number(promptTokens) || 0);
+  const c = Math.max(0, Number(completionTokens) || 0);
+  const ip = Math.max(0, Number(inputPricePerM) || 0);
+  const op = Math.max(0, Number(outputPricePerM) || 0);
+  if ((p === 0 && c === 0) || (ip === 0 && op === 0)) return 0;
+  return (p / 1_000_000) * ip + (c / 1_000_000) * op;
+}
+
+/**
+ * Returns true if an expires_at date/timestamp is strictly in the past.
+ * YYYY-MM-DD values are valid through 23:59:59.999Z of that calendar day.
+ */
+export function isProfileExpired(expiresAt, nowMs = Date.now()) {
+  if (!expiresAt) return false;
+  const raw = String(expiresAt).trim();
+  if (!raw) return false;
+  const ts = /^\d{4}-\d{2}-\d{2}$/.test(raw)
+    ? Date.parse(`${raw}T23:59:59.999Z`)
+    : Date.parse(raw);
+  if (!Number.isFinite(ts)) return false;
+  return ts < nowMs;
+}
+
+/**
+ * Determine whether a provider profile should be blocked from routing by budget/expiry guards.
+ */
+export function getProfileBudgetGuardBlock(row, nowMs = Date.now()) {
+  if (!row) return { blocked: false };
+  const stopReason = String(row.budget_stop_reason || '').trim();
+  if (stopReason) {
+    return { blocked: true, code: 'budget_stopped', reason: stopReason };
+  }
+  if (isProfileExpired(row.expires_at, nowMs)) {
+    return {
+      blocked: true,
+      code: 'expired',
+      reason: `通道已于 ${row.expires_at} 到期，已自动熔断跳过`,
+    };
+  }
+  const limitUsd = Number(row.budget_limit_usd || 0);
+  const spendUsd = Number(row.estimated_spend_usd || 0);
+  if (Number.isFinite(limitUsd) && limitUsd > 0 && spendUsd >= limitUsd) {
+    return {
+      blocked: true,
+      code: 'budget_exceeded',
+      reason: `已达网关预算上限（$${spendUsd.toFixed(2)} / $${limitUsd.toFixed(2)}），已自动熔断`,
+    };
+  }
+  return { blocked: false };
+}
+
 async function loadCandidateChain(env) {
   const candidates = [];
   const nowMs = Date.now();
   const day = todayUtc(new Date(nowMs));
+  let hasAnyD1Profile = false;
 
   if (env?.DB) {
     try {
@@ -469,6 +530,9 @@ async function loadCandidateChain(env) {
         "SELECT * FROM ai_provider_profiles WHERE enabled = 1 AND role IN ('primary', 'fallback') ORDER BY updated_at DESC",
       ).all();
       const rawRows = profilesRes?.results || [];
+      if (rawRows.length > 0) {
+        hasAnyD1Profile = true;
+      }
 
       const usageMap = new Map();
       if (rawRows.length > 0) {
@@ -490,6 +554,10 @@ async function loadCandidateChain(env) {
       const fallbacks = [];
 
       for (const row of rawRows) {
+        const guard = getProfileBudgetGuardBlock(row, nowMs);
+        if (guard.blocked) {
+          continue;
+        }
         const todayReqs =
           row.today_requests !== undefined
             ? Number(row.today_requests || 0)
@@ -513,9 +581,25 @@ async function loadCandidateChain(env) {
   }
 
   if (candidates.length === 0) {
-    const envCfg = readEnvFallbackConfig(env);
-    if (envCfg) {
-      candidates.push(envCfg);
+    // Only fall back to env vars when D1 has zero profiles at all;
+    // never bypass disabled/budget-stopped/expired D1 profiles into the same env fallback!
+    if (!hasAnyD1Profile && env?.DB) {
+      try {
+        const cntRow = await env.DB.prepare(
+          'SELECT COUNT(*) AS cnt FROM ai_provider_profiles',
+        ).first();
+        if (Number(cntRow?.cnt || 0) > 0) {
+          hasAnyD1Profile = true;
+        }
+      } catch {
+        // Table may not exist yet
+      }
+    }
+    if (!hasAnyD1Profile) {
+      const envCfg = readEnvFallbackConfig(env);
+      if (envCfg) {
+        candidates.push(envCfg);
+      }
     }
   }
 
@@ -623,13 +707,85 @@ export async function recordProviderUsage(
         `UPDATE ai_provider_profiles
          SET total_requests = COALESCE(total_requests, 0) + 1,
              total_prompt_tokens = COALESCE(total_prompt_tokens, 0) + ?,
-             total_completion_tokens = COALESCE(total_completion_tokens, 0) + ?
+             total_completion_tokens = COALESCE(total_completion_tokens, 0) + ?,
+             estimated_spend_usd = COALESCE(estimated_spend_usd, 0) +
+               (CAST(? AS REAL) / 1000000.0) * COALESCE(input_price_per_m, 0) +
+               (CAST(? AS REAL) / 1000000.0) * COALESCE(output_price_per_m, 0)
          WHERE id = ?`,
       )
-        .bind(pTokens, cTokens, providerId)
+        .bind(pTokens, cTokens, pTokens, cTokens, providerId)
         .run();
     } catch {
-      // Non-fatal if migration 0006 has not run yet
+      try {
+        await env.DB.prepare(
+          `UPDATE ai_provider_profiles
+           SET total_requests = COALESCE(total_requests, 0) + 1,
+               total_prompt_tokens = COALESCE(total_prompt_tokens, 0) + ?,
+               total_completion_tokens = COALESCE(total_completion_tokens, 0) + ?
+           WHERE id = ?`,
+        )
+          .bind(pTokens, cTokens, providerId)
+          .run();
+      } catch {
+        // Non-fatal if migration 0006 has not run yet
+      }
+    }
+
+    // Check gateway estimated budget cap and auto-disable immediately if reached
+    try {
+      const checkRow = await env.DB.prepare(
+        `SELECT id, name, provider_type, budget_limit_usd, estimated_spend_usd, enabled
+         FROM ai_provider_profiles WHERE id = ? LIMIT 1`,
+      )
+        .bind(providerId)
+        .first();
+      const limitUsd = Number(checkRow?.budget_limit_usd || 0);
+      const spendUsd = Number(checkRow?.estimated_spend_usd || 0);
+      if (
+        checkRow &&
+        Number(checkRow.enabled) === 1 &&
+        Number.isFinite(limitUsd) &&
+        limitUsd > 0 &&
+        spendUsd >= limitUsd
+      ) {
+        const stopReason = `已触发网关预算上限（$${spendUsd.toFixed(2)} / $${limitUsd.toFixed(2)}），已自动熔断停用`;
+        const stopRes = await env.DB.prepare(
+          `UPDATE ai_provider_profiles
+           SET enabled = 0,
+               budget_stop_reason = ?,
+               last_status = 'error',
+               last_error = ?,
+               updated_at = ?
+           WHERE id = ? AND enabled = 1`,
+        )
+          .bind(stopReason, stopReason, nowIso, providerId)
+          .run();
+        if (((stopRes?.meta?.changes ?? 1) > 0) && env?.RESEND_API_KEY) {
+          const adminEmail = getAdminEmail(env);
+          const fromAddr = env.RESEND_FROM || 'Solaris Notes <noreply@solaris-sub.xyz>';
+          const adminUrl = `${String(env.SITE_URL || 'https://solaris-sub.xyz').replace(/\/+$/, '')}/admin/`;
+          await fetch('https://api.resend.com/emails', {
+            method: 'POST',
+            headers: {
+              Authorization: `Bearer ${env.RESEND_API_KEY}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({
+              from: fromAddr,
+              to: [adminEmail],
+              subject: `[Solaris Notes] ⚠️ 网关预算熔断：${checkRow.name}`,
+              text: [
+                `通道「${checkRow.name}」已达到网关预算上限并自动停用。`,
+                `当前估算花费：$${spendUsd.toFixed(2)} / 上限：$${limitUsd.toFixed(2)}`,
+                `管理后台：${adminUrl}`,
+                `时间 (UTC)：${nowIso}`,
+              ].join('\n'),
+            }),
+          }).catch(() => {});
+        }
+      }
+    } catch {
+      // Non-fatal if migration 0012 has not run yet
     }
   }
 }
