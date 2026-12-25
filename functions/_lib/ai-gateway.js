@@ -136,6 +136,37 @@ function markRestrictedModel(candidateId, model, nowMs = Date.now()) {
   );
 }
 
+function normBareModelLower(v) {
+  return String(v || '').trim().toLowerCase().replace(/^google\//, '');
+}
+
+function pickNextFallbackModel(candidate, triedModels) {
+  const pool = [];
+  const defaultModel = String(candidate?.default_model || candidate?.defaultModel || '').trim();
+  if (defaultModel) pool.push(defaultModel);
+  const rawJson = candidate?.available_models_json || candidate?.discovered_models_json;
+  if (rawJson) {
+    try {
+      const parsed = Array.isArray(rawJson) ? rawJson : JSON.parse(String(rawJson));
+      if (Array.isArray(parsed)) {
+        for (const item of parsed) {
+          const id = String(item || '').trim();
+          if (id) pool.push(id);
+        }
+      }
+    } catch {
+      // Ignore malformed available_models_json
+    }
+  }
+  for (const modelId of pool) {
+    const key = normBareModelLower(modelId);
+    if (!key || triedModels.has(key)) continue;
+    if (isRestrictedModelCached(candidate?.id, modelId)) continue;
+    return modelId;
+  }
+  return null;
+}
+
 export function isModelLevelFallbackError(status, rawErr = '') {
   if (status === 404) return true;
   if (status === 403) {
@@ -1648,18 +1679,19 @@ export async function callAiChatCompletions({
     });
     let activeModel = requestedTarget;
     let modelFallbackFrom = null;
-    if (
-      requestedTarget &&
-      defaultModel &&
-      !isSameModelName(requestedTarget, defaultModel) &&
-      isRestrictedModelCached(candidate.id, requestedTarget)
-    ) {
-      modelFallbackFrom = requestedTarget;
-      activeModel = defaultModel;
+    const triedModels = new Set();
+    if (activeModel) triedModels.add(normBareModelLower(activeModel));
+    if (activeModel && isRestrictedModelCached(candidate.id, activeModel)) {
+      const nextModel = pickNextFallbackModel(candidate, triedModels);
+      if (nextModel) {
+        modelFallbackFrom = activeModel;
+        activeModel = nextModel;
+        triedModels.add(normBareModelLower(activeModel));
+      }
     }
 
     let transientRetriesUsed = 0;
-    let modelFallbackUsed = Boolean(modelFallbackFrom);
+    let modelFallbackCount = modelFallbackFrom ? 1 : 0;
 
     while (true) {
       let reqCfg;
@@ -1812,17 +1844,19 @@ export async function callAiChatCompletions({
 
         const rawErr = await res.text().catch(() => '');
         if (
-          !modelFallbackUsed &&
+          modelFallbackCount < 2 &&
           activeModel &&
-          defaultModel &&
-          !isSameModelName(activeModel, defaultModel) &&
           isModelLevelFallbackError(res.status, rawErr)
         ) {
           markRestrictedModel(candidate.id, activeModel);
-          modelFallbackFrom = activeModel;
-          activeModel = defaultModel;
-          modelFallbackUsed = true;
-          continue;
+          const nextModel = pickNextFallbackModel(candidate, triedModels);
+          if (nextModel) {
+            if (!modelFallbackFrom) modelFallbackFrom = activeModel;
+            activeModel = nextModel;
+            triedModels.add(normBareModelLower(activeModel));
+            modelFallbackCount += 1;
+            continue;
+          }
         }
 
         if (
@@ -1990,18 +2024,19 @@ export async function callAiChatCompletionsStream({
     });
     let activeModel = requestedTarget;
     let modelFallbackFrom = null;
-    if (
-      requestedTarget &&
-      defaultModel &&
-      !isSameModelName(requestedTarget, defaultModel) &&
-      isRestrictedModelCached(candidate.id, requestedTarget)
-    ) {
-      modelFallbackFrom = requestedTarget;
-      activeModel = defaultModel;
+    const triedModels = new Set();
+    if (activeModel) triedModels.add(normBareModelLower(activeModel));
+    if (activeModel && isRestrictedModelCached(candidate.id, activeModel)) {
+      const nextModel = pickNextFallbackModel(candidate, triedModels);
+      if (nextModel) {
+        modelFallbackFrom = activeModel;
+        activeModel = nextModel;
+        triedModels.add(normBareModelLower(activeModel));
+      }
     }
 
     let transientRetriesUsed = 0;
-    let modelFallbackUsed = Boolean(modelFallbackFrom);
+    let modelFallbackCount = modelFallbackFrom ? 1 : 0;
 
     while (true) {
       let reqCfg;
@@ -2134,17 +2169,19 @@ export async function callAiChatCompletionsStream({
 
         const rawErr = await res.text().catch(() => '');
         if (
-          !modelFallbackUsed &&
+          modelFallbackCount < 2 &&
           activeModel &&
-          defaultModel &&
-          !isSameModelName(activeModel, defaultModel) &&
           isModelLevelFallbackError(res.status, rawErr)
         ) {
           markRestrictedModel(candidate.id, activeModel);
-          modelFallbackFrom = activeModel;
-          activeModel = defaultModel;
-          modelFallbackUsed = true;
-          continue;
+          const nextModel = pickNextFallbackModel(candidate, triedModels);
+          if (nextModel) {
+            if (!modelFallbackFrom) modelFallbackFrom = activeModel;
+            activeModel = nextModel;
+            triedModels.add(normBareModelLower(activeModel));
+            modelFallbackCount += 1;
+            continue;
+          }
         }
 
         if (

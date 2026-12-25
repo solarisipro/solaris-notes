@@ -685,7 +685,85 @@ test('employee AQ. express key bridge & admin vertex_api_key provider work end-t
     const testJson = await testRes.json();
     assert.equal(testJson.result.ok, true);
     assert.equal(testJson.result.replyPreview, 'ADMIN_AQ_OK');
-    assert.ok(seenRequests.some((r) => r.keyHdr === adminAqKey && r.url.includes('/v1/publishers/google/models/gemini-3.8-flash:generateContent')));
+    assert.ok(seenRequests.some((r) => r.keyHdr === adminAqKey && r.url.includes('/v1beta1/publishers/google/models/gemini-3.8-flash:generateContent')));
+  } finally {
+    globalThis.fetch = origFetch;
+    d1.raw.close();
+  }
+});
+
+test('multi-step 403 model fallback skips restricted default_model to available_models_json candidate', async () => {
+  const d1 = createRealSqliteD1();
+  const env = {
+    DB: d1,
+    SESSION_SECRET: 'test-session-secret-0123456789abcdef',
+    AI_ENCRYPTION_KEY: 'test-encryption-key-0123456789abcdef',
+    ADMIN_EMAIL: 'admin@solaris-sub.xyz',
+  };
+  const now = new Date().toISOString();
+  const enc = await encryptSecret('AQ.Ab8RN6FallbackTestKey12345678', env);
+  d1.raw
+    .prepare(
+      `INSERT INTO ai_provider_profiles (
+         id, name, provider_type, base_url, api_key_enc, key_hint, default_model,
+         role, enabled, available_models_json, last_status, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 'ok', ?, ?)`,
+    )
+    .run(
+      'aip_multifb',
+      'Multi FB Express',
+      'vertex_api_key',
+      'https://aiplatform.googleapis.com',
+      enc,
+      'AQ....5678',
+      'gemini-3.8-flash',
+      'primary',
+      JSON.stringify(['gemini-3.5-flash', 'gemini-3.5-flash-lite']),
+      now,
+      now,
+    );
+
+  const triedUrls = [];
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url) => {
+    const u = String(url);
+    triedUrls.push(u);
+    if (u.includes('gemini-3.8-flash')) {
+      return new Response(
+        JSON.stringify({
+          error: {
+            code: 403,
+            message: 'Access requires an eligible paid billing account in a supported region',
+            status: 'PERMISSION_DENIED',
+          },
+        }),
+        { status: 403, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    return new Response(
+      JSON.stringify({
+        candidates: [{ content: { parts: [{ text: 'FALLBACK_35_OK' }] }, finishReason: 'STOP' }],
+        usageMetadata: { promptTokenCount: 5, candidatesTokenCount: 2, totalTokenCount: 7 },
+      }),
+      { status: 200, headers: { 'Content-Type': 'application/json' } },
+    );
+  };
+
+  try {
+    const { callAiChatCompletions, clearRestrictedModelCache } = await import(
+      '../functions/_lib/ai-gateway.js'
+    );
+    clearRestrictedModelCache();
+    const res = await callAiChatCompletions({
+      env,
+      waitUntil: () => {},
+      messages: [{ role: 'user', content: 'hi' }],
+    });
+    assert.equal(res.ok, true);
+    assert.equal(res.content, 'FALLBACK_35_OK');
+    assert.equal(res.modelFallbackFrom, 'gemini-3.8-flash');
+    assert.ok(triedUrls[0].includes('/v1beta1/publishers/google/models/gemini-3.8-flash:generateContent'));
+    assert.ok(triedUrls[1].includes('/v1beta1/publishers/google/models/gemini-3.5-flash:generateContent'));
   } finally {
     globalThis.fetch = origFetch;
     d1.raw.close();

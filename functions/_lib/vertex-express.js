@@ -121,9 +121,9 @@ export function resolveVertexExpressEndpoint({
   }
   const encodedModel = encodeURIComponent(bareModel);
   if (stream) {
-    return `${cleanBase}/v1/publishers/google/models/${encodedModel}:streamGenerateContent?alt=sse`;
+    return `${cleanBase}/v1beta1/publishers/google/models/${encodedModel}:streamGenerateContent?alt=sse`;
   }
-  return `${cleanBase}/v1/publishers/google/models/${encodedModel}:generateContent`;
+  return `${cleanBase}/v1beta1/publishers/google/models/${encodedModel}:generateContent`;
 }
 
 function convertContentToParts(content) {
