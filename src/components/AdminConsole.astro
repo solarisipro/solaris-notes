@@ -480,6 +480,11 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         </div>
       </div>
 
+      <div class="admin-form-row">
+        <label for="ck-f-allowed-models">允许模型白名单（选填，逗号分隔）</label>
+        <input id="ck-f-allowed-models" type="text" maxlength="500" placeholder="例如：gemini-2.5-flash, gemini-2.5-flash-lite（留空按默认模式）" />
+      </div>
+
       <label class="admin-checkbox-row">
         <input id="ck-f-allow-override" type="checkbox" />
         <span>允许成员客户端自选模型（默认关闭：自动走后台当前通道默认模型，换上游/降级零报错）</span>
@@ -2362,6 +2367,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
     const ckFDailyLimit = document.getElementById('ck-f-daily-limit');
     const ckFExpiresAt = document.getElementById('ck-f-expires-at');
     const ckFNote = document.getElementById('ck-f-note');
+    const ckFAllowedModels = document.getElementById('ck-f-allowed-models');
     const ckFAllowOverride = document.getElementById('ck-f-allow-override');
     const ckFormMsg = document.getElementById('admin-ck-form-msg');
     const ckSaveBtn = document.getElementById('admin-ck-save-btn');
@@ -2398,6 +2404,9 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         ckFDailyLimit.value = String(keyObj.dailyLimit ?? 200);
         ckFExpiresAt.value = keyObj.expiresAt ? String(keyObj.expiresAt).slice(0, 10) : '';
         ckFNote.value = keyObj.note || '';
+        if (ckFAllowedModels) {
+          ckFAllowedModels.value = Array.isArray(keyObj.allowedModels) ? keyObj.allowedModels.join(', ') : '';
+        }
         ckFAllowOverride.checked = Boolean(keyObj.allowModelOverride);
       } else {
         if (ckModalTitle) ckModalTitle.textContent = '签发成员访问 Key';
@@ -2408,6 +2417,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         ckFDailyLimit.value = '200';
         ckFExpiresAt.value = '';
         ckFNote.value = '';
+        if (ckFAllowedModels) ckFAllowedModels.value = '';
         ckFAllowOverride.checked = false;
       }
       if (ckModalEl) ckModalEl.hidden = false;
@@ -2513,6 +2523,14 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         modePill.className = `admin-pill ${k.allowModelOverride ? 'role-fallback' : 'role-primary'}`;
         modePill.textContent = k.allowModelOverride ? '允许自选' : '智能接管';
         badges.appendChild(modePill);
+
+        if (Array.isArray(k.allowedModels) && k.allowedModels.length > 0) {
+          const modelLimitPill = document.createElement('span');
+          modelLimitPill.className = 'admin-pill';
+          modelLimitPill.textContent = `限模型: ${k.allowedModels.length}`;
+          modelLimitPill.title = k.allowedModels.join(', ');
+          badges.appendChild(modelLimitPill);
+        }
 
         top.appendChild(heading);
         top.appendChild(badges);
@@ -2809,6 +2827,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         note: ckFNote.value.trim() || null,
         dailyLimit: Number.isFinite(limitNum) ? limitNum : 200,
         expiresAt: ckFExpiresAt.value.trim() || null,
+        allowedModels: ckFAllowedModels ? ckFAllowedModels.value.trim() : '',
         allowModelOverride: Boolean(ckFAllowOverride.checked),
       };
       const url = id ? `/api/admin/client-keys/${encodeURIComponent(id)}` : '/api/admin/client-keys';
@@ -2899,6 +2918,12 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         enPill.className = `admin-pill ${b.enabled ? 'status-ok' : 'is-danger'}`;
         enPill.textContent = b.enabled ? '运行中' : '已停用';
         badges.appendChild(enPill);
+        if (b.sharedToPool) {
+          const poolPill = document.createElement('span');
+          poolPill.className = 'admin-pill role-primary';
+          poolPill.textContent = '已入团队池';
+          badges.appendChild(poolPill);
+        }
         const stPill = document.createElement('span');
         stPill.className = `admin-pill status-${b.lastStatus || 'unknown'}`;
         stPill.textContent = STATUS_LABELS[b.lastStatus] || '待调用';
@@ -2979,6 +3004,34 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
 
         const actions = document.createElement('div');
         actions.className = 'admin-card-actions';
+        const poolBtn = document.createElement('button');
+        poolBtn.type = 'button';
+        poolBtn.className = 'btn btn-secondary btn-sm';
+        poolBtn.textContent = b.sharedToPool ? '移出团队池' : '加入团队池';
+        poolBtn.addEventListener('click', async () => {
+          const nextShared = !b.sharedToPool;
+          poolBtn.disabled = true;
+          try {
+            const res = await fetch(`/api/admin/vertex-bridges/${encodeURIComponent(b.id)}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sharedToPool: nextShared }),
+            });
+            const resData = await res.json().catch(() => ({}));
+            if (res.ok) {
+              showToast(nextShared ? `已将「${b.name}」加入团队池` : `已将「${b.name}」移出团队池`, 'ok');
+              await loadAdminBridges();
+            } else {
+              showToast(resData.error || `操作失败（HTTP ${res.status}）`, 'error');
+            }
+          } catch (err) {
+            showToast(`操作异常：${err?.message || '网络错误'}`, 'error');
+          } finally {
+            poolBtn.disabled = false;
+          }
+        });
+        actions.appendChild(poolBtn);
+
         const toggleBtn = document.createElement('button');
         toggleBtn.type = 'button';
         toggleBtn.className = `btn btn-sm ${b.enabled ? 'btn-secondary admin-btn-danger' : 'btn-primary'}`;

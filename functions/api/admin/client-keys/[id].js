@@ -3,6 +3,7 @@ import { requireConsoleAuth } from '../../../_lib/rbac.js';
 import {
   formatClientKeyRow,
   normalizeExpiresAt,
+  parseAllowedModelsInput,
   todayUtc,
 } from '../../../_lib/ai-client-keys.js';
 
@@ -105,35 +106,90 @@ export async function onRequestPatch({ request, env, params }) {
     }
   }
 
+  let allowedModelsJson = existing.allowed_models_json ?? null;
+  let allowedModelsUpdateRequested = false;
+  let parsedAllowedModels = [];
+  if (body?.allowedModels !== undefined) {
+    allowedModelsUpdateRequested = true;
+    try {
+      parsedAllowedModels = parseAllowedModelsInput(body.allowedModels);
+    } catch (err) {
+      return jsonResponse({ error: err.message || 'Invalid allowedModels.' }, 400);
+    }
+    allowedModelsJson = parsedAllowedModels.length > 0 ? JSON.stringify(parsedAllowedModels) : null;
+  }
+
   const now = new Date().toISOString();
-  await env.DB.prepare(
-    `UPDATE ai_client_keys
-     SET name = ?, owner_email = ?, note = ?, daily_limit = ?,
-         allow_model_override = ?, enabled = ?, disabled_reason = ?,
-         expires_at = ?, updated_at = ?
-     WHERE id = ?`,
-  )
-    .bind(
-      name,
-      ownerEmail,
-      note,
-      dailyLimit,
-      allowModelOverride,
-      enabled,
-      disabledReason,
-      expiresAt,
-      now,
-      id,
+  let hasAllowedCol = true;
+  try {
+    await env.DB.prepare(
+      `UPDATE ai_client_keys
+       SET name = ?, owner_email = ?, note = ?, daily_limit = ?,
+           allow_model_override = ?, allowed_models_json = ?, enabled = ?, disabled_reason = ?,
+           expires_at = ?, updated_at = ?
+       WHERE id = ?`,
     )
-    .run();
+      .bind(
+        name,
+        ownerEmail,
+        note,
+        dailyLimit,
+        allowModelOverride,
+        allowedModelsJson,
+        enabled,
+        disabledReason,
+        expiresAt,
+        now,
+        id,
+      )
+      .run();
+  } catch (err) {
+    if (!/no such column|allowed_models_json/i.test(String(err?.message || ''))) {
+      throw err;
+    }
+    if (allowedModelsUpdateRequested && parsedAllowedModels.length > 0) {
+      return jsonResponse(
+        { error: 'Per-key allowedModels column is not ready. Apply migration 0013 first.' },
+        503,
+      );
+    }
+    hasAllowedCol = false;
+    await env.DB.prepare(
+      `UPDATE ai_client_keys
+       SET name = ?, owner_email = ?, note = ?, daily_limit = ?,
+           allow_model_override = ?, enabled = ?, disabled_reason = ?,
+           expires_at = ?, updated_at = ?
+       WHERE id = ?`,
+    )
+      .bind(
+        name,
+        ownerEmail,
+        note,
+        dailyLimit,
+        allowModelOverride,
+        enabled,
+        disabledReason,
+        expiresAt,
+        now,
+        id,
+      )
+      .run();
+  }
 
   const updated = await env.DB.prepare(
-    `SELECT id, name, owner_email, note, token_hint,
-            daily_limit, allow_model_override, enabled, disabled_reason,
-            expires_at, last_status, last_error, last_used_at,
-            total_requests, total_prompt_tokens, total_completion_tokens,
-            created_by, created_at, updated_at
-     FROM ai_client_keys WHERE id = ? LIMIT 1`,
+    hasAllowedCol
+      ? `SELECT id, name, owner_email, note, token_hint,
+                daily_limit, allow_model_override, allowed_models_json, enabled, disabled_reason,
+                expires_at, last_status, last_error, last_used_at,
+                total_requests, total_prompt_tokens, total_completion_tokens,
+                created_by, created_at, updated_at
+         FROM ai_client_keys WHERE id = ? LIMIT 1`
+      : `SELECT id, name, owner_email, note, token_hint,
+                daily_limit, allow_model_override, enabled, disabled_reason,
+                expires_at, last_status, last_error, last_used_at,
+                total_requests, total_prompt_tokens, total_completion_tokens,
+                created_by, created_at, updated_at
+         FROM ai_client_keys WHERE id = ? LIMIT 1`,
   )
     .bind(id)
     .first();

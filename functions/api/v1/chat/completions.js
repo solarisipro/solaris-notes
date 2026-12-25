@@ -1,6 +1,8 @@
 import {
   authenticateTeamClientKey,
   isTeamClientKeyToken,
+  normalizeModelId,
+  parseAllowedModelsJson,
   recordTeamKeyCompletionUsage,
   reserveTeamKeyDailyQuota,
   wrapTeamKeyStreamWithUsageAccounting,
@@ -54,6 +56,36 @@ async function handleTeamClientCompletion(context) {
     });
   }
 
+  const allowedModels = parseAllowedModelsJson(auth.clientKey.allowed_models_json);
+  let effectiveAllowOverride = Number(auth.clientKey.allow_model_override || 0) === 1;
+  let forwardModel = effectiveAllowOverride ? body.model : undefined;
+
+  if (allowedModels.length > 0) {
+    const rawRequested = String(body?.model || '').trim();
+    const isVirtualDefault =
+      !rawRequested || ['auto', 'default', 'solaris-default'].includes(rawRequested.toLowerCase());
+    if (isVirtualDefault) {
+      forwardModel = allowedModels[0];
+    } else {
+      const normalizedReq = normalizeModelId(rawRequested).toLowerCase();
+      const matched = allowedModels.find(
+        (m) => normalizeModelId(m).toLowerCase() === normalizedReq,
+      );
+      if (!matched) {
+        return buildOpenAiErrorResponse(
+          `Model "${rawRequested}" is not allowed for this team access key. Allowed models: ${allowedModels.join(', ')}.`,
+          403,
+          {
+            type: 'permission_error',
+            code: 'model_not_allowed',
+          },
+        );
+      }
+      forwardModel = matched;
+    }
+    effectiveAllowOverride = true;
+  }
+
   const quota = await reserveTeamKeyDailyQuota(env, auth.clientKey.id, auth.clientKey.daily_limit);
   if (!quota.allowed) {
     return buildOpenAiErrorResponse(
@@ -66,14 +98,12 @@ async function handleTeamClientCompletion(context) {
     );
   }
 
-  const allowOverride = Number(auth.clientKey.allow_model_override || 0) === 1;
-  const forwardModel = allowOverride ? body.model : undefined;
   const commonParams = {
     env,
     waitUntil,
     messages: body.messages,
     model: forwardModel,
-    callerAllowOverride: allowOverride,
+    callerAllowOverride: effectiveAllowOverride,
     temperature: typeof body.temperature === 'number' ? body.temperature : undefined,
     maxTokens: typeof body.max_tokens === 'number' ? body.max_tokens : undefined,
     maxCompletionTokens:

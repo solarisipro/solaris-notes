@@ -220,20 +220,21 @@ function createMockDb({ users = [], providers = [] } = {}) {
         const a = this._args;
 
         if (q.startsWith('INSERT INTO ai_client_keys')) {
-          const [
-            id,
-            name,
-            owner_email,
-            note,
-            token_hash,
-            token_hint,
-            daily_limit,
-            allow_model_override,
-            expires_at,
-            created_by,
-            created_at,
-            updated_at,
-          ] = a;
+          const hasAllowedModels = q.includes('allowed_models_json');
+          const id = a[0];
+          const name = a[1];
+          const owner_email = a[2];
+          const note = a[3];
+          const token_hash = a[4];
+          const token_hint = a[5];
+          const daily_limit = a[6];
+          const allow_model_override = a[7];
+          const allowed_models_json = hasAllowedModels ? a[8] : null;
+          const offset = hasAllowedModels ? 1 : 0;
+          const expires_at = a[8 + offset];
+          const created_by = a[9 + offset];
+          const created_at = a[10 + offset];
+          const updated_at = a[11 + offset];
           clientKeys.set(id, {
             id,
             name,
@@ -243,6 +244,7 @@ function createMockDb({ users = [], providers = [] } = {}) {
             token_hint,
             daily_limit,
             allow_model_override,
+            allowed_models_json,
             enabled: 1,
             disabled_reason: null,
             expires_at,
@@ -259,18 +261,19 @@ function createMockDb({ users = [], providers = [] } = {}) {
           return { meta: { changes: 1 } };
         }
         if (q.startsWith('UPDATE ai_client_keys SET name = ?')) {
-          const [
-            name,
-            owner_email,
-            note,
-            daily_limit,
-            allow_model_override,
-            enabled,
-            disabled_reason,
-            expires_at,
-            updated_at,
-            id,
-          ] = a;
+          const hasAllowedModels = q.includes('allowed_models_json');
+          const name = a[0];
+          const owner_email = a[1];
+          const note = a[2];
+          const daily_limit = a[3];
+          const allow_model_override = a[4];
+          const allowed_models_json = hasAllowedModels ? a[5] : undefined;
+          const offset = hasAllowedModels ? 1 : 0;
+          const enabled = a[5 + offset];
+          const disabled_reason = a[6 + offset];
+          const expires_at = a[7 + offset];
+          const updated_at = a[8 + offset];
+          const id = a[9 + offset];
           const row = clientKeys.get(id);
           if (row) {
             Object.assign(row, {
@@ -279,6 +282,7 @@ function createMockDb({ users = [], providers = [] } = {}) {
               note,
               daily_limit,
               allow_model_override,
+              ...(hasAllowedModels ? { allowed_models_json } : {}),
               enabled,
               disabled_reason,
               expires_at,

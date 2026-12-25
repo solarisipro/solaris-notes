@@ -53,14 +53,42 @@ export async function onRequestPatch(context) {
     nextDailyLimit = parsed;
   }
 
+  let nextSharedToPool = Number(existing.shared_to_pool || 0);
+  const hasSharedUpdate = typeof body?.sharedToPool === 'boolean';
+  if (hasSharedUpdate) {
+    nextSharedToPool = body.sharedToPool ? 1 : 0;
+  }
+
   const nowIso = new Date().toISOString();
-  await env.DB.prepare(
-    `UPDATE user_vertex_bridges
-     SET enabled = ?, disabled_reason = ?, daily_limit = ?, updated_at = ?
-     WHERE id = ?`,
-  )
-    .bind(nextEnabled, nextDisabledReason, nextDailyLimit, nowIso, id)
-    .run();
+  if (hasSharedUpdate) {
+    try {
+      await env.DB.prepare(
+        `UPDATE user_vertex_bridges
+         SET enabled = ?, shared_to_pool = ?, disabled_reason = ?, daily_limit = ?,
+             pool_cooldown_until = CASE WHEN ? = 1 THEN NULL ELSE pool_cooldown_until END,
+             updated_at = ?
+         WHERE id = ?`,
+      )
+        .bind(nextEnabled, nextSharedToPool, nextDisabledReason, nextDailyLimit, nextSharedToPool, nowIso, id)
+        .run();
+    } catch (err) {
+      if (/no such column|shared_to_pool|pool_cooldown_until/i.test(String(err?.message || ''))) {
+        return jsonResponse(
+          { error: 'Shared team pool column is not ready. Apply migration 0013 first.' },
+          503,
+        );
+      }
+      throw err;
+    }
+  } else {
+    await env.DB.prepare(
+      `UPDATE user_vertex_bridges
+       SET enabled = ?, disabled_reason = ?, daily_limit = ?, updated_at = ?
+       WHERE id = ?`,
+    )
+      .bind(nextEnabled, nextDisabledReason, nextDailyLimit, nowIso, id)
+      .run();
+  }
 
   const updated = await env.DB.prepare(
     `SELECT b.*, u.email AS owner_email, u.name AS owner_name

@@ -98,6 +98,8 @@ export function formatBridgeRow(row, todayUsage = null) {
     tokenHint: row.token_hint,
     dailyLimit: Number(row.daily_limit || DEFAULT_BRIDGE_DAILY_LIMIT),
     enabled: Number(row.enabled) === 1,
+    sharedToPool: Number(row.shared_to_pool || 0) === 1,
+    poolCooldownUntil: row.pool_cooldown_until || null,
     disabledReason: row.disabled_reason || null,
     lastStatus: row.last_status || 'unknown',
     lastError: row.last_error || null,

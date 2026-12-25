@@ -21,6 +21,56 @@ export function isTeamClientKeyToken(token) {
   return typeof token === 'string' && token.trim().startsWith(TEAM_KEY_PREFIX);
 }
 
+/**
+ * Normalize a model id by trimming whitespace and stripping a leading `google/` prefix.
+ */
+export function normalizeModelId(raw) {
+  return String(raw || '').trim().replace(/^google\//i, '');
+}
+
+/**
+ * Parse admin input for per-key allowedModels (array or comma/newline-separated string).
+ */
+export function parseAllowedModelsInput(raw) {
+  if (raw === null || raw === undefined || raw === '') return [];
+  const list = Array.isArray(raw)
+    ? raw
+    : typeof raw === 'string'
+      ? raw.split(/[,\n\r]+/)
+      : [];
+  const seen = new Set();
+  const result = [];
+  for (const item of list) {
+    const id = String(item || '').trim();
+    if (!id) continue;
+    if (id.length > 100) {
+      throw new Error('Each allowed model id must be at most 100 characters.');
+    }
+    const key = normalizeModelId(id).toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    result.push(id);
+    if (result.length > 30) {
+      throw new Error('At most 30 allowed models may be configured per key.');
+    }
+  }
+  return result;
+}
+
+/**
+ * Safely parse a stored allowed_models_json column into a string array.
+ */
+export function parseAllowedModelsJson(rawJson) {
+  if (!rawJson) return [];
+  try {
+    const parsed = Array.isArray(rawJson) ? rawJson : JSON.parse(String(rawJson));
+    if (!Array.isArray(parsed)) return [];
+    return parsed.map((x) => String(x || '').trim()).filter(Boolean);
+  } catch {
+    return [];
+  }
+}
+
 export async function generateTeamClientApiKey() {
   const bytes = new Uint8Array(24);
   crypto.getRandomValues(bytes);
@@ -367,6 +417,7 @@ export function formatClientKeyRow(row, todayUsage = null) {
     tokenHint: row.token_hint,
     dailyLimit: Number(row.daily_limit ?? DEFAULT_TEAM_KEY_DAILY_LIMIT),
     allowModelOverride: Number(row.allow_model_override || 0) === 1,
+    allowedModels: parseAllowedModelsJson(row.allowed_models_json),
     enabled: Number(row.enabled) === 1,
     disabledReason: row.disabled_reason || null,
     expiresAt,
@@ -392,6 +443,16 @@ export function formatClientKeyRow(row, todayUsage = null) {
 }
 
 export async function listTeamKeyAvailableModels(env, clientKey) {
+  const allowed = parseAllowedModelsJson(clientKey?.allowed_models_json);
+  if (allowed.length > 0) {
+    return allowed.map((id) => ({
+      id,
+      object: 'model',
+      created: MODELS_CREATED_TS,
+      owned_by: 'solaris-gateway',
+    }));
+  }
+
   const baseModels = await listAvailableModels(env);
   const seen = new Set(baseModels.map((m) => m.id));
   const result = [...baseModels];

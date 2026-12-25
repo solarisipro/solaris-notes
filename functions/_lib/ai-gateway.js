@@ -497,6 +497,28 @@ export async function listAvailableModels(env) {
     } catch {
       // Fall through to env fallback if D1 table is not ready
     }
+    try {
+      const bridgeRes = await env.DB.prepare(
+        `SELECT default_model
+         FROM user_vertex_bridges
+         WHERE enabled = 1 AND shared_to_pool = 1
+         ORDER BY updated_at DESC`,
+      ).all();
+      for (const row of bridgeRes?.results || []) {
+        const modelId = String(row.default_model || '').trim();
+        if (!modelId || seen.has(modelId)) continue;
+        seen.add(modelId);
+        addedFromDb = true;
+        models.push({
+          id: modelId,
+          object: 'model',
+          created: MODELS_CREATED_TS,
+          owned_by: 'vertex_sa',
+        });
+      }
+    } catch {
+      // Table or migration 0013 may not be ready yet
+    }
   }
 
   if (!addedFromDb) {
@@ -677,6 +699,54 @@ async function loadCandidateChain(env) {
         }
       }
 
+      try {
+        const sharedRes = await env.DB.prepare(
+          'SELECT * FROM user_vertex_bridges WHERE enabled = 1 AND shared_to_pool = 1 ORDER BY updated_at DESC',
+        ).all();
+        const sharedRows = sharedRes?.results || [];
+        if (sharedRows.length > 0) {
+          hasAnyD1Profile = true;
+          const bridgeUsageMap = new Map();
+          try {
+            const bridgeUsageRes = await env.DB.prepare(
+              'SELECT bridge_id, requests FROM user_vertex_bridge_usage_daily WHERE day = ?',
+            )
+              .bind(day)
+              .all();
+            for (const u of bridgeUsageRes?.results || []) {
+              bridgeUsageMap.set(u.bridge_id, Number(u.requests || 0));
+            }
+          } catch {
+            // Daily usage table may be empty
+          }
+
+          for (const row of sharedRows) {
+            const todayReqs = Number(bridgeUsageMap.get(row.id) || 0);
+            const limit = Number(row.daily_limit || 0);
+            if (limit > 0 && todayReqs >= limit) {
+              continue;
+            }
+            primaries.push({
+              id: row.id,
+              name: row.name,
+              provider_type: 'vertex_sa',
+              base_url: row.base_url,
+              api_key_enc: row.sa_json_enc,
+              default_model: row.default_model,
+              role: 'primary',
+              enabled: 1,
+              allow_model_override: 1,
+              cooldown_until: row.pool_cooldown_until || null,
+              today_requests: todayReqs,
+              isEnvFallback: false,
+              isUserBridge: true,
+            });
+          }
+        }
+      } catch {
+        // user_vertex_bridges or migration 0013 may not exist yet
+      }
+
       candidates.push(...sortTierPool(primaries, nowMs), ...sortTierPool(fallbacks, nowMs));
     } catch {
       // If table does not exist yet, fall back to env
@@ -720,9 +790,62 @@ function scheduleAsync(waitUntil, promise) {
 async function recordProfileHealth(
   env,
   id,
-  { status, error = null, latencyMs = null, checkedAt, setCooldown = false },
+  { status, error = null, latencyMs = null, checkedAt, setCooldown = false, isUserBridge = false },
 ) {
   if (!env?.DB || !id) return;
+  const nowIso = checkedAt || new Date().toISOString();
+  if (isUserBridge || String(id).startsWith('vb_')) {
+    try {
+      if (status === 'ok') {
+        await env.DB.prepare(
+          `UPDATE user_vertex_bridges
+           SET last_status = 'ok', last_error = NULL, last_used_at = ?, pool_cooldown_until = NULL, updated_at = ?
+           WHERE id = ?`,
+        )
+          .bind(nowIso, nowIso, id)
+          .run();
+      } else if (setCooldown) {
+        const cooldownUntil = new Date(Date.now() + PROFILE_COOLDOWN_MS).toISOString();
+        await env.DB.prepare(
+          `UPDATE user_vertex_bridges
+           SET last_status = 'error', last_error = ?, pool_cooldown_until = ?, updated_at = ?
+           WHERE id = ?`,
+        )
+          .bind(error, cooldownUntil, nowIso, id)
+          .run();
+      } else {
+        await env.DB.prepare(
+          `UPDATE user_vertex_bridges
+           SET last_status = ?, last_error = ?, updated_at = ?
+           WHERE id = ?`,
+        )
+          .bind(status, error, nowIso, id)
+          .run();
+      }
+    } catch {
+      // Non-fatal telemetry update
+    }
+
+    if (status === 'error' && setCooldown) {
+      const day = todayUtc();
+      try {
+        await env.DB.prepare(
+          `INSERT INTO user_vertex_bridge_usage_daily (
+             bridge_id, day, requests, prompt_tokens, completion_tokens, errors, updated_at
+           ) VALUES (?, ?, 0, 0, 0, 1, ?)
+           ON CONFLICT(bridge_id, day) DO UPDATE SET
+             errors = errors + 1,
+             updated_at = excluded.updated_at`,
+        )
+          .bind(id, day, nowIso)
+          .run();
+      } catch {
+        // Non-fatal daily error counter
+      }
+    }
+    return;
+  }
+
   if (id !== '__env_fallback__') {
     try {
       if (status === 'ok') {
@@ -779,13 +902,51 @@ async function recordProfileHealth(
 export async function recordProviderUsage(
   env,
   providerId,
-  { promptTokens = 0, completionTokens = 0 } = {},
+  { promptTokens = 0, completionTokens = 0, isUserBridge = false } = {},
 ) {
   if (!env?.DB || !providerId) return;
   const pTokens = Math.max(0, Math.floor(Number(promptTokens) || 0));
   const cTokens = Math.max(0, Math.floor(Number(completionTokens) || 0));
   const nowIso = new Date().toISOString();
   const day = todayUtc();
+
+  if (isUserBridge || String(providerId).startsWith('vb_')) {
+    try {
+      await env.DB.prepare(
+        `INSERT INTO user_vertex_bridge_usage_daily (
+           bridge_id, day, requests, prompt_tokens, completion_tokens, errors, updated_at
+         ) VALUES (?, ?, 1, ?, ?, 0, ?)
+         ON CONFLICT(bridge_id, day) DO UPDATE SET
+           requests = requests + 1,
+           prompt_tokens = prompt_tokens + excluded.prompt_tokens,
+           completion_tokens = completion_tokens + excluded.completion_tokens,
+           updated_at = excluded.updated_at`,
+      )
+        .bind(providerId, day, pTokens, cTokens, nowIso)
+        .run();
+    } catch {
+      // Non-fatal telemetry update
+    }
+    try {
+      await env.DB.prepare(
+        `UPDATE user_vertex_bridges
+         SET total_requests = COALESCE(total_requests, 0) + 1,
+             total_prompt_tokens = COALESCE(total_prompt_tokens, 0) + ?,
+             total_completion_tokens = COALESCE(total_completion_tokens, 0) + ?,
+             last_status = 'ok',
+             last_error = NULL,
+             last_used_at = ?,
+             pool_cooldown_until = NULL,
+             updated_at = ?
+         WHERE id = ?`,
+      )
+        .bind(pTokens, cTokens, nowIso, nowIso, providerId)
+        .run();
+    } catch {
+      // Non-fatal telemetry update
+    }
+    return;
+  }
 
   try {
     await env.DB.prepare(
@@ -929,7 +1090,7 @@ async function maybeSendFailoverAlert({
   primaryError,
   succeededFallback,
 }) {
-  if (!env?.RESEND_API_KEY || !primaryProfile || primaryProfile.isEnvFallback) return;
+  if (!env?.RESEND_API_KEY || !primaryProfile || primaryProfile.isEnvFallback || primaryProfile.isUserBridge) return;
 
   const nowMs = Date.now();
   const nowIso = new Date(nowMs).toISOString();

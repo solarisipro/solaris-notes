@@ -130,6 +130,7 @@ export async function onRequestPost(context) {
   const defaultModel =
     String(body?.defaultModel || DEFAULT_BRIDGE_MODEL).trim().slice(0, 120) ||
     DEFAULT_BRIDGE_MODEL;
+  const sharedToPool = body?.sharedToPool === true || body?.sharedToPool === 1 ? 1 : 0;
 
   // Verify the Service Account JSON can exchange a real OAuth2 token before saving
   if (body?.verifyAuth !== false) {
@@ -154,29 +155,65 @@ export async function onRequestPost(context) {
   const id = randomId('vb');
   const nowIso = new Date().toISOString();
 
-  await env.DB.prepare(
-    `INSERT INTO user_vertex_bridges (
-       id, user_id, name, project_id, location, base_url, default_model,
-       sa_json_enc, token_hash, token_hint, daily_limit, enabled,
-       last_status, created_at, updated_at
-     ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'ok', ?, ?)`,
-  )
-    .bind(
-      id,
-      user.id,
-      name,
-      parsedSa.project_id,
-      location,
-      baseUrl,
-      defaultModel,
-      saJsonEnc,
-      tokenHash,
-      tokenHint,
-      DEFAULT_BRIDGE_DAILY_LIMIT,
-      nowIso,
-      nowIso,
+  try {
+    await env.DB.prepare(
+      `INSERT INTO user_vertex_bridges (
+         id, user_id, name, project_id, location, base_url, default_model,
+         sa_json_enc, token_hash, token_hint, daily_limit, enabled, shared_to_pool,
+         last_status, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, ?, 'ok', ?, ?)`,
     )
-    .run();
+      .bind(
+        id,
+        user.id,
+        name,
+        parsedSa.project_id,
+        location,
+        baseUrl,
+        defaultModel,
+        saJsonEnc,
+        tokenHash,
+        tokenHint,
+        DEFAULT_BRIDGE_DAILY_LIMIT,
+        sharedToPool,
+        nowIso,
+        nowIso,
+      )
+      .run();
+  } catch (err) {
+    if (!/no such column|shared_to_pool/i.test(String(err?.message || ''))) {
+      throw err;
+    }
+    if (sharedToPool === 1) {
+      return jsonResponse(
+        { error: 'Shared team pool column is not ready. Apply migration 0013 first.' },
+        503,
+      );
+    }
+    await env.DB.prepare(
+      `INSERT INTO user_vertex_bridges (
+         id, user_id, name, project_id, location, base_url, default_model,
+         sa_json_enc, token_hash, token_hint, daily_limit, enabled,
+         last_status, created_at, updated_at
+       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 1, 'ok', ?, ?)`,
+    )
+      .bind(
+        id,
+        user.id,
+        name,
+        parsedSa.project_id,
+        location,
+        baseUrl,
+        defaultModel,
+        saJsonEnc,
+        tokenHash,
+        tokenHint,
+        DEFAULT_BRIDGE_DAILY_LIMIT,
+        nowIso,
+        nowIso,
+      )
+      .run();
+  }
 
   const row = await env.DB.prepare(
     'SELECT * FROM user_vertex_bridges WHERE id = ? LIMIT 1',

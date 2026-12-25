@@ -65,6 +65,11 @@ const ui = isZh
       fSaLabel: 'GCP Service Account JSON',
       fSaFileBtn: '从本地 JSON 文件读取',
       fSaPlaceholder: '粘贴从 GCP 下载的 Service Account JSON（需含 project_id、client_email、private_key）',
+      fShareLabel: '同时共享到团队公共池（供管理员下发的 sk-sn-team-... 密钥自动负载均衡调用，随时可取消）',
+      sharedBadge: '已入团队池',
+      shareJoinBtn: '加入团队池',
+      shareLeaveBtn: '取消共享',
+      shareUpdatingBtn: '更新中…',
       fSubmitBtn: '验证并生成 sk-sn-... 密钥',
       fSubmittingBtn: '正在向 Google 验证凭据并生成…',
       secretBannerTitle: '已生成专属 API Key（仅此一次展示明文，刷新后不再显示）',
@@ -198,6 +203,11 @@ const ui = isZh
       fSaLabel: 'GCP Service Account JSON',
       fSaFileBtn: 'Load Local JSON File',
       fSaPlaceholder: 'Paste your downloaded GCP Service Account JSON (project_id, client_email, private_key)',
+      fShareLabel: 'Also share to team pool (available for admin-issued sk-sn-team-... keys with auto load balancing; revocable anytime)',
+      sharedBadge: 'In Team Pool',
+      shareJoinBtn: 'Share to Pool',
+      shareLeaveBtn: 'Remove from Pool',
+      shareUpdatingBtn: 'Updating…',
       fSubmitBtn: 'Verify & Mint sk-sn-... Key',
       fSubmittingBtn: 'Verifying with Google & minting…',
       secretBannerTitle: 'Your New API Key (Shown Once — Save It Now)',
@@ -442,6 +452,11 @@ const ui = isZh
           </div>
           <textarea id="vb-f-sa-json" rows="6" required placeholder={ui.fSaPlaceholder}></textarea>
         </div>
+
+        <label class="vb-share-row" style="display:flex;align-items:flex-start;gap:8px;font-size:0.88rem;color:var(--text-secondary);cursor:pointer;">
+          <input id="vb-f-shared-to-pool" type="checkbox" style="margin-top:3px;" />
+          <span>{ui.fShareLabel}</span>
+        </label>
 
         <div class="vb-form-actions">
           <button type="submit" class="btn btn-primary" id="vb-submit-btn">{ui.fSubmitBtn}</button>
@@ -1030,6 +1045,7 @@ const ui = isZh
     const fName = document.getElementById('vb-f-name');
     const fModel = document.getElementById('vb-f-model');
     const fSaJson = document.getElementById('vb-f-sa-json');
+    const fSharedToPool = document.getElementById('vb-f-shared-to-pool');
     const saFileBtn = document.getElementById('vb-sa-file-btn');
     const saFileInput = document.getElementById('vb-sa-file-input');
     const submitBtn = document.getElementById('vb-submit-btn');
@@ -1135,7 +1151,18 @@ const ui = isZh
           statusPill.textContent = vbCopy.statusUnknown;
         }
         top.appendChild(title);
-        top.appendChild(statusPill);
+        const badgesWrap = document.createElement('div');
+        badgesWrap.style.display = 'flex';
+        badgesWrap.style.gap = '6px';
+        badgesWrap.style.flexWrap = 'wrap';
+        if (b.sharedToPool) {
+          const sharedPill = document.createElement('span');
+          sharedPill.className = 'vb-pill is-ok';
+          sharedPill.textContent = vbCopy.sharedBadge;
+          badgesWrap.appendChild(sharedPill);
+        }
+        badgesWrap.appendChild(statusPill);
+        top.appendChild(badgesWrap);
         card.appendChild(top);
 
         const usage = b.usage || {};
@@ -1211,6 +1238,35 @@ const ui = isZh
         const actions = document.createElement('div');
         actions.className = 'vb-card-actions';
 
+        const shareBtn = document.createElement('button');
+        shareBtn.type = 'button';
+        shareBtn.className = 'btn btn-secondary btn-sm';
+        shareBtn.textContent = b.sharedToPool ? vbCopy.shareLeaveBtn : vbCopy.shareJoinBtn;
+        shareBtn.addEventListener('click', async () => {
+          const nextShared = !b.sharedToPool;
+          shareBtn.disabled = true;
+          shareBtn.textContent = vbCopy.shareUpdatingBtn;
+          try {
+            const res = await fetch(`/api/user/vertex-bridges/${encodeURIComponent(b.id)}`, {
+              method: 'PATCH',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ sharedToPool: nextShared }),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.ok) {
+              await loadBridges();
+            } else {
+              showToast(data.error || `HTTP ${res.status}`, 'error');
+              shareBtn.disabled = false;
+              shareBtn.textContent = b.sharedToPool ? vbCopy.shareLeaveBtn : vbCopy.shareJoinBtn;
+            }
+          } catch (err) {
+            showToast(err?.message || 'Network error', 'error');
+            shareBtn.disabled = false;
+            shareBtn.textContent = b.sharedToPool ? vbCopy.shareLeaveBtn : vbCopy.shareJoinBtn;
+          }
+        });
+
         const rotateBtn = document.createElement('button');
         rotateBtn.type = 'button';
         rotateBtn.className = 'btn btn-secondary btn-sm';
@@ -1265,6 +1321,7 @@ const ui = isZh
           }
         });
 
+        actions.appendChild(shareBtn);
         actions.appendChild(rotateBtn);
         actions.appendChild(delBtn);
         card.appendChild(actions);
@@ -1361,12 +1418,14 @@ const ui = isZh
             baseUrl: 'https://aiplatform.googleapis.com',
             defaultModel: fModel?.value.trim() || 'gemini-4-hydrogen',
             saJson: fSaJson?.value.trim() || '',
+            sharedToPool: Boolean(fSharedToPool?.checked),
           }),
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.apiKey) {
           if (fSaJson) fSaJson.value = '';
           if (fName) fName.value = '';
+          if (fSharedToPool) fSharedToPool.checked = false;
           showSecretBanner(data.apiKey, data.baseUrl, data.bridge?.defaultModel);
           await loadBridges();
         } else {
