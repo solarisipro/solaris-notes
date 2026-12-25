@@ -3,6 +3,7 @@ import { requireConsoleAuth } from '../../../_lib/rbac.js';
 import { decryptSecret } from '../../../_lib/ai-crypto.js';
 import { AI_PROVIDER_PRESETS, AI_PROVIDER_TYPES, testProviderConnection } from '../../../_lib/ai-gateway.js';
 import { normalizeVertexSaBaseUrl, parseVertexServiceAccountJson } from '../../../_lib/vertex-sa-auth.js';
+import { parseVertexApiKey } from '../../../_lib/vertex-express.js';
 
 export async function onRequestPost({ request, env }) {
   const auth = await requireConsoleAuth(request, env, 'ai_gateway');
@@ -38,8 +39,8 @@ export async function onRequestPost({ request, env }) {
   if (!AI_PROVIDER_TYPES.includes(providerType)) {
     return jsonResponse({ error: 'Invalid providerType.' }, 400);
   }
-  if (!baseUrl && providerType === 'vertex_sa') {
-    baseUrl = AI_PROVIDER_PRESETS.vertex_sa.baseUrl;
+  if (!baseUrl && (providerType === 'vertex_sa' || providerType === 'vertex_api_key')) {
+    baseUrl = AI_PROVIDER_PRESETS[providerType].baseUrl;
   }
   if (!baseUrl) {
     return jsonResponse({ error: 'Base URL is required.' }, 400);
@@ -59,7 +60,14 @@ export async function onRequestPost({ request, env }) {
     }
   }
 
-  if (providerType === 'vertex_sa') {
+  if (providerType === 'vertex_api_key') {
+    try {
+      baseUrl = normalizeVertexSaBaseUrl(baseUrl);
+      parseVertexApiKey(apiKey);
+    } catch (err) {
+      return jsonResponse({ error: err.message }, 400);
+    }
+  } else if (providerType === 'vertex_sa') {
     try {
       baseUrl = normalizeVertexSaBaseUrl(baseUrl);
       parseVertexServiceAccountJson(apiKey);

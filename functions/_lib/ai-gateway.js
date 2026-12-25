@@ -13,9 +13,19 @@ import {
   normalizeVertexSaBaseUrl,
   parseVertexServiceAccountJson,
 } from './vertex-sa-auth.js';
+import {
+  DEFAULT_VERTEX_EXPRESS_BASE_URL,
+  isVertexApiKeySecret,
+  openaiToVertexGenerateBody,
+  parseVertexApiKey,
+  resolveVertexExpressEndpoint,
+  transformVertexSseToOpenAiSse,
+  vertexResponseToOpenAiChat,
+} from './vertex-express.js';
 
 export const AI_PROVIDER_TYPES = [
   'vertex_gateway',
+  'vertex_api_key',
   'vertex_sa',
   'openai',
   'google_aistudio',
@@ -33,6 +43,13 @@ export const AI_PROVIDER_PRESETS = {
     baseUrl: '',
     defaultModel: 'gemini-3.8-flash',
     baseUrlPlaceholder: 'https://your-vertex-gateway.run.app',
+  },
+  vertex_api_key: {
+    type: 'vertex_api_key',
+    label: 'GCP Vertex AI 极速密钥 (AQ. API Key，免 SA 推荐)',
+    baseUrl: 'https://aiplatform.googleapis.com',
+    defaultModel: 'gemini-3.8-flash',
+    baseUrlPlaceholder: 'https://aiplatform.googleapis.com',
   },
   vertex_sa: {
     type: 'vertex_sa',
@@ -286,6 +303,26 @@ export async function resolveUpstreamRequestConfig({
   const preset = AI_PROVIDER_PRESETS[providerType] || AI_PROVIDER_PRESETS.openai_compat;
   const rawModel = String(model || '').trim() || preset.defaultModel;
 
+  if (providerType === 'vertex_api_key' || (providerType === 'vertex_sa' && isVertexApiKeySecret(secretValue))) {
+    const apiKey = parseVertexApiKey(secretValue);
+    const bareModel = rawModel.replace(/^google\//i, '');
+    const resolvedBase = baseUrl || preset.baseUrl || DEFAULT_VERTEX_EXPRESS_BASE_URL;
+    return {
+      protocol: 'vertex_express',
+      baseUrl: resolvedBase,
+      apiKey,
+      chatCompletionsUrl: resolveVertexExpressEndpoint({
+        baseUrl: resolvedBase,
+        model: bareModel,
+        stream: false,
+      }),
+      modelsUrl: resolvedBase,
+      authHeader: '',
+      model: bareModel,
+      secrets: collectSecretsForSanitize(apiKey),
+    };
+  }
+
   if (providerType === 'vertex_sa') {
     const parsedSa = parseVertexServiceAccountJson(secretValue);
     const endpoints = resolveVertexSaEndpoints({
@@ -396,6 +433,7 @@ export function sanitizeErrorMessage(raw, secrets = []) {
   }
   msg = msg.replace(/-----BEGIN PRIVATE KEY-----[\s\S]*?-----END PRIVATE KEY-----/gi, '[REDACTED_PRIVATE_KEY]');
   msg = msg.replace(/Bearer\s+[A-Za-z0-9._-]+/gi, 'Bearer [REDACTED]');
+  msg = msg.replace(/AQ\.[A-Za-z0-9._-]+/g, 'AQ.[REDACTED]');
   return msg.slice(0, 300);
 }
 
@@ -729,7 +767,7 @@ async function loadCandidateChain(env) {
             primaries.push({
               id: row.id,
               name: row.name,
-              provider_type: 'vertex_sa',
+              provider_type: row.project_id === 'vertex-express' ? 'vertex_api_key' : 'vertex_sa',
               base_url: row.base_url,
               api_key_enc: row.sa_json_enc,
               default_model: row.default_model,
@@ -1179,18 +1217,30 @@ export async function testProviderConnection({
     });
     secrets = reqCfg.secrets;
 
-    const res = await fetch(reqCfg.chatCompletionsUrl, {
+    const isExpress = reqCfg.protocol === 'vertex_express';
+    const testUrl = isExpress
+      ? resolveVertexExpressEndpoint({ baseUrl: reqCfg.baseUrl, model: reqCfg.model, stream: false })
+      : reqCfg.chatCompletionsUrl;
+    const testHeaders = isExpress
+      ? { 'x-goog-api-key': reqCfg.apiKey, 'Content-Type': 'application/json' }
+      : { Authorization: reqCfg.authHeader, 'Content-Type': 'application/json' };
+    const testBody = isExpress
+      ? openaiToVertexGenerateBody({
+          messages: [{ role: 'user', content: 'Reply with OK.' }],
+          temperature: 0,
+          maxTokens: 16,
+        })
+      : {
+          model: reqCfg.model,
+          temperature: 0,
+          max_tokens: 16,
+          messages: [{ role: 'user', content: 'Reply with OK.' }],
+        };
+
+    const res = await fetch(testUrl, {
       method: 'POST',
-      headers: {
-        Authorization: reqCfg.authHeader,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        model: reqCfg.model,
-        temperature: 0,
-        max_tokens: 16,
-        messages: [{ role: 'user', content: 'Reply with OK.' }],
-      }),
+      headers: testHeaders,
+      body: JSON.stringify(testBody),
       signal: AbortSignal.timeout(timeoutMs),
     });
 
@@ -1207,7 +1257,8 @@ export async function testProviderConnection({
       };
     }
 
-    const payload = await res.json().catch(() => null);
+    const rawPayload = await res.json().catch(() => null);
+    const payload = isExpress && rawPayload ? vertexResponseToOpenAiChat(rawPayload, reqCfg.model) : rawPayload;
     const reply = String(payload?.choices?.[0]?.message?.content || '').trim();
     return {
       ok: true,
@@ -1641,30 +1692,44 @@ export async function callAiChatCompletions({
         break;
       }
 
-      const reqBody = buildChatRequestBody({
-        model: reqCfg.model,
-        messages,
-        temperature,
-        maxTokens,
-        maxCompletionTokens,
-        responseFormat,
-        topP,
-        stop,
-        presencePenalty,
-        frequencyPenalty,
-        tools,
-        toolChoice,
-        stream: false,
-      });
+      const isExpress = reqCfg.protocol === 'vertex_express';
+      const reqUrl = isExpress
+        ? resolveVertexExpressEndpoint({ baseUrl: reqCfg.baseUrl, model: reqCfg.model, stream: false })
+        : reqCfg.chatCompletionsUrl;
+      const reqHeaders = isExpress
+        ? { 'x-goog-api-key': reqCfg.apiKey, 'Content-Type': 'application/json' }
+        : { Authorization: reqCfg.authHeader, 'Content-Type': 'application/json' };
+      const reqBody = isExpress
+        ? openaiToVertexGenerateBody({
+            messages,
+            temperature,
+            maxTokens,
+            maxCompletionTokens,
+            responseFormat,
+            topP,
+            stop,
+          })
+        : buildChatRequestBody({
+            model: reqCfg.model,
+            messages,
+            temperature,
+            maxTokens,
+            maxCompletionTokens,
+            responseFormat,
+            topP,
+            stop,
+            presencePenalty,
+            frequencyPenalty,
+            tools,
+            toolChoice,
+            stream: false,
+          });
 
       const startedAt = Date.now();
       try {
-        const res = await fetch(reqCfg.chatCompletionsUrl, {
+        const res = await fetch(reqUrl, {
           method: 'POST',
-          headers: {
-            Authorization: reqCfg.authHeader,
-            'Content-Type': 'application/json',
-          },
+          headers: reqHeaders,
           body: JSON.stringify(reqBody),
           signal: AbortSignal.timeout(timeoutMs),
         });
@@ -1672,7 +1737,8 @@ export async function callAiChatCompletions({
         const checkedAt = new Date().toISOString();
 
         if (res.ok) {
-          const payload = await res.json().catch(() => null);
+          const rawPayload = await res.json().catch(() => null);
+          const payload = isExpress && rawPayload ? vertexResponseToOpenAiChat(rawPayload, reqCfg.model) : rawPayload;
           const content = payload?.choices?.[0]?.message?.content;
           const hasToolCalls = Array.isArray(payload?.choices?.[0]?.message?.tool_calls);
           if (!payload || ((typeof content !== 'string' || !content.trim()) && !hasToolCalls)) {
@@ -1968,34 +2034,48 @@ export async function callAiChatCompletionsStream({
         break;
       }
 
-      const reqBody = buildChatRequestBody({
-        model: reqCfg.model,
-        messages,
-        temperature,
-        maxTokens,
-        maxCompletionTokens,
-        responseFormat,
-        topP,
-        stop,
-        presencePenalty,
-        frequencyPenalty,
-        tools,
-        toolChoice,
-        stream: true,
-        streamOptions,
-      });
+      const isExpress = reqCfg.protocol === 'vertex_express';
+      const reqUrl = isExpress
+        ? resolveVertexExpressEndpoint({ baseUrl: reqCfg.baseUrl, model: reqCfg.model, stream: true })
+        : reqCfg.chatCompletionsUrl;
+      const reqHeaders = isExpress
+        ? { 'x-goog-api-key': reqCfg.apiKey, 'Content-Type': 'application/json' }
+        : { Authorization: reqCfg.authHeader, 'Content-Type': 'application/json' };
+      const reqBody = isExpress
+        ? openaiToVertexGenerateBody({
+            messages,
+            temperature,
+            maxTokens,
+            maxCompletionTokens,
+            responseFormat,
+            topP,
+            stop,
+          })
+        : buildChatRequestBody({
+            model: reqCfg.model,
+            messages,
+            temperature,
+            maxTokens,
+            maxCompletionTokens,
+            responseFormat,
+            topP,
+            stop,
+            presencePenalty,
+            frequencyPenalty,
+            tools,
+            toolChoice,
+            stream: true,
+            streamOptions,
+          });
 
       const startedAt = Date.now();
       try {
         const res = await fetchWithHeaderTimeout(
           fetch,
-          reqCfg.chatCompletionsUrl,
+          reqUrl,
           {
             method: 'POST',
-            headers: {
-              Authorization: reqCfg.authHeader,
-              'Content-Type': 'application/json',
-            },
+            headers: reqHeaders,
             body: JSON.stringify(reqBody),
           },
           timeoutMs,
@@ -2032,7 +2112,8 @@ export async function callAiChatCompletionsStream({
             });
           }
 
-          const wrappedStream = wrapStreamWithUsageAccounting(res.body, {
+          const sseBody = isExpress ? transformVertexSseToOpenAiSse(res.body, reqCfg.model) : res.body;
+          const wrappedStream = wrapStreamWithUsageAccounting(sseBody, {
             env,
             waitUntil,
             providerId: candidate.id,

@@ -17,6 +17,12 @@ import {
   randomId,
   todayUtc,
 } from '../../_lib/vertex-bridge.js';
+import {
+  DEFAULT_VERTEX_EXPRESS_BASE_URL,
+  encodeVertexApiKeyEnvelope,
+  parseVertexApiKey,
+  verifyVertexApiKey,
+} from '../../_lib/vertex-express.js';
 
 export async function onRequestGet(context) {
   const { request, env } = context;
@@ -100,57 +106,104 @@ export async function onRequestPost(context) {
     );
   }
 
-  const rawSaInput = body?.saJson;
-  const saJsonStr =
-    typeof rawSaInput === 'string'
-      ? rawSaInput.trim()
-      : rawSaInput && typeof rawSaInput === 'object'
-        ? JSON.stringify(rawSaInput)
-        : '';
+  const isApiKeyMode =
+    body?.authMode === 'api_key' ||
+    Boolean(String(body?.vertexApiKey || body?.apiKey || '').trim());
 
-  let parsedSa;
-  try {
-    parsedSa = parseVertexServiceAccountJson(saJsonStr);
-  } catch (err) {
-    return jsonResponse({ error: err?.message || 'Invalid Service Account JSON.' }, 400);
-  }
-
-  let baseUrl;
-  let location;
-  try {
-    baseUrl = normalizeVertexSaBaseUrl(body?.baseUrl || body?.location || DEFAULT_BRIDGE_BASE_URL);
-    location = extractVertexLocation(baseUrl);
-  } catch (err) {
-    return jsonResponse({ error: err?.message || 'Invalid Vertex region or Base URL.' }, 400);
-  }
-
-  const name =
-    String(body?.name || '').trim().slice(0, 80) ||
-    `Vertex Bridge (${parsedSa.project_id})`;
   const defaultModel =
     String(body?.defaultModel || DEFAULT_BRIDGE_MODEL).trim().slice(0, 120) ||
     DEFAULT_BRIDGE_MODEL;
   const sharedToPool = body?.sharedToPool === true || body?.sharedToPool === 1 ? 1 : 0;
 
-  // Verify the Service Account JSON can exchange a real OAuth2 token before saving
-  if (body?.verifyAuth !== false) {
+  let projectId = '';
+  let location = 'global';
+  let baseUrl = DEFAULT_BRIDGE_BASE_URL;
+  let name = '';
+  let secretToEncrypt = '';
+
+  if (isApiKeyMode) {
+    let parsedKey;
     try {
-      await getVertexSaAccessToken({ saJson: parsedSa });
+      parsedKey = parseVertexApiKey(body?.vertexApiKey || body?.apiKey);
     } catch (err) {
-      const safeErr = sanitizeErrorMessage(
-        err?.message || 'Unable to exchange OAuth token with Google.',
-        [saJsonStr, parsedSa.private_key],
-      );
-      return jsonResponse(
-        {
-          error: `Service Account credential verification failed: ${safeErr}`,
-        },
-        400,
-      );
+      return jsonResponse({ error: err?.message || 'Invalid Vertex API Key.' }, 400);
     }
+
+    baseUrl = DEFAULT_VERTEX_EXPRESS_BASE_URL;
+    location = 'global';
+    projectId = 'vertex-express';
+    name =
+      String(body?.name || '').trim().slice(0, 80) ||
+      'Vertex Express Key';
+
+    if (body?.verifyAuth !== false) {
+      try {
+        await verifyVertexApiKey({ apiKey: parsedKey, model: defaultModel });
+      } catch (err) {
+        const safeErr = sanitizeErrorMessage(
+          err?.message || 'Unable to verify Vertex API Key with Google.',
+          [parsedKey],
+        );
+        return jsonResponse(
+          {
+            error: `Vertex API Key verification failed: ${safeErr}`,
+          },
+          400,
+        );
+      }
+    }
+
+    secretToEncrypt = encodeVertexApiKeyEnvelope(parsedKey);
+  } else {
+    const rawSaInput = body?.saJson;
+    const saJsonStr =
+      typeof rawSaInput === 'string'
+        ? rawSaInput.trim()
+        : rawSaInput && typeof rawSaInput === 'object'
+          ? JSON.stringify(rawSaInput)
+          : '';
+
+    let parsedSa;
+    try {
+      parsedSa = parseVertexServiceAccountJson(saJsonStr);
+    } catch (err) {
+      return jsonResponse({ error: err?.message || 'Invalid Service Account JSON.' }, 400);
+    }
+
+    try {
+      baseUrl = normalizeVertexSaBaseUrl(body?.baseUrl || body?.location || DEFAULT_BRIDGE_BASE_URL);
+      location = extractVertexLocation(baseUrl);
+    } catch (err) {
+      return jsonResponse({ error: err?.message || 'Invalid Vertex region or Base URL.' }, 400);
+    }
+
+    projectId = parsedSa.project_id;
+    name =
+      String(body?.name || '').trim().slice(0, 80) ||
+      `Vertex Bridge (${parsedSa.project_id})`;
+
+    // Verify the Service Account JSON can exchange a real OAuth2 token before saving
+    if (body?.verifyAuth !== false) {
+      try {
+        await getVertexSaAccessToken({ saJson: parsedSa });
+      } catch (err) {
+        const safeErr = sanitizeErrorMessage(
+          err?.message || 'Unable to exchange OAuth token with Google.',
+          [saJsonStr, parsedSa.private_key],
+        );
+        return jsonResponse(
+          {
+            error: `Service Account credential verification failed: ${safeErr}`,
+          },
+          400,
+        );
+      }
+    }
+
+    secretToEncrypt = saJsonStr;
   }
 
-  const saJsonEnc = await encryptSecret(saJsonStr, env);
+  const saJsonEnc = await encryptSecret(secretToEncrypt, env);
   const { apiKey, tokenHash, tokenHint } = await generateBridgeApiKey();
   const id = randomId('vb');
   const nowIso = new Date().toISOString();
@@ -167,7 +220,7 @@ export async function onRequestPost(context) {
         id,
         user.id,
         name,
-        parsedSa.project_id,
+        projectId,
         location,
         baseUrl,
         defaultModel,
@@ -201,7 +254,7 @@ export async function onRequestPost(context) {
         id,
         user.id,
         name,
-        parsedSa.project_id,
+        projectId,
         location,
         baseUrl,
         defaultModel,

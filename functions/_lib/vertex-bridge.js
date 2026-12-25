@@ -21,6 +21,14 @@ import {
   sanitizeErrorMessage,
   todayUtc,
 } from './ai-gateway.js';
+import {
+  DEFAULT_VERTEX_EXPRESS_BASE_URL,
+  decodeBridgeCredential,
+  openaiToVertexGenerateBody,
+  resolveVertexExpressEndpoint,
+  transformVertexSseToOpenAiSse,
+  vertexResponseToOpenAiChat,
+} from './vertex-express.js';
 
 export const MAX_BRIDGES_PER_USER = 2;
 export const DEFAULT_BRIDGE_DAILY_LIMIT = 300;
@@ -91,6 +99,7 @@ export function formatBridgeRow(row, todayUsage = null) {
   const formatted = {
     id: row.id,
     name: row.name,
+    authMode: row.project_id === 'vertex-express' ? 'api_key' : 'service_account',
     projectId: row.project_id,
     location: row.location || 'global',
     baseUrl: row.base_url,
@@ -410,23 +419,29 @@ export async function forwardBridgeChatCompletion({
   fetchImpl = fetch,
   timeoutMs = 90000,
 }) {
-  let rawSaJson = '';
+  let rawSecret = '';
+  let cred = null;
   let parsedSa = null;
   let accessToken = '';
   let secrets = [];
 
   try {
-    rawSaJson = await decryptSecret(bridge.sa_json_enc, env);
-    parsedSa = parseVertexServiceAccountJson(rawSaJson);
-    secrets = collectBridgeSecrets(rawSaJson, parsedSa);
-    accessToken = await getVertexSaAccessToken({
-      saJson: parsedSa,
-      fetchImpl,
-    });
-    secrets = collectBridgeSecrets(rawSaJson, parsedSa, accessToken);
+    rawSecret = await decryptSecret(bridge.sa_json_enc, env);
+    cred = decodeBridgeCredential(rawSecret, parseVertexServiceAccountJson);
+    if (cred.mode === 'vertex_api_key') {
+      secrets = [cred.apiKey, rawSecret];
+    } else {
+      parsedSa = cred.saJson;
+      secrets = collectBridgeSecrets(rawSecret, parsedSa);
+      accessToken = await getVertexSaAccessToken({
+        saJson: parsedSa,
+        fetchImpl,
+      });
+      secrets = collectBridgeSecrets(rawSecret, parsedSa, accessToken);
+    }
   } catch (err) {
     const errMsg = sanitizeErrorMessage(
-      err?.message || 'Failed to authenticate Service Account.',
+      err?.message || 'Failed to authenticate Vertex credential.',
       secrets,
     );
     scheduleAsync(
@@ -441,13 +456,68 @@ export async function forwardBridgeChatCompletion({
     };
   }
 
-  const projectId = String(bridge.project_id || parsedSa.project_id || '').trim();
-  let endpoints;
+  const isExpress = cred.mode === 'vertex_api_key';
+  const projectId = isExpress
+    ? 'vertex-express'
+    : String(bridge.project_id || parsedSa.project_id || '').trim();
+  const isStream = body?.stream === true;
+  const targetModel = resolveBridgeModel(body?.model, bridge.default_model);
+  const bareModel = targetModel.replace(/^google\//i, '');
+
+  let requestUrl = '';
+  let requestHeaders = {};
+  let reqBody = null;
   try {
-    endpoints = resolveVertexSaEndpoints({
-      baseUrl: bridge.base_url || DEFAULT_BRIDGE_BASE_URL,
-      projectId,
-    });
+    if (isExpress) {
+      requestUrl = resolveVertexExpressEndpoint({
+        baseUrl: bridge.base_url || DEFAULT_VERTEX_EXPRESS_BASE_URL,
+        model: bareModel,
+        stream: isStream,
+      });
+      requestHeaders = {
+        'x-goog-api-key': cred.apiKey,
+        'Content-Type': 'application/json',
+      };
+      reqBody = openaiToVertexGenerateBody({
+        messages: body.messages,
+        temperature: typeof body.temperature === 'number' ? body.temperature : undefined,
+        maxTokens: typeof body.max_tokens === 'number' ? body.max_tokens : undefined,
+        maxCompletionTokens:
+          typeof body.max_completion_tokens === 'number' ? body.max_completion_tokens : undefined,
+        responseFormat: body.response_format,
+        topP: typeof body.top_p === 'number' ? body.top_p : undefined,
+        stop: body.stop,
+      });
+    } else {
+      const endpoints = resolveVertexSaEndpoints({
+        baseUrl: bridge.base_url || DEFAULT_BRIDGE_BASE_URL,
+        projectId,
+      });
+      requestUrl = endpoints.chatCompletionsUrl;
+      requestHeaders = {
+        Authorization: `Bearer ${accessToken}`,
+        'Content-Type': 'application/json',
+      };
+      reqBody = buildChatRequestBody({
+        model: targetModel,
+        messages: body.messages,
+        temperature: typeof body.temperature === 'number' ? body.temperature : undefined,
+        maxTokens: typeof body.max_tokens === 'number' ? body.max_tokens : undefined,
+        maxCompletionTokens:
+          typeof body.max_completion_tokens === 'number' ? body.max_completion_tokens : undefined,
+        responseFormat: body.response_format,
+        topP: typeof body.top_p === 'number' ? body.top_p : undefined,
+        stop: body.stop,
+        presencePenalty:
+          typeof body.presence_penalty === 'number' ? body.presence_penalty : undefined,
+        frequencyPenalty:
+          typeof body.frequency_penalty === 'number' ? body.frequency_penalty : undefined,
+        tools: Array.isArray(body.tools) ? body.tools : undefined,
+        toolChoice: body.tool_choice,
+        stream: isStream,
+        streamOptions: isStream ? body.stream_options : undefined,
+      });
+    }
   } catch (err) {
     const errMsg = sanitizeErrorMessage(err?.message || 'Invalid Vertex endpoint.', secrets);
     scheduleAsync(
@@ -462,40 +532,15 @@ export async function forwardBridgeChatCompletion({
     };
   }
 
-  const targetModel = resolveBridgeModel(body?.model, bridge.default_model);
-  const isStream = body?.stream === true;
-  const reqBody = buildChatRequestBody({
-    model: targetModel,
-    messages: body.messages,
-    temperature: typeof body.temperature === 'number' ? body.temperature : undefined,
-    maxTokens: typeof body.max_tokens === 'number' ? body.max_tokens : undefined,
-    maxCompletionTokens:
-      typeof body.max_completion_tokens === 'number' ? body.max_completion_tokens : undefined,
-    responseFormat: body.response_format,
-    topP: typeof body.top_p === 'number' ? body.top_p : undefined,
-    stop: body.stop,
-    presencePenalty:
-      typeof body.presence_penalty === 'number' ? body.presence_penalty : undefined,
-    frequencyPenalty:
-      typeof body.frequency_penalty === 'number' ? body.frequency_penalty : undefined,
-    tools: Array.isArray(body.tools) ? body.tools : undefined,
-    toolChoice: body.tool_choice,
-    stream: isStream,
-    streamOptions: isStream ? body.stream_options : undefined,
-  });
-
   try {
     const reqInit = {
       method: 'POST',
-      headers: {
-        Authorization: `Bearer ${accessToken}`,
-        'Content-Type': 'application/json',
-      },
+      headers: requestHeaders,
       body: JSON.stringify(reqBody),
     };
     const res = isStream
-      ? await fetchWithHeaderTimeout(fetchImpl, endpoints.chatCompletionsUrl, reqInit, timeoutMs)
-      : await fetchImpl(endpoints.chatCompletionsUrl, {
+      ? await fetchWithHeaderTimeout(fetchImpl, requestUrl, reqInit, timeoutMs)
+      : await fetchImpl(requestUrl, {
           ...reqInit,
           signal: AbortSignal.timeout(timeoutMs),
         });
@@ -516,7 +561,8 @@ export async function forwardBridgeChatCompletion({
     }
 
     if (isStream) {
-      const wrappedStream = wrapBridgeStreamWithUsage(res.body, {
+      const sseStream = isExpress ? transformVertexSseToOpenAiSse(res.body, bareModel) : res.body;
+      const wrappedStream = wrapBridgeStreamWithUsage(sseStream, {
         env,
         waitUntil,
         bridgeId: bridge.id,
@@ -526,11 +572,12 @@ export async function forwardBridgeChatCompletion({
         stream: wrappedStream,
         contentType: res.headers.get('content-type') || 'text/event-stream; charset=utf-8',
         projectId,
-        modelUsed: targetModel,
+        modelUsed: isExpress ? bareModel : targetModel,
       };
     }
 
-    const payload = await res.json().catch(() => null);
+    const rawPayload = await res.json().catch(() => null);
+    const payload = isExpress && rawPayload ? vertexResponseToOpenAiChat(rawPayload, bareModel) : rawPayload;
     if (!payload) {
       const errMsg = 'Vertex AI returned invalid JSON response.';
       scheduleAsync(

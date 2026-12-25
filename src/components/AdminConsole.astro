@@ -309,6 +309,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         <label for="f-provider-type">通道预设</label>
         <select id="f-provider-type" required>
           <option value="vertex_gateway">Vertex Gateway (Cloud Run)</option>
+          <option value="vertex_api_key">GCP Vertex AI 极速密钥 (AQ. API Key，免 SA 推荐)</option>
           <option value="vertex_sa">GCP Vertex AI 直连 (Service Account JSON，免部署)</option>
           <option value="openai">OpenAI Official</option>
           <option value="google_aistudio">Google AI Studio (OpenAI Compat)</option>

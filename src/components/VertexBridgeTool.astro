@@ -65,6 +65,13 @@ const ui = isZh
       fSaLabel: 'GCP Service Account JSON',
       fSaFileBtn: '从本地 JSON 文件读取',
       fSaPlaceholder: '粘贴从 GCP 下载的 Service Account JSON（需含 project_id、client_email、private_key）',
+      authModeApiKey: 'AQ. 极速密钥（推荐）',
+      authModeSa: 'Service Account JSON（进阶）',
+      fApiKeyLabel: 'Vertex AI 极速密钥（AQ. 开头）',
+      fApiKeyPlaceholder: '粘贴从 Vertex AI 控制台生成的 AQ. 开头 API 密钥',
+      fApiKeyHint: '3 步领取：1) cloud.google.com/free 领 $300 赠金（勿点 Upgrade，建议设 $280 告警）→ 2) 打开 console.cloud.google.com/vertex-ai 点「创建 API 密钥」并仅勾选 Gemini platform API → 3) 粘贴 AQ. 密钥，勾选共享即可入池。',
+      authBadgeApiKey: 'AQ. 极速密钥',
+      authBadgeSa: 'SA JSON',
       fShareLabel: '同时共享到团队公共池（供管理员下发的 sk-sn-team-... 密钥自动负载均衡调用，随时可取消）',
       sharedBadge: '已入团队池',
       shareJoinBtn: '加入团队池',
@@ -203,6 +210,13 @@ const ui = isZh
       fSaLabel: 'GCP Service Account JSON',
       fSaFileBtn: 'Load Local JSON File',
       fSaPlaceholder: 'Paste your downloaded GCP Service Account JSON (project_id, client_email, private_key)',
+      authModeApiKey: 'AQ. Express Key (Recommended)',
+      authModeSa: 'Service Account JSON (Advanced)',
+      fApiKeyLabel: 'Vertex Express API Key (AQ. prefix)',
+      fApiKeyPlaceholder: 'Paste your AQ.-prefixed API key from Vertex AI Console',
+      fApiKeyHint: '3 steps: 1) Claim $300 credit at cloud.google.com/free (do NOT click Upgrade; set a $280 budget alert) -> 2) Open console.cloud.google.com/vertex-ai, click Create API Key, keep only Gemini platform API checked -> 3) Paste the AQ. key below.',
+      authBadgeApiKey: 'AQ. Express Key',
+      authBadgeSa: 'SA JSON',
       fShareLabel: 'Also share to team pool (available for admin-issued sk-sn-team-... keys with auto load balancing; revocable anytime)',
       sharedBadge: 'In Team Pool',
       shareJoinBtn: 'Share to Pool',
@@ -444,13 +458,24 @@ const ui = isZh
           </div>
         </div>
 
-        <div class="vb-field">
+        <div class="vb-mode-switch" role="group" aria-label="Credential mode" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+          <button type="button" class="btn btn-primary btn-sm" id="vb-mode-apikey-btn" aria-pressed="true">{ui.authModeApiKey}</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="vb-mode-sa-btn" aria-pressed="false">{ui.authModeSa}</button>
+        </div>
+
+        <div class="vb-field" id="vb-apikey-field">
+          <label for="vb-f-vertex-api-key">{ui.fApiKeyLabel}</label>
+          <input id="vb-f-vertex-api-key" type="password" autocomplete="off" required placeholder={ui.fApiKeyPlaceholder} />
+          <p class="muted" style="margin:6px 0 0;font-size:0.82rem;line-height:1.5;color:var(--text-secondary);">{ui.fApiKeyHint}</p>
+        </div>
+
+        <div class="vb-field" id="vb-sa-field" hidden>
           <div class="vb-label-row">
             <label for="vb-f-sa-json">{ui.fSaLabel}</label>
             <button type="button" class="btn btn-secondary btn-sm" id="vb-sa-file-btn">{ui.fSaFileBtn}</button>
             <input id="vb-sa-file-input" type="file" accept=".json,application/json" hidden />
           </div>
-          <textarea id="vb-f-sa-json" rows="6" required placeholder={ui.fSaPlaceholder}></textarea>
+          <textarea id="vb-f-sa-json" rows="6" placeholder={ui.fSaPlaceholder}></textarea>
         </div>
 
         <label class="vb-share-row" style="display:flex;align-items:flex-start;gap:8px;font-size:0.88rem;color:var(--text-secondary);cursor:pointer;">
@@ -1044,8 +1069,33 @@ const ui = isZh
     const createForm = document.getElementById('vb-create-form');
     const fName = document.getElementById('vb-f-name');
     const fModel = document.getElementById('vb-f-model');
+    const fVertexApiKey = document.getElementById('vb-f-vertex-api-key');
+    const fApiKeyField = document.getElementById('vb-apikey-field');
+    const fSaField = document.getElementById('vb-sa-field');
+    const modeApiKeyBtn = document.getElementById('vb-mode-apikey-btn');
+    const modeSaBtn = document.getElementById('vb-mode-sa-btn');
     const fSaJson = document.getElementById('vb-f-sa-json');
     const fSharedToPool = document.getElementById('vb-f-shared-to-pool');
+    let selectedAuthMode = 'api_key';
+
+    function setAuthMode(mode) {
+      selectedAuthMode = mode === 'service_account' ? 'service_account' : 'api_key';
+      const isApiKey = selectedAuthMode === 'api_key';
+      if (fApiKeyField) fApiKeyField.hidden = !isApiKey;
+      if (fSaField) fSaField.hidden = isApiKey;
+      if (fVertexApiKey) fVertexApiKey.required = isApiKey;
+      if (fSaJson) fSaJson.required = !isApiKey;
+      if (modeApiKeyBtn) {
+        modeApiKeyBtn.className = isApiKey ? 'btn btn-primary btn-sm' : 'btn btn-secondary btn-sm';
+        modeApiKeyBtn.setAttribute('aria-pressed', String(isApiKey));
+      }
+      if (modeSaBtn) {
+        modeSaBtn.className = isApiKey ? 'btn btn-secondary btn-sm' : 'btn btn-primary btn-sm';
+        modeSaBtn.setAttribute('aria-pressed', String(!isApiKey));
+      }
+    }
+    modeApiKeyBtn?.addEventListener('click', () => setAuthMode('api_key'));
+    modeSaBtn?.addEventListener('click', () => setAuthMode('service_account'));
     const saFileBtn = document.getElementById('vb-sa-file-btn');
     const saFileInput = document.getElementById('vb-sa-file-input');
     const submitBtn = document.getElementById('vb-submit-btn');
@@ -1155,6 +1205,10 @@ const ui = isZh
         badgesWrap.style.display = 'flex';
         badgesWrap.style.gap = '6px';
         badgesWrap.style.flexWrap = 'wrap';
+        const modePill = document.createElement('span');
+        modePill.className = 'vb-pill';
+        modePill.textContent = b.authMode === 'api_key' ? vbCopy.authBadgeApiKey : vbCopy.authBadgeSa;
+        badgesWrap.appendChild(modePill);
         if (b.sharedToPool) {
           const sharedPill = document.createElement('span');
           sharedPill.className = 'vb-pill is-ok';
@@ -1413,16 +1467,28 @@ const ui = isZh
         const res = await fetch('/api/user/vertex-bridges', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: fName?.value.trim() || undefined,
-            baseUrl: 'https://aiplatform.googleapis.com',
-            defaultModel: fModel?.value.trim() || 'gemini-4-hydrogen',
-            saJson: fSaJson?.value.trim() || '',
-            sharedToPool: Boolean(fSharedToPool?.checked),
-          }),
+          body: JSON.stringify(
+            selectedAuthMode === 'api_key'
+              ? {
+                  authMode: 'api_key',
+                  name: fName?.value.trim() || undefined,
+                  defaultModel: fModel?.value.trim() || 'gemini-4-hydrogen',
+                  vertexApiKey: fVertexApiKey?.value.trim() || '',
+                  sharedToPool: Boolean(fSharedToPool?.checked),
+                }
+              : {
+                  authMode: 'service_account',
+                  name: fName?.value.trim() || undefined,
+                  baseUrl: 'https://aiplatform.googleapis.com',
+                  defaultModel: fModel?.value.trim() || 'gemini-4-hydrogen',
+                  saJson: fSaJson?.value.trim() || '',
+                  sharedToPool: Boolean(fSharedToPool?.checked),
+                },
+          ),
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data.apiKey) {
+          if (fVertexApiKey) fVertexApiKey.value = '';
           if (fSaJson) fSaJson.value = '';
           if (fName) fName.value = '';
           if (fSharedToPool) fSharedToPool.checked = false;

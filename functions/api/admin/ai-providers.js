@@ -16,6 +16,7 @@ import {
   normalizeVertexSaBaseUrl,
   parseVertexServiceAccountJson,
 } from '../../_lib/vertex-sa-auth.js';
+import { parseVertexApiKey } from '../../_lib/vertex-express.js';
 
 function safeJsonParse(raw, fallback) {
   if (!raw || typeof raw !== 'string') return fallback;
@@ -333,7 +334,15 @@ export async function onRequestPost({ request, env }) {
 
   let normalizedBaseUrl = baseUrl;
   let keyHint;
-  if (providerType === 'vertex_sa') {
+  if (providerType === 'vertex_api_key') {
+    try {
+      normalizedBaseUrl = normalizeVertexSaBaseUrl(baseUrl || AI_PROVIDER_PRESETS.vertex_api_key.baseUrl);
+      const parsedKey = parseVertexApiKey(apiKey);
+      keyHint = maskApiKey(parsedKey);
+    } catch (err) {
+      return jsonResponse({ error: err.message }, 400);
+    }
+  } else if (providerType === 'vertex_sa') {
     try {
       normalizedBaseUrl = normalizeVertexSaBaseUrl(baseUrl || AI_PROVIDER_PRESETS.vertex_sa.baseUrl);
       const parsedSa = parseVertexServiceAccountJson(apiKey);

@@ -15,6 +15,15 @@ import { onRequestPost as adminCreateClientKey } from '../functions/api/admin/cl
 import { onRequestPatch as adminPatchClientKey } from '../functions/api/admin/client-keys/[id].js';
 import { onRequestGet as v1ModelsGet } from '../functions/api/v1/models.js';
 import { onRequestPost as v1ChatPost } from '../functions/api/v1/chat/completions.js';
+import { onRequestPost as adminCreateProvider } from '../functions/api/admin/ai-providers.js';
+import { onRequestPost as adminTestProvider } from '../functions/api/admin/ai-providers/test.js';
+import {
+  openaiToVertexGenerateBody,
+  parseVertexApiKey,
+  transformVertexSseToOpenAiSse,
+  vertexResponseToOpenAiChat,
+} from '../functions/_lib/vertex-express.js';
+import { sanitizeErrorMessage } from '../functions/_lib/ai-gateway.js';
 
 function createRealSqliteD1() {
   const db = new DatabaseSync(':memory:');
@@ -415,6 +424,268 @@ test('shared employee Vertex bridges join team pool with balancing, 429 cooldown
     });
     assert.equal(patchKeyRes.status, 200);
     assert.deepEqual((await patchKeyRes.json()).key.allowedModels, ['gemini-2.5-pro']);
+  } finally {
+    globalThis.fetch = origFetch;
+    d1.raw.close();
+  }
+});
+
+test('vertex-express helpers: translation, thought filtering, chunked SSE, key validation & redaction', async () => {
+  assert.equal(parseVertexApiKey('AQ.Ab8RN6ValidTestKey123456'), 'AQ.Ab8RN6ValidTestKey123456');
+  assert.throws(() => parseVertexApiKey('too-short'), /Invalid Vertex API Key/);
+  assert.throws(() => parseVertexApiKey('{"type":"service_account"}'), /Invalid Vertex API Key/);
+  assert.ok(
+    !sanitizeErrorMessage('Bad key AQ.Ab8RN6Secret9999999999 failed').includes('Ab8RN6Secret'),
+  );
+
+  const reqBody = openaiToVertexGenerateBody({
+    messages: [
+      { role: 'system', content: 'Be brief.' },
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: 'Describe this' },
+          { type: 'image_url', image_url: { url: 'data:image/png;base64,iVBORw0KGgo=' } },
+        ],
+      },
+      { role: 'assistant', content: 'Sure.' },
+    ],
+    temperature: 0.2,
+    maxTokens: 256,
+    topP: 0.9,
+    stop: 'END',
+    responseFormat: { type: 'json_object' },
+  });
+  assert.equal(reqBody.systemInstruction.parts[0].text, 'Be brief.');
+  assert.equal(reqBody.contents.length, 2);
+  assert.equal(reqBody.contents[0].parts[1].inlineData.mimeType, 'image/png');
+  assert.equal(reqBody.contents[1].role, 'model');
+  assert.equal(reqBody.generationConfig.maxOutputTokens, 256);
+  assert.equal(reqBody.generationConfig.responseMimeType, 'application/json');
+  assert.deepEqual(reqBody.generationConfig.stopSequences, ['END']);
+
+  const chat = vertexResponseToOpenAiChat(
+    {
+      candidates: [
+        {
+          content: {
+            parts: [
+              { text: 'internal reasoning', thought: true },
+              { text: 'Hello ' },
+              { text: 'world!' },
+            ],
+          },
+          finishReason: 'MAX_TOKENS',
+        },
+      ],
+      usageMetadata: { promptTokenCount: 11, candidatesTokenCount: 22, totalTokenCount: 33 },
+    },
+    'google/gemini-3.8-flash',
+  );
+  assert.equal(chat.model, 'gemini-3.8-flash');
+  assert.equal(chat.choices[0].message.content, 'Hello world!');
+  assert.equal(chat.choices[0].finish_reason, 'length');
+  assert.deepEqual(chat.usage, { prompt_tokens: 11, completion_tokens: 22, total_tokens: 33 });
+
+  // Chunked SSE translation
+  const enc = new TextEncoder();
+  const src = new ReadableStream({
+    start(controller) {
+      controller.enqueue(enc.encode('data: {"candidates":[{"content":{"parts":[{"text":"hi","thought":true},{"text":"Hel"}]}}]}\n\n'));
+      controller.enqueue(enc.encode('data: {"candidates":[{"content":{"parts":[{"text":"lo"}]},"finishReason":"STOP"}],'));
+      controller.enqueue(enc.encode('"usageMetadata":{"promptTokenCount":5,"candidatesTokenCount":3,"totalTokenCount":8}}\n\n'));
+      controller.close();
+    },
+  });
+  const sseText = await new Response(transformVertexSseToOpenAiSse(src, 'gemini-3.8-flash')).text();
+  assert.ok(!sseText.includes('"hi"'));
+  assert.match(sseText, /"content":"Hel"/);
+  assert.match(sseText, /"content":"lo"/);
+  assert.match(sseText, /"prompt_tokens":5/);
+  assert.match(sseText, /\[DONE\]/);
+});
+
+test('employee AQ. express key bridge & admin vertex_api_key provider work end-to-end (non-stream + stream + pool)', async () => {
+  const d1 = createRealSqliteD1();
+  const env = {
+    DB: d1,
+    SESSION_SECRET: 'test-session-secret-0123456789abcdef',
+    AI_ENCRYPTION_KEY: 'test-encryption-key-0123456789abcdef',
+    ADMIN_EMAIL: 'admin@solaris-sub.xyz',
+  };
+  const now = new Date().toISOString();
+  for (const [id, email, name] of [
+    ['u_admin', 'admin@solaris-sub.xyz', 'Admin'],
+    ['u_emp_aq', 'aq@company.test', 'AQ Employee'],
+  ]) {
+    d1.raw
+      .prepare('INSERT INTO users (id, email, name, avatar_url, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(id, email, name, '', now, now);
+  }
+  const adminCookie = await makeSessionCookie('u_admin', env);
+  const empCookie = await makeSessionCookie('u_emp_aq', env);
+  const aqKey = 'AQ.Ab8RN6MockEmployeeVertexKey987654';
+  const adminAqKey = 'AQ.Ab8RN6MockAdminVertexKey11223344';
+
+  const seenRequests = [];
+  const pending = [];
+  const waitUntil = (p) => pending.push(p);
+
+  const origFetch = globalThis.fetch;
+  globalThis.fetch = async (url, init = {}) => {
+    const u = String(url);
+    const keyHdr = new Headers(init.headers).get('x-goog-api-key');
+    seenRequests.push({ url: u, keyHdr });
+    if (u.includes(':streamGenerateContent?alt=sse')) {
+      const enc = new TextEncoder();
+      const body = new ReadableStream({
+        start(c) {
+          c.enqueue(enc.encode('data: {"candidates":[{"content":{"parts":[{"text":"SSE_OK"}]}}],"usageMetadata":{"promptTokenCount":7,"candidatesTokenCount":4,"totalTokenCount":11}}\n\n'));
+          c.close();
+        },
+      });
+      return new Response(body, { status: 200, headers: { 'Content-Type': 'text/event-stream' } });
+    }
+    if (u.includes(':generateContent')) {
+      return new Response(
+        JSON.stringify({
+          candidates: [
+            {
+              content: { parts: [{ text: keyHdr === adminAqKey ? 'ADMIN_AQ_OK' : 'EMP_AQ_OK' }] },
+              finishReason: 'STOP',
+            },
+          ],
+          usageMetadata: { promptTokenCount: 10, candidatesTokenCount: 6, totalTokenCount: 16 },
+        }),
+        { status: 200, headers: { 'Content-Type': 'application/json' } },
+      );
+    }
+    throw new Error(`Unexpected fetch URL: ${u}`);
+  };
+
+  try {
+    // 1. Employee creates AQ. bridge shared to team pool
+    const createBridgeRes = await userCreateBridge({
+      request: new Request('https://solaris-sub.xyz/api/user/vertex-bridges', {
+        method: 'POST',
+        headers: { Cookie: empCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          authMode: 'api_key',
+          name: 'My AQ Express',
+          defaultModel: 'gemini-3.8-flash',
+          vertexApiKey: aqKey,
+          sharedToPool: true,
+        }),
+      }),
+      env,
+    });
+    assert.equal(createBridgeRes.status, 201);
+    const bData = await createBridgeRes.json();
+    assert.equal(bData.bridge.authMode, 'api_key');
+    assert.equal(bData.bridge.projectId, 'vertex-express');
+    assert.equal(bData.bridge.sharedToPool, true);
+    assert.ok(!JSON.stringify(bData.bridge).includes(aqKey));
+
+    // 2. Personal sk-sn-... key works (non-stream + stream SSE)
+    const pNonStream = await v1ChatPost({
+      request: new Request('https://solaris-sub.xyz/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${bData.apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gemini-3.8-flash', messages: [{ role: 'user', content: 'hi' }] }),
+      }),
+      env,
+      waitUntil,
+    });
+    assert.equal(pNonStream.status, 200);
+    assert.equal((await pNonStream.json()).choices[0].message.content, 'EMP_AQ_OK');
+    await Promise.all(pending.splice(0));
+
+    const pStream = await v1ChatPost({
+      request: new Request('https://solaris-sub.xyz/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${bData.apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'gemini-3.8-flash',
+          stream: true,
+          messages: [{ role: 'user', content: 'stream' }],
+        }),
+      }),
+      env,
+      waitUntil,
+    });
+    assert.equal(pStream.status, 200);
+    const pSse = await pStream.text();
+    assert.match(pSse, /"content":"SSE_OK"/);
+    assert.match(pSse, /\[DONE\]/);
+    await Promise.all(pending.splice(0));
+
+    // 3. Team key routes through shared AQ. bridge and records usage in user_vertex_bridge_usage_daily
+    const tkRes = await adminCreateClientKey({
+      request: new Request('https://solaris-sub.xyz/api/admin/client-keys', {
+        method: 'POST',
+        headers: { Cookie: adminCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'QA AQ User',
+          dailyLimit: 20,
+          allowedModels: ['gemini-3.8-flash'],
+        }),
+      }),
+      env,
+    });
+    const tkData = await tkRes.json();
+    const teamRes = await v1ChatPost({
+      request: new Request('https://solaris-sub.xyz/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${tkData.apiKey}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gemini-3.8-flash', messages: [{ role: 'user', content: 'team' }] }),
+      }),
+      env,
+      waitUntil,
+    });
+    assert.equal(teamRes.status, 200);
+    assert.equal((await teamRes.json()).choices[0].message.content, 'EMP_AQ_OK');
+    await Promise.all(pending.splice(0));
+
+    const bUsage = d1.raw
+      .prepare('SELECT requests, prompt_tokens, completion_tokens FROM user_vertex_bridge_usage_daily WHERE bridge_id = ?')
+      .get(bData.bridge.id);
+    assert.equal(bUsage.requests, 3);
+    assert.equal(bUsage.prompt_tokens, 27);
+    assert.equal(bUsage.completion_tokens, 16);
+
+    // 4. Admin creates & tests vertex_api_key provider profile
+    const apRes = await adminCreateProvider({
+      request: new Request('https://solaris-sub.xyz/api/admin/ai-providers', {
+        method: 'POST',
+        headers: { Cookie: adminCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: 'Admin AQ Express',
+          providerType: 'vertex_api_key',
+          baseUrl: 'https://aiplatform.googleapis.com',
+          defaultModel: 'gemini-3.8-flash',
+          apiKey: adminAqKey,
+          role: 'fallback',
+        }),
+      }),
+      env,
+    });
+    assert.equal(apRes.status, 201);
+    const apData = await apRes.json();
+    assert.ok(!JSON.stringify(apData.profile).includes(adminAqKey));
+
+    const testRes = await adminTestProvider({
+      request: new Request('https://solaris-sub.xyz/api/admin/ai-providers/test', {
+        method: 'POST',
+        headers: { Cookie: adminCookie, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ id: apData.profile.id }),
+      }),
+      env,
+    });
+    assert.equal(testRes.status, 200);
+    const testJson = await testRes.json();
+    assert.equal(testJson.result.ok, true);
+    assert.equal(testJson.result.replyPreview, 'ADMIN_AQ_OK');
+    assert.ok(seenRequests.some((r) => r.keyHdr === adminAqKey && r.url.includes('/v1/publishers/google/models/gemini-3.8-flash:generateContent')));
   } finally {
     globalThis.fetch = origFetch;
     d1.raw.close();

@@ -12,6 +12,7 @@ import {
   normalizeVertexSaBaseUrl,
   parseVertexServiceAccountJson,
 } from '../../../_lib/vertex-sa-auth.js';
+import { parseVertexApiKey } from '../../../_lib/vertex-express.js';
 
 function safeJsonParse(raw, fallback) {
   if (!raw || typeof raw !== 'string') return fallback;
@@ -269,7 +270,13 @@ export async function onRequestPatch({ request, env, params }) {
   if (!nextDefaultModel) return jsonResponse({ error: 'Default model cannot be empty.' }, 400);
 
   let validatedBaseUrl = nextBaseUrl;
-  if (nextProviderType === 'vertex_sa') {
+  if (nextProviderType === 'vertex_api_key') {
+    try {
+      validatedBaseUrl = normalizeVertexSaBaseUrl(nextBaseUrl || AI_PROVIDER_PRESETS.vertex_api_key.baseUrl);
+    } catch (err) {
+      return jsonResponse({ error: err.message }, 400);
+    }
+  } else if (nextProviderType === 'vertex_sa') {
     try {
       validatedBaseUrl = normalizeVertexSaBaseUrl(nextBaseUrl || AI_PROVIDER_PRESETS.vertex_sa.baseUrl);
     } catch (err) {
@@ -290,7 +297,14 @@ export async function onRequestPatch({ request, env, params }) {
     if (!getEncryptionSecret(env)) {
       return jsonResponse({ error: 'Encryption secret is not configured.' }, 503);
     }
-    if (nextProviderType === 'vertex_sa') {
+    if (nextProviderType === 'vertex_api_key') {
+      try {
+        const parsedKey = parseVertexApiKey(rawNewKey);
+        nextKeyHint = maskApiKey(parsedKey);
+      } catch (err) {
+        return jsonResponse({ error: err.message }, 400);
+      }
+    } else if (nextProviderType === 'vertex_sa') {
       try {
         const parsedSa = parseVertexServiceAccountJson(rawNewKey);
         nextKeyHint = maskVertexServiceAccount(parsedSa);
