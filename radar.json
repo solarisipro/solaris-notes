@@ -1,0 +1,156 @@
+{
+  "updatedAt": "2026-12-26T18:16:34.185Z",
+  "sourcesCount": 4,
+  "items": [
+    {
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "oss",
+      "url": "https://github.com/context-dot-dev/blood-browser",
+      "publishedAt": "2026-12-25T22:36:33Z",
+      "zh": {
+        "title": "context-dot-dev 开源 Blood 语言编写的单文件无头浏览器",
+        "summary": "单文件整合 HTML/Markdown 解析、截图导出、主流测试驱动支持及 MCP 协议兼容。"
+      },
+      "en": {
+        "title": "blood-browser: A Single-File Headless Browser Written in Blood",
+        "summary": "A single-file headless browser supporting HTML, Markdown, screenshots, Playwright, Puppeteer, Selenium, and MCP."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "industry",
+      "url": "https://t.me/ai_machinelearning_big_data/11720",
+      "publishedAt": "2026-12-26T17:28:59.000Z",
+      "zh": {
+        "title": "Anthropic 工程师与 Nous Research 联创辩论开源超智风险",
+        "summary": "双方就开源超级智能可能带来的潜在危害与专有大模型垄断的风险在 X 平台展开论战。"
+      },
+      "en": {
+        "title": "Anthropic Engineer and Nous Research Co-founder Debate Open Superintelligence",
+        "summary": "Michael Graczyk and Teknium debated on X over open-source superintelligence risks versus model monopoly dangers."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "model",
+      "url": "https://simonwillison.net/2026/Dec/26/sholto-douglas/",
+      "publishedAt": "2026-12-26T05:10:47.000Z",
+      "zh": {
+        "title": "Anthropic 员工称 5.6 模型过度偏执于安全护栏限制生产力",
+        "summary": "Sholto Douglas 指出该模型能力出众但对规则过于偏执，已成为限制内部产出的核心因素。"
+      },
+      "en": {
+        "title": "Anthropic's Sholto Douglas: Model 5.6's Guardrail Paranoia Limits Productivity",
+        "summary": "Douglas noted that while 5.6 is the smartest model, its obsession with rules and guardrails impedes productivity."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9i",
+      "source": "Cloudflare",
+      "tag": "tool",
+      "url": "https://blog.cloudflare.com/tepd-disaggregation/",
+      "publishedAt": "2026-12-23T20:11:04.000Z",
+      "zh": {
+        "title": "Cloudflare 提出 TEPD 解耦架构扩展开源多模态模型",
+        "summary": "针对多模态 LLM 解耦分词器与视觉编码器，以此提升路由效率与整体服务吞吐量。"
+      },
+      "en": {
+        "title": "Cloudflare Introduces TEPD Disaggregation for Scaling Multimodal LLMs",
+        "summary": "Disaggregating tokenizers and vision encoders enables more efficient routing and higher multimodal throughput."
+      }
+    },
+    {
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "oss",
+      "url": "https://github.com/brocketdesign/cat-cursor",
+      "publishedAt": "2026-12-25T02:53:11Z",
+      "zh": {
+        "title": "cat-cursor 开源：将 macOS 光标替换为动态萌宠动画",
+        "summary": "一款基于 Swift 的 macOS 菜单栏小工具，允许用户自由自定义鼠标指针的动态皮肤与样式。"
+      },
+      "en": {
+        "title": "cat-cursor: Replace Your macOS Pointer with Animated Animals",
+        "summary": "An open-source Swift menu bar app that replaces standard macOS mouse pointers with animated cats and custom pets."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "oss",
+      "url": "https://t.me/ai_machinelearning_big_data/11717",
+      "publishedAt": "2026-12-26T13:00:40.000Z",
+      "zh": {
+        "title": "开发者开源 Nova-1B：通过免费算力零成本从零训练 1B 模型",
+        "summary": "开发者 Anindya 分享了如何利用纯免费计算资源从零预训练 10 亿参数大模型的实践方案。"
+      },
+      "en": {
+        "title": "Developer Trains 1B-Parameter LLM from Scratch for $0 on Free Compute",
+        "summary": "Anindya shared Nova-1B on GitHub, detailing how to pre-train a 1B-parameter model using free computing resources."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "model",
+      "url": "https://simonwillison.net/2026/Dec/25/pelican-brass-band/",
+      "publishedAt": "2026-12-25T15:45:33.000Z",
+      "zh": {
+        "title": "Simon Willison 用 Claude Opus 5.6 生成管乐团动画网页",
+        "summary": "展示了新版 Claude 模型通过单次提示词端到端生成富有节日氛围的复杂动态画面的能力。"
+      },
+      "en": {
+        "title": "Simon Willison Uses Claude Opus 5.6 to Generate Animated Christmas Scene",
+        "summary": "Willison prompted Claude Opus 5.6 to program an animated holiday scene featuring a pelican band and harbor seals."
+      }
+    },
+    {
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "agent",
+      "url": "https://github.com/Motionsites-AI/cinematic-scroll",
+      "publishedAt": "2026-12-25T04:56:32Z",
+      "zh": {
+        "title": "cinematic-scroll 开源：让 AI 编程助手生成电影级动效网页",
+        "summary": "提供适配 Claude Code、Codex 及 Cursor 的提示词与十套预设滚动动画设计。"
+      },
+      "en": {
+        "title": "cinematic-scroll: AI Agent Skills to Build Cinematic Scroll Websites",
+        "summary": "MotionSites released a skill for Claude Code, Codex, and Cursor with ten scroll designs and build prompts."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "tool",
+      "url": "https://t.me/githubtrending/16144",
+      "publishedAt": "2026-12-26T12:30:01.000Z",
+      "zh": {
+        "title": "涉及 AI Agent 评估框架与可观测性等 LLMOps 工具探讨",
+        "summary": "梳理针对大模型及智能体的护栏拦截、幻觉检测、全链路追踪与评测框架的技术全景。"
+      },
+      "en": {
+        "title": "Exploring LLMOps Frameworks for AI Agent Evaluation and Observability",
+        "summary": "Highlights Python tooling for LLM guardrails, hallucination detection, agent evaluation, tracing, and LLMOps."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "tool",
+      "url": "https://simonwillison.net/2026/Dec/25/building-datasette-plugins/",
+      "publishedAt": "2026-12-25T11:31:54.000Z",
+      "zh": {
+        "title": "Simon Willison 分享 Datasette 插件开发与自动化发布流程",
+        "summary": "详细拆解了结合 cookiecutter 模版、自动化 CI/CD 及工具链高效发布插件的方法。"
+      },
+      "en": {
+        "title": "How Simon Willison Builds and Ships Datasette Plugins",
+        "summary": "Willison outlines his release process using the datasette-plugin cookiecutter template and GitHub Actions."
+      }
+    }
+  ]
+}
