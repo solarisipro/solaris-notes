@@ -1,0 +1,19 @@
+{
+  "name": "KARVETHIUM · 烬誓界",
+  "short_name": "KARVETHIUM",
+  "description": "Every secret has a price. Cinematic noir ancient-civilization deduction game.",
+  "start_url": "/karvethium/",
+  "display": "standalone",
+  "background_color": "#09090B",
+  "theme_color": "#09090B",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/karvethium/assets/brand-seal.webp",
+      "sizes": "512x512",
+      "type": "image/webp",
+      "purpose": "any maskable"
+    }
+  ],
+  "scope": "/karvethium/"
+}

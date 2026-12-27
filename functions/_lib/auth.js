@@ -320,7 +320,6 @@ export async function createSessionForUser(userId, request, env) {
 }
 
 const ALLOWED_RETURN_ORIGINS = new Set([
-  'https://karvethium.solaris-sub.xyz',
   'https://karvethium.pages.dev',
 ]);
 
