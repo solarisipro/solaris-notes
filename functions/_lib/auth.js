@@ -124,6 +124,19 @@ export function parseCookies(request) {
   return map;
 }
 
+export function resolveCookieDomain(request) {
+  if (!request) return null;
+  try {
+    const host = new URL(request.url).hostname.toLowerCase();
+    if (host === 'solaris-sub.xyz' || host.endsWith('.solaris-sub.xyz')) {
+      return '.solaris-sub.xyz';
+    }
+  } catch {
+    return null;
+  }
+  return null;
+}
+
 export function buildCookie(name, value, maxAgeSec, request) {
   const isHttps = !request || new URL(request.url).protocol === 'https:';
   const attrs = [
@@ -132,6 +145,8 @@ export function buildCookie(name, value, maxAgeSec, request) {
     'HttpOnly',
     'SameSite=Lax',
   ];
+  const domain = resolveCookieDomain(request);
+  if (domain) attrs.push(`Domain=${domain}`);
   if (typeof maxAgeSec === 'number' && Number.isFinite(maxAgeSec)) {
     attrs.push(`Max-Age=${Math.max(0, Math.floor(maxAgeSec))}`);
   }
@@ -304,8 +319,21 @@ export async function createSessionForUser(userId, request, env) {
   return buildSessionCookie(token, request, null);
 }
 
+const ALLOWED_RETURN_ORIGINS = new Set([
+  'https://karvethium.solaris-sub.xyz',
+  'https://karvethium.pages.dev',
+]);
+
 export function sanitizeReturnTo(raw) {
   const val = String(raw || '/').trim();
-  if (!val.startsWith('/') || val.startsWith('//')) return '/';
-  return val;
+  if (val.startsWith('/') && !val.startsWith('//')) return val;
+  try {
+    const parsed = new URL(val);
+    if (ALLOWED_RETURN_ORIGINS.has(parsed.origin)) {
+      return parsed.toString();
+    }
+  } catch {
+    // fall through
+  }
+  return '/';
 }

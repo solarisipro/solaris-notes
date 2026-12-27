@@ -138,7 +138,7 @@ const isZh = lang === 'zh';
       <nav class="pet-tabs" role="tablist" aria-label={isZh ? '灵宠功能页' : 'Spirit Pets tabs'}>
         <button type="button" role="tab" class="pet-tab is-active" data-tab="bag">{isZh ? '灵宠袋' : 'Bag'}</button>
         <button type="button" role="tab" class="pet-tab" data-tab="wash">{isZh ? '洗髓打书' : 'Wash & Books'}</button>
-        <button type="button" role="tab" class="pet-tab" data-tab="trial">{isZh ? '竹林试炼' : 'Trial Tower'}</button>
+        <button type="button" role="tab" class="pet-tab" data-tab="trial">{isZh ? '烬誓界试炼' : 'Cases'}</button>
         <button type="button" role="tab" class="pet-tab" data-tab="codex">{isZh ? '图鉴与签到' : 'Codex & Daily'}</button>
       </nav>
 
@@ -188,8 +188,43 @@ const isZh = lang === 'zh';
         </div>
       </div>
 
-      <!-- Tab 3: 竹林试炼（横版 2D 回合制游戏战场） -->
+      <!-- Tab 3: 烬誓界推理试炼联动（保留原自动回合战场，向下兼容存档与单测） -->
       <div class="pet-panel" data-panel="trial" hidden>
+        <div
+          class="pet-subbox"
+          style="background: linear-gradient(135deg, #161113 0%, #0d0d10 100%); border: 1px solid rgba(197, 160, 89, 0.45); color: #ebe5d8; margin-bottom: 12px;"
+        >
+          <div class="pet-panel-head" style="align-items: flex-start; gap: 10px;">
+            <div>
+              <p style="margin: 0 0 4px; font-size: 11px; letter-spacing: 0.16em; color: #c5a059; font-family: monospace;">
+                {isZh ? 'NEW · KARVETHIUM 烬誓界' : 'NEW · KARVETHIUM'}
+              </p>
+              <h3 style="margin: 0; color: #f4ecdc;">
+                {isZh ? '告别卡片爬塔，携灵宠亲手破案' : 'Leave Card Grinding — Solve Noir Mysteries Together'}
+              </h3>
+            </div>
+            <span class="pet-stage-badge pet-stage-badge--variant" style="background: #991b1b; color: #fef2f2; border-color: rgba(220,38,38,0.6);">
+              {isZh ? '联动上线' : 'LIVE LINK'}
+            </span>
+          </div>
+          <p style="margin: 8px 0 12px; font-size: 13px; line-height: 1.6; color: #bfb7a7;">
+            {isZh
+              ? '你的灵宠将自动切换为暗黑「契约化形」随行破案，提供 3 档递进提示。破案获得的灵露、灵石、洗髓丹与亲密度实时互通当前云端存档。'
+              : 'Your Spirit Pet shifts into a dark Relic Familiar to deliver 3-tier hints. Case rewards sync directly back to this cloud save.'}
+          </p>
+          <div class="pet-trial-actions">
+            <a
+              href="https://karvethium.pages.dev"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary btn-sm"
+              style="background: linear-gradient(180deg, #991b1b, #6f1212); border-color: rgba(220,38,38,0.6); color: #f7f1e3; text-decoration: none;"
+            >
+              {isZh ? '✦ 前往烬誓界破案赚资源' : '✦ Enter KARVETHIUM'}
+            </a>
+          </div>
+        </div>
+
         <div class="pet-subbox pet-trial-head-box">
           <div class="pet-panel-head">
             <h3 id="trial-target-title"></h3>
