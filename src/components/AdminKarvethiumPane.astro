@@ -22,9 +22,9 @@
       <span class="admin-stat-sub" id="kv-stat-ai-sub">应急提示 0 · 跃查 0 · 嗅探 0</span>
     </div>
     <div class="admin-stat-card">
-      <span class="admin-stat-label">战绩分享 &amp; 每日仪式</span>
+      <span class="admin-stat-label">战绩分享 &amp; 早鸟预约</span>
       <strong class="admin-stat-val" id="kv-stat-share">0 次</strong>
-      <span class="admin-stat-sub" id="kv-stat-daily-sub">每日仪式开启 0 次</span>
+      <span class="admin-stat-sub" id="kv-stat-daily-sub">每日仪式 0 · 早鸟预约 0</span>
     </div>
   </section>
 
@@ -154,7 +154,10 @@
         `应急提示 ${data.hintCalls7d || 0} · 跃查 ${data.petLeaps7d || 0} · 嗅探 ${data.petSniffs7d || 0}`,
       );
       setText('kv-stat-share', `${data.shareCopies7d || 0} 次`);
-      setText('kv-stat-daily-sub', `每日仪式开启 ${data.dailyOpens7d || 0} 次`);
+      setText(
+        'kv-stat-daily-sub',
+        `每日仪式 ${data.dailyOpens7d || 0} · 早鸟预约 ${data.waitlistCount || 0} 人`,
+      );
       if (statusEl) statusEl.textContent = `已同步 ${new Date().toLocaleTimeString('zh-CN')}`;
 
       if (funnelEl) {

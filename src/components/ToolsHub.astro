@@ -95,6 +95,26 @@ const ui = isZh
   <section id="tools-pane-checker" class="tools-hub-pane" role="tabpanel" aria-labelledby="tools-tab-checker" data-hub-pane="checker" hidden>
     <GeminiStudentChecker lang={lang} embedded={true} />
   </section>
+
+  <section class="tools-demo-card" aria-label={isZh ? '实战演示项目' : 'Live Demo Showcase'}>
+    <div class="tools-demo-copy">
+      <p class="tools-demo-kicker">{isZh ? 'LIVE DEMO · $0 全栈实战' : 'LIVE DEMO · $0 FULL-STACK'}</p>
+      <h2>{isZh ? 'KARVETHIUM（烬誓界）— 悬疑逻辑推理网页游戏' : 'KARVETHIUM — Noir Logic-Deduction Web Game'}</h2>
+      <p>
+        {isZh
+          ? '基于 Cloudflare Pages + D1 + 双仓代理 + 纯 Canvas2D 60fps 活体灵宠 + AI 苏格拉底推演搭建的零服务器成本可玩作品，支持中英双语与进度存档。'
+          : 'A zero-server-cost playable noir mystery built on Cloudflare Pages, D1, public/private repo proxying, a 60fps Canvas2D living pet engine, and Socratic AI hints.'}
+      </p>
+    </div>
+    <div class="tools-demo-actions">
+      <a class="btn btn-primary btn-sm" href={isZh ? '/karvethium/' : '/karvethium/?lang=en'}>
+        {isZh ? '立即体验 →' : 'Play Live →'}
+      </a>
+      <a class="btn btn-secondary btn-sm" href={isZh ? '/notes/zh/zero-cost-noir-mystery-game-cloudflare-ai/' : '/notes/en/zero-cost-noir-mystery-game-cloudflare-ai/'}>
+        {isZh ? '阅读架构复盘' : 'Read Postmortem'}
+      </a>
+    </div>
+  </section>
 </main>
 
 <style is:global>
@@ -176,6 +196,45 @@ const ui = isZh
   }
   .tools-hub-shell .tools-hub-pane[hidden] {
     display: none;
+  }
+  .tools-hub-shell .tools-demo-card {
+    margin-top: 28px;
+    padding: 20px 22px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  .tools-hub-shell .tools-demo-copy {
+    flex: 1 1 320px;
+  }
+  .tools-hub-shell .tools-demo-kicker {
+    margin: 0 0 6px;
+    font-size: 11px;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    letter-spacing: 0.12em;
+    color: var(--primary);
+  }
+  .tools-hub-shell .tools-demo-copy h2 {
+    margin: 0 0 6px;
+    font-family: var(--font-serif);
+    font-size: 18px;
+    color: var(--text);
+  }
+  .tools-hub-shell .tools-demo-copy p:last-child {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text-secondary);
+  }
+  .tools-hub-shell .tools-demo-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
   }
   @media (max-width: 760px) {
     .tools-hub-shell {

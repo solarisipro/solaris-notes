@@ -11,7 +11,7 @@ const isZh = lang === 'zh';
 <main class="wrap pet-shell" id="yc-pet-app" data-lang={lang}>
   <header class="pet-topbar">
     <div class="pet-title-wrap">
-      <p class="pet-kicker">{isZh ? '原创仙侠养成 · 云创元枢' : 'ORIGINAL XIANXIA MINI-GAME · YUNCHUANG'}</p>
+      <p class="pet-kicker">{isZh ? '灵宠栖息地 · 破案赚资源 ↔ 洗髓反哺探案' : 'SPIRIT PET SANCTUARY · CASE & BOND LOOP'}</p>
       <h1>{isZh ? '云枢灵宠' : 'Spirit Pets'}</h1>
     </div>
 
@@ -80,7 +80,15 @@ const isZh = lang === 'zh';
           <span class="pet-stage-badge" id="stage-grade-badge"></span>
           <span class="pet-stage-badge pet-stage-badge--variant" id="stage-variant-badge" hidden></span>
         </div>
-        <span class="pet-stage-level" id="stage-level">Lv.1</span>
+        <div class="pet-stage-head-right">
+          <button
+            type="button"
+            class="pet-skin-toggle"
+            id="btn-skin-toggle"
+            aria-label={isZh ? '切换灵宠形态皮肤' : 'Toggle pet skin'}
+          >{isZh ? '经典国风' : 'Classic'}</button>
+          <span class="pet-stage-level" id="stage-level">Lv.1</span>
+        </div>
       </div>
 
       <div class="pet-bubble" id="stage-bubble"></div>
@@ -118,6 +126,9 @@ const isZh = lang === 'zh';
           <span>{isZh ? '亲密' : 'Bond'}</span>
           <div class="pet-bar-val pet-bar-val--wide" id="val-affection">0</div>
         </div>
+        <p class="pet-bond-tip" id="bond-perk-tip">
+          {isZh ? '✦ 亲密度 ≥ 50：烬誓界每日额外解锁 +2 次 AI 推演/提示额度' : '✦ Bond ≥ 50: +2 extra daily AI/hint credits in KARVETHIUM'}
+        </p>
       </div>
 
       <div class="pet-stage-actions">
@@ -223,35 +234,40 @@ const isZh = lang === 'zh';
           </div>
         </div>
 
-        <div class="pet-subbox pet-trial-head-box">
-          <div class="pet-panel-head">
-            <h3 id="trial-target-title"></h3>
-            <span class="pet-stage-badge pet-stage-badge--variant" id="trial-boss-badge" hidden>BOSS</span>
-          </div>
-          <p class="pet-muted" id="trial-team-summary"></p>
-          <div class="pet-trial-actions">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-battle">⚔ {isZh ? '发起挑战' : 'Challenge'}</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-speed">1x</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-skip" hidden>{isZh ? '跳过回放' : 'Skip'}</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-sweep"></button>
-          </div>
-        </div>
-
-        <div class="pet-battle-stage" id="battle-stage">
-          <div class="pet-arena" id="battle-arena">
-            <span class="pet-arena-scrim" aria-hidden="true"></span>
-            <canvas class="pet-fx-canvas" id="battle-fx-canvas" aria-hidden="true"></canvas>
-            <div class="pet-arena-round" id="battle-round-pill">{isZh ? '准备迎战' : 'Ready'}</div>
-            <div class="pet-arena-banner" id="battle-banner" hidden></div>
-            <div class="pet-arena-sides">
-              <div class="pet-arena-team pet-arena-team--ally" id="battle-allies"></div>
-              <div class="pet-arena-vs" aria-hidden="true">VS</div>
-              <div class="pet-arena-team pet-arena-team--enemy" id="battle-enemies"></div>
+        <details class="pet-legacy-trial">
+          <summary class="pet-legacy-summary">
+            {isZh ? '展开经典「万象塔」自动挂机回合（怀旧模式，保留全部进度）' : 'Expand Legacy Auto-Tower Mode (progress preserved)'}
+          </summary>
+          <div class="pet-subbox pet-trial-head-box">
+            <div class="pet-panel-head">
+              <h3 id="trial-target-title"></h3>
+              <span class="pet-stage-badge pet-stage-badge--variant" id="trial-boss-badge" hidden>BOSS</span>
             </div>
-            <div class="pet-float-layer" id="battle-float-layer" aria-hidden="true"></div>
+            <p class="pet-muted" id="trial-team-summary"></p>
+            <div class="pet-trial-actions">
+              <button type="button" class="btn btn-primary btn-sm" id="btn-battle">⚔ {isZh ? '发起挑战' : 'Challenge'}</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-speed">1x</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-skip" hidden>{isZh ? '跳过回放' : 'Skip'}</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-sweep"></button>
+            </div>
           </div>
-          <div class="pet-battle-log" id="battle-log"></div>
-        </div>
+
+          <div class="pet-battle-stage" id="battle-stage">
+            <div class="pet-arena" id="battle-arena">
+              <span class="pet-arena-scrim" aria-hidden="true"></span>
+              <canvas class="pet-fx-canvas" id="battle-fx-canvas" aria-hidden="true"></canvas>
+              <div class="pet-arena-round" id="battle-round-pill">{isZh ? '准备迎战' : 'Ready'}</div>
+              <div class="pet-arena-banner" id="battle-banner" hidden></div>
+              <div class="pet-arena-sides">
+                <div class="pet-arena-team pet-arena-team--ally" id="battle-allies"></div>
+                <div class="pet-arena-vs" aria-hidden="true">VS</div>
+                <div class="pet-arena-team pet-arena-team--enemy" id="battle-enemies"></div>
+              </div>
+              <div class="pet-float-layer" id="battle-float-layer" aria-hidden="true"></div>
+            </div>
+            <div class="pet-battle-log" id="battle-log"></div>
+          </div>
+        </details>
       </div>
 
       <!-- Tab 4: 图鉴与签到 -->
@@ -341,9 +357,11 @@ const isZh = lang === 'zh';
   } from '../lib/pet-sprite.js';
   import { createStageFx, spawnFloatingText } from '../lib/pet-fx.js';
   import { isSoundMuted, setSoundMuted, playSfx } from '../lib/pet-sound.js';
+  import { mountLivingPetCanvas } from '../lib/living-pet-canvas.js';
 
   const SAVE_KEY = 'yc_pet_save_v1';
   const WIDGET_PREF_KEY = 'yc_pet_widget_pref_v1';
+  const SKIN_PREF_KEY = 'kv_pet_skin_v1';
 
   const app = document.getElementById('yc-pet-app');
   if (app) {
@@ -353,6 +371,14 @@ const isZh = lang === 'zh';
     let save = null;
     let currentTab = 'bag';
     let loggedIn = false;
+    let livingPet = null;
+    let skinMode = (() => {
+      try {
+        return localStorage.getItem(SKIN_PREF_KEY) === 'relic' ? 'relic' : 'classic';
+      } catch {
+        return 'classic';
+      }
+    })();
     let cloudRev = 0;
     let syncTimer = null;
     let patCooldownTimer = null;
@@ -667,18 +693,41 @@ const isZh = lang === 'zh';
       el('stage-bubble').textContent = currentDialogue;
 
       const sprWrap = el('stage-svg-wrap');
-      sprWrap.replaceChildren(
-        buildPetSpriteNode(document, {
+      if (sprWrap) {
+        const moodMap = {
+          happy: 'happy',
+          surprised: 'alert',
+          sleepy: 'sleepy',
+          idle: 'idle',
+        };
+        const petOpts = {
           speciesId: active.speciesId,
+          skinMode,
           stage: active.stage || 1,
-          variant: active.variant || 'normal',
-          expression: activeExpression,
-          size: 204,
-          alt: active.nickname,
+          mood: moodMap[activeExpression] || 'idle',
           showRune: true,
-          eager: true,
-        }),
-      );
+        };
+        if (!livingPet) {
+          livingPet = mountLivingPetCanvas(sprWrap, petOpts);
+        } else {
+          livingPet.update(petOpts);
+        }
+      }
+      const skinBtn = el('btn-skin-toggle');
+      if (skinBtn) {
+        skinBtn.textContent = skinMode === 'relic'
+          ? (isZh ? '暗黑契约' : 'Relic')
+          : (isZh ? '经典国风' : 'Classic');
+        skinBtn.classList.toggle('is-relic', skinMode === 'relic');
+      }
+      const bondTip = el('bond-perk-tip');
+      if (bondTip) {
+        const unlocked = (active.affection || 0) >= 50;
+        bondTip.textContent = unlocked
+          ? (isZh ? '✓ 已解锁：烬誓界每日额外 +2 次 AI 推演/提示额度' : '✓ Unlocked: +2 extra daily AI/hint credits in KARVETHIUM')
+          : (isZh ? `✦ 亲密度 ${active.affection || 0}/50：达标后烬誓界每日额外 +2 次 AI 额度` : `✦ Bond ${active.affection || 0}/50: Reach 50 for +2 extra daily AI credits`);
+        bondTip.classList.toggle('is-unlocked', unlocked);
+      }
 
       el('stage-name').textContent = active.nickname;
       el('stage-form').textContent = `${spName(active.speciesId)} · ${formName(active.speciesId, active.stage)} (${isZh ? `${active.stage}阶` : `Stage ${active.stage}`})`;
@@ -1530,6 +1579,7 @@ const isZh = lang === 'zh';
         stageFx.burstHearts(x, y);
       }
       spawnFloatingText(el('stage-float-layer'), { text: isZh ? '心情 +12 · ♥' : 'Mood +12 · ♥', tone: 'gain', x: 50, y: 34 });
+      livingPet?.hop();
       triggerStageAnim('is-bouncing');
 
       const patBtn = el('btn-pat');
@@ -1556,6 +1606,7 @@ const isZh = lang === 'zh';
       setDialogueEvent('feed', 'happy');
       playSfx(r.leveledUp > 0 ? 'evolve' : 'feed');
       stageFx.burstFeed();
+      livingPet?.hop();
       triggerStageAnim('is-bouncing');
       spawnFloatingText(el('stage-float-layer'), {
         text: r.leveledUp > 0 ? (isZh ? `升级 +${r.leveledUp}!` : `LV +${r.leveledUp}!`) : `+${r.expGained} EXP`,
@@ -1594,10 +1645,27 @@ const isZh = lang === 'zh';
       setDialogueEvent('evolve', 'surprised');
       playSfx('evolve');
       stageFx.burstEvolution();
+      livingPet?.hop();
       triggerStageAnim('is-evolving');
       spawnFloatingText(el('stage-float-layer'), { text: isZh ? `突破 ${r.stage} 阶!` : `STAGE ${r.stage}!`, tone: 'crit', x: 50, y: 30 });
       showToast(isZh ? `突破成功！已进化至 ${r.stage} 阶！` : `Evolved to Stage ${r.stage}!`);
       renderAll();
+    });
+
+    el('btn-skin-toggle')?.addEventListener('click', () => {
+      skinMode = skinMode === 'relic' ? 'classic' : 'relic';
+      try {
+        localStorage.setItem(SKIN_PREF_KEY, skinMode);
+      } catch {
+        // ignore
+      }
+      livingPet?.hop();
+      renderStage();
+      showToast(
+        skinMode === 'relic'
+          ? (isZh ? '已切换为「暗黑契约」化形（与烬誓界同款）' : 'Switched to Relic Familiar skin')
+          : (isZh ? '已切换为「经典国风」竹林形态' : 'Switched to Classic Bamboo skin'),
+      );
     });
 
     el('btn-offline')?.addEventListener('click', () => {
@@ -2110,10 +2178,88 @@ const isZh = lang === 'zh';
     z-index: 4;
   }
 
+  #yc-pet-app .pet-stage-head-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  #yc-pet-app .pet-skin-toggle {
+    padding: 3px 9px;
+    border-radius: var(--r-pill);
+    border: 1px solid var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all var(--dur) var(--ease);
+  }
+
+  #yc-pet-app .pet-skin-toggle.is-relic {
+    background: #1a1214;
+    border-color: rgba(197, 160, 89, 0.55);
+    color: #e6be6a;
+  }
+
+  #yc-pet-app .pet-bond-tip {
+    margin: 4px 0 0;
+    padding: 6px 10px;
+    border-radius: var(--r-card);
+    background: var(--bg-subtle);
+    border: 1px dashed var(--border-strong);
+    color: var(--text-secondary);
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  #yc-pet-app .pet-bond-tip.is-unlocked {
+    border-style: solid;
+    border-color: var(--primary);
+    background: var(--primary-soft);
+    color: var(--primary);
+  }
+
+  #yc-pet-app .pet-legacy-trial {
+    margin-top: 8px;
+  }
+
+  #yc-pet-app .pet-legacy-summary {
+    cursor: pointer;
+    padding: 10px 14px;
+    border-radius: var(--r-card);
+    border: 1px dashed var(--border-strong);
+    background: var(--bg-subtle);
+    color: var(--text-secondary);
+    font-size: 12.5px;
+    font-weight: 600;
+    list-style: none;
+    transition: border-color var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+
+  #yc-pet-app .pet-legacy-summary:hover {
+    border-color: var(--primary);
+    color: var(--text);
+  }
+
+  #yc-pet-app .pet-legacy-trial[open] .pet-legacy-summary {
+    margin-bottom: 10px;
+    border-style: solid;
+  }
+
+  #yc-pet-app .pet-living-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
   #yc-pet-app .pet-sprite-wrap {
     position: relative;
     z-index: 3;
-    transform: translateY(14px);
+    width: 224px;
+    height: 224px;
+    transform: translateY(10px);
     display: flex;
     align-items: center;
     justify-content: center;

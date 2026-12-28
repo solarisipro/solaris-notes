@@ -80,9 +80,18 @@ export async function onRequestGet({ request, env }) {
     const caseSolves7d = Number(summary7?.case_solves) || 0;
     const solveRate7d = caseOpens7d > 0 ? Math.round((caseSolves7d / caseOpens7d) * 1000) / 10 : 0;
 
+    let waitlistCount = 0;
+    try {
+      const wlRow = await env.DB.prepare('SELECT COUNT(*) AS cnt FROM karvethium_waitlist').first();
+      waitlistCount = Number(wlRow?.cnt) || 0;
+    } catch {
+      waitlistCount = 0;
+    }
+
     return jsonResponse(
       {
         windowDays: { primary: 7, breakdown: 30 },
+        waitlistCount,
         activeSessions7d: Number(summary7?.active_sessions) || 0,
         activeSessions30d: Number(summary30?.active_sessions) || 0,
         caseOpens7d,
