@@ -1,5 +1,6 @@
 ---
 import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
+import AdminKarvethiumPane from './AdminKarvethiumPane.astro';
 ---
 <main class="wrap admin-shell">
   <a class="permalink-back" href="/me/">
@@ -56,6 +57,9 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
       </button>
       <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="team-subs" hidden>
         订阅与防扣费
+      </button>
+      <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="karvethium" hidden>
+        烬誓界漏斗
       </button>
       <button type="button" class="filter-pill" role="tab" aria-selected="false" data-admin-tab="members" hidden>
         成员权限
@@ -292,6 +296,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
     </div>
 
     <AdminTeamSubsPane />
+    <AdminKarvethiumPane />
   </div>
 </main>
 
@@ -3088,6 +3093,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
     const adminRoleBadge = document.getElementById('admin-role-badge');
     const paneOpsLinks = document.getElementById('admin-pane-ops-links');
     const paneTeamSubs = document.getElementById('admin-pane-team-subs');
+    const paneKarvethium = document.getElementById('admin-pane-karvethium');
     const paneMembers = document.getElementById('admin-pane-members');
 
     const opsStatTotal = document.getElementById('ops-stat-total');
@@ -3155,6 +3161,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
       bridges: 'vertex_bridges',
       'ops-links': 'ops_links',
       'team-subs': 'team_subs',
+      karvethium: '__super__',
       members: '__super__',
     };
 
@@ -3893,6 +3900,7 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
       if (paneBridges) paneBridges.hidden = tab !== 'bridges';
       if (paneOpsLinks) paneOpsLinks.hidden = tab !== 'ops-links';
       if (paneTeamSubs) paneTeamSubs.hidden = tab !== 'team-subs';
+      if (paneKarvethium) paneKarvethium.hidden = tab !== 'karvethium';
       if (paneMembers) paneMembers.hidden = tab !== 'members';
       syncHeaderAddButton();
 
@@ -3907,6 +3915,8 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         loadOpsLinks();
       } else if (tab === 'team-subs') {
         window.SolarisTeamSubs?.ensureLoaded?.(isSuperAdminUser());
+      } else if (tab === 'karvethium') {
+        window.SolarisKarvethiumStats?.ensureLoaded?.();
       } else if (tab === 'members' && !membersLoaded) {
         loadMembers();
       }
@@ -3942,6 +3952,8 @@ import AdminTeamSubsPane from './AdminTeamSubsPane.astro';
         loadOpsLinks();
       } else if (activeAdminTab === 'team-subs') {
         window.SolarisTeamSubs?.reload?.();
+      } else if (activeAdminTab === 'karvethium') {
+        window.SolarisKarvethiumStats?.reload?.();
       } else if (activeAdminTab === 'members') {
         loadMembers();
       } else {
