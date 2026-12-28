@@ -88,10 +88,47 @@ export async function onRequestGet({ request, env }) {
       waitlistCount = 0;
     }
 
+    let feedbackSummary = { total: 0, easy: 0, just_right: 0, stuck: 0 };
+    let recentFeedback = [];
+    try {
+      const fbSum = await env.DB.prepare(
+        `SELECT
+           COUNT(*) AS total,
+           SUM(CASE WHEN rating = 'easy' THEN 1 ELSE 0 END) AS easy,
+           SUM(CASE WHEN rating = 'just_right' THEN 1 ELSE 0 END) AS just_right,
+           SUM(CASE WHEN rating = 'stuck' THEN 1 ELSE 0 END) AS stuck
+         FROM karvethium_feedback`,
+      ).first();
+      feedbackSummary = {
+        total: Number(fbSum?.total) || 0,
+        easy: Number(fbSum?.easy) || 0,
+        just_right: Number(fbSum?.just_right) || 0,
+        stuck: Number(fbSum?.stuck) || 0,
+      };
+      const fbRows = await env.DB.prepare(
+        `SELECT case_id, rating, stage, note, lang, created_at
+         FROM karvethium_feedback
+         ORDER BY created_at DESC
+         LIMIT 10`,
+      ).all();
+      recentFeedback = (fbRows?.results || []).map((r) => ({
+        caseId: r.case_id,
+        rating: r.rating,
+        stage: r.stage,
+        note: r.note || '',
+        lang: r.lang || 'zh',
+        createdAt: r.created_at,
+      }));
+    } catch {
+      // migration 0017 not applied yet
+    }
+
     return jsonResponse(
       {
         windowDays: { primary: 7, breakdown: 30 },
         waitlistCount,
+        feedbackSummary,
+        recentFeedback,
         activeSessions7d: Number(summary7?.active_sessions) || 0,
         activeSessions30d: Number(summary30?.active_sessions) || 0,
         caseOpens7d,

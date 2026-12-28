@@ -61,6 +61,31 @@
       <p>当玩家在 /karvethium/ 启封案件、搜证或结案后，匿名漏斗统计将实时汇聚于此。</p>
     </div>
   </section>
+
+  <section class="admin-list-section" style="margin-top: 20px;">
+    <div class="admin-list-head">
+      <h2>近期玩家逻辑反馈</h2>
+      <span class="admin-list-count" id="kv-feedback-summary">总计 0 · 太简单 0 · 刚刚好 0 · 卡关 0</span>
+    </div>
+    <div class="kv-table-wrap">
+      <table class="kv-stats-table" aria-label="近期玩家逻辑反馈表">
+        <thead>
+          <tr>
+            <th>案件 ID</th>
+            <th>体感</th>
+            <th>阶段</th>
+            <th>反馈内容</th>
+            <th>时间</th>
+          </tr>
+        </thead>
+        <tbody id="kv-feedback-tbody"></tbody>
+      </table>
+    </div>
+    <div class="member-empty-card" id="kv-feedback-empty" hidden>
+      <h2>暂无玩家反馈</h2>
+      <p>当玩家在调查页或结案页提交逻辑反馈后，最新 10 条明细将显示于此。</p>
+    </div>
+  </section>
 </div>
 
 <style>
@@ -209,6 +234,39 @@
         });
       }
       if (emptyEl) emptyEl.hidden = rows.length > 0;
+
+      const fbSum = data.feedbackSummary || { total: 0, easy: 0, just_right: 0, stuck: 0 };
+      setText(
+        'kv-feedback-summary',
+        `总计 ${fbSum.total || 0} · 太简单 ${fbSum.easy || 0} · 刚刚好 ${fbSum.just_right || 0} · 卡关 ${fbSum.stuck || 0}`,
+      );
+      const fbTbody = document.getElementById('kv-feedback-tbody');
+      const fbEmpty = document.getElementById('kv-feedback-empty');
+      const fbRows = Array.isArray(data.recentFeedback) ? data.recentFeedback : [];
+      const ratingLabels = { easy: '太简单', just_right: '刚刚好', stuck: '卡关了' };
+      const stageLabels = { explore: '搜证', interrogate: '质询', board: '卷宗', verdict: '结案页', solved: '已结案' };
+      if (fbTbody) {
+        fbTbody.replaceChildren();
+        fbRows.forEach((fb) => {
+          const tr = document.createElement('tr');
+          const timeText = fb.createdAt ? new Date(fb.createdAt).toLocaleString('zh-CN') : '-';
+          const cols = [
+            { text: fb.caseId || '-', mono: true },
+            { text: ratingLabels[fb.rating] || fb.rating || '-', mono: false },
+            { text: stageLabels[fb.stage] || fb.stage || '-', mono: false },
+            { text: fb.note || '（未填文字）', mono: false },
+            { text: timeText, mono: true },
+          ];
+          cols.forEach((c) => {
+            const td = document.createElement('td');
+            if (c.mono) td.className = 'kv-mono';
+            td.textContent = c.text;
+            tr.appendChild(td);
+          });
+          fbTbody.appendChild(tr);
+        });
+      }
+      if (fbEmpty) fbEmpty.hidden = fbRows.length > 0;
     }
 
     async function reload() {
