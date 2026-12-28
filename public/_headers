@@ -8,10 +8,22 @@
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
 
+/karvethium
+  X-Robots-Tag: noindex, nofollow
+
+/karvethium/*
+  X-Robots-Tag: noindex, nofollow
+
 /karvethium/assets/*
   Cache-Control: public, max-age=31536000, immutable
 
-/notes/*
+/notes/:slug/cover.png
+  Cache-Control: public, max-age=604800
+
+/notes/:slug/cover.jpg
+  Cache-Control: public, max-age=604800
+
+/notes/:slug/cover.webp
   Cache-Control: public, max-age=604800
 
 /pets/*

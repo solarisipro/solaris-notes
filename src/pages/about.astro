@@ -7,6 +7,8 @@ const studioItems = [
   PRODUCT_CTAS.redditlead,
   PRODUCT_CTAS['mv3-kit'],
 ];
+// AdSense 过审前暂隐支付宝扫码领红包推广模块，过审后改回 true 即可恢复
+const showSupportFold = false;
 ---
 <BaseLayout
   title={`关于云创元枢 — ${SITE.brand} ${SITE.subBrand}`}
@@ -74,6 +76,7 @@ const studioItems = [
       </p>
     </article>
 
+    {showSupportFold && (
     <details class="more-projects-fold support-fold" id="support">
       <summary>
         <span>顺手支持站长 · 支付宝官方消费红包（完全自愿）</span>
@@ -99,6 +102,7 @@ const studioItems = [
         </div>
       </div>
     </details>
+    )}
 
     <details class="more-projects-fold" id="studio">
       <summary>

@@ -8,6 +8,16 @@
 export async function onRequestGet({ request, env }) {
   const assetRes = await env.ASSETS.fetch(request);
   if (assetRes.status !== 404) {
+    const contentType = assetRes.headers.get('Content-Type') || '';
+    if (contentType.includes('text/html')) {
+      const headers = new Headers(assetRes.headers);
+      headers.set('X-Robots-Tag', 'noindex, nofollow');
+      return new Response(assetRes.body, {
+        status: assetRes.status,
+        statusText: assetRes.statusText,
+        headers,
+      });
+    }
     return assetRes;
   }
 
@@ -25,6 +35,7 @@ export async function onRequestGet({ request, env }) {
 
   const headers = new Headers(indexRes.headers);
   headers.set('Content-Type', 'text/html; charset=utf-8');
+  headers.set('X-Robots-Tag', 'noindex, nofollow');
   return new Response(indexRes.body, {
     status: 200,
     headers,
