@@ -7,7 +7,7 @@ interface Props {
 
 const { lang } = Astro.props;
 const isZh = lang === 'zh';
-const petHref = isZh ? '/pet/' : '/en/pet/';
+const petHref = isZh ? '/karvethium/sanctuary' : '/karvethium/sanctuary?lang=en';
 ---
 <div
   class="pet-widget"
@@ -46,8 +46,8 @@ const petHref = isZh ? '/pet/' : '/en/pet/';
       </div>
       <span class="pet-widget-dot" id="yc-pet-widget-dot" hidden aria-label={isZh ? '有离线收益可领取' : 'Offline reward ready'}></span>
     </a>
-    <a class="pet-widget-mystery" href={isZh ? '/karvethium/' : '/karvethium/?lang=en'}>
-      {isZh ? '✦ 携宠去烬誓界破案 →' : '✦ Solve Mysteries →'}
+    <a class="pet-widget-mystery" href={isZh ? '/karvethium/manor' : '/karvethium/manor?lang=en'}>
+      {isZh ? '✦ 携宠进古堡追凶 →' : '✦ Enter Live Manor →'}
     </a>
   </div>
 
