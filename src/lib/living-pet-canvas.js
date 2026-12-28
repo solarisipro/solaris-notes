@@ -1509,8 +1509,8 @@ export function mountLivingPetCanvas(container, initialOpts = {}) {
 
   const resize = () => {
     const rect = container.getBoundingClientRect();
-    const w = Math.max(180, Math.round(rect.width || initialOpts.size || 220));
-    const h = Math.max(180, Math.round(rect.height || initialOpts.size || 220));
+    const w = Math.max(120, Math.round(rect.width || initialOpts.size || 220));
+    const h = Math.max(120, Math.round(rect.height || initialOpts.size || 220));
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     if (canvas.width !== Math.round(w * dpr) || canvas.height !== Math.round(h * dpr)) {
       canvas.width = Math.round(w * dpr);

@@ -6,6 +6,7 @@ export default defineConfig({
   output: 'static',
   integrations: [
     sitemap({
+      customPages: ['https://solaris-sub.xyz/karvethium/'],
       filter: (page) => {
         const pathname = new URL(page).pathname;
         return (

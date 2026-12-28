@@ -6,7 +6,7 @@ export type ProductCtaKey = 'solaris-hub' | 'cultucore' | 'redditlead' | 'mv3-ki
 
 export const SITE = {
   brand: '云创元枢',
-  brandEn: 'YunChuang',
+  brandEn: 'Solaris Notes',
   subBrand: '开源工具 · 实战指南',
   subBrandEn: 'Open Tech & Tools',
   siteUrl: 'https://solaris-sub.xyz',
@@ -16,7 +16,7 @@ export const SITE = {
   repoUrl: 'https://github.com/solarisipro/solaris-notes',
   author: {
     name: '云创元枢',
-    nameEn: 'YunChuang',
+    nameEn: 'Solaris Notes',
     handle: '@solarisipro',
     roleZh: '开源工具 · 实战指南',
     roleEn: 'Open Tech & Tools',
@@ -25,7 +25,7 @@ export const SITE = {
     zh: {
       title: '云创元枢 — 免费 AI 额度、开源工具与独立开发实战指南',
       description: '云创元枢专注官方免费 AI 模型与 API 额度、Vertex Bridge 免部署转换、高校开发者教育优惠、无服务器云架构与开源工具实战指南。',
-      searchPlaceholder: '搜索免费 AI、API 额度、学生优惠或云架构…',
+      searchPlaceholder: '搜索 AI 额度、工具或指南…',
       allCategories: '全部',
       emptyTitle: '没有找到匹配的文章',
       emptyDesc: '换个关键词或切回全部分类试试。',
@@ -43,9 +43,9 @@ export const SITE = {
       sourceLink: '官方 / 原帖入口',
     },
     en: {
-      title: 'YunChuang — Free AI Tiers, Open Tools & Developer Playbooks',
+      title: 'Solaris Notes — Free AI Tiers, Open Tools & Developer Playbooks',
       description: 'Practical bilingual playbooks and free developer tools covering official AI quotas, Vertex Bridge, student discounts, serverless cloud stacks, and open-source alternatives.',
-      searchPlaceholder: 'Search free AI tiers, API quotas, cloud stacks…',
+      searchPlaceholder: 'Search AI tiers, tools, guides…',
       allCategories: 'All',
       emptyTitle: 'No matching guides',
       emptyDesc: 'Try another keyword or clear the active category filter.',
@@ -96,7 +96,7 @@ export interface ProductCtaInfo {
 export const PRODUCT_CTAS: Record<ProductCtaKey, ProductCtaInfo> = {
   'solaris-hub': {
     name: '云创元枢 · 免费工具台',
-    nameEn: 'YunChuang Tools Hub',
+    nameEn: 'Solaris Notes Tools Hub',
     href: '/tools/',
     badge: { zh: '免费工具台', en: 'Tools Hub' },
     desc: {

@@ -12,9 +12,13 @@ interface Props {
   lang: Lang;
   canonicalPath?: string | null;
   ogImage?: string;
+  ogType?: 'website' | 'article';
+  publishedTime?: string;
+  jsonLd?: Record<string, unknown> | Array<Record<string, unknown>>;
   switchLangHref?: string;
   showSearch?: boolean;
   noindex?: boolean;
+  disableAds?: boolean;
   hidePetWidget?: boolean;
 }
 
@@ -23,10 +27,14 @@ const {
   description,
   lang,
   canonicalPath = lang === 'en' ? '/en/' : '/',
-  ogImage,
+  ogImage = '/notes/zero-cost-overseas-site/cover.jpg',
+  ogType = 'website',
+  publishedTime,
+  jsonLd,
   switchLangHref = lang === 'en' ? '/' : '/en/',
   showSearch = false,
   noindex = false,
+  disableAds = false,
   hidePetWidget = false,
 } = Astro.props;
 
@@ -39,8 +47,24 @@ const enAltHref = canonicalPath && !noindex ? (lang === 'en' ? canonicalPath : s
 const zhAltUrl = zhAltHref ? new URL(zhAltHref, SITE.siteUrl).toString() : undefined;
 const enAltUrl = enAltHref ? new URL(enAltHref, SITE.siteUrl).toString() : undefined;
 const footerDesc = isZh
-  ? '云创元枢专注官方免费 AI 额度、Vertex Bridge 免部署网关与独立开发实操指南，坚持长期主义与实测验证。'
-  : 'YunChuang curates verified free AI quotas, zero-deploy developer tools, and hands-on cloud playbooks.';
+  ? '云创元枢（Solaris Notes）专注官方免费 AI 额度、Vertex Bridge 免部署网关与独立开发实操指南，坚持长期主义与实测验证。'
+  : 'Solaris Notes curates verified free AI quotas, zero-deploy developer tools, and hands-on cloud playbooks.';
+const defaultJsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: brandTitle,
+  alternateName: isZh ? SITE.brandEn : SITE.brand,
+  url: SITE.siteUrl,
+  description,
+  inLanguage: isZh ? 'zh-CN' : 'en',
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${SITE.siteUrl}${isZh ? '/archive/' : '/en/archive/'}?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+};
+const structuredData = jsonLd ?? (!noindex ? defaultJsonLd : null);
+const shouldLoadAds = Boolean(ADSENSE.client && !noindex && !disableAds);
 const fontOrigin = ['https://', 'fonts.googleapis.com'].join('');
 const fontStaticOrigin = ['https://', 'fonts.gstatic.com'].join('');
 const fontCssHref = `${fontOrigin}/css2?family=Inter:wght@400;500;600&family=Newsreader:wght@500;600&family=Noto+Serif+SC:wght@500;600;700&display=swap`;
@@ -69,19 +93,27 @@ const fontCssHref = `${fontOrigin}/css2?family=Inter:wght@400;500;600&family=New
     {zhAltUrl && <link rel="alternate" hreflang="x-default" href={zhAltUrl} />}
     <link rel="preconnect" href={fontOrigin} />
     <link rel="preconnect" href={fontStaticOrigin} crossorigin />
-    <link rel="stylesheet" href={fontCssHref} />
+    <link rel="preload" as="style" href={fontCssHref} />
+    <link rel="stylesheet" href={fontCssHref} media="print" onload="this.media='all'" />
+    <noscript><link rel="stylesheet" href={fontCssHref} /></noscript>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="alternate" type="application/rss+xml" title={`${brandTitle} RSS`} href="/rss.xml" />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={ogType} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     {canonicalUrl && <meta property="og:url" content={canonicalUrl} />}
     {ogImageUrl && <meta property="og:image" content={ogImageUrl} />}
+    {ogType === 'article' && publishedTime && (
+      <meta property="article:published_time" content={publishedTime} />
+    )}
     <meta name="twitter:card" content={ogImageUrl ? 'summary_large_image' : 'summary'} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {ogImageUrl && <meta name="twitter:image" content={ogImageUrl} />}
-    {ADSENSE.client && (
+    {structuredData && (
+      <script type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    )}
+    {shouldLoadAds && (
       <>
         <meta name="google-adsense-account" content={ADSENSE.client} />
         <script

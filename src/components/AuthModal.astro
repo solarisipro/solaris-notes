@@ -33,7 +33,7 @@ const copy = isZh
       authErrPrefix: '登录未完成：',
     }
   : {
-      title: 'Sign in to YunChuang',
+      title: 'Sign in to Solaris Notes',
       subtitle: 'Sync bookmarked notes and saved checker runs across devices.',
       close: 'Close',
       googleBtn: 'Continue with Google',
@@ -284,6 +284,7 @@ const copy = isZh
             userAvatar.hidden = false;
             userInitial.hidden = true;
           } else {
+            userAvatar.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
             userAvatar.hidden = true;
             userInitial.hidden = false;
             userInitial.textContent = (state.user.name || state.user.email || 'U').slice(0, 1).toUpperCase();

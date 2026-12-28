@@ -63,3 +63,9 @@
 /notes/zh/gemini-transcribe-1-playbook/ /notes/zh/gemini-pro-free-access-guide/ 301
 /notes/en/gemini-transcribe-1-playbook /notes/en/gemini-pro-free-access-guide/ 301
 /notes/en/gemini-transcribe-1-playbook/ /notes/en/gemini-pro-free-access-guide/ 301
+
+# Missing directory index routes redirected to archive timeline
+/notes /archive/ 301
+/notes/ /archive/ 301
+/en/notes /en/archive/ 301
+/en/notes/ /en/archive/ 301

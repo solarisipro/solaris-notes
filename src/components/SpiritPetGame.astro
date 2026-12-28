@@ -45,7 +45,18 @@ const isZh = lang === 'zh';
         id="pet-sound-btn"
         aria-label={isZh ? '切换音效' : 'Toggle sound'}
         title={isZh ? '切换音效' : 'Toggle sound'}
-      >🔊</button>
+      >
+        <svg class="pet-sound-icon-on" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+          <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+        </svg>
+        <svg class="pet-sound-icon-off" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+          <line x1="23" y1="9" x2="17" y2="15" />
+          <line x1="17" y1="9" x2="23" y2="15" />
+        </svg>
+      </button>
       <button type="button" class="pet-sync-badge" id="pet-sync-status">
         {isZh ? '本地游客模式' : 'Local Guest Mode'}
       </button>
@@ -248,7 +259,7 @@ const isZh = lang === 'zh';
               <button type="button" class="btn btn-primary btn-sm" id="btn-battle">⚔ {isZh ? '发起挑战' : 'Challenge'}</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-speed">1x</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-skip" hidden>{isZh ? '跳过回放' : 'Skip'}</button>
-              <button type="button" class="btn btn-secondary btn-sm" id="btn-sweep"></button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btn-sweep" aria-label={isZh ? '扫荡已通关层数' : 'Sweep cleared floor'}>{isZh ? '⚡ 扫荡' : '⚡ Sweep'}</button>
             </div>
           </div>
 
@@ -297,7 +308,7 @@ const isZh = lang === 'zh';
               <span>{isZh ? '导入存档 JSON' : 'Import JSON'}</span>
               <input type="file" id="input-import" accept="application/json" hidden />
             </label>
-            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-widget"></button>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-toggle-widget" aria-label={isZh ? '切换全站浮窗显示' : 'Toggle companion widget'}>{isZh ? '切换全站浮窗' : 'Toggle Widget'}</button>
           </div>
         </div>
       </div>
@@ -372,6 +383,17 @@ const isZh = lang === 'zh';
     let currentTab = 'bag';
     let loggedIn = false;
     let livingPet = null;
+    let onboardLivingPets = [];
+    function destroyOnboardPets() {
+      for (const inst of onboardLivingPets) {
+        try {
+          inst.destroy();
+        } catch {
+          // ignore cleanup errors
+        }
+      }
+      onboardLivingPets = [];
+    }
     let skinMode = (() => {
       try {
         return localStorage.getItem(SKIN_PREF_KEY) === 'relic' ? 'relic' : 'classic';
@@ -404,8 +426,8 @@ const isZh = lang === 'zh';
       const btn = el('pet-sound-btn');
       if (!btn) return;
       const muted = isSoundMuted();
-      btn.textContent = muted ? '🔇' : '🔊';
       btn.classList.toggle('is-muted', muted);
+      btn.setAttribute('aria-pressed', String(muted));
     };
     syncSoundBtn();
     el('pet-sound-btn')?.addEventListener('click', () => {
@@ -611,8 +633,11 @@ const isZh = lang === 'zh';
     function renderOnboarding() {
       const onboard = el('pet-onboard');
       const ws = el('pet-workspace');
+      const resBar = el('pet-resources');
       if (onboard) onboard.hidden = false;
       if (ws) ws.hidden = true;
+      if (resBar) resBar.hidden = true;
+      destroyOnboardPets();
 
       const eggWrap = el('pet-onboard-egg');
       if (eggWrap) {
@@ -624,22 +649,25 @@ const isZh = lang === 'zh';
       for (const sp of SPECIES_LIST) {
         const card = makeEl('div', 'pet-onboard-card');
         const sprWrap = makeEl('div', 'pet-onboard-sprite');
-        sprWrap.appendChild(
-          buildPetSpriteNode(document, {
-            speciesId: sp.id,
-            stage: 1,
-            size: 132,
-            alt: isZh ? sp.nameZh : sp.nameEn,
-            showRune: true,
-            eager: true,
-          }),
-        );
+        sprWrap.setAttribute('role', 'img');
+        sprWrap.setAttribute('aria-label', isZh ? sp.nameZh : sp.nameEn);
+        const petInst = mountLivingPetCanvas(sprWrap, {
+          speciesId: sp.id,
+          skinMode: 'classic',
+          stage: 1,
+          mood: 'idle',
+          showRune: true,
+          size: 148,
+        });
+        onboardLivingPets.push(petInst);
+        card.addEventListener('pointerenter', () => petInst.hop());
         const badge = makeEl('span', 'pet-role-pill', isZh ? sp.roleZh : sp.roleEn);
         const title = makeEl('h3', '', isZh ? sp.nameZh : sp.nameEn);
         const role = makeEl('p', 'pet-muted', isZh ? sp.personalityZh : sp.personalityEn);
         const btn = makeEl('button', 'btn btn-primary btn-sm', isZh ? '领养破壳' : 'Hatch');
         btn.type = 'button';
         btn.addEventListener('click', () => {
+          destroyOnboardPets();
           const fresh = createDefaultSave(Date.now(), Math.random, sp.id);
           persistLocal(fresh);
           setDialogueEvent('pat', 'happy');
@@ -1534,8 +1562,11 @@ const isZh = lang === 'zh';
         renderOnboarding();
         return;
       }
+      destroyOnboardPets();
       el('pet-onboard').hidden = true;
       el('pet-workspace').hidden = false;
+      const resBar = el('pet-resources');
+      if (resBar) resBar.hidden = false;
       renderResources();
       renderStage();
       renderBag();
@@ -1943,6 +1974,18 @@ const isZh = lang === 'zh';
     opacity: 0.55;
   }
 
+  #yc-pet-app .pet-sound-btn .pet-sound-icon-off {
+    display: none;
+  }
+
+  #yc-pet-app .pet-sound-btn.is-muted .pet-sound-icon-on {
+    display: none;
+  }
+
+  #yc-pet-app .pet-sound-btn.is-muted .pet-sound-icon-off {
+    display: block;
+  }
+
   #yc-pet-app .pet-sync-badge {
     padding: 5px 12px;
     border-radius: var(--r-pill);
@@ -1997,8 +2040,12 @@ const isZh = lang === 'zh';
   #yc-pet-app .pet-onboard-scrim {
     position: absolute;
     inset: 0;
-    background: linear-gradient(120deg, var(--bamboo-deep), transparent 72%);
-    opacity: 0.88;
+    background: linear-gradient(
+      115deg,
+      rgba(12, 31, 24, 0.94) 0%,
+      rgba(15, 38, 29, 0.84) 55%,
+      rgba(15, 38, 29, 0.56) 100%
+    );
   }
 
   #yc-pet-app .pet-onboard-head {
@@ -2007,20 +2054,24 @@ const isZh = lang === 'zh';
     display: flex;
     align-items: center;
     gap: 20px;
-    color: var(--bamboo-deep-text);
+    color: #f4f7f5;
   }
 
   #yc-pet-app .pet-onboard-head h2 {
     margin: 0 0 6px;
     font-family: var(--font-serif);
     font-size: clamp(22px, 2.6vw, 28px);
-    color: var(--bamboo-deep-text);
+    color: #ffffff;
+    text-wrap: balance;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
   }
 
   #yc-pet-app .pet-onboard-head p {
     margin: 0;
-    color: var(--bamboo-deep-muted);
+    color: rgba(244, 247, 245, 0.92);
     font-size: 14px;
+    line-height: 1.55;
+    text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
   }
 
   #yc-pet-app .pet-onboard-grid {
@@ -2050,10 +2101,19 @@ const isZh = lang === 'zh';
   }
 
   #yc-pet-app .pet-onboard-sprite {
-    min-height: 136px;
+    width: 148px;
+    height: 148px;
+    max-width: 100%;
     display: flex;
     align-items: center;
     justify-content: center;
+    position: relative;
+  }
+
+  #yc-pet-app .pet-onboard-sprite canvas {
+    display: block;
+    max-width: 100%;
+    max-height: 100%;
   }
 
   #yc-pet-app .pet-role-pill {
@@ -3221,6 +3281,21 @@ const isZh = lang === 'zh';
     #yc-pet-app .pet-skills-grid,
     #yc-pet-app .pet-books-grid {
       grid-template-columns: 1fr;
+    }
+    #yc-pet-app .pet-onboard-head {
+      flex-direction: column;
+      text-align: center;
+      gap: 12px;
+    }
+    #yc-pet-app .pet-onboard-hero {
+      padding: 22px 16px 18px;
+    }
+    #yc-pet-app .pet-onboard-scrim {
+      background: linear-gradient(
+        180deg,
+        rgba(12, 31, 24, 0.86) 0%,
+        rgba(15, 38, 29, 0.90) 100%
+      );
     }
     #yc-pet-app .pet-codex-gallery {
       grid-template-columns: repeat(3, minmax(0, 1fr));

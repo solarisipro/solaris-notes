@@ -15,7 +15,7 @@ const altBasePath = isZh ? '/en/tools/' : '/tools/';
 
 const ui = isZh
   ? {
-      kicker: 'SOLARIS NOTES · DEVELOPER TOOLS HUB',
+      kicker: '云创元枢 · SOLARIS NOTES TOOLS',
       title: '开发者免费工具台',
       subtitle: '一站式汇集 GCP $300 免部署转 Key、18 项官方免费 AI 额度索引与 Gemini 学生认证 3 步排错工具。',
       tabs: [
@@ -119,34 +119,34 @@ const ui = isZh
 
 <style is:global>
   .tools-hub-shell {
-    padding-top: 32px;
-    padding-bottom: 64px;
+    padding-top: 20px;
+    padding-bottom: 56px;
   }
   .tools-hub-shell .tools-hub-hero {
-    margin-bottom: 24px;
-    padding-bottom: 20px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
     border-bottom: 1px solid var(--border);
   }
   .tools-hub-shell .tools-hub-hero h1 {
-    margin: 6px 0 10px;
+    margin: 4px 0 8px;
     font-family: var(--font-serif);
-    font-size: clamp(26px, 3.4vw, 36px);
-    font-weight: 600;
-    line-height: 1.28;
+    font-size: clamp(26px, 3.2vw, 34px);
+    font-weight: 700;
+    line-height: 1.24;
     color: var(--text);
   }
   .tools-hub-shell .tools-hub-sub {
     margin: 0;
     max-width: 72ch;
-    font-size: 15px;
-    line-height: 1.7;
+    font-size: 14.5px;
+    line-height: 1.6;
     color: var(--text-secondary);
   }
   .tools-hub-shell .tools-hub-tabs {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    margin-bottom: 24px;
+    gap: 10px;
+    margin-bottom: 18px;
   }
   .tools-hub-shell .tools-hub-tab {
     display: flex;
@@ -238,14 +238,23 @@ const ui = isZh
   }
   @media (max-width: 760px) {
     .tools-hub-shell {
-      padding-top: 20px;
+      padding-top: 16px;
     }
     .tools-hub-shell .tools-hub-tabs {
-      grid-template-columns: 1fr;
-      gap: 8px;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      margin-bottom: 14px;
     }
     .tools-hub-shell .tools-hub-tab {
-      padding: 12px 14px;
+      padding: 9px 10px;
+      align-items: center;
+      text-align: center;
+    }
+    .tools-hub-shell .tools-hub-tab-title {
+      font-size: 13px;
+    }
+    .tools-hub-shell .tools-hub-tab-sub {
+      display: none;
     }
   }
 </style>

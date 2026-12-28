@@ -163,7 +163,7 @@ const ui = isZh
     }
   : {
       back: 'Back to home',
-      kicker: 'YunChuang · Zero-Deploy AI Bridge',
+      kicker: 'Solaris Notes · Zero-Deploy AI Bridge',
       title: 'Vertex Bridge: Turn GCP $300 Credits into a Standard OpenAI Key',
       subtitle:
         'No CLI, no Cloud Run deployment required. Upload a least-privilege GCP Service Account JSON to mint your own sk-sn-... key and standard OpenAI-compatible Base URL for Cursor, Cherry Studio, or any SDK.',
@@ -321,80 +321,24 @@ const ui = isZh
   <header class="vb-header">
     <p class="feed-kicker">{ui.kicker}</p>
     <TitleTag>{ui.title}</TitleTag>
-    <p class="vb-subtitle">{ui.subtitle}</p>
+    <p class="vb-subtitle">
+      {ui.subtitle.split('sk-sn-...').map((part, idx, arr) => (
+        <>
+          {part}
+          {idx < arr.length - 1 && <code class="vb-inline-code">sk-sn-...</code>}
+        </>
+      ))}
+    </p>
     <a class="vb-guide-link" href={guideHref}>{ui.guideLink}</a>
   </header>
 
-  <section class="vb-steps-section" aria-label={ui.stepsTitle}>
-    <h2 class="vb-section-title">{ui.stepsTitle}</h2>
-    <div class="vb-steps-grid">
-      {ui.steps.map((step) => (
-        <article class="vb-step-card">
-          <span class="vb-step-num">{step.num}</span>
-          <h3>{step.title}</h3>
-          <p>{step.desc}</p>
-        </article>
-      ))}
-    </div>
-  </section>
-
-  <details class="vb-guide-accordion">
-    <summary class="vb-guide-summary">
-      <div class="vb-guide-summary-left">
-        <span class="vb-guide-badge">{ui.beginnerGuide.badge}</span>
-        <span class="vb-guide-summary-text">{ui.beginnerGuide.summary}</span>
-      </div>
-      <svg class="vb-guide-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-        <path d="m6 9 6 6 6-6" />
-      </svg>
-    </summary>
-    <div class="vb-guide-body">
-      <p class="vb-guide-analogy">
-        <strong>{ui.beginnerGuide.analogyLabel}</strong>{ui.beginnerGuide.analogy}
-      </p>
-      <ol class="vb-guide-step-list">
-        {ui.beginnerGuide.steps.map((item) => (
-          <li>
-            <strong>{item.title}</strong>
-            <p>{item.detail}</p>
-          </li>
-        ))}
-      </ol>
-      <div class="vb-guide-cta-row">
-        <a class="btn btn-secondary btn-sm" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">
-          {ui.beginnerGuide.consoleCta} ↗
-        </a>
-      </div>
-      <div class="vb-guide-faq-box">
-        <h3>{ui.beginnerGuide.faqTitle}</h3>
-        <div class="vb-guide-faq-list">
-          {ui.beginnerGuide.faqs.map((f) => (
-            <div class="vb-guide-faq-item">
-              <strong>{f.q}</strong>
-              <p>{f.a}</p>
-            </div>
-          ))}
-        </div>
-      </div>
-    </div>
-  </details>
-
-  <section class="vb-security-card" aria-label={ui.secTitle}>
-    <h2>{ui.secTitle}</h2>
-    <ul>
-      {ui.secItems.map((item) => (
-        <li>{item}</li>
-      ))}
-    </ul>
-  </section>
-
   <div class="vb-toast" id="vb-toast" hidden role="status" aria-live="polite"></div>
 
-  <section class="member-empty-card" id="vb-loading">
+  <section class="member-empty-card vb-auth-card" id="vb-loading">
     <p>{ui.loadingText}</p>
   </section>
 
-  <section class="member-empty-card" id="vb-signed-out" hidden>
+  <section class="member-empty-card vb-auth-card" id="vb-signed-out" hidden>
     <h2>{ui.signedOutTitle}</h2>
     <p>{ui.signedOutDesc}</p>
     <button type="button" class="btn btn-primary" id="vb-login-btn">{ui.loginBtn}</button>
@@ -497,6 +441,76 @@ const ui = isZh
       <p class="vb-empty-hint" id="vb-empty-list" hidden>{ui.emptyList}</p>
     </section>
   </div>
+
+  <section class="vb-steps-section" aria-label={ui.stepsTitle}>
+    <h2 class="vb-section-title">{ui.stepsTitle}</h2>
+    <div class="vb-steps-grid">
+      {ui.steps.map((step) => (
+        <article class="vb-step-card">
+          <span class="vb-step-num">{step.num}</span>
+          <h3>{step.title}</h3>
+          <p>
+            {step.desc.split('sk-sn-...').map((part, idx, arr) => (
+              <>
+                {part}
+                {idx < arr.length - 1 && <code class="vb-inline-code">sk-sn-...</code>}
+              </>
+            ))}
+          </p>
+        </article>
+      ))}
+    </div>
+  </section>
+
+  <details class="vb-guide-accordion">
+    <summary class="vb-guide-summary">
+      <div class="vb-guide-summary-left">
+        <span class="vb-guide-badge">{ui.beginnerGuide.badge}</span>
+        <span class="vb-guide-summary-text">{ui.beginnerGuide.summary}</span>
+      </div>
+      <svg class="vb-guide-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="m6 9 6 6 6-6" />
+      </svg>
+    </summary>
+    <div class="vb-guide-body">
+      <p class="vb-guide-analogy">
+        <strong>{ui.beginnerGuide.analogyLabel}</strong>{ui.beginnerGuide.analogy}
+      </p>
+      <ol class="vb-guide-step-list">
+        {ui.beginnerGuide.steps.map((item) => (
+          <li>
+            <strong>{item.title}</strong>
+            <p>{item.detail}</p>
+          </li>
+        ))}
+      </ol>
+      <div class="vb-guide-cta-row">
+        <a class="btn btn-secondary btn-sm" href="https://console.cloud.google.com/" target="_blank" rel="noopener noreferrer">
+          {ui.beginnerGuide.consoleCta} ↗
+        </a>
+      </div>
+      <div class="vb-guide-faq-box">
+        <h3>{ui.beginnerGuide.faqTitle}</h3>
+        <div class="vb-guide-faq-list">
+          {ui.beginnerGuide.faqs.map((f) => (
+            <div class="vb-guide-faq-item">
+              <strong>{f.q}</strong>
+              <p>{f.a}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </details>
+
+  <section class="vb-security-card" aria-label={ui.secTitle}>
+    <h2>{ui.secTitle}</h2>
+    <ul>
+      {ui.secItems.map((item) => (
+        <li>{item}</li>
+      ))}
+    </ul>
+  </section>
 </ShellTag>
 
 <style is:global>
@@ -509,6 +523,18 @@ const ui = isZh
     padding-bottom: 16px;
   }
   .vb-shell .vb-header {
+    margin-bottom: 16px;
+  }
+  .vb-shell .vb-inline-code {
+    white-space: nowrap;
+    font-family: var(--font-mono, ui-monospace, monospace);
+    font-size: 0.92em;
+    padding: 1px 5px;
+    border-radius: 5px;
+    background: var(--bg-subtle);
+    border: 1px solid var(--border);
+  }
+  .vb-shell .vb-auth-card {
     margin-bottom: 24px;
   }
   .vb-shell .vb-header h1,
@@ -518,6 +544,7 @@ const ui = isZh
     line-height: 1.25;
     color: var(--text);
     letter-spacing: -0.02em;
+    text-wrap: balance;
   }
   .vb-shell .vb-subtitle {
     margin: 0 0 12px;
@@ -1523,7 +1550,15 @@ const ui = isZh
       syncAuth(init);
     } else {
       setTimeout(() => {
-        if (loadingEl && !loadingEl.hidden) loadBridges();
+        if (!loadingEl || loadingEl.hidden) return;
+        const latest = window.SolarisAuth?.getState?.();
+        if (latest?.user) {
+          loadBridges();
+        } else {
+          loadingEl.hidden = true;
+          if (signedOutEl) signedOutEl.hidden = false;
+          if (workspaceEl) workspaceEl.hidden = true;
+        }
       }, 1200);
     }
   })();

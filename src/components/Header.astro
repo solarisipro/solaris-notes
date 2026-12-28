@@ -31,14 +31,17 @@ const isHome = pathname === '/' || pathname === '/en/' || pathname === '/en';
 const brandTitle = isZh ? SITE.brand : SITE.brandEn;
 const brandSub = isZh ? SITE.subBrand : SITE.subBrandEn;
 const copy = SITE.copy[lang];
+const BLANK_AVATAR = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
 
-const navItems = [
+const devNavItems = [
   { href: homeHref, label: isZh ? '首页' : 'Home', active: isHome },
   { href: toolsHref, label: isZh ? '工具台' : 'Tools', active: isTools },
-  { href: petHref, label: isZh ? '灵宠' : 'Pets', active: isPet },
-  { href: isZh ? '/karvethium/' : '/karvethium/?lang=en', label: isZh ? '烬誓界' : 'Karvethium', active: pathname.startsWith('/karvethium') },
   { href: archiveHref, label: isZh ? '归档' : 'Archive', active: isArchive },
   { href: aboutHref, label: isZh ? '关于' : 'About', active: isAbout },
+];
+const gameNavItems = [
+  { href: petHref, label: isZh ? '灵宠' : 'Pets', active: isPet },
+  { href: isZh ? '/karvethium/' : '/karvethium/?lang=en', label: isZh ? '烬誓界' : 'Karvethium', active: pathname.startsWith('/karvethium') },
 ];
 ---
 <header class="site-header">
@@ -58,9 +61,19 @@ const navItems = [
     </a>
 
     <nav class="site-nav" aria-label={isZh ? '主导航' : 'Primary navigation'}>
-      {navItems.map((item) => (
+      {devNavItems.map((item) => (
         <a
           class:list={['nav-link', { 'is-active': item.active }]}
+          href={item.href}
+          aria-current={item.active ? 'page' : undefined}
+        >
+          {item.label}
+        </a>
+      ))}
+      <span class="nav-divider" aria-hidden="true"></span>
+      {gameNavItems.map((item) => (
+        <a
+          class:list={['nav-link nav-link--game', { 'is-active': item.active }]}
           href={item.href}
           aria-current={item.active ? 'page' : undefined}
         >
@@ -116,7 +129,7 @@ const navItems = [
       </button>
 
       <a class="header-user-pill" id="header-user-link" href={meHref} hidden>
-        <img class="header-user-avatar" id="header-user-avatar" src="" alt="" hidden />
+        <img class="header-user-avatar" id="header-user-avatar" src={BLANK_AVATAR} alt="" hidden />
         <span class="header-user-initial" id="header-user-initial">U</span>
         <span class="header-user-name" id="header-user-name">Me</span>
       </a>
@@ -169,6 +182,7 @@ const navItems = [
                 userAvatar.hidden = false;
                 userInitial.hidden = true;
               } else {
+                userAvatar.src = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7';
                 userAvatar.hidden = true;
                 userInitial.hidden = false;
                 userInitial.textContent = displayName.slice(0, 1).toUpperCase();

@@ -11,18 +11,18 @@ import AdminKarvethiumPane from './AdminKarvethiumPane.astro';
   </a>
 
   <section class="member-empty-card" id="admin-loading">
-    <h1>正在校验管理员权限…</h1>
+    <h2>正在校验管理员权限…</h2>
     <p>请稍候，正在加载当前登录状态与 AI 网关配置。</p>
   </section>
 
   <section class="member-empty-card" id="admin-signed-out" hidden>
-    <h1>需要管理员登录</h1>
+    <h2>需要管理员登录</h2>
     <p>请使用管理员账号（Google 或邮箱验证码）登录后管理 AI 上游与密钥。</p>
     <button type="button" class="btn btn-primary" id="admin-login-btn">立即登录</button>
   </section>
 
   <section class="member-empty-card" id="admin-forbidden" hidden>
-    <h1>无访问权限</h1>
+    <h2>无访问权限</h2>
     <p>当前账号不是管理员，无法访问后台配置。</p>
     <a class="btn btn-secondary" href="/">返回首页</a>
   </section>

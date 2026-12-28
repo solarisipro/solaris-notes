@@ -100,6 +100,58 @@ const ui = isZh
 const showSnapshot = Boolean(
   entry.data.benefitHighlight || entry.data.cardRequired || entry.data.deadline || entry.data.dealStatus,
 );
+const canonicalFullUrl = new URL(permalink, SITE.siteUrl).toString();
+const coverFullUrl = entry.data.cover ? new URL(entry.data.cover, SITE.siteUrl).toString() : undefined;
+const articleJsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Article',
+    headline: entry.data.title,
+    description: entry.data.summary,
+    datePublished: entry.data.date.toISOString(),
+    dateModified: entry.data.date.toISOString(),
+    inLanguage: isZh ? 'zh-CN' : 'en',
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': canonicalFullUrl,
+    },
+    ...(coverFullUrl ? { image: [coverFullUrl] } : {}),
+    author: {
+      '@type': 'Organization',
+      name: authorName,
+      url: SITE.siteUrl,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: brandTitle,
+      url: SITE.siteUrl,
+    },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      {
+        '@type': 'ListItem',
+        position: 1,
+        name: isZh ? '首页' : 'Home',
+        item: new URL(homeHref, SITE.siteUrl).toString(),
+      },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: categoryLabel,
+        item: new URL(isZh ? '/archive/' : '/en/archive/', SITE.siteUrl).toString(),
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: entry.data.title,
+        item: canonicalFullUrl,
+      },
+    ],
+  },
+];
 ---
 <BaseLayout
   title={`${entry.data.title} — ${brandTitle}`}
@@ -107,6 +159,9 @@ const showSnapshot = Boolean(
   lang={lang}
   canonicalPath={permalink}
   ogImage={entry.data.cover}
+  ogType="article"
+  publishedTime={entry.data.date.toISOString()}
+  jsonLd={articleJsonLd}
   switchLangHref={switchLangHref}
 >
   <main class="wrap permalink-shell">

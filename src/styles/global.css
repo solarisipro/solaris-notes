@@ -268,6 +268,24 @@ select {
   border-radius: var(--r-pill);
 }
 
+.nav-divider {
+  width: 1px;
+  height: 16px;
+  margin: 0 6px;
+  background: var(--border-strong);
+  flex-shrink: 0;
+}
+
+.nav-link--game {
+  color: var(--seal, #a64a38);
+  opacity: 0.9;
+}
+
+.nav-link--game:hover {
+  opacity: 1;
+  color: var(--seal, #a64a38);
+}
+
 .header-right {
   display: flex;
   align-items: center;
@@ -461,6 +479,10 @@ select {
     font-size: 13px;
     white-space: nowrap;
   }
+  .nav-divider {
+    height: 14px;
+    margin: 0 4px;
+  }
   .header-search {
     display: none;
   }
@@ -642,6 +664,7 @@ select {
   line-height: 1.24;
   letter-spacing: -0.01em;
   color: var(--text);
+  text-wrap: balance;
 }
 
 .hero-lead {
@@ -682,6 +705,21 @@ select {
   font-size: 14px;
   font-weight: 600;
   color: var(--primary);
+}
+
+@media (max-width: 640px) {
+  .hero-metrics {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    text-align: center;
+  }
+  .hero-metric-item {
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    font-size: 12px;
+  }
 }
 
 .hero-visual-card {
@@ -787,6 +825,7 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   padding: 10px 14px;
   border-radius: var(--r-control);
   background: var(--surface);
@@ -805,6 +844,8 @@ select {
   font-family: var(--font-mono);
   font-size: 11px;
   color: var(--text-tertiary);
+  flex-shrink: 0;
+  white-space: nowrap;
 }
 
 @media (max-width: 960px) {

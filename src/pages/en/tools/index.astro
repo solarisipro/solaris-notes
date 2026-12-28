@@ -4,11 +4,13 @@ import ToolsHub from '../../../components/ToolsHub.astro';
 import { SITE } from '../../../config/site';
 ---
 <BaseLayout
-  title={`Developer Tools Hub — Vertex Bridge, Free AI Tiers & Student Checker | ${SITE.brand} ${SITE.subBrand}`}
+  title={`Developer Tools Hub — ${SITE.brandEn}`}
   description="All-in-one developer workbench: turn GCP $300 credits into a standard OpenAI API key with Vertex Bridge, browse 18 verified free AI tiers, and troubleshoot Gemini student verification."
   lang="en"
   canonicalPath="/en/tools/"
   switchLangHref="/tools/"
+  disableAds={true}
+  hidePetWidget={true}
 >
   <ToolsHub lang="en" />
 </BaseLayout>

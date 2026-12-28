@@ -4,11 +4,13 @@ import ToolsHub from '../../components/ToolsHub.astro';
 import { SITE } from '../../config/site';
 ---
 <BaseLayout
-  title={`开发者免费工具台 — Vertex Bridge / 免费 AI 索引 / 学生认证自检 | ${SITE.brand} ${SITE.subBrand}`}
+  title={`开发者免费工具台 — ${SITE.brand}`}
   description="一站式免费开发者工具台：免部署将 GCP $300 转为标准 OpenAI Key（Vertex Bridge）、18 项官方免费 AI 额度索引与 Gemini 学生认证 3 步排错工具。"
   lang="zh"
   canonicalPath="/tools/"
   switchLangHref="/en/tools/"
+  disableAds={true}
+  hidePetWidget={true}
 >
   <ToolsHub lang="zh" />
 </BaseLayout>
