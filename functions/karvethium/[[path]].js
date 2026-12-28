@@ -30,3 +30,11 @@ export async function onRequestGet({ request, env }) {
     headers,
   });
 }
+
+export async function onRequestHead({ request, env }) {
+  const res = await onRequestGet({ request, env });
+  return new Response(null, {
+    status: res.status,
+    headers: res.headers,
+  });
+}
