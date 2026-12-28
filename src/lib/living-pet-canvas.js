@@ -164,223 +164,887 @@ function drawEmberSparks(ctx, now, radius, colorA, colorB, count, yOffset = 0) {
   ctx.globalAlpha = 1;
 }
 
-function drawFox(ctx, now, s, skin, mood, lookX, lookY, rimColor) {
+/** 专属高颜值微挑丹凤狐狸眼（纤长上扬眼线锋 + 深瞳琉璃三层虹膜 + 弯月下辉光 + 完整无缝笑眼） */
+function drawFoxAlmondEye(
+  ctx,
+  ex,
+  ey,
+  rx,
+  ry,
+  tilt,
+  side,
+  lookX,
+  lookY,
+  blink,
+  mood,
+  irisDark,
+  irisMid,
+  irisBright,
+  lashColor,
+) {
+  ctx.save();
+  ctx.translate(ex, ey);
+  ctx.rotate(tilt);
+
+  // Seamless happy smiling crescent eye with integrated upward winged tip (zero floating ticks!)
+  if (mood === 'happy') {
+    ctx.strokeStyle = lashColor;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = Math.max(2.0, rx * 0.25);
+    ctx.beginPath();
+    if (side === -1) {
+      ctx.moveTo(-rx * 1.18, -ry * 0.28);
+      ctx.quadraticCurveTo(-rx * 0.72, -ry * 0.08, -rx * 0.12, -ry * 0.56);
+      ctx.quadraticCurveTo(rx * 0.45, -ry * 0.88, rx * 0.94, ry * 0.12);
+    } else {
+      ctx.moveTo(-rx * 0.94, ry * 0.12);
+      ctx.quadraticCurveTo(-rx * 0.45, -ry * 0.88, rx * 0.12, -ry * 0.56);
+      ctx.quadraticCurveTo(rx * 0.72, -ry * 0.08, rx * 1.18, -ry * 0.28);
+    }
+    ctx.stroke();
+
+    // Subtle rosy glow under smiling eye
+    ctx.strokeStyle = irisMid;
+    ctx.globalAlpha = 0.28;
+    ctx.lineWidth = Math.max(1.2, rx * 0.14);
+    ctx.beginPath();
+    ctx.moveTo(-rx * 0.55, ry * 0.28);
+    ctx.quadraticCurveTo(0, ry * 0.02, rx * 0.55, ry * 0.28);
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+    ctx.restore();
+    return;
+  }
+
+  const openFactor = clamp(1 - blink, 0.05, 1) * (mood === 'doubt' ? 0.76 : 1);
+  const curRy = ry * openFactor;
+
+  if (openFactor < 0.18) {
+    ctx.strokeStyle = lashColor;
+    ctx.lineWidth = Math.max(1.8, rx * 0.22);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-rx * 1.05, -ry * 0.06);
+    ctx.quadraticCurveTo(0, ry * 0.38, rx * 1.05, -ry * 0.06);
+    ctx.stroke();
+    ctx.restore();
+    return;
+  }
+
+  // Graceful uplifted kitsune almond eye contour
+  const almondPath = () => {
+    ctx.beginPath();
+    if (side === -1) {
+      ctx.moveTo(-rx * 1.18, -curRy * 0.42);
+      ctx.bezierCurveTo(-rx * 0.48, -curRy * 1.12, rx * 0.56, -curRy * 0.88, rx * 0.96, curRy * 0.18);
+      ctx.bezierCurveTo(rx * 0.45, curRy * 0.96, -rx * 0.5, curRy * 0.92, -rx * 1.18, -curRy * 0.42);
+    } else {
+      ctx.moveTo(-rx * 0.96, curRy * 0.18);
+      ctx.bezierCurveTo(-rx * 0.56, -curRy * 0.88, rx * 0.48, -curRy * 1.12, rx * 1.18, -curRy * 0.42);
+      ctx.bezierCurveTo(rx * 0.5, curRy * 0.92, -rx * 0.45, curRy * 0.96, -rx * 0.96, curRy * 0.18);
+    }
+    ctx.closePath();
+  };
+
+  // Warm soft sclera bed with upper shadow
+  const bedG = ctx.createLinearGradient(0, -curRy, 0, curRy);
+  bedG.addColorStop(0, '#443238');
+  bedG.addColorStop(0.36, '#f6efe9');
+  bedG.addColorStop(1, '#ddd0c4');
+  ctx.fillStyle = bedG;
+  almondPath();
+  ctx.fill();
+
+  // Clip 3-layer jewel iris inside eye contour
+  ctx.save();
+  almondPath();
+  ctx.clip();
+
+  const ox = clamp(lookX, -1, 1) * rx * 0.2;
+  const oy = clamp(lookY, -1, 1) * curRy * 0.12;
+  const irR = Math.max(rx * 0.7, ry * 0.9);
+
+  // Layer 1: deep jewel outer ring
+  const ig = ctx.createRadialGradient(ox, oy + irR * 0.22, irR * 0.08, ox, oy, irR);
+  ig.addColorStop(0, irisMid);
+  ig.addColorStop(0.6, irisDark);
+  ig.addColorStop(1, '#180d12');
+  ctx.fillStyle = ig;
+  ctx.beginPath();
+  ctx.ellipse(ox, oy, irR * 0.88, irR * 0.94, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Layer 2: luminous lower-iris crescent glow
+  const glow = ctx.createRadialGradient(ox, oy + irR * 0.48, 1, ox, oy + irR * 0.42, irR * 0.56);
+  glow.addColorStop(0, irisBright);
+  glow.addColorStop(0.6, irisMid);
+  glow.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = glow;
+  ctx.beginPath();
+  ctx.ellipse(ox, oy + irR * 0.36, irR * 0.68, irR * 0.46, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Layer 3: deep velvet pupil (high contrast fixes empty stare on classic white face!)
+  const alertBoost = mood === 'alert' || mood === 'leap' || mood === 'hint' ? 1.16 : 1;
+  ctx.fillStyle = '#0e070a';
+  ctx.beginPath();
+  ctx.ellipse(ox, oy - irR * 0.02, irR * 0.31 * alertBoost, irR * 0.58, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Upper eyelid occlusion shadow for depth
+  const sh = ctx.createLinearGradient(0, -curRy * 1.15, 0, curRy * 0.05);
+  sh.addColorStop(0, 'rgba(14, 8, 12, 0.72)');
+  sh.addColorStop(0.65, 'rgba(14, 8, 12, 0.25)');
+  sh.addColorStop(1, 'rgba(14, 8, 12, 0)');
+  ctx.fillStyle = sh;
+  ctx.fillRect(-rx * 1.5, -curRy * 1.4, rx * 3.0, curRy * 1.45);
+
+  // Crisp primary specular catchlight + tiny lower jewel glint
+  ctx.fillStyle = 'rgba(255, 253, 246, 0.98)';
+  ctx.beginPath();
+  ctx.ellipse(ox - irR * 0.32, oy - irR * 0.3, irR * 0.24, irR * 0.19, -0.35, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = '#fffdf0';
+  ctx.globalAlpha = 0.9;
+  ctx.beginPath();
+  ctx.arc(ox + irR * 0.26, oy + irR * 0.32, irR * 0.11, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+
+  // Tapered calligraphy upper lash wing (bold center -> razor lifted wing)
+  ctx.fillStyle = lashColor;
+  ctx.beginPath();
+  if (side === -1) {
+    ctx.moveTo(-rx * 1.38, -curRy * 0.62);
+    ctx.bezierCurveTo(-rx * 0.62, -curRy * 1.24, rx * 0.52, -curRy * 1.02, rx * 1.0, curRy * 0.16);
+    ctx.bezierCurveTo(rx * 0.45, -curRy * 0.72, -rx * 0.52, -curRy * 0.9, -rx * 1.16, -curRy * 0.34);
+    ctx.closePath();
+  } else {
+    ctx.moveTo(rx * 1.38, -curRy * 0.62);
+    ctx.bezierCurveTo(rx * 0.62, -curRy * 1.24, -rx * 0.52, -curRy * 1.02, -rx * 1.0, curRy * 0.16);
+    ctx.bezierCurveTo(-rx * 0.45, -curRy * 0.72, rx * 0.52, -curRy * 0.9, rx * 1.16, -curRy * 0.34);
+    ctx.closePath();
+  }
+  ctx.fill();
+
+  // Delicate lower outer corner accent
+  ctx.strokeStyle = lashColor;
+  ctx.globalAlpha = 0.34;
+  ctx.lineWidth = Math.max(0.9, rx * 0.1);
+  ctx.beginPath();
+  ctx.moveTo(-rx * 0.62, curRy * 0.72);
+  ctx.quadraticCurveTo(0, curRy * 0.9, rx * 0.62, curRy * 0.72);
+  ctx.stroke();
+  ctx.globalAlpha = 1;
+
+  ctx.restore();
+}
+
+/** 1. 九尾灵狐宝宝 —— 对称9尾蓬松流云S弧、灵狐菱形脸、丹凤琉璃眼、真动态腾空跃姿 */
+function drawFox(
+  ctx,
+  now,
+  s,
+  skin,
+  mood,
+  lookX,
+  lookY,
+  rimColor,
+) {
   const isRelic = skin === 'relic';
-  const furLight = isRelic ? '#3f383b' : '#f7f5ee';
-  const furMid = isRelic ? '#211d21' : '#dce8e0';
-  const furDark = isRelic ? '#121014' : '#9bbdad';
-  const tipColor = isRelic ? '#b92b27' : '#4fa386';
-  const earInner = isRelic ? '#6a2d2d' : '#e6aba3';
-  const chestColor = isRelic ? '#3a3133' : '#fffaf0';
-  const irisOuter = isRelic ? '#cf5b2e' : '#2a8f72';
-  const irisInner = isRelic ? '#ffd37a' : '#8ef0ce';
-  const runeColor = isRelic ? '#e6be6a' : '#358c6f';
+
+  // Dual high-contrast palettes: moon-silver slate + ember gold (relic) | jade-cloud ivory + deep celadon (classic)
+  const furLight = isRelic ? '#7c7088' : '#f7faf8';
+  const furMid = isRelic ? '#433b50' : '#d6e5df';
+  const furDeep = isRelic ? '#211c2b' : '#9ab9ae';
+  const furBackDark = isRelic ? '#2a2436' : '#adc6bc';
+  const ruffLight = isRelic ? '#f6efe4' : '#f8fbf9';
+  const ruffMid = isRelic ? '#d6c6b2' : '#d6e6df';
+  const ruffShadow = isRelic ? '#9d8c7b' : '#9bb8ad';
+  const tipMid = isRelic ? '#b91c1c' : '#2f967a';
+  const tipGlow = isRelic ? '#f9c465' : '#9cecd1';
+  const earInnerA = isRelic ? '#7c2d36' : '#e7a9a2';
+  const earInnerB = isRelic ? '#dc8d76' : '#c96f6b';
+  const sockColor = isRelic ? '#2d2638' : '#6f9c8c';
+  const pawTipLight = isRelic ? '#c9b8a3' : '#f3f8f5';
+  const inkLine = isRelic ? 'rgba(246, 207, 130, 0.34)' : 'rgba(34, 74, 68, 0.34)';
+  const bodyStroke = isRelic ? 'rgba(14, 10, 20, 0.55)' : 'rgba(34, 74, 68, 0.32)';
+  const aoShadow = isRelic ? 'rgba(10, 6, 14, 0.48)' : 'rgba(32, 74, 66, 0.22)';
+  const irisDark = isRelic ? '#b45309' : '#0f5c57';
+  const irisMid = isRelic ? '#f59e0b' : '#24b4a0';
+  const irisBright = isRelic ? '#fef08a' : '#bdfcef';
+  const lashColor = isRelic ? '#1b0f14' : '#1b3530';
+  const sealColor = isRelic ? '#dc2626' : '#c84b3e';
+  const sealGold = isRelic ? '#f7d580' : '#d9a441';
+
   const isLeap = mood === 'leap';
   const isCrouch = mood === 'crouch';
-  const isAlert = mood === 'alert' || mood === 'hint' || mood === 'surprised';
-  const breathe = Math.sin(now * 0.0032);
+  const isAlert = mood === 'alert' || mood === 'hint';
+  const breathe = Math.sin(now * 0.0028);
   const blink = isBlinking(now, 1);
-  const wagSpeed = isLeap ? 0.016 : isAlert ? 0.009 : 0.0036;
+  const wagSpeed = isLeap ? 0.012 : isAlert ? 0.0062 : 0.0025;
 
-  ctx.save();
-  if (isLeap) ctx.rotate(-0.18);
-
-  const drawTail = (offsetX, baseAngle, lenMul, phaseShift) => {
+  // Lush smooth billowing S-curve fox tail (clean flame taper, ZERO jagged kelp notches!)
+  const drawPlushTail = (
+    ox,
+    oy,
+    angleRad,
+    len,
+    width,
+    curl,
+    phase,
+    backLayer,
+  ) => {
+    const sway = Math.sin(now * wagSpeed + phase) * (isLeap ? 0.055 : 0.055);
     ctx.save();
-    ctx.translate(offsetX * s, -0.26 * s);
-    ctx.rotate(baseAngle + Math.sin(now * wagSpeed + phaseShift) * 0.14);
-    const tg = ctx.createLinearGradient(0, 0, -0.44 * s * lenMul, -0.48 * s * lenMul);
-    tg.addColorStop(0, furDark);
-    tg.addColorStop(0.58, furMid);
-    tg.addColorStop(0.84, tipColor);
-    tg.addColorStop(1, isRelic ? '#f59e0b' : '#cfe9dc');
+    ctx.translate(ox * s, oy * s);
+    ctx.rotate(angleRad + sway);
+
+    const L = len * s;
+    const W = width * s;
+    const bend = curl * W * 0.58;
+
+    const tg = ctx.createLinearGradient(0, 0, bend * 0.25, -L);
+    if (backLayer) {
+      tg.addColorStop(0, furDeep);
+      tg.addColorStop(0.35, furBackDark);
+      tg.addColorStop(0.7, isRelic ? '#602e3e' : '#58a393');
+      tg.addColorStop(0.9, isRelic ? '#a81f24' : '#2f8e75');
+      tg.addColorStop(1, isRelic ? '#e6a84c' : '#80dec0');
+    } else {
+      tg.addColorStop(0, furMid);
+      tg.addColorStop(0.38, furLight);
+      tg.addColorStop(0.72, tipMid);
+      tg.addColorStop(1, tipGlow);
+    }
+
     ctx.fillStyle = tg;
     ctx.beginPath();
-    ctx.moveTo(0, 0.04 * s);
-    ctx.bezierCurveTo(-0.28 * s * lenMul, 0.08 * s, -0.52 * s * lenMul, -0.16 * s * lenMul, -0.36 * s * lenMul, -0.46 * s * lenMul);
-    ctx.bezierCurveTo(-0.22 * s * lenMul, -0.28 * s * lenMul, -0.14 * s * lenMul, -0.08 * s, 0.02 * s, -0.06 * s);
+    ctx.moveTo(-W * 0.14, 0);
+    // Smooth voluptuous left S-curve rising cleanly into a poised curved tip
+    ctx.bezierCurveTo(-W * 1.08, -L * 0.28, -W * 0.88 + bend * 0.45, -L * 0.72, bend * 0.34, -L);
+    // Smooth voluptuous right curve sweeping gracefully back to root
+    ctx.bezierCurveTo(W * 0.85 + bend * 0.52, -L * 0.68, W * 0.96, -L * 0.28, W * 0.14, 0);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = rimColor;
-    ctx.lineWidth = Math.max(0.8, s * 0.012);
-    ctx.globalAlpha = 0.45;
-    ctx.stroke();
+
+    // Soft directional lit edge (NO uniform wire halo!)
+    if (!backLayer) {
+      ctx.strokeStyle = isRelic ? rimColor : 'rgba(255, 255, 255, 0.75)';
+      ctx.globalAlpha = isRelic ? 0.46 : 0.65;
+      ctx.lineWidth = Math.max(1.0, s * 0.009);
+      ctx.beginPath();
+      ctx.moveTo(-W * 0.26, -L * 0.14);
+      ctx.bezierCurveTo(-W * 0.92, -L * 0.36, -W * 0.74 + bend * 0.42, -L * 0.72, bend * 0.3, -L * 0.96);
+      ctx.stroke();
+    } else if (!isRelic) {
+      ctx.strokeStyle = bodyStroke;
+      ctx.globalAlpha = 0.35;
+      ctx.lineWidth = Math.max(0.75, s * 0.0055);
+      ctx.stroke();
+    }
+
+    // Subtle soft glowing tip bloom
+    const tipG = ctx.createRadialGradient(bend * 0.3, -L * 0.88, 1, bend * 0.3, -L * 0.88, W * 0.5);
+    tipG.addColorStop(0, isRelic ? 'rgba(253, 210, 120, 0.34)' : 'rgba(165, 243, 218, 0.38)');
+    tipG.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = tipG;
+    ctx.globalAlpha = backLayer ? 0.5 : 0.8;
+    ctx.beginPath();
+    ctx.arc(bend * 0.3, -L * 0.88, W * 0.5, 0, Math.PI * 2);
+    ctx.fill();
+
     ctx.globalAlpha = 1;
     ctx.restore();
   };
 
-  drawTail(-0.14, isLeap ? -0.95 : -0.28, 0.92, 1.3);
-  drawTail(-0.08, isLeap ? -0.68 : 0.08, 1.08, 0);
-
-  ctx.fillStyle = furDark;
-  ctx.beginPath();
-  if (isLeap) {
-    ctx.ellipse(-0.22 * s, -0.14 * s, 0.14 * s, 0.055 * s, -0.45, 0, Math.PI * 2);
-  } else {
-    ctx.ellipse(-0.14 * s, -0.11 * s, 0.11 * s, 0.1 * s, -0.2, 0, Math.PI * 2);
-  }
-  ctx.fill();
-
-  const bodySX = isCrouch ? 1.12 : isLeap ? 1.16 : 1 + breathe * 0.02;
-  const bodySY = isCrouch ? 0.8 : isLeap ? 0.84 : 1 - breathe * 0.02;
   ctx.save();
-  ctx.translate(0, (isLeap ? -0.24 : -0.22) * s);
-  ctx.scale(bodySX, bodySY);
-  const bg = ctx.createRadialGradient(0.06 * s, -0.08 * s, 0.02 * s, 0, 0, 0.28 * s);
-  bg.addColorStop(0, furLight);
-  bg.addColorStop(0.55, furMid);
-  bg.addColorStop(1, furDark);
-  ctx.fillStyle = bg;
-  ctx.beginPath();
-  ctx.ellipse(0, 0, 0.22 * s, 0.18 * s, isLeap ? -0.15 : 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = rimColor;
-  ctx.globalAlpha = 0.36;
-  ctx.lineWidth = Math.max(0.9, s * 0.012);
-  ctx.stroke();
-  ctx.globalAlpha = 1;
 
-  ctx.fillStyle = chestColor;
-  ctx.beginPath();
-  ctx.moveTo(-0.08 * s, -0.1 * s);
-  ctx.quadraticCurveTo(0.06 * s, 0.12 * s, 0.18 * s, -0.04 * s);
-  ctx.quadraticCurveTo(0.12 * s, -0.14 * s, -0.08 * s, -0.1 * s);
-  ctx.fill();
-  ctx.restore();
+  // Warm ambient aura separating relic fox softly from dark oil painting backgrounds
+  if (isRelic) {
+    const aura = ctx.createRadialGradient(0, -0.4 * s, 0.05 * s, 0, -0.4 * s, 0.68 * s);
+    aura.addColorStop(0, 'rgba(245, 180, 92, 0.16)');
+    aura.addColorStop(0.55, 'rgba(185, 28, 28, 0.08)');
+    aura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -0.4 * s, 0.68 * s, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
-  ctx.fillStyle = furMid;
+  // ── ALL 9 Symmetric Billowing Tails BEHIND Body (z-sorted 5 back-dark + 4 mid-bright!) ──
   if (isLeap) {
-    ctx.beginPath();
-    ctx.ellipse(0.24 * s, -0.22 * s, 0.12 * s, 0.045 * s, -0.28, 0, Math.PI * 2);
-    ctx.ellipse(0.2 * s, -0.16 * s, 0.11 * s, 0.042 * s, -0.1, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = furDark;
-    ctx.beginPath();
-    ctx.arc(0.32 * s, -0.25 * s, 0.032 * s, 0, Math.PI * 2);
-    ctx.fill();
+    // Wide fanned trailing comet of ALL 9 distinct countable tails!
+    const deg = Math.PI / 180;
+    const leapBack = [
+      { ox: -0.06, oy: -0.32, ang: -140 * deg, len: 0.49, w: 0.105, curl: -1, ph: 0.2 },
+      { ox: -0.06, oy: -0.33, ang: -112 * deg, len: 0.62, w: 0.115, curl: 1, ph: 1.0 },
+      { ox: -0.06, oy: -0.34, ang: -84 * deg, len: 0.69, w: 0.118, curl: -1, ph: 1.8 },
+      { ox: -0.06, oy: -0.34, ang: -56 * deg, len: 0.64, w: 0.115, curl: 1, ph: 2.6 },
+      { ox: -0.06, oy: -0.33, ang: -30 * deg, len: 0.54, w: 0.108, curl: 1, ph: 3.4 },
+    ];
+    const leapFront = [
+      { ox: -0.06, oy: -0.32, ang: -126 * deg, len: 0.56, w: 0.112, curl: -1, ph: 0.6 },
+      { ox: -0.06, oy: -0.34, ang: -98 * deg, len: 0.68, w: 0.122, curl: 1, ph: 1.4 },
+      { ox: -0.06, oy: -0.34, ang: -70 * deg, len: 0.66, w: 0.12, curl: -1, ph: 2.2 },
+      { ox: -0.06, oy: -0.33, ang: -43 * deg, len: 0.58, w: 0.112, curl: 1, ph: 3.0 },
+    ];
+    for (const t of leapBack) drawPlushTail(t.ox, t.oy, t.ang, t.len, t.w, t.curl, t.ph, true);
+    for (const t of leapFront) drawPlushTail(t.ox, t.oy, t.ang, t.len, t.w, t.curl, t.ph, false);
   } else {
-    const pawY = isCrouch ? -0.045 * s : -0.055 * s;
+    // Crystal-clear symmetric 9-tail halo strictly framing OUTSIDE ears (0°, ±28°, ±50°, ±72°, ±95°)!
+    const deg = Math.PI / 180;
+    const backRow = [
+      { ang: -95 * deg, len: 0.53, w: 0.122, curl: -1, ph: 0.3 },
+      { ang: -50 * deg, len: 0.65, w: 0.13, curl: -1, ph: 1.4 },
+      { ang: 0 * deg, len: 0.74, w: 0.134, curl: 1, ph: 0.0 },
+      { ang: 50 * deg, len: 0.65, w: 0.13, curl: 1, ph: 1.4 },
+      { ang: 95 * deg, len: 0.53, w: 0.122, curl: 1, ph: 0.3 },
+    ];
+    const frontRow = [
+      { ang: -72 * deg, len: 0.6, w: 0.126, curl: -1, ph: 0.9 },
+      { ang: -28 * deg, len: 0.71, w: 0.132, curl: -1, ph: 2.1 },
+      { ang: 28 * deg, len: 0.71, w: 0.132, curl: 1, ph: 2.1 },
+      { ang: 72 * deg, len: 0.6, w: 0.126, curl: 1, ph: 0.9 },
+    ];
+    for (const t of backRow) drawPlushTail(0, -0.22, t.ang, t.len, t.w, t.curl, t.ph, true);
+    for (const t of frontRow) drawPlushTail(0, -0.21, t.ang, t.len, t.w, t.curl, t.ph, false);
+  }
+
+  // ── Body, Haunches & Legs ──
+  const bodySX = isCrouch ? 1.08 : 1 + breathe * 0.014;
+  const bodySY = isCrouch ? 0.86 : 1 - breathe * 0.014;
+
+  if (isLeap) {
+    // True athletic mid-air leaping fox silhouette tilted upward (~ -22°)
+    ctx.save();
+    ctx.translate(0.02 * s, -0.32 * s);
+    ctx.rotate(-0.36);
+
+    // TWO clearly separated splayed hind legs kicking back (far leg upper/darker, near leg lower/brighter)
+    const drawHindLeg = (rot, lenMul, isFar) => {
+      ctx.save();
+      ctx.translate(-0.1 * s, (isFar ? -0.02 : 0.04) * s);
+      ctx.rotate(rot);
+      const hlg = ctx.createLinearGradient(0, 0, -0.26 * lenMul * s, 0.08 * s);
+      hlg.addColorStop(0, isFar ? furDeep : furMid);
+      hlg.addColorStop(0.68, isFar ? '#241e2e' : sockColor);
+      hlg.addColorStop(1, isFar ? (isRelic ? '#8f8072' : '#d8e6e0') : pawTipLight);
+      ctx.fillStyle = hlg;
+      ctx.beginPath();
+      ctx.moveTo(0.02 * s, -0.032 * s);
+      ctx.bezierCurveTo(-0.1 * lenMul * s, -0.036 * s, -0.2 * lenMul * s, 0.005 * s, -0.26 * lenMul * s, 0.042 * s);
+      ctx.quadraticCurveTo(-0.275 * lenMul * s, 0.072 * s, -0.22 * lenMul * s, 0.076 * s);
+      ctx.bezierCurveTo(-0.15 * lenMul * s, 0.048 * s, -0.08 * lenMul * s, 0.034 * s, 0.02 * s, 0.032 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = bodyStroke;
+      ctx.lineWidth = Math.max(0.8, s * 0.0065);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawHindLeg(0.24, 0.94, true);
+    drawHindLeg(-0.22, 1.05, false);
+
+    // Graceful elongated torso
+    const lbg = ctx.createLinearGradient(-0.14 * s, -0.1 * s, 0.18 * s, 0.08 * s);
+    lbg.addColorStop(0, furDeep);
+    lbg.addColorStop(0.45, furMid);
+    lbg.addColorStop(0.85, furLight);
+    lbg.addColorStop(1, ruffLight);
+    ctx.fillStyle = lbg;
     ctx.beginPath();
-    ctx.ellipse(-0.04 * s, pawY, 0.052 * s, 0.042 * s, 0, 0, Math.PI * 2);
-    ctx.ellipse(0.1 * s, pawY, 0.052 * s, 0.042 * s, 0, 0, Math.PI * 2);
+    ctx.moveTo(-0.16 * s, -0.03 * s);
+    ctx.bezierCurveTo(-0.06 * s, -0.12 * s, 0.08 * s, -0.12 * s, 0.17 * s, -0.05 * s);
+    ctx.bezierCurveTo(0.2 * s, 0.03 * s, 0.14 * s, 0.11 * s, 0.02 * s, 0.1 * s);
+    ctx.bezierCurveTo(-0.08 * s, 0.09 * s, -0.17 * s, 0.07 * s, -0.16 * s, -0.03 * s);
+    ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = furDark;
-    ctx.lineWidth = Math.max(0.8, s * 0.01);
+    ctx.strokeStyle = bodyStroke;
+    ctx.lineWidth = Math.max(0.85, s * 0.007);
     ctx.stroke();
+
+    // Soft bright chest ruff crest flowing under the chin
+    ctx.fillStyle = ruffLight;
+    ctx.beginPath();
+    ctx.moveTo(0.08 * s, -0.08 * s);
+    ctx.quadraticCurveTo(0.2 * s, -0.05 * s, 0.2 * s, 0.05 * s);
+    ctx.quadraticCurveTo(0.11 * s, 0.13 * s, 0.04 * s, 0.08 * s);
+    ctx.quadraticCurveTo(0.0 * s, 0.04 * s, 0.08 * s, -0.08 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Crimson collar + gold diamond charm clearly visible under chest ruff during leap!
+    ctx.strokeStyle = sealColor;
+    ctx.lineWidth = Math.max(2.4, s * 0.022);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(0.03 * s, -0.04 * s);
+    ctx.quadraticCurveTo(0.11 * s, 0.025 * s, 0.18 * s, -0.02 * s);
+    ctx.stroke();
+    ctx.fillStyle = sealGold;
+    ctx.strokeStyle = isRelic ? '#78350f' : '#5e4012';
+    ctx.lineWidth = Math.max(0.8, s * 0.006);
+    ctx.beginPath();
+    ctx.moveTo(0.115 * s, 0.015 * s);
+    ctx.lineTo(0.14 * s, 0.048 * s);
+    ctx.lineTo(0.115 * s, 0.08 * s);
+    ctx.lineTo(0.09 * s, 0.048 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    // TWO clearly separated reaching front paws (upper far paw high-forward, lower near paw angled down-forward)
+    const drawReachPaw = (ox, oy, rot, lenMul, isFar) => {
+      ctx.save();
+      ctx.translate(ox * s, oy * s);
+      ctx.rotate(rot);
+      const fpg = ctx.createLinearGradient(0, 0, 0.24 * lenMul * s, 0);
+      fpg.addColorStop(0, isFar ? furDeep : furMid);
+      fpg.addColorStop(0.68, sockColor);
+      fpg.addColorStop(1, pawTipLight);
+      ctx.fillStyle = fpg;
+      ctx.beginPath();
+      ctx.moveTo(-0.02 * s, -0.024 * s);
+      ctx.quadraticCurveTo(0.12 * lenMul * s, -0.026 * s, 0.22 * lenMul * s, 0.012 * s);
+      ctx.quadraticCurveTo(0.245 * lenMul * s, 0.042 * s, 0.195 * lenMul * s, 0.048 * s);
+      ctx.quadraticCurveTo(0.1 * lenMul * s, 0.024 * s, -0.02 * s, 0.026 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = bodyStroke;
+      ctx.lineWidth = Math.max(0.8, s * 0.0065);
+      ctx.stroke();
+      ctx.restore();
+    };
+    drawReachPaw(0.12, -0.04, -0.32, 1.0, true);
+    drawReachPaw(0.09, 0.072, 0.52, 0.94, false);
+
+    ctx.restore();
+  } else {
+    // Balanced noble seated fox posture
+    ctx.save();
+    ctx.scale(bodySX, bodySY);
+
+    // Subtle symmetric back haunches on BOTH left and right sides
+    const drawHaunch = (side) => {
+      const hhg = ctx.createRadialGradient(side * 0.08 * s, -0.15 * s, 0.01 * s, side * 0.1 * s, -0.1 * s, 0.16 * s);
+      hhg.addColorStop(0, furLight);
+      hhg.addColorStop(0.6, furMid);
+      hhg.addColorStop(1, furDeep);
+      ctx.fillStyle = hhg;
+      ctx.beginPath();
+      ctx.moveTo(side * 0.04 * s, -0.26 * s);
+      ctx.bezierCurveTo(side * 0.19 * s, -0.22 * s, side * 0.22 * s, -0.06 * s, side * 0.11 * s, -0.02 * s);
+      ctx.quadraticCurveTo(side * 0.04 * s, -0.01 * s, side * 0.02 * s, -0.09 * s);
+      ctx.closePath();
+      ctx.fill();
+      // Subtle outer rim highlight only (NO gold wire slicing inside haunch!)
+      ctx.strokeStyle = bodyStroke;
+      ctx.lineWidth = Math.max(0.8, s * 0.0065);
+      ctx.stroke();
+      if (isRelic) {
+        ctx.strokeStyle = rimColor;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = Math.max(1.0, s * 0.0085);
+        ctx.beginPath();
+        ctx.moveTo(side * 0.05 * s, -0.255 * s);
+        ctx.bezierCurveTo(side * 0.165 * s, -0.22 * s, side * 0.195 * s, -0.11 * s, side * 0.155 * s, -0.05 * s);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+    };
+    drawHaunch(-1);
+    drawHaunch(1);
+
+    // Slender noble seated torso
+    const bg = ctx.createRadialGradient(0.0 * s, -0.25 * s, 0.02 * s, 0, -0.2, 0.22 * s);
+    bg.addColorStop(0, furLight);
+    bg.addColorStop(0.58, furMid);
+    bg.addColorStop(1, furDeep);
+    ctx.fillStyle = bg;
+    ctx.beginPath();
+    ctx.moveTo(-0.08 * s, -0.37 * s);
+    ctx.bezierCurveTo(-0.14 * s, -0.26 * s, -0.13 * s, -0.09 * s, -0.03 * s, -0.03 * s);
+    ctx.lineTo(0.03 * s, -0.03 * s);
+    ctx.bezierCurveTo(0.13 * s, -0.09 * s, 0.14 * s, -0.26 * s, 0.08 * s, -0.37 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = bodyStroke;
+    ctx.lineWidth = Math.max(0.85, s * 0.007);
+    ctx.stroke();
+
+    // Soft AO shadow cast by chest ruff onto upper front legs
+    ctx.fillStyle = aoShadow;
+    ctx.beginPath();
+    ctx.ellipse(0, -0.19 * s, 0.1 * s, 0.045 * s, 0, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Slender tapered front legs ending in dainty rounded fox paws with toe-line flicks
+    const drawSeatedLeg = (side) => {
+      const lx = side * 0.052 * s;
+      const lg = ctx.createLinearGradient(lx, -0.22 * s, lx, -0.015 * s);
+      lg.addColorStop(0, furMid);
+      lg.addColorStop(0.62, furLight);
+      lg.addColorStop(0.84, sockColor);
+      lg.addColorStop(1, pawTipLight);
+      ctx.fillStyle = lg;
+      ctx.beginPath();
+      ctx.moveTo(lx - 0.034 * s, -0.22 * s);
+      ctx.quadraticCurveTo(lx - 0.026 * s, -0.1 * s, lx - 0.024 * s, -0.045 * s);
+      // Rounded dainty paw pad front flare
+      ctx.quadraticCurveTo(lx - 0.034 * s, -0.012 * s, lx, -0.012 * s);
+      ctx.quadraticCurveTo(lx + 0.034 * s, -0.012 * s, lx + 0.024 * s, -0.045 * s);
+      ctx.quadraticCurveTo(lx + 0.026 * s, -0.1 * s, lx + 0.034 * s, -0.22 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.strokeStyle = bodyStroke;
+      ctx.lineWidth = Math.max(0.75, s * 0.006);
+      ctx.stroke();
+
+      // Tiny toe separation ticks
+      ctx.strokeStyle = isRelic ? 'rgba(20, 12, 18, 0.55)' : 'rgba(34, 74, 68, 0.4)';
+      ctx.lineWidth = Math.max(0.7, s * 0.0055);
+      ctx.beginPath();
+      ctx.moveTo(lx - 0.009 * s, -0.014 * s);
+      ctx.lineTo(lx - 0.009 * s, -0.032 * s);
+      ctx.moveTo(lx + 0.009 * s, -0.014 * s);
+      ctx.lineTo(lx + 0.009 * s, -0.032 * s);
+      ctx.stroke();
+    };
+    drawSeatedLeg(-1);
+    drawSeatedLeg(1);
+
+    // Tapered 5-tuft downward-flowing luminous chest ruff
+    const rg = ctx.createRadialGradient(0, -0.3 * s, 0.01 * s, 0, -0.25 * s, 0.16 * s);
+    rg.addColorStop(0, ruffLight);
+    rg.addColorStop(0.68, ruffMid);
+    rg.addColorStop(1, ruffShadow);
+    ctx.fillStyle = rg;
+    ctx.beginPath();
+    ctx.moveTo(-0.1 * s, -0.365 * s);
+    ctx.quadraticCurveTo(-0.13 * s, -0.295 * s, -0.08 * s, -0.245 * s);
+    ctx.quadraticCurveTo(-0.065 * s, -0.21 * s, -0.035 * s, -0.225 * s);
+    ctx.quadraticCurveTo(0, -0.145 * s, 0.035 * s, -0.225 * s);
+    ctx.quadraticCurveTo(0.065 * s, -0.21 * s, 0.08 * s, -0.245 * s);
+    ctx.quadraticCurveTo(0.13 * s, -0.295 * s, 0.1 * s, -0.365 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = bodyStroke;
+    ctx.lineWidth = Math.max(0.75, s * 0.006);
+    ctx.stroke();
+
+    // Complete symmetric crimson ribbon collar + gold jump-ring + faceted diamond charm
+    ctx.strokeStyle = sealColor;
+    ctx.lineWidth = Math.max(2.6, s * 0.025);
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(-0.095 * s, -0.362 * s);
+    ctx.quadraticCurveTo(0, -0.318 * s, 0.095 * s, -0.362 * s);
+    ctx.stroke();
+    // Subtle gold top-stitch
+    ctx.strokeStyle = sealGold;
+    ctx.lineWidth = Math.max(0.8, s * 0.006);
+    ctx.beginPath();
+    ctx.moveTo(-0.075 * s, -0.352 * s);
+    ctx.quadraticCurveTo(0, -0.316 * s, 0.075 * s, -0.352 * s);
+    ctx.stroke();
+
+    // Small jump ring
+    ctx.strokeStyle = sealGold;
+    ctx.lineWidth = Math.max(1.1, s * 0.01);
+    ctx.beginPath();
+    ctx.arc(0, -0.326 * s, 0.013 * s, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Faceted gold diamond amulet (strong contrast even on classic light bg!)
+    const dg = ctx.createLinearGradient(-0.024 * s, -0.31 * s, 0.024 * s, -0.25 * s);
+    dg.addColorStop(0, '#fff3c4');
+    dg.addColorStop(0.5, sealGold);
+    dg.addColorStop(1, '#9c6b1c');
+    ctx.fillStyle = dg;
+    ctx.strokeStyle = isRelic ? '#78350f' : '#5e4012';
+    ctx.lineWidth = Math.max(0.8, s * 0.006);
+    ctx.beginPath();
+    ctx.moveTo(0, -0.314 * s);
+    ctx.lineTo(0.024 * s, -0.28 * s);
+    ctx.lineTo(0, -0.244 * s);
+    ctx.lineTo(-0.024 * s, -0.28 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.restore();
   }
 
-  const headTilt = (mood === 'doubt' ? 0.14 : 0) + clamp(lookX, -1, 1) * 0.06 + Math.sin(now * 0.0022) * 0.025;
-  const headY = (isCrouch ? -0.4 : isLeap ? -0.44 : -0.46) * s + breathe * 0.012 * s;
+  // ── Refined Spirit-Fox Head (wider cheekbones, shorter forehead, graceful tapered muzzle!) ──
+  const headX = isLeap ? 0.14 * s : 0;
+  const headY = (isCrouch ? -0.44 : isLeap ? -0.45 : -0.48) * s + breathe * 0.01 * s;
+  const headTilt =
+    (isLeap ? 0.14 : 0) +
+    (mood === 'doubt' ? 0.12 : 0) +
+    clamp(lookX, -1, 1) * 0.045 +
+    Math.sin(now * 0.002) * 0.015;
+
   ctx.save();
-  ctx.translate(0.04 * s, headY);
+  ctx.translate(headX, headY);
   ctx.rotate(headTilt);
 
-  const earTwitchL = Math.sin(now * 0.0041) > 0.94 ? 0.16 : 0;
-  const earTwitchR = Math.sin(now * 0.0053) > 0.96 ? -0.15 : 0;
-  const drawEar = (tx, ty, rot) => {
+  // Soft chin drop shadow onto neck/collar
+  ctx.fillStyle = aoShadow;
+  ctx.beginPath();
+  ctx.ellipse(0, 0.12 * s, 0.095 * s, 0.04 * s, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  const earTwitchL = Math.sin(now * 0.0038) > 0.94 ? 0.1 : 0;
+  const earTwitchR = Math.sin(now * 0.0051) > 0.96 ? -0.09 : 0;
+
+  // Wider-base, outwardly angled (±25°) fox ears with fluffy jagged inner ear tufts!
+  const drawFoxEar = (side, twitch) => {
     ctx.save();
-    ctx.translate(tx * s, ty * s);
-    ctx.rotate(rot);
-    const eg = ctx.createLinearGradient(0, 0, 0, -0.26 * s);
-    eg.addColorStop(0, furDark);
-    eg.addColorStop(0.75, furLight);
-    eg.addColorStop(1, tipColor);
+    ctx.translate(side * 0.135 * s, -0.095 * s);
+    ctx.rotate(side * 0.44 + twitch);
+
+    const eg = ctx.createLinearGradient(0, 0.02 * s, 0, -0.24 * s);
+    eg.addColorStop(0, furMid);
+    eg.addColorStop(0.55, furLight);
+    eg.addColorStop(0.84, tipMid);
+    eg.addColorStop(1, isRelic ? '#f6be5e' : '#7dd6b8');
     ctx.fillStyle = eg;
     ctx.beginPath();
-    ctx.moveTo(-0.08 * s, 0.02 * s);
-    ctx.quadraticCurveTo(-0.05 * s, -0.18 * s, 0, -0.27 * s);
-    ctx.quadraticCurveTo(0.07 * s, -0.16 * s, 0.08 * s, 0.02 * s);
+    ctx.moveTo(-0.088 * s, 0.03 * s);
+    ctx.bezierCurveTo(-0.098 * s, -0.09 * s, -0.045 * s, -0.2 * s, 0, -0.255 * s);
+    ctx.bezierCurveTo(0.055 * s, -0.19 * s, 0.098 * s, -0.08 * s, 0.088 * s, 0.03 * s);
     ctx.closePath();
     ctx.fill();
-    ctx.strokeStyle = rimColor;
-    ctx.globalAlpha = 0.42;
-    ctx.lineWidth = Math.max(0.8, s * 0.011);
+
+    // Inner concave hollow
+    const ig = ctx.createLinearGradient(0, 0.01 * s, 0, -0.19 * s);
+    ig.addColorStop(0, earInnerB);
+    ig.addColorStop(1, earInnerA);
+    ctx.fillStyle = ig;
+    ctx.beginPath();
+    ctx.moveTo(-0.048 * s, 0.01 * s);
+    ctx.bezierCurveTo(-0.046 * s, -0.08 * s, -0.014 * s, -0.155 * s, 0, -0.188 * s);
+    ctx.bezierCurveTo(0.018 * s, -0.15 * s, 0.048 * s, -0.075 * s, 0.048 * s, 0.01 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Plush 3-tuft inner ear fluff breaking straight edges
+    ctx.fillStyle = ruffLight;
+    ctx.beginPath();
+    ctx.moveTo(side * -0.058 * s, 0.015 * s);
+    ctx.lineTo(side * -0.018 * s, -0.072 * s);
+    ctx.lineTo(side * 0.008 * s, -0.032 * s);
+    ctx.lineTo(side * 0.028 * s, -0.082 * s);
+    ctx.lineTo(side * 0.045 * s, -0.015 * s);
+    ctx.lineTo(side * 0.015 * s, 0.022 * s);
+    ctx.closePath();
+    ctx.fill();
+
+    // Directional rim highlight on outer ear curve
+    ctx.strokeStyle = isRelic ? rimColor : inkLine;
+    ctx.globalAlpha = isRelic ? 0.55 : 0.42;
+    ctx.lineWidth = Math.max(0.9, s * 0.0085);
+    ctx.beginPath();
+    ctx.moveTo(side * -0.08 * s, 0.0 * s);
+    ctx.bezierCurveTo(side * -0.086 * s, -0.095 * s, side * -0.038 * s, -0.19 * s, 0, -0.255 * s);
     ctx.stroke();
     ctx.globalAlpha = 1;
-    ctx.fillStyle = earInner;
-    ctx.beginPath();
-    ctx.moveTo(-0.04 * s, -0.01 * s);
-    ctx.quadraticCurveTo(0, -0.16 * s, 0.04 * s, -0.01 * s);
-    ctx.closePath();
-    ctx.fill();
+
     ctx.restore();
   };
-  drawEar(-0.14, -0.13, -0.34 - earTwitchL);
-  drawEar(0.11, -0.14, 0.28 + earTwitchR);
+  drawFoxEar(-1, -earTwitchL);
+  drawFoxEar(1, earTwitchR);
 
-  const hg = ctx.createRadialGradient(0.04 * s, -0.06 * s, 0.02 * s, 0, 0, 0.24 * s);
+  // Swept cheekbone fur tufts (raised up to outer eye-corner level, NOT low bat wings!)
+  const drawCheekPlume = (side) => {
+    const cg = ctx.createLinearGradient(side * 0.14 * s, -0.02 * s, side * 0.28 * s, 0.07 * s);
+    cg.addColorStop(0, furLight);
+    cg.addColorStop(1, ruffLight);
+    ctx.fillStyle = cg;
+    ctx.beginPath();
+    ctx.moveTo(side * 0.14 * s, -0.035 * s);
+    ctx.quadraticCurveTo(side * 0.255 * s, -0.015 * s, side * 0.275 * s, 0.018 * s);
+    ctx.quadraticCurveTo(side * 0.22 * s, 0.022 * s, side * 0.245 * s, 0.064 * s);
+    ctx.quadraticCurveTo(side * 0.19 * s, 0.06 * s, side * 0.195 * s, 0.092 * s);
+    ctx.quadraticCurveTo(side * 0.135 * s, 0.084 * s, side * 0.12 * s, 0.04 * s);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = inkLine;
+    ctx.lineWidth = Math.max(0.8, s * 0.0065);
+    ctx.stroke();
+  };
+  drawCheekPlume(-1);
+  drawCheekPlume(1);
+
+  // Sleek diamond / soft-heart fox skull (wider cheeks, flatter crown, delicate pointed chin!)
+  const hg = ctx.createRadialGradient(0, -0.04 * s, 0.02 * s, 0, 0, 0.24 * s);
   hg.addColorStop(0, furLight);
-  hg.addColorStop(0.62, furMid);
-  hg.addColorStop(1, furDark);
+  hg.addColorStop(0.65, furMid);
+  hg.addColorStop(1, furDeep);
   ctx.fillStyle = hg;
   ctx.beginPath();
-  ctx.moveTo(0, -0.2 * s);
-  ctx.bezierCurveTo(0.17 * s, -0.2 * s, 0.24 * s, -0.06 * s, 0.2 * s, 0.06 * s);
-  ctx.quadraticCurveTo(0.24 * s, 0.1 * s, 0.15 * s, 0.13 * s);
-  ctx.quadraticCurveTo(0.03 * s, 0.19 * s, -0.02 * s, 0.16 * s);
-  ctx.quadraticCurveTo(-0.16 * s, 0.15 * s, -0.22 * s, 0.08 * s);
-  ctx.bezierCurveTo(-0.26 * s, -0.04 * s, -0.18 * s, -0.2 * s, 0, -0.2 * s);
+  ctx.moveTo(0, -0.148 * s);
+  ctx.bezierCurveTo(0.145 * s, -0.148 * s, 0.22 * s, -0.06 * s, 0.2 * s, 0.022 * s);
+  ctx.bezierCurveTo(0.18 * s, 0.088 * s, 0.08 * s, 0.125 * s, 0, 0.132 * s);
+  ctx.bezierCurveTo(-0.08 * s, 0.125 * s, -0.18 * s, 0.088 * s, -0.2 * s, 0.022 * s);
+  ctx.bezierCurveTo(-0.22 * s, -0.06 * s, -0.145 * s, -0.148 * s, 0, -0.148 * s);
   ctx.closePath();
   ctx.fill();
 
-  ctx.strokeStyle = rimColor;
-  ctx.globalAlpha = 0.55;
-  ctx.lineWidth = Math.max(1, s * 0.013);
+  // Delicate cream/ivory lower muzzle mask seamlessly tapering along cheekbones
+  const mg = ctx.createRadialGradient(0, 0.072 * s, 0.01 * s, 0, 0.072 * s, 0.145 * s);
+  mg.addColorStop(0, ruffLight);
+  mg.addColorStop(0.65, ruffMid);
+  mg.addColorStop(1, 'rgba(255,255,255,0)');
+  ctx.fillStyle = mg;
   ctx.beginPath();
-  ctx.arc(0.02 * s, -0.01 * s, 0.19 * s, -Math.PI * 0.45, Math.PI * 0.2);
+  ctx.moveTo(-0.155 * s, 0.032 * s);
+  ctx.quadraticCurveTo(0, 0.008 * s, 0.155 * s, 0.032 * s);
+  ctx.quadraticCurveTo(0.115 * s, 0.118 * s, 0, 0.132 * s);
+  ctx.quadraticCurveTo(-0.115 * s, 0.118 * s, -0.155 * s, 0.032 * s);
+  ctx.closePath();
+  ctx.fill();
+
+  // Head contour / directional rim light
+  ctx.strokeStyle = isRelic ? rimColor : inkLine;
+  ctx.globalAlpha = isRelic ? 0.5 : 0.4;
+  ctx.lineWidth = Math.max(0.95, s * 0.0085);
+  ctx.beginPath();
+  ctx.moveTo(-0.16 * s, -0.095 * s);
+  ctx.bezierCurveTo(-0.08 * s, -0.152 * s, 0.08 * s, -0.152 * s, 0.16 * s, -0.095 * s);
   ctx.stroke();
   ctx.globalAlpha = 1;
 
-  if (!isRelic) {
-    ctx.fillStyle = '#4ea37b';
+  // Soft translucent blush
+  ctx.fillStyle = isRelic ? 'rgba(220, 88, 72, 0.2)' : 'rgba(232, 130, 125, 0.28)';
+  ctx.beginPath();
+  ctx.ellipse(-0.112 * s, 0.038 * s, 0.034 * s, 0.016 * s, -0.08, 0, Math.PI * 2);
+  ctx.ellipse(0.112 * s, 0.038 * s, 0.034 * s, 0.016 * s, 0.08, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Glowing cinnabar lotus-flame forehead crest (centered, luminous halo, NO sad frown brows!)
+  const sealGlow = isAlert ? 1 : 0.82 + Math.sin(now * 0.004) * 0.16;
+  ctx.save();
+  ctx.globalAlpha = sealGlow;
+  const sg = ctx.createRadialGradient(0, -0.082 * s, 1, 0, -0.082 * s, 0.05 * s);
+  sg.addColorStop(0, isRelic ? 'rgba(255, 195, 100, 0.42)' : 'rgba(220, 90, 72, 0.26)');
+  sg.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = sg;
+  ctx.beginPath();
+  ctx.arc(0, -0.082 * s, 0.05 * s, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.fillStyle = sealColor;
+  ctx.beginPath();
+  ctx.moveTo(0, -0.128 * s);
+  ctx.bezierCurveTo(0.02 * s, -0.098 * s, 0.03 * s, -0.072 * s, 0, -0.048 * s);
+  ctx.bezierCurveTo(-0.03 * s, -0.072 * s, -0.02 * s, -0.098 * s, 0, -0.128 * s);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = sealGold;
+  ctx.beginPath();
+  ctx.arc(0, -0.084 * s, 0.009 * s, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+
+  // Subtle short forehead brow marks that follow mood (lifted softly on happy, never worried!)
+  const browLift = mood === 'happy' ? -0.016 * s : mood === 'alert' || mood === 'leap' ? -0.006 * s : 0;
+  ctx.save();
+  ctx.globalAlpha = mood === 'happy' ? 0.55 : 0.9;
+  ctx.strokeStyle = isRelic ? 'rgba(246, 207, 130, 0.52)' : 'rgba(42, 92, 82, 0.45)';
+  ctx.lineWidth = Math.max(1.0, s * 0.009);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(-0.052 * s, -0.068 * s + browLift);
+  ctx.quadraticCurveTo(-0.082 * s, -0.084 * s + browLift, -0.106 * s, -0.072 * s + browLift);
+  ctx.moveTo(0.052 * s, -0.068 * s + browLift);
+  ctx.quadraticCurveTo(0.082 * s, -0.084 * s + browLift, 0.106 * s, -0.072 * s + browLift);
+  ctx.stroke();
+  ctx.restore();
+
+  // Perfectly symmetric uplifted almond spirit-fox eyes!
+  drawFoxAlmondEye(
+    ctx,
+    -0.084 * s,
+    -0.014 * s,
+    0.056 * s,
+    0.04 * s,
+    0.1,
+    -1,
+    lookX,
+    lookY,
+    blink,
+    mood,
+    irisDark,
+    irisMid,
+    irisBright,
+    lashColor,
+  );
+  drawFoxAlmondEye(
+    ctx,
+    0.084 * s,
+    -0.014 * s,
+    0.056 * s,
+    0.04 * s,
+    -0.1,
+    1,
+    lookX,
+    lookY,
+    blink,
+    mood,
+    irisDark,
+    irisMid,
+    irisBright,
+    lashColor,
+  );
+
+  // Delicate tiny nose + understated graceful little mouth (no heavy meme 'w'!)
+  ctx.fillStyle = isRelic ? '#1d1016' : '#312628';
+  ctx.beginPath();
+  ctx.moveTo(-0.014 * s, 0.056 * s);
+  ctx.lineTo(0.014 * s, 0.056 * s);
+  ctx.quadraticCurveTo(0, 0.076 * s, -0.014 * s, 0.056 * s);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle = isRelic ? '#5f4b4a' : '#65595a';
+  ctx.lineWidth = Math.max(0.85, s * 0.0085);
+  ctx.lineCap = 'round';
+  ctx.beginPath();
+  ctx.moveTo(0, 0.068 * s);
+  ctx.quadraticCurveTo(-0.012 * s, 0.088 * s, -0.028 * s, 0.082 * s);
+  ctx.moveTo(0, 0.068 * s);
+  ctx.quadraticCurveTo(0.012 * s, 0.088 * s, 0.028 * s, 0.082 * s);
+  ctx.stroke();
+
+  ctx.restore();
+
+  // Soft glowing floating spirit wisps (6 lush radial orbs, zero noisy dots!)
+  const orbCount = isAlert || isLeap ? 7 : 5;
+  for (let i = 0; i < orbCount; i += 1) {
+    const phase = (now * 0.00055 + i / orbCount) % 1;
+    const ang = i * 1.45 + Math.sin(now * 0.001 + i) * 0.35;
+    const ox = Math.cos(ang) * s * (0.38 + phase * 0.14);
+    const oy = -0.34 * s - phase * s * 0.32;
+    const orbR = s * (0.024 + (i % 2) * 0.012) * Math.sin(phase * Math.PI);
+    if (orbR < 1) continue;
+    const og = ctx.createRadialGradient(ox, oy, 0.5, ox, oy, orbR);
+    og.addColorStop(0, isRelic ? '#fff6d6' : '#f2fff9');
+    og.addColorStop(0.45, tipGlow);
+    og.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = og;
+    ctx.globalAlpha = Math.sin(phase * Math.PI) * 0.85;
     ctx.beginPath();
-    ctx.ellipse(-0.04 * s, -0.2 * s, 0.06 * s, 0.025 * s, -0.45, 0, Math.PI * 2);
-    ctx.ellipse(0.03 * s, -0.21 * s, 0.055 * s, 0.022 * s, 0.35, 0, Math.PI * 2);
+    ctx.arc(ox, oy, orbR, 0, Math.PI * 2);
     ctx.fill();
   }
+  ctx.globalAlpha = 1;
 
-  ctx.fillStyle = isRelic ? 'rgba(130, 80, 74, 0.28)' : 'rgba(232, 146, 134, 0.36)';
-  ctx.beginPath();
-  ctx.ellipse(-0.09 * s, 0.06 * s, 0.045 * s, 0.026 * s, 0, 0, Math.PI * 2);
-  ctx.ellipse(0.11 * s, 0.06 * s, 0.042 * s, 0.024 * s, 0, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.save();
-  const runeGlow = isAlert ? 0.98 : 0.72 + Math.sin(now * 0.004) * 0.2;
-  ctx.strokeStyle = runeColor;
-  ctx.fillStyle = runeColor;
-  ctx.globalAlpha = runeGlow;
-  ctx.lineWidth = Math.max(1, s * 0.012);
-  ctx.beginPath();
-  ctx.moveTo(0.02 * s, -0.145 * s);
-  ctx.lineTo(0.055 * s, -0.1 * s);
-  ctx.lineTo(0.02 * s, -0.055 * s);
-  ctx.lineTo(-0.015 * s, -0.1 * s);
-  ctx.closePath();
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(0.02 * s, -0.1 * s, 0.014 * s, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.restore();
-
-  drawEye(ctx, -0.06 * s, 0.0, 0.048 * s, 0.052 * s, lookX, lookY, blink, mood, irisOuter, irisInner, '#110b0c');
-  drawEye(ctx, 0.095 * s, 0.0, 0.044 * s, 0.05 * s, lookX, lookY, blink, mood, irisOuter, irisInner, '#110b0c');
-
-  ctx.fillStyle = '#0e0a0b';
-  ctx.beginPath();
-  ctx.ellipse(0.025 * s, 0.078 * s, 0.024 * s, 0.018 * s, 0, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.strokeStyle = isRelic ? '#7c6f6d' : '#5f6f67';
-  ctx.lineWidth = Math.max(0.9, s * 0.011);
-  ctx.beginPath();
-  ctx.moveTo(0.025 * s, 0.094 * s);
-  ctx.quadraticCurveTo(0.005 * s, 0.118 * s, -0.02 * s, 0.106 * s);
-  ctx.moveTo(0.025 * s, 0.094 * s);
-  ctx.quadraticCurveTo(0.045 * s, 0.118 * s, 0.068 * s, 0.104 * s);
-  ctx.stroke();
-
-  ctx.restore();
-  drawEmberSparks(ctx, now, s * 0.42, isRelic ? '#e6be6a' : '#8ef0ce', isRelic ? '#dc2626' : '#52b788', isAlert || isLeap ? 7 : 3, -0.25 * s);
   ctx.restore();
 }
 
