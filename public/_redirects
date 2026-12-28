@@ -41,3 +41,25 @@
 /studio/ /about/#studio 301
 /en/studio /en/about/#studio 301
 /en/studio/ /en/about/#studio 301
+
+# Retired 2026-12-15 digest posts redirected to canonical guides / archive
+/notes/zh/claude-drm-refusal-agent-sandboxing /archive/ 301
+/notes/zh/claude-drm-refusal-agent-sandboxing/ /archive/ 301
+/notes/en/claude-drm-refusal-agent-sandboxing /en/archive/ 301
+/notes/en/claude-drm-refusal-agent-sandboxing/ /en/archive/ 301
+/notes/zh/gpt-63-astra-community-breakdown /notes/zh/gpt-63-astra-cost-efficiency-breakdown/ 301
+/notes/zh/gpt-63-astra-community-breakdown/ /notes/zh/gpt-63-astra-cost-efficiency-breakdown/ 301
+/notes/en/gpt-63-astra-community-breakdown /notes/en/gpt-63-astra-cost-efficiency-breakdown/ 301
+/notes/en/gpt-63-astra-community-breakdown/ /notes/en/gpt-63-astra-cost-efficiency-breakdown/ 301
+/notes/zh/introducing-gpt-6-3-astra /notes/zh/gpt-63-astra-cost-efficiency-breakdown/ 301
+/notes/zh/introducing-gpt-6-3-astra/ /notes/zh/gpt-63-astra-cost-efficiency-breakdown/ 301
+/notes/en/introducing-gpt-6-3-astra /notes/en/gpt-63-astra-cost-efficiency-breakdown/ 301
+/notes/en/introducing-gpt-6-3-astra/ /notes/en/gpt-63-astra-cost-efficiency-breakdown/ 301
+/notes/zh/gemini-agent-hn-analysis /notes/zh/gemini-pro-free-access-guide/ 301
+/notes/zh/gemini-agent-hn-analysis/ /notes/zh/gemini-pro-free-access-guide/ 301
+/notes/en/gemini-agent-hn-analysis /notes/en/gemini-pro-free-access-guide/ 301
+/notes/en/gemini-agent-hn-analysis/ /notes/en/gemini-pro-free-access-guide/ 301
+/notes/zh/gemini-transcribe-1-playbook /notes/zh/gemini-pro-free-access-guide/ 301
+/notes/zh/gemini-transcribe-1-playbook/ /notes/zh/gemini-pro-free-access-guide/ 301
+/notes/en/gemini-transcribe-1-playbook /notes/en/gemini-pro-free-access-guide/ 301
+/notes/en/gemini-transcribe-1-playbook/ /notes/en/gemini-pro-free-access-guide/ 301
