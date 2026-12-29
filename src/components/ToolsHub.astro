@@ -95,26 +95,6 @@ const ui = isZh
   <section id="tools-pane-checker" class="tools-hub-pane" role="tabpanel" aria-labelledby="tools-tab-checker" data-hub-pane="checker" hidden>
     <GeminiStudentChecker lang={lang} embedded={true} />
   </section>
-
-  <section class="tools-demo-card" aria-label={isZh ? '实战演示项目' : 'Live Demo Showcase'}>
-    <div class="tools-demo-copy">
-      <p class="tools-demo-kicker">{isZh ? 'LIVE DEMO · $0 全栈实战' : 'LIVE DEMO · $0 FULL-STACK'}</p>
-      <h2>{isZh ? 'VESPERPACT（夜契）— 灵宠与 2D 暗夜追凶游戏' : 'VESPERPACT — Unified Familiars & Live Noir Hunt'}</h2>
-      <p>
-        {isZh
-          ? '将灵宠洗髓养成与《Among Us × 暴风雪山庄》2D 实时提灯光影跑图融为一体：基于真实移动轨迹的活人 AI 圆桌质证、上帝视角回放与 17 宗经典卷宗，零服务器成本运行。'
-          : 'Unifies familiar reforging with a live 2D shadowed-manor AI deduction game: real-time Raycast lantern fog, path-aware AI roundtable trials, trajectory replay, and 17 classic cases at $0 server cost.'}
-      </p>
-    </div>
-    <div class="tools-demo-actions">
-      <a class="btn btn-primary btn-sm" href={isZh ? '/karvethium/' : '/karvethium/?lang=en'}>
-        {isZh ? '立即体验 →' : 'Play Live →'}
-      </a>
-      <a class="btn btn-secondary btn-sm" href={isZh ? '/notes/zh/zero-cost-noir-mystery-game-cloudflare-ai/' : '/notes/en/zero-cost-noir-mystery-game-cloudflare-ai/'}>
-        {isZh ? '阅读架构复盘' : 'Read Postmortem'}
-      </a>
-    </div>
-  </section>
 </main>
 
 <style is:global>

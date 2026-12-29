@@ -16,14 +16,12 @@ const {
 const isZh = lang === 'zh';
 const homeHref = isZh ? '/' : '/en/';
 const toolsHref = isZh ? '/tools/' : '/en/tools/';
-const petHref = isZh ? '/pet/' : '/en/pet/';
 const archiveHref = isZh ? '/archive/' : '/en/archive/';
 const aboutHref = isZh ? '/about/' : '/en/about/';
 const meHref = isZh ? '/me/' : '/en/me/';
 
 const pathname = Astro.url.pathname;
 const isTools = pathname.startsWith('/tools') || pathname.startsWith('/en/tools');
-const isPet = pathname.startsWith('/pet') || pathname.startsWith('/en/pet');
 const isArchive = pathname.startsWith('/archive') || pathname.startsWith('/en/archive');
 const isAbout = pathname.startsWith('/about') || pathname.startsWith('/en/about');
 const isHome = pathname === '/' || pathname === '/en/' || pathname === '/en';
@@ -38,9 +36,6 @@ const devNavItems = [
   { href: toolsHref, label: isZh ? '工具台' : 'Tools', active: isTools },
   { href: archiveHref, label: isZh ? '归档' : 'Archive', active: isArchive },
   { href: aboutHref, label: isZh ? '关于' : 'About', active: isAbout },
-];
-const gameNavItems = [
-  { href: isZh ? '/karvethium/' : '/karvethium/?lang=en', label: isZh ? '夜契' : 'VesperPact', active: pathname.startsWith('/karvethium') },
 ];
 ---
 <header class="site-header">
@@ -63,16 +58,6 @@ const gameNavItems = [
       {devNavItems.map((item) => (
         <a
           class:list={['nav-link', { 'is-active': item.active }]}
-          href={item.href}
-          aria-current={item.active ? 'page' : undefined}
-        >
-          {item.label}
-        </a>
-      ))}
-      <span class="nav-divider" aria-hidden="true"></span>
-      {gameNavItems.map((item) => (
-        <a
-          class:list={['nav-link nav-link--game', { 'is-active': item.active }]}
           href={item.href}
           aria-current={item.active ? 'page' : undefined}
         >

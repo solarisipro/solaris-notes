@@ -69,9 +69,3 @@
 /notes/ /archive/ 301
 /en/notes /en/archive/ 301
 /en/notes/ /en/archive/ 301
-
-# Unified VESPERPACT (夜契) game merge: redirect legacy /pet/ entry to unified Sanctuary
-/pet /karvethium/sanctuary 301
-/pet/ /karvethium/sanctuary 301
-/en/pet /karvethium/sanctuary?lang=en 301
-/en/pet/ /karvethium/sanctuary?lang=en 301

@@ -21,12 +21,12 @@ cover: "/notes/zero-cost-noir-mystery-game-cloudflare-ai/cover.webp"
 coverRatio: "16/9"
 dealStatus: evergreen
 cardRequired: no
-benefitHighlight: "$0 hosting · Playable bilingual noir mystery + full production architecture"
+benefitHighlight: "$0 hosting · Archived architecture postmortem & engineering patterns"
 ---
 
 When indie developers ship a browser game alongside an existing site, two common traps show up fast: spinning up a separate domain that splits traffic and adds billing overhead, or bundling level answers inside client-side JSON where anyone opening DevTools ruins the mystery.
 
-This postmortem breaks down how we embedded **[KARVETHIUM](/karvethium/?lang=en)** directly into Solaris Notes at **$0 incremental server cost** while solving answer leakage, awkward cutout sprites, spoiler-prone AI hints, and blind analytics.
+This postmortem breaks down how we embedded **KARVETHIUM** into Solaris Notes at **$0 incremental server cost** (the experimental live demo has since been archived so the main site stays focused on developer guides and tools) while solving answer leakage, awkward cutout sprites, spoiler-prone AI hints, and blind analytics.
 
 ---
 
@@ -51,7 +51,7 @@ Every build runs `verify-no-answer-leak.mjs` against both `dist/` and `dist/karv
 
 Our first iteration generated static pet illustrations and stripped backgrounds with a BFS cutout script. Against sunlit window frames inside oil-painting crime scenes, dark fur developed faint halos and looked unmistakably like pasted stickers.
 
-So we replaced static images with a pure Canvas2D articulated renderer shared by both **[Spirit Pets](/en/pet/)** and **[KARVETHIUM](/karvethium/?lang=en)**:
+So we replaced static images with a pure Canvas2D articulated renderer shared by both **Spirit Pets** and **KARVETHIUM**:
 
 1. **Zero border or halo artifacts**: Layered radial/linear gradients plus warm lantern rim light blend cleanly onto any scene brightness.
 2. **Four species with distinct joint animation**:
@@ -71,7 +71,7 @@ Handing an LLM the case answer makes it blurt out the culprit. Instead:
 - **Socratic constraint**: The pet companion asks pointed questions highlighting potential physical or timeline mismatches instead of naming the culprit;
 - **Graceful local fallback**: If the free AI gateway times out or hits a quota ceiling, the endpoint transparently responds via deterministic local logic (`engine: "local"`).
 
-Players who raise their pet's Bond to **≥ 50** in **[Spirit Pets](/en/pet/)** unlock **+2 extra daily AI/hint credits** inside KARVETHIUM.
+Players who raise their pet's Bond to **≥ 50** in **Spirit Pets** unlock **+2 extra daily AI/hint credits** inside KARVETHIUM.
 
 ---
 
@@ -84,8 +84,9 @@ To see where players drop off across cases without adding third-party trackers, 
 
 ---
 
-## 5. Try It Live
+## 5. Archive Note & Related Resources
 
-- Noir Deduction Platform: **[Play KARVETHIUM](/karvethium/?lang=en)** (free beta cases + 7-day rotating Daily Rite)
-- Companion Sanctuary: **[Visit Spirit Pets](/en/pet/)** (live dual-skin 60fps pets & Bond perk loop)
-- More Free Full-Stack Utilities: **[Explore the Developer Tools Hub](/en/tools/)**
+To keep the main site focused on practical engineering guides and free developer tools, the live **KARVETHIUM** and **Spirit Pets** experimental demos have been archived from the site. This postmortem remains published as an architectural reference on dual-repo proxying, Canvas2D animation, and spoiler-safe AI prompting.
+
+- Free Full-Stack Utilities: **[Explore the Developer Tools Hub](/en/tools/)**
+- More Engineering Playbooks: **[Browse All Guides](/en/archive/)**

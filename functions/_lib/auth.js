@@ -319,9 +319,7 @@ export async function createSessionForUser(userId, request, env) {
   return buildSessionCookie(token, request, null);
 }
 
-const ALLOWED_RETURN_ORIGINS = new Set([
-  'https://karvethium.pages.dev',
-]);
+const ALLOWED_RETURN_ORIGINS = new Set();
 
 export function sanitizeReturnTo(raw) {
   const val = String(raw || '/').trim();
