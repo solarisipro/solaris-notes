@@ -98,6 +98,7 @@ export const AI_PROVIDER_PRESETS = {
 const ALERT_COOLDOWN_MS = 24 * 60 * 60 * 1000;
 const PROFILE_COOLDOWN_MS = 60 * 1000;
 const RESTRICTED_MODEL_TTL_MS = 10 * 60 * 1000;
+const MAX_MODEL_FALLBACKS = 4;
 const VIRTUAL_DEFAULT_MODELS = new Set(['auto', 'default', 'solaris-default']);
 const MODELS_CREATED_TS = 1734480000;
 
@@ -149,10 +150,18 @@ function pickNextFallbackModel(candidate, triedModels) {
     try {
       const parsed = Array.isArray(rawJson) ? rawJson : JSON.parse(String(rawJson));
       if (Array.isArray(parsed)) {
+        const extra = [];
         for (const item of parsed) {
           const id = String(item || '').trim();
-          if (id) pool.push(id);
+          if (id) extra.push(id);
         }
+        extra.sort((a, b) => {
+          const aLite = /-lite\b/i.test(a) ? 1 : 0;
+          const bLite = /-lite\b/i.test(b) ? 1 : 0;
+          if (aLite !== bLite) return aLite - bLite;
+          return b.localeCompare(a, undefined, { numeric: true });
+        });
+        pool.push(...extra);
       }
     } catch {
       // Ignore malformed available_models_json
@@ -1691,6 +1700,7 @@ export async function callAiChatCompletions({
     }
 
     let transientRetriesUsed = 0;
+    let billing403RetriesUsed = 0;
     let modelFallbackCount = modelFallbackFrom ? 1 : 0;
 
     while (true) {
@@ -1771,9 +1781,17 @@ export async function callAiChatCompletions({
         if (res.ok) {
           const rawPayload = await res.json().catch(() => null);
           const payload = isExpress && rawPayload ? vertexResponseToOpenAiChat(rawPayload, reqCfg.model) : rawPayload;
-          const content = payload?.choices?.[0]?.message?.content;
-          const hasToolCalls = Array.isArray(payload?.choices?.[0]?.message?.tool_calls);
-          if (!payload || ((typeof content !== 'string' || !content.trim()) && !hasToolCalls)) {
+          const firstChoice = Array.isArray(payload?.choices) ? payload.choices[0] : null;
+          const firstMessage = firstChoice?.message;
+          const rawContent = firstMessage?.content;
+          const hasNonEmptyContent = typeof rawContent === 'string' && rawContent.trim().length > 0;
+          const hasToolCalls = Array.isArray(firstMessage?.tool_calls) && firstMessage.tool_calls.length > 0;
+          const finishReason = String(firstChoice?.finish_reason || '').toLowerCase();
+          const reasoningTokens = Number(payload?.usage?.completion_tokens_details?.reasoning_tokens || 0);
+          const isValidEmptyStop =
+            Boolean(firstMessage) &&
+            (finishReason === 'length' || finishReason === 'content_filter' || reasoningTokens > 0);
+          if (!payload || (!hasNonEmptyContent && !hasToolCalls && !isValidEmptyStop)) {
             const errMsg = 'Upstream returned empty or invalid JSON content.';
             lastError = errMsg;
             lastStatus = 502;
@@ -1792,6 +1810,10 @@ export async function callAiChatCompletions({
             }
             break;
           }
+          if (isValidEmptyStop && typeof rawContent !== 'string' && !hasToolCalls) {
+            firstMessage.content = '';
+          }
+          const content = typeof firstMessage?.content === 'string' ? firstMessage.content : '';
 
           if (!candidate.isEnvFallback) {
             scheduleAsync(
@@ -1843,29 +1865,41 @@ export async function callAiChatCompletions({
         }
 
         const rawErr = await res.text().catch(() => '');
-        if (
-          modelFallbackCount < 2 &&
-          activeModel &&
-          isModelLevelFallbackError(res.status, rawErr)
-        ) {
-          markRestrictedModel(candidate.id, activeModel);
-          const nextModel = pickNextFallbackModel(candidate, triedModels);
-          if (nextModel) {
-            if (!modelFallbackFrom) modelFallbackFrom = activeModel;
-            activeModel = nextModel;
-            triedModels.add(normBareModelLower(activeModel));
-            modelFallbackCount += 1;
+        if (activeModel && isModelLevelFallbackError(res.status, rawErr)) {
+          if (res.status === 404) {
+            markRestrictedModel(candidate.id, activeModel);
+          }
+          if (modelFallbackCount < MAX_MODEL_FALLBACKS) {
+            const nextModel = pickNextFallbackModel(candidate, triedModels);
+            if (nextModel) {
+              if (res.status === 403 && transientRetryDelayMs > 0) {
+                await sleepMs(Math.min(2000, transientRetryDelayMs * (modelFallbackCount + 1)));
+              }
+              if (!modelFallbackFrom) modelFallbackFrom = activeModel;
+              activeModel = nextModel;
+              triedModels.add(normBareModelLower(activeModel));
+              modelFallbackCount += 1;
+              continue;
+            }
+          }
+          if (res.status === 403 && allowSingleTransientRetry && billing403RetriesUsed < 1) {
+            billing403RetriesUsed += 1;
+            if (transientRetryDelayMs > 0) {
+              await sleepMs(Math.min(2500, transientRetryDelayMs * 3));
+            }
+            activeModel = defaultModel || requestedTarget;
+            modelFallbackFrom = isSameModelName(activeModel, requestedTarget) ? null : requestedTarget;
             continue;
           }
         }
 
         if (
           allowSingleTransientRetry &&
-          transientRetriesUsed < 1 &&
+          transientRetriesUsed < 2 &&
           isTransientRetryableStatus(res.status)
         ) {
           transientRetriesUsed += 1;
-          await sleepMs(transientRetryDelayMs);
+          await sleepMs(transientRetryDelayMs * transientRetriesUsed);
           continue;
         }
 
@@ -1899,9 +1933,9 @@ export async function callAiChatCompletions({
         }
         break;
       } catch (err) {
-        if (allowSingleTransientRetry && transientRetriesUsed < 1) {
+        if (allowSingleTransientRetry && transientRetriesUsed < 2) {
           transientRetriesUsed += 1;
-          await sleepMs(transientRetryDelayMs);
+          await sleepMs(transientRetryDelayMs * transientRetriesUsed);
           continue;
         }
         const latencyMs = Date.now() - startedAt;
@@ -2036,6 +2070,7 @@ export async function callAiChatCompletionsStream({
     }
 
     let transientRetriesUsed = 0;
+    let billing403RetriesUsed = 0;
     let modelFallbackCount = modelFallbackFrom ? 1 : 0;
 
     while (true) {
@@ -2168,29 +2203,41 @@ export async function callAiChatCompletionsStream({
         }
 
         const rawErr = await res.text().catch(() => '');
-        if (
-          modelFallbackCount < 2 &&
-          activeModel &&
-          isModelLevelFallbackError(res.status, rawErr)
-        ) {
-          markRestrictedModel(candidate.id, activeModel);
-          const nextModel = pickNextFallbackModel(candidate, triedModels);
-          if (nextModel) {
-            if (!modelFallbackFrom) modelFallbackFrom = activeModel;
-            activeModel = nextModel;
-            triedModels.add(normBareModelLower(activeModel));
-            modelFallbackCount += 1;
+        if (activeModel && isModelLevelFallbackError(res.status, rawErr)) {
+          if (res.status === 404) {
+            markRestrictedModel(candidate.id, activeModel);
+          }
+          if (modelFallbackCount < MAX_MODEL_FALLBACKS) {
+            const nextModel = pickNextFallbackModel(candidate, triedModels);
+            if (nextModel) {
+              if (res.status === 403 && transientRetryDelayMs > 0) {
+                await sleepMs(Math.min(2000, transientRetryDelayMs * (modelFallbackCount + 1)));
+              }
+              if (!modelFallbackFrom) modelFallbackFrom = activeModel;
+              activeModel = nextModel;
+              triedModels.add(normBareModelLower(activeModel));
+              modelFallbackCount += 1;
+              continue;
+            }
+          }
+          if (res.status === 403 && allowSingleTransientRetry && billing403RetriesUsed < 1) {
+            billing403RetriesUsed += 1;
+            if (transientRetryDelayMs > 0) {
+              await sleepMs(Math.min(2500, transientRetryDelayMs * 3));
+            }
+            activeModel = defaultModel || requestedTarget;
+            modelFallbackFrom = isSameModelName(activeModel, requestedTarget) ? null : requestedTarget;
             continue;
           }
         }
 
         if (
           allowSingleTransientRetry &&
-          transientRetriesUsed < 1 &&
+          transientRetriesUsed < 2 &&
           isTransientRetryableStatus(res.status)
         ) {
           transientRetriesUsed += 1;
-          await sleepMs(transientRetryDelayMs);
+          await sleepMs(transientRetryDelayMs * transientRetriesUsed);
           continue;
         }
 
@@ -2224,9 +2271,9 @@ export async function callAiChatCompletionsStream({
         }
         break;
       } catch (err) {
-        if (allowSingleTransientRetry && transientRetriesUsed < 1) {
+        if (allowSingleTransientRetry && transientRetriesUsed < 2) {
           transientRetriesUsed += 1;
-          await sleepMs(transientRetryDelayMs);
+          await sleepMs(transientRetryDelayMs * transientRetriesUsed);
           continue;
         }
         const latencyMs = Date.now() - startedAt;
