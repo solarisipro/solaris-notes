@@ -1,0 +1,156 @@
+{
+  "updatedAt": "2027-01-02T12:16:05.242Z",
+  "sourcesCount": 5,
+  "items": [
+    {
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "oss",
+      "url": "https://github.com/koalabrezo/ValEngine",
+      "publishedAt": "2027-01-01T03:20:58Z",
+      "zh": {
+        "title": "ValEngine：开源自研引擎无畏契约练枪模拟器",
+        "summary": "采用 C++ 打造的开源免费同人练枪工具，自带专属游戏引擎。"
+      },
+      "en": {
+        "title": "ValEngine: Open-Source Custom-Engine VALORANT Aim Trainer",
+        "summary": "A free, open-source fan-made VALORANT aim trainer built with its own custom C++ engine."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "tool",
+      "url": "https://t.me/githubtrending/16159",
+      "publishedAt": "2027-01-02T12:00:05.000Z",
+      "zh": {
+        "title": "基于 Rust 与 egui 的多功能现代下载管理器",
+        "summary": "支持 BT、M3U8、磁力链及各类加速解析，提供跨平台下载管理体验。"
+      },
+      "en": {
+        "title": "Rust and egui-Powered Modern Download Manager and Client",
+        "summary": "A versatile Rust download manager with egui UI supporting BitTorrent, M3U8, and multi-protocol acceleration."
+      }
+    },
+    {
+      "id": "hn-aHR0cHM6Ly9u",
+      "source": "HN",
+      "tag": "oss",
+      "url": "https://news.ycombinator.com/item?id=51157653",
+      "publishedAt": "2027-01-02T08:15:53Z",
+      "zh": {
+        "title": "Maple Mono 8 发布：支持可变字重的圆角等宽开源字体",
+        "summary": "适合开发者代码编写的开源等宽字体，支持圆角轮廓与灵活字重调节。"
+      },
+      "en": {
+        "title": "Maple Mono 8: Open-Source Rounded Monospace Variable Font",
+        "summary": "A rounded open-source monospace font released with variable weight support for developers."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "industry",
+      "url": "https://simonwillison.net/2027/Jan/2/trivial/",
+      "publishedAt": "2027-01-02T09:01:52.000Z",
+      "zh": {
+        "title": "Simon Willison 撰文：大模型时代“琐碎问题”概念的消亡",
+        "summary": "探讨 AI 辅助编程如何重构开发者对构建难度与工程琐碎性的认知定义。"
+      },
+      "en": {
+        "title": "Simon Willison on LLMs and the End of 'Trivial Problems'",
+        "summary": "Simon Willison reflects on how modern LLMs are reshaping developers' traditional notions of trivial engineering."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9o",
+      "source": "HuggingFace",
+      "tag": "agent",
+      "url": "https://huggingface.co/blog/agentic-resource-discovery",
+      "publishedAt": "2026-12-31T00:00:00.000Z",
+      "zh": {
+        "title": "Banyan 与智能体资源发现 1.0：让智能体连接全球开放数据",
+        "summary": "Hugging Face 推出新标准与工具，助力 AI 智能体检索并利用全网开放数据源。"
+      },
+      "en": {
+        "title": "Agentic Resource Discovery 1.0 & Banyan: Open Data for AI",
+        "summary": "Hugging Face introduces Banyan and discovery protocols to connect autonomous agents with global open datasets."
+      }
+    },
+    {
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "tool",
+      "url": "https://github.com/7shdcd77cb-ship-it/awesome-free-ai-apis",
+      "publishedAt": "2027-01-01T09:25:23Z",
+      "zh": {
+        "title": "awesome-free-ai-apis：近 4000 个带日更验证的免费 AI 接口集合",
+        "summary": "汇总涵盖多模态、沙盒及开发工具的免费 API，附带自动化每日有效性检测。"
+      },
+      "en": {
+        "title": "awesome-free-ai-apis: 3,992+ Auto-Validated Free AI APIs",
+        "summary": "A curated directory of nearly 4,000 free AI APIs and dev tools with daily automated health verification."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "oss",
+      "url": "https://t.me/githubtrending/16158",
+      "publishedAt": "2027-01-02T11:30:04.000Z",
+      "zh": {
+        "title": "ClickBench：主流分析型数据库与数据湖分析性能横向基准",
+        "summary": "覆盖 ClickHouse、DuckDB、Snowflake 等系统的开源统一 OLAP 性能基准测试。"
+      },
+      "en": {
+        "title": "ClickBench: Unified Benchmark for Modern Analytical Databases",
+        "summary": "An open benchmark comparing query performance across OLAP systems like ClickHouse, DuckDB, and Snowflake."
+      }
+    },
+    {
+      "id": "rss-aHR0cHM6Ly9z",
+      "source": "SimonW",
+      "tag": "industry",
+      "url": "https://simonwillison.net/2027/Jan/1/2026-in-llms/",
+      "publishedAt": "2027-01-01T23:58:18.000Z",
+      "zh": {
+        "title": "2026 年 LLM 展望：工具循环调用与智能体深度重塑软件工程",
+        "summary": "前瞻分析自主工具闭环执行模式对软件开发行业及大模型商业化的深远影响。"
+      },
+      "en": {
+        "title": "Simon Willison's 2026 LLM Outlook: The Year of Loop Tools",
+        "summary": "A look at the evolution of autonomous agent tool loops and their transformative impact on software engineering."
+      }
+    },
+    {
+      "id": "github-aHR0cHM6Ly9n",
+      "source": "GitHub",
+      "tag": "tool",
+      "url": "https://github.com/hyp3rclaw/crayon-humans",
+      "publishedAt": "2027-01-01T03:15:14Z",
+      "zh": {
+        "title": "crayon-humans：免安装 Web 端 3D 角色设计与动画编辑器",
+        "summary": "集成布料模拟与上千种动画，支持 AI 脚本控制及通用 3D 格式导出。"
+      },
+      "en": {
+        "title": "crayon-humans: Open-Source Browser 3D Character Editor",
+        "summary": "A zero-install 3D character creator with 2,113+ animations, cloth simulation, and AI agent scripting."
+      }
+    },
+    {
+      "id": "telegram-aHR0cHM6Ly90",
+      "source": "TG",
+      "tag": "model",
+      "url": "https://t.me/ai_machinelearning_big_data/11769",
+      "publishedAt": "2027-01-02T10:14:01.000Z",
+      "zh": {
+        "title": "Agnes 3.1 Flash 开源：百万上下文 MoE 架构模型",
+        "summary": "采用 Apache 2.0 协议开源，总参数 42B、激活 4.4B，在 DeepSWE 达到 73.45%。"
+      },
+      "en": {
+        "title": "Agnes 3.1 Flash Released: 1M Context MoE Model Under Apache 2.0",
+        "summary": "Agnes AI open-sources a 42B MoE multimodal model with 1M context, achieving 73.45% on DeepSWE."
+      }
+    }
+  ]
+}
